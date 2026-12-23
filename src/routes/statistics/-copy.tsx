@@ -1,4 +1,6 @@
-import type { StatisticsGroupBy, Tab } from "./-constants";
+import { pluralise } from "#/utils";
+
+import type { StatisticsGroupBy, Tab, TimelineCategory } from "./-constants";
 import type { KeysetStatus } from "./-queries";
 
 export const title = "Statistics";
@@ -129,4 +131,59 @@ const groupNotes: Record<StatisticsGroupBy, string> = {
   vendor: "A set counts once for each of its vendors.",
   manufacturer: "Sets without a known manufacturer are left out.",
   material: "Sets without a known material are left out.",
+};
+
+const integer = new Intl.NumberFormat("en-GB");
+
+const timelineHeadings: Record<TimelineCategory, string> = {
+  gb: "Group buys per month",
+  ic: "Interest checks per month",
+};
+
+export const timelines = {
+  loading: "Loading timeline statistics",
+  error: "Could not load timeline statistics",
+  refreshError: "Could not refresh timeline statistics.",
+  retry: "Retry",
+  empty: "No sets match these filters",
+  emptyHelp: "Try more years or fewer filters.",
+  categories: {
+    label: "Count sets by",
+    options: { gb: "Group buys", ic: "Interest checks" } satisfies Record<TimelineCategory, string>,
+  },
+  months: {
+    heading: (category: TimelineCategory) => timelineHeadings[category],
+    anchor: {
+      gb: "Sets count in the month their group buy launched.",
+      ic: "Sets count in the month their interest check started.",
+    } satisfies Record<TimelineCategory, string>,
+    total: (keysets: number) => pluralise`${integer.format(keysets)} ${[keysets, "set"]}`,
+    undated: (keysets: number) =>
+      pluralise`${integer.format(keysets)} ${[keysets, "launch is", "launches are"]} only known to the quarter or year, so ${[keysets, "it isn't", "they aren't"]} shown.`,
+    views: { label: "View", chart: "Chart", table: "Table" },
+    chartLabel: (category: TimelineCategory, years: string) =>
+      `${timelineHeadings[category]}, ${years}`,
+    chartDescription:
+      "Each row is a year and each column a month. Stronger colours mean more sets.",
+    legend: {
+      label: "Sets per month",
+      none: "None",
+      range: (first: number, last: number) =>
+        first === last ? integer.format(first) : `${integer.format(first)}–${integer.format(last)}`,
+    },
+    tooltip: (month: string, keysets: number) =>
+      pluralise`${month}: ${integer.format(keysets)} ${[keysets, "set"]}`,
+    caption: (category: TimelineCategory) => `${timelineHeadings[category]}, by year`,
+    year: "Year",
+    yearTotal: "Total",
+  },
+  ranked: {
+    heading: (groupBy: StatisticsGroupBy) =>
+      `Sets by ${filters.groupBy.options[groupBy].toLowerCase()}`,
+    caption: (groupBy: StatisticsGroupBy) => `Sets for each ${groupSingulars[groupBy]}`,
+    note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
+    sets: "Sets",
+    share: "Share",
+    filter: (value: string) => `Show only ${value}`,
+  },
 };

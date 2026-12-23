@@ -4,7 +4,7 @@ import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
 import { batchQuery } from "#/shared/lib/supabase-pagination";
 import type { AppSupabaseClient, Database } from "#types/supabase";
 
-import type { StatisticsGroupBy, StatisticsYearBounds } from "./-constants";
+import type { StatisticsGroupBy, StatisticsYearBounds, TimelineCategory } from "./-constants";
 
 export interface StatisticsFilters {
   profiles?: Array<string>;
@@ -116,6 +116,76 @@ export function statusGroupsOptions({ supabase, selection, groupBy }: StatusGrou
         keysets: rows[0]?.group_keysets ?? 0,
         statuses: rows.map(({ status, keysets }) => ({ status, keysets })),
       }));
+    },
+  });
+}
+
+export interface TimelineMonth {
+  /** The first day of the month, as an ISO date. */
+  month: string;
+  keysets: number;
+}
+
+export interface Timeline {
+  months: Array<TimelineMonth>;
+  /** Sets whose date is only known to the quarter or year, so they have no month. */
+  undated: number;
+}
+
+interface TimelineOptions {
+  supabase: AppSupabaseClient;
+  selection: StatisticsSelection;
+  category: TimelineCategory;
+}
+
+/** Sets per month of their interest check or group buy launch. Months without sets are absent. */
+export function timelineOptions({ supabase, selection, category }: TimelineOptions) {
+  return queryOptions({
+    queryKey: [statisticsQueryRoot, "timeline", category, selection] as const,
+    queryFn: async ({ signal }): Promise<Timeline> => {
+      const { data, error } = await supabase
+        .rpc("statistics_timeline", { ...filterArgs(selection), p_category: category })
+        .abortSignal(signal);
+      if (error) throw error;
+      const months: Array<TimelineMonth> = [];
+      let undated = 0;
+      // The generated types miss that undated sets come back without a month.
+      for (const { month, keysets } of data as Array<{ month: string | null; keysets: number }>) {
+        if (month === null) undated += keysets;
+        else months.push({ month, keysets });
+      }
+      return { months, undated };
+    },
+  });
+}
+
+export interface RankedGroup {
+  value: string;
+  keysets: number;
+}
+
+interface RankedOptions {
+  supabase: AppSupabaseClient;
+  selection: StatisticsSelection;
+  groupBy: StatisticsGroupBy;
+  /** The date that places a set in the selected years. */
+  anchor: "ic" | "gb" | "launch";
+}
+
+/** Sets in every group, largest first. */
+export function rankedOptions({ supabase, selection, groupBy, anchor }: RankedOptions) {
+  return queryOptions({
+    queryKey: [statisticsQueryRoot, "ranked", anchor, groupBy, selection] as const,
+    queryFn: async ({ signal }): Promise<Array<RankedGroup>> => {
+      const { data, error } = await supabase
+        .rpc("statistics_ranked", {
+          ...filterArgs(selection),
+          p_group_by: groupBy,
+          p_anchor: anchor,
+        })
+        .abortSignal(signal);
+      if (error) throw error;
+      return data.map(({ group_value, keysets }) => ({ value: group_value, keysets }));
     },
   });
 }
