@@ -164,10 +164,6 @@ export const timelines = {
   },
   months: {
     heading: (category: TimelineCategory) => timelineHeadings[category],
-    anchor: {
-      gb: "Sets count in the month their group buy launched.",
-      ic: "Sets count in the month their interest check started.",
-    } satisfies Record<TimelineCategory, string>,
     total: (keysets: number) => pluralise`${integer.format(keysets)} ${[keysets, "set"]}`,
     undated: (keysets: number) =>
       pluralise`${integer.format(keysets)} ${[keysets, "launch is", "launches are"]} only known to the quarter or year, so ${[keysets, "it isn't", "they aren't"]} shown.`,
@@ -196,18 +192,9 @@ export const timelines = {
   },
   breakdown: {
     heading: (groupBy: StatisticsGroupBy) => `Sets per month by ${groupSingulars[groupBy]}`,
-    /** Which groups are shown: the largest, or the ones the reader chose in the filters. */
-    help: (groupBy: StatisticsGroupBy, named: number, chosen: boolean) =>
-      chosen
-        ? `The ${groupPlurals[groupBy]} you chose in the filters.`
-        : `The ${named} ${groupPlurals[groupBy]} with the most sets, with the rest as Other. Choose ${groupPlurals[groupBy]} in the filters to compare them.`,
-    /** Which groups the table lists. */
-    tableHelp: (groupBy: StatisticsGroupBy, chosen: boolean) =>
-      chosen
-        ? `The ${groupPlurals[groupBy]} you chose in the filters, for one month.`
-        : `Every ${groupSingulars[groupBy]} with sets in one month, the most first.`,
     /** Shown when more groups are chosen than the chart has colours for. */
-    folded: (named: number) => `Past the first ${named}, they count as Other.`,
+    folded: (groupBy: StatisticsGroupBy, named: number) =>
+      `Chosen ${groupPlurals[groupBy]} past the first ${named} count as Other.`,
     note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
     views: {
       label: "View",
