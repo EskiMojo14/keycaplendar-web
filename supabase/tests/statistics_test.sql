@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(14);
+SELECT plan(20);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
@@ -135,10 +135,55 @@ SELECT results_eq(
   'sets without a manufacturer are left out of the manufacturer breakdown'
 );
 
+SELECT results_eq(
+  $$SELECT month, keysets FROM public.statistics_timeline('ic', p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES ('2024-01-01'::date, 1), ('2025-01-01', 1), ('2025-06-01', 1), ('2026-03-01', 1)$$,
+  'the IC timeline counts sets by the month of their IC'
+);
+
+SELECT results_eq(
+  $$SELECT month, keysets FROM public.statistics_timeline('gb', p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES ('2025-12-01'::date, 1), ('2026-01-01', 1), ('2026-02-01', 1)$$,
+  'the GB timeline counts launched sets by month, including month-precision launches'
+);
+
+SELECT results_eq(
+  $$SELECT month, group_value, keysets
+    FROM public.statistics_timeline('gb', 'designer', 1, p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES
+    ('2025-12-01'::date, 'stats-one', 1),
+    ('2026-01-01', NULL, 1),
+    ('2026-02-01', 'stats-one', 1),
+    ('2026-02-01', NULL, 1)$$,
+  'a limited timeline keeps the largest groups and gathers the rest without a name'
+);
+
+SELECT results_eq(
+  $$SELECT group_value, keysets
+    FROM public.statistics_ranked('designer', p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES ('stats-one', 3), ('stats-two', 2)$$,
+  'ranked groups count each set once per group, largest first'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.statistics_timeline('eta')$$,
+  '22023', 'Invalid statistics selection',
+  'an unknown timeline category is rejected'
+);
+
 RESET ROLE;
 
-INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch_precision, thumbnail, details)
-VALUES ('stats-ancient', 'Statistics Test', 'Ancient', '1999-05-01', 'day', '', '');
+INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, details)
+VALUES
+  ('stats-ancient', 'Statistics Test', 'Ancient', '1999-05-01', NULL, 'day', '', ''),
+  ('stats-quarter', 'Statistics Test', 'Quarter', '2025-02-01', '2026-04-01', 'quarter', '', '');
+
+SELECT results_eq(
+  $$SELECT keysets FROM public.statistics_timeline('gb', p_profiles => ARRAY['Statistics Test'])
+    WHERE month IS NULL$$,
+  ARRAY[1],
+  'GB launches known only to the quarter have no month'
+);
 
 SELECT results_eq(
   $$SELECT first_year FROM public.statistics_year_bounds()$$,
