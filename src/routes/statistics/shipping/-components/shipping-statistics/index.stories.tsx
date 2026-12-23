@@ -117,34 +117,6 @@ export const MonthTable = meta.story({
   },
 });
 
-/** GB ends in a range without a January, so the axis names its first and last months. */
-export const PartOfAYear = meta.story({
-  name: "Part of a year",
-  beforeEach({ msw }) {
-    msw.use(
-      http.post<never, { p_group_by?: string }>(endpoint, async ({ request }) => {
-        const { p_group_by: groupBy } = await request.json();
-        return HttpResponse.json(
-          groupBy === undefined
-            ? [
-                { month: "2022-02-01", group_value: null, shipped: true, keysets: 6 },
-                { month: "2022-06-01", group_value: null, shipped: true, keysets: 4 },
-                { month: "2022-11-01", group_value: null, shipped: false, keysets: 3 },
-              ]
-            : [
-                { month: null, group_value: "GMK", shipped: true, keysets: 10 },
-                { month: null, group_value: "GMK", shipped: false, keysets: 3 },
-              ],
-        );
-      }),
-    );
-  },
-  play: async ({ canvas }) => {
-    await expect(canvas.findByText("Feb 2022")).resolves.toBeVisible();
-    await expect(canvas.getByText("Nov 2022")).toBeVisible();
-  },
-});
-
 /** No matching set has a GB end, so there are no months to chart. */
 export const NoKnownEnds = meta.story({
   name: "No known GB ends",

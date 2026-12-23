@@ -1,7 +1,6 @@
-import { barY, defineChart, stack } from "@tanstack/charts";
+import { cell, defineChart } from "@tanstack/charts";
 import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleBand } from "@tanstack/charts/scales/band";
-import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
 import { tooltip } from "@tanstack/charts/tooltip";
 import BEMHelper from "react-bem-helper";
@@ -11,34 +10,33 @@ import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip"
 import * as copy from "#/routes/statistics/-copy";
 import type { ShippedMonth } from "#/routes/statistics/-queries";
 
+import { shippedCells, type ShippedCell } from "./cells";
+
 const bem = BEMHelper("shipped-chart");
 
 const integer = new Intl.NumberFormat("en-GB");
+const percent = new Intl.NumberFormat("en-GB", { style: "percent" });
+const monthNames = Array.from({ length: 12 }, (_, month) =>
+  new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(
+    Date.UTC(2000, month, 1),
+  ),
+);
 const monthYear = new Intl.DateTimeFormat("en-GB", {
   month: "long",
   year: "numeric",
   timeZone: "UTC",
 });
 
-const shortMonthYear = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const emptyStroke = "var(--shipped-chart-empty)";
 
-const parts = ["shipped", "unshipped"] as const;
-type Part = (typeof parts)[number];
+/** Mixes the full colour into the none colour by the exact share shipped. */
+const shareColor = (share: number) =>
+  `color-mix(in oklab, var(--shipped-chart-all) ${share}%, var(--shipped-chart-none))`;
 
-const partColors: Record<Part, string> = {
-  shipped: "var(--shipped-chart-shipped)",
-  unshipped: "var(--shipped-chart-unshipped)",
-};
-
-interface Segment {
-  month: Date;
-  part: Part;
-  keysets: number;
-}
+/** Height of one year's row, in pixels. */
+const rowHeight = 28;
+/** Room for the month axis below the rows, in pixels. */
+const axisHeight = 32;
 
 export interface ShippedChartProps {
   months: ReadonlyArray<ShippedMonth>;
@@ -46,57 +44,57 @@ export interface ShippedChartProps {
   yearRange: string;
 }
 
-/** Labels each January with its year or, in a range without one, the first and last months. */
-function monthTicks(months: ReadonlyArray<Date>) {
-  const januaries = months.filter((month) => month.getUTCMonth() === 0);
-  if (januaries.length > 0) {
-    return { values: januaries, format: (month: Date) => String(month.getUTCFullYear()) };
-  }
-  return {
-    values: months.filter((_, index) => index === 0 || index === months.length - 1),
-    format: (month: Date) => shortMonthYear.format(month),
-  };
-}
-
-/** Sets per GB-end month, stacked into those that have shipped and those that haven't. */
+/** Sets per GB-end month as a grid of years by months, coloured by the share that has shipped. */
 export function ShippedChart({ months, yearRange }: ShippedChartProps) {
-  const dates = months.map(({ month }) => new Date(month));
-  const segments: Array<Segment> = months.flatMap((counts, index) =>
-    parts.map((part) => ({ month: dates[index]!, part, keysets: counts[part] })),
-  );
-  const colors = scaleOrdinal<string, string>()
-    .domain(parts)
-    .range(parts.map((part) => partColors[part]));
+  const cells = shippedCells(months);
+  const filled = cells.filter((shippedCell) => shippedCell.share !== undefined);
+  const shares = [...new Set(filled.map(({ share }) => share!))];
+  const colors = scaleOrdinal<number, string>().domain(shares).range(shares.map(shareColor));
+  const years = [...new Set(cells.map(({ year }) => year))];
+  const cellOptions = {
+    x: (shippedCell: ShippedCell) => monthNames[shippedCell.month],
+    y: "year",
+    key: (shippedCell: ShippedCell) => `${shippedCell.year}-${shippedCell.month}`,
+    inset: 1.5,
+    radius: 4,
+  } as const;
   const definition = defineChart({
     svgAnimation: chartAnimation,
     marks: [
-      barY(segments, {
-        x: "month",
-        y: "keysets",
-        color: "part",
-        key: (segment) => `${segment.part}|${segment.month.getTime()}`,
-        layout: stack({ order: parts }),
-      }),
+      // Months without sets are only outlined, so no fill can be mistaken for one.
+      cell(
+        cells.filter(({ share }) => share === undefined),
+        { ...cellOptions, fill: "none", stroke: emptyStroke, strokeWidth: 1 },
+      ),
+      cell(filled, { ...cellOptions, color: "share" }),
     ],
     scales: {
-      x: {
-        scale: () => scaleBand<Date>().domain(dates).padding(0.15),
-        axis: { ticks: monthTicks(dates) },
-      },
-      y: { scale: scaleLinear, nice: true, grid: true },
+      // Instances keep these orders; a factory would take the order the two marks first show.
+      x: { scale: scaleBand().domain(monthNames).padding(0) },
+      y: { scale: scaleBand().domain(years).padding(0) },
     },
     color: { scale: colors },
-    focus: "group-x",
     tooltip: {
       use: tooltip,
-      content: (focused) => {
-        const month = focused[0]?.datum.month;
-        const rows = focused.map(({ datum }) => ({
-          label: copy.shipping[datum.part],
-          value: integer.format(datum.keysets),
-          color: partColors[datum.part],
-        }));
-        return { title: month ? monthYear.format(month) : "", rows };
+      content: ([focused]) => {
+        if (!focused) return { title: "", rows: [] };
+        const { year, month, shipped, unshipped } = focused.datum;
+        const keysets = shipped + unshipped;
+        return {
+          title: monthYear.format(Date.UTC(Number(year), month, 1)),
+          rows: [
+            { label: copy.shipping.shipped, value: integer.format(shipped) },
+            { label: copy.shipping.unshipped, value: integer.format(unshipped) },
+            ...(keysets > 0
+              ? [
+                  {
+                    label: copy.shipping.months.shareShipped,
+                    value: percent.format(shipped / keysets),
+                  },
+                ]
+              : []),
+          ],
+        };
       },
     },
   });
@@ -109,16 +107,20 @@ export function ShippedChart({ months, yearRange }: ShippedChartProps) {
         renderTooltipBody={({ content }) => <ChartTooltipBody content={content} />}
         ariaLabel={copy.shipping.months.chartLabel(yearRange)}
         ariaDescription={copy.shipping.months.chartDescription}
-        height={280}
+        height={years.length * rowHeight + axisHeight}
       />
-      <ul {...bem({ element: "legend" })} aria-label={copy.shipping.months.legend}>
-        {parts.map((part) => (
-          <li key={part} {...bem({ element: "legend-item" })}>
-            <span {...bem({ element: "swatch" })} style={{ backgroundColor: partColors[part] }} />
-            {copy.shipping[part]}
-          </li>
-        ))}
-      </ul>
+      <div {...bem({ element: "legend" })}>
+        <span {...bem({ element: "legend-label" })}>{copy.shipping.months.legend.label}</span>
+        <span {...bem({ element: "legend-item" })}>
+          <span {...bem({ element: "swatch", modifier: "empty" })} />
+          {copy.shipping.months.legend.none}
+        </span>
+        <span {...bem({ element: "legend-item" })}>
+          {percent.format(0)}
+          <span {...bem({ element: "gradient" })} />
+          {percent.format(1)}
+        </span>
+      </div>
     </div>
   );
 }
