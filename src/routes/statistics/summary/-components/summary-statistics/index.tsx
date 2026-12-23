@@ -134,7 +134,9 @@ function SummaryData({ filters, years }: SummaryStatisticsProps) {
     );
   }
 
-  const ended = shipped.shipped + shipped.unshipped;
+  // Only the months leave out sets without a GB end, which the overall totals include.
+  const endedShipped = shipped.months.reduce((sum, month) => sum + month.shipped, 0);
+  const ended = shipped.months.reduce((sum, month) => sum + month.unshipped, endedShipped);
   const gbSummary = summarise(gbQuery.data.durations);
   const delaySummary = summarise(delayQuery.data.durations);
   const months = monthCounts(timelineQuery.data.months);
@@ -153,7 +155,7 @@ function SummaryData({ filters, years }: SummaryStatisticsProps) {
           />
           <Figure
             label={copy.summary.figures.shipped}
-            value={ended ? percent.format(shipped.shipped / ended) : undefined}
+            value={ended ? percent.format(endedShipped / ended) : undefined}
             note={ended ? copy.summary.figures.shippedFrom(ended) : undefined}
           />
           <Figure
