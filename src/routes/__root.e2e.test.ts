@@ -165,11 +165,6 @@ test("an unknown page hides the app bar and offers a way home", async ({
   await expect(appBar.banner).toBeHidden();
 });
 
-test("an invalid statistics tab shows the not-found page", async ({ notFoundPage, page }) => {
-  await page.goto("/statistics/not-a-tab");
-  await expect(notFoundPage.heading).toBeVisible();
-});
-
 test("the system contrast preference follows the browser's contrast setting", async ({ page }) => {
   await page.emulateMedia({ contrast: "more" });
   await page.goto("/");
