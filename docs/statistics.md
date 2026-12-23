@@ -24,6 +24,11 @@ small typed row set, so generated types stay precise:
 
 - `statistics_status`: sets per status, anchored on `launch`, overall or for
   each group of a chosen dimension, largest first.
+- `statistics_timeline`: sets per month, anchored on `ic` or `gb`, overall or
+  for each group of a chosen dimension. A group buy launch known only to the
+  quarter or year has no month, so its sets come back with a `NULL` month and
+  the page says how many it leaves out. With `p_limit`, groups past the largest
+  `p_limit` come back with a `NULL` group, shown as Other.
 - `statistics_year_bounds`: the first and last years with dated sets, or the
   current year when no set is dated later. The year slider spans these, so
   older sets added later widen it without a code change. When both are the same
@@ -76,3 +81,28 @@ inclusive years, converted to the half-open date range the functions take. A
 year at the catalogue's bounds is left out of the URL and the request, so the
 full range is the default rather than a filter, and sets later dated outside
 the current bounds still count.
+
+## Timelines
+
+[Timelines](../src/routes/statistics/timelines) count sets by the month their
+group buy launched or their interest check started, chosen by the `timeline`
+search param. A heatmap shows every month of the chosen years, with five
+colour steps scaled to the busiest month.
+
+The breakdown below it shows each month by the chosen group, as stacked bars or
+one line per group:
+
+- Without groups chosen in the filters, it names the eight largest groups for
+  the chosen years and counts the rest as Other. With groups chosen, it shows
+  those in the order they were chosen, so choosing another doesn't recolour the
+  ones already shown; past the eighth, they count as Other.
+- Groups take colours from an eight-colour palette checked for colour-blind
+  separation in light and dark mode, which is why the chart stops at eight.
+  The theme's harmonised colours all lean towards one hue, so they couldn't
+  give eight distinct ones. Other is the outline colour.
+- The chart ends at the last month with sets, rather than the end of the last
+  year.
+
+Its table view lists every group for one month, picked with a month picker,
+and opens on the month with the most sets. That query asks for every group, so
+it loads only when the table opens.
