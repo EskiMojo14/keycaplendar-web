@@ -5,6 +5,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import BEMHelper from "react-bem-helper";
 
+import { chartAnimation } from "#/routes/statistics/-chart-animation";
 import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import type { DurationMeasure } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
@@ -32,6 +33,7 @@ export function DurationHistogram({ measure, bins, yearRange }: DurationHistogra
   const values = bins.map(({ value }) => value);
   const labels = new Map(bins.map((bin) => [bin.value, binLabel(bin)]));
   const definition = defineChart({
+    svgAnimation: chartAnimation,
     marks: [
       barY(bins, {
         x: "value",
