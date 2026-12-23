@@ -364,6 +364,38 @@ test("clicking the current link does not start a view transition", async () => {
   await finishViewTransition(transitions);
 });
 
+test("navigation holds running CSS transitions only while a view transition starts", async () => {
+  using startViewTransition = vi.spyOn(document, "startViewTransition");
+  const router = createNavigationRouter();
+  await page.render(<RouterProvider router={router} />);
+  await expect
+    .element(page.getByRole("heading", { name: "No current or upcoming sets" }))
+    .toBeVisible();
+  await finishViewTransition(startViewTransition);
+
+  const element = document.body.appendChild(document.createElement("div"));
+  onTestFinished(() => element.remove());
+  element.style.transition = "opacity 60s linear";
+  // Resolve the starting style, so the change below transitions from it.
+  expect(getComputedStyle(element).opacity).toBe("1");
+  element.style.opacity = "0";
+  const [transition] = element.getAnimations();
+  if (!transition) throw new Error("Expected a running CSS transition.");
+  using pause = vi.spyOn(transition, "pause");
+
+  await router.navigate({
+    to: "/statistics/$tab",
+    params: { tab: "summary" },
+    viewTransition: false,
+  });
+  expect(pause).not.toHaveBeenCalled();
+
+  await router.navigate({ to: "/{-$tab}", params: { tab: undefined } });
+  await finishViewTransition(startViewTransition);
+  expect(pause).toHaveBeenCalledOnce();
+  expect(transition.playState).toBe("running");
+});
+
 test("hash updates preserve the focused control", async () => {
   using startViewTransition = vi.spyOn(document, "startViewTransition");
   const router = createNavigationRouter();
