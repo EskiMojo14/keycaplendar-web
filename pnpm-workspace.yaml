@@ -44,6 +44,8 @@ permissions:
     skills: [react-router, router-query]
   "@tanstack/react-start":
     skills: [react-start]
+  "@tanstack/react-table":
+    skills: [getting-started, table-state]
   modern-web-guidance:
     skills: [modern-web-guidance]
 update:

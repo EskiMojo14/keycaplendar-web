@@ -4,6 +4,7 @@
 /debug-redux-toolkit-apps
 /design-state-ownership
 /devtools-vite-plugin
+/getting-started
 /handle-side-effects
 /migrate-to-modern-redux
 /modern-redux
@@ -18,4 +19,5 @@
 /react-start
 /redux-dataflow
 /router-query
+/table-state
 # pnpm end

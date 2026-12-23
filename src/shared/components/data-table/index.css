@@ -1,0 +1,216 @@
+/* MD2 data table, adapted to MD3 tokens. See docs/data-tables.md. */
+.data-table {
+  --data-table-container-color: var(--md-sys-color-surface);
+  --data-table-outline-color: var(--md-sys-color-outline-variant);
+  --data-table-row-height: calc(52px + var(--md-density-px, 0px));
+  --data-table-header-row-height: calc(56px + var(--md-density-px, 0px));
+  --data-table-max-block-size: none;
+  --unselected-font: var(--md-sys-typescale-title-small);
+  --unselected-font-letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+  --selected-font: var(--md-sys-typescale-emphasized-title-small);
+  --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-title-small-letter-spacing);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: clip;
+  border: 1px solid var(--data-table-outline-color);
+  border-radius: var(--md-sys-shape-medium);
+  background-color: var(--data-table-container-color);
+  color: var(--md-sys-color-on-surface);
+
+  &--sticky-header {
+    .data-table__scroller {
+      max-block-size: var(--data-table-max-block-size);
+    }
+
+    .data-table__header-cell {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+    }
+  }
+
+  &__scroller {
+    position: relative;
+    overflow: auto;
+    overscroll-behavior-inline: contain;
+
+    &:focus-visible {
+      border-radius: inherit;
+      outline: 2px solid var(--md-sys-color-secondary);
+      outline-offset: -2px;
+    }
+  }
+
+  &__table {
+    min-inline-size: 100%;
+    border: 0;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+
+  &__caption {
+    padding: 16px 16px 8px;
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-title-medium);
+    letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+    text-align: start;
+
+    &--hidden {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  &__header-cell,
+  &__cell {
+    box-sizing: border-box;
+    padding-inline: 16px;
+    text-align: start;
+
+    &--numeric {
+      text-align: end;
+    }
+  }
+
+  &__header-cell {
+    block-size: var(--data-table-header-row-height);
+    border-block-end: 1px solid var(--data-table-outline-color);
+    background-color: var(--data-table-container-color);
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--unselected-font);
+    letter-spacing: var(--unselected-font-letter-spacing);
+
+    &--sortable {
+      /* The sort button's state layer reaches the cell edges. */
+      padding-inline: 4px;
+    }
+
+    &--sorted {
+      color: var(--md-sys-color-on-surface);
+      font: var(--selected-font);
+      letter-spacing: var(--selected-font-letter-spacing);
+    }
+  }
+
+  &__cell {
+    block-size: var(--data-table-row-height);
+    border-block-end: 1px solid var(--data-table-outline-color);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+
+    /* After the font shorthand, which resets font-variant-numeric. */
+    &--numeric {
+      font-variant-numeric: tabular-nums;
+    }
+
+    &--empty {
+      color: var(--md-sys-color-on-surface-variant);
+      text-align: center;
+    }
+  }
+
+  /* Holds the outgoing rows while sorting crossfades them. See crossfade.ts. */
+  &__outgoing {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    pointer-events: none;
+
+    thead,
+    caption {
+      visibility: hidden;
+    }
+  }
+
+  &__row:last-child &__cell {
+    border-block-end: 0;
+  }
+
+  &__sort-button {
+    position: relative;
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    min-block-size: 40px;
+    padding-inline: 12px;
+    border: 0;
+    border-radius: var(--md-sys-shape-full);
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+
+    &::before {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-color: currentColor;
+      opacity: var(--data-table-state-opacity, 0);
+      content: "";
+      pointer-events: none;
+      transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+        var(--md-sys-motion-spring-fast-effects);
+    }
+
+    &:hover {
+      --data-table-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+    }
+
+    &:active {
+      --data-table-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    }
+
+    &:focus-visible {
+      --data-table-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+
+      outline: 2px solid var(--md-sys-color-secondary);
+      outline-offset: -2px;
+    }
+
+    /* Numeric headers end-align, so the icon leads to keep the labels aligned with their values. */
+    .data-table__header-cell--numeric & {
+      flex-direction: row-reverse;
+    }
+  }
+
+  /* Columns size to their headers, so the label must not shrink below its text. */
+  &__sort-label {
+    min-inline-size: max-content;
+  }
+
+  &__sort-icon {
+    flex: none;
+    opacity: 0;
+
+    /* Outranks MdSymbol's own transition, keeping its font-variation-settings motion. */
+    &.md-symbol.material-symbols-rounded {
+      transition:
+        font-variation-settings var(--md-sys-motion-spring-fast-effects-duration)
+          var(--md-sys-motion-spring-fast-effects),
+        opacity var(--md-sys-motion-spring-fast-effects-duration)
+          var(--md-sys-motion-spring-fast-effects),
+        rotate var(--md-sys-motion-spring-default-spatial-duration)
+          var(--md-sys-motion-spring-default-spatial);
+    }
+
+    .data-table__sort-button:is(:hover, :focus-visible) &,
+    .data-table__header-cell--sorted & {
+      opacity: 1;
+    }
+
+    .data-table__header-cell--descending & {
+      rotate: 180deg;
+    }
+  }
+}
