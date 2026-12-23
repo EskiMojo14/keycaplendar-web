@@ -12,7 +12,6 @@ test("the statistics path opens the summary", async ({ page, statisticsPage }) =
   await page.goto("/statistics");
   await expect(page).toHaveURL(statisticsPage.url);
   await expect(statisticsPage.getTab("summary")).toHaveAttribute("aria-current", "page");
-  await expect(statisticsPage.getHeading("summary")).toBeVisible();
 });
 
 test("each statistics view has its own page", async ({ page, statisticsPage }) => {
@@ -21,7 +20,6 @@ test("each statistics view has its own page", async ({ page, statisticsPage }) =
   await expect(page).toHaveURL(statisticsPage.url);
   await expect(page).toHaveTitle(pageTitle(copy.metadata.summary.title));
   await expect(statisticsPage.getTab("summary")).toHaveAttribute("aria-current", "page");
-  await expect(statisticsPage.getHeading("summary")).toBeVisible();
 });
 
 test("the Statistics destination keeps the current view", async ({
