@@ -35,6 +35,7 @@ import { katLich } from "#test/common/fixtures/keysets";
 
 import { getRouter } from "./router";
 import { RootLayout } from "./routes/__root";
+import { metadata as statisticsMetadata } from "./routes/statistics/-copy";
 
 import "./routes/_signed-in/manage/keysets/-components/form/index.css";
 import "./shared/components/navigation-rail/index.css";
@@ -247,7 +248,7 @@ test("page and social metadata update on navigation without duplicate tags", asy
   );
   expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1);
   expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
-    "Explore keycap group buy statistics by vendor.",
+    statisticsMetadata.vendors.description,
   );
   expect(document.head.querySelectorAll('meta[property="og:title"]')).toHaveLength(1);
   expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute("content")).toBe(
