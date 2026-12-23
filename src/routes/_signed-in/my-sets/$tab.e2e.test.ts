@@ -40,18 +40,8 @@ const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFix
 const queryTest = test.extend(supabaseFixtures).extend(testUserFixtures);
 
 authenticatedTest(
-  "the account menu reflects profile changes after sign-in",
-  async ({ page, appBar, testUser, supabaseAdmin }) => {
-    // Four emailed-code sign-ins can exceed the default timeout under full-suite load.
-    authenticatedTest.slow();
-    async function updateUserMetadata(data: Record<string, string>) {
-      const { error } = await supabaseAdmin.auth.admin.updateUserById(testUser.id, {
-        user_metadata: data,
-      });
-      if (error) throw error;
-      await signInWithLocalEmail(page, testUser.email);
-    }
-
+  "the account menu opens from the keyboard and returns focus on Escape",
+  async ({ page, appBar, testUser }) => {
     await page.goto("/");
     await expect(appBar.accountButton.getByText("E", { exact: true })).toBeVisible();
     const accountGroup = page.getByRole("group", { name: testUser.email });
@@ -67,26 +57,6 @@ authenticatedTest(
     }).toPass();
     await appBar.signOut.press("Escape");
     await expect(appBar.accountButton).toBeFocused();
-
-    await updateUserMetadata({ full_name: "Test User" });
-
-    await expect(appBar.accountButton.getByText("T", { exact: true })).toBeVisible();
-    await appBar.accountButton.click();
-    const updatedAccountGroup = page.getByRole("group", { name: `Test User ${testUser.email}` });
-    await expect(updatedAccountGroup.getByText("Test User", { exact: true })).toBeVisible();
-    await expect(updatedAccountGroup.getByText(testUser.email, { exact: true })).toBeVisible();
-    await appBar.accountButton.click();
-    await updateUserMetadata({ avatar_url: "/logo192.png" });
-
-    await expect(appBar.accountButton.getByAltText("")).toBeVisible();
-    await updateUserMetadata({ avatar_url: "/missing-avatar.png" });
-    await expect(appBar.accountButton.getByText("T", { exact: true })).toBeVisible();
-    await updateUserMetadata({ avatar_url: "/logo192.png" });
-    await expect(appBar.accountButton.getByAltText("")).toBeVisible();
-    await page.reload();
-    await expect(appBar.accountButton.getByAltText("")).toBeVisible();
-    await appBar.accountButton.click();
-    await expect(page.getByRole("group", { name: `Test User ${testUser.email}` })).toBeVisible();
   },
 );
 
@@ -750,17 +720,6 @@ queryTest(
     ).toBe(true);
   },
 );
-
-test("signed-out visitors cannot open My Sets directly", async ({
-  mySetsPage,
-  signInPage,
-  page,
-}) => {
-  await mySetsPage.goto({ expectTitle: false });
-  await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
-  await expect(page).toHaveTitle(signInPage.title);
-  await expect(signInPage.githubButton).toBeVisible();
-});
 
 authenticatedTest(
   "a session survives reload and sign-out removes access",

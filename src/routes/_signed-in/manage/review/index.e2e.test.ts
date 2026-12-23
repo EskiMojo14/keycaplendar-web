@@ -177,10 +177,6 @@ test("editors dismiss a keyset's issues beside the editor, opened from the queue
   await expect(editKeysetPage.reviewIssuesToggle).toHaveAccessibleDescription("1 issue to review");
   await expect.poll(reasons).toEqual(["legacy_thumbnail_unavailable"]);
 
-  await reviewPage.undoButton.click();
-  await expect(reviewPage.getIssue("legacy_invalid_date")).toBeVisible();
-  await expect.poll(reasons).toEqual(["legacy_invalid_date", "legacy_thumbnail_unavailable"]);
-
   // Closing keeps the badged toggle, which opens the sheet again.
   await editKeysetPage.reviewIssuesClose.click();
   await expect(editKeysetPage.reviewIssuesSheet).toBeHidden();

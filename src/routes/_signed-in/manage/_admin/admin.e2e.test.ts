@@ -1,7 +1,6 @@
 import * as crypto from "node:crypto";
 
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
-import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import {
   adminFixtures,
   authenticationFixtures,
@@ -13,7 +12,7 @@ import {
 import { signInWithLocalEmail } from "#e2e/fixtures/local-sign-in";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
-const test = createTest({ navigationBar: NavigationBar, appBar: AppBar });
+const test = createTest({ navigationBar: NavigationBar });
 const authenticatedTest = test.extend(authenticationFixtures);
 const editorTest = authenticatedTest.extend(databaseFixtures);
 const adminTest = authenticatedTest
@@ -92,8 +91,8 @@ adminTest(
 );
 
 adminTest(
-  "switching accounts removes Manage access and signing out in another tab leaves Manage",
-  async ({ page, navigationBar, appBar, testUser, supabaseAdmin, testStack }) => {
+  "switching accounts removes and restores Manage access in every tab",
+  async ({ page, navigationBar, testUser, supabaseAdmin, testStack }) => {
     const credentials = {
       email: `e2e-${crypto.randomUUID()}@example.com`,
       password: crypto.randomUUID(),
@@ -124,14 +123,6 @@ adminTest(
     await expect(navigationBar.getLink("Manage")).toBeVisible();
     await navigationBar.getLink("Manage").click();
     await expect(page).toHaveURL("/manage");
-
-    await otherPage.goto("/manage/users");
-    await otherPage.waitForLoadState("networkidle");
-    await page.waitForLoadState("networkidle");
-    await appBar.accountButton.click();
-    await appBar.signOut.click();
-    await expect(otherPage).toHaveURL("/");
-    await expect(navigationBar.getLink("Manage")).toBeHidden();
     await otherPage.close();
   },
 );

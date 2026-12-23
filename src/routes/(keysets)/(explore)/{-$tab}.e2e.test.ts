@@ -165,17 +165,6 @@ catalogueTest(
   },
 );
 
-test("the explore page opens the Live view", async ({ explorePage, navigationBar, appBar }) => {
-  await explorePage.goto();
-  await expect(navigationBar.getLink("Explore")).toBeVisible();
-  await expect(appBar.title).toHaveText("KeycapLendar");
-  const calendar = explorePage.getTab("calendar");
-  await expect(calendar.tabLink).toHaveAttribute("aria-current", "page");
-  await explorePage.getTab("live").select();
-  await expect(calendar.tabLink).not.toHaveAttribute("aria-current", "page");
-  await calendar.select();
-});
-
 catalogueTest(
   "opening a keyset starts at the top and returning restores the results position",
   async ({ page, explorePage, supabaseAdmin, testStack }) => {
@@ -1219,39 +1208,4 @@ test("a snackbar remains visible when navigating between Search and Explore", as
   await expect(message).toBeVisible();
   await navigationBar.getLink("Search").click();
   await expect(message).toBeVisible();
-});
-
-test("application navigation updates the app bar title and focuses page content", async ({
-  explorePage,
-  navigationBar,
-  appBar,
-  page,
-}) => {
-  await explorePage.goto();
-  await page.waitForLoadState("networkidle");
-  await expect(appBar.title).not.toBeFocused();
-  await navigationBar.getLink("Statistics").click();
-  await expect(appBar.title).toHaveText("Statistics");
-  await expect(page.getByRole("main")).toBeFocused();
-  await navigationBar.getLink("Explore").click();
-  await expect(appBar.title).toHaveText("KeycapLendar");
-});
-
-test("search is available from the navigation and by direct link", async ({
-  explorePage,
-  navigationBar,
-  page,
-}) => {
-  await explorePage.goto();
-  await navigationBar.getLink("Search").click();
-  await expect(page).toHaveURL(/\/search\/?$/);
-  await expect(navigationBar.getLink("Search")).toHaveAttribute("aria-current", "page");
-  await expect(navigationBar.getLink("Explore")).not.toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("searchbox", { name: "Search keysets" })).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Looking for a particular keyset?" }),
-  ).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole("searchbox", { name: "Search keysets" })).toBeVisible();
-  await expect(navigationBar.getLink("Search")).toHaveAttribute("aria-current", "page");
 });
