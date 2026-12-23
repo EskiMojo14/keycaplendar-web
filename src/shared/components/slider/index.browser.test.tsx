@@ -247,3 +247,32 @@ test("native reset leaves controlled sliders at their current values", async () 
   await expect.element(end).toHaveValue("80");
   expect(changed).toHaveBeenCalledTimes(changes);
 });
+
+test("sliders named by another element use its text in their thumbs' names", async () => {
+  await page.render(
+    <>
+      <h2 id="volume-heading">Volume</h2>
+      <Slider aria-labelledby="volume-heading" value={0.5} onValueChange={() => {}} />
+      <h2 id="years-heading">Years</h2>
+      <RangeSlider
+        aria-labelledby="years-heading"
+        thumbLabels={["First year", "Last year"]}
+        value={[2020, 2024]}
+        minValue={2015}
+        maxValue={2026}
+        step={1}
+        onValueChange={() => {}}
+      />
+    </>,
+  );
+
+  await expect
+    .element(page.getByRole("slider", { name: "Volume", exact: true }))
+    .toBeInTheDocument();
+  await expect
+    .element(page.getByRole("slider", { name: "First year Years", exact: true }))
+    .toBeInTheDocument();
+  await expect
+    .element(page.getByRole("slider", { name: "Last year Years", exact: true }))
+    .toBeInTheDocument();
+});
