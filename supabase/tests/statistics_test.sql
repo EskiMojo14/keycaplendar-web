@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(36);
+SELECT plan(37);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
@@ -42,6 +42,12 @@ SET shipped = false,
   eta = '2026-09-01', eta_precision = 'month',
   original_eta = '2026-06-01', original_eta_precision = 'month'
 WHERE id = 'stats-old';
+-- Only its cancellation keeps this out of the shipping measures.
+UPDATE public.keysets
+SET gb_end = '2026-01-20', shipped = false,
+  eta = '2026-10-01', eta_precision = 'month',
+  original_eta = '2026-06-01', original_eta_precision = 'month'
+WHERE id = 'stats-canceled';
 
 SET LOCAL ROLE anon;
 
@@ -262,15 +268,15 @@ SELECT results_eq(
 
 SELECT results_eq(
   $$SELECT month, shipped, keysets FROM public.statistics_shipped(p_profiles => ARRAY['Statistics Test'])$$,
-  $$VALUES ('2026-01-01'::date, false, 1), ('2026-02-01', true, 1), (NULL, false, 1)$$,
-  'shipped sets are counted by GB-end month, with no month for sets without an end'
+  $$VALUES ('2026-01-01'::date, false, 1), ('2026-02-01', true, 1)$$,
+  'shipped sets are counted by GB-end month, leaving out cancelled sets'
 );
 
 SELECT results_eq(
   $$SELECT group_value, shipped, keysets
     FROM public.statistics_shipped('designer', p_profiles => ARRAY['Statistics Test'])
     WHERE month IS NULL$$,
-  $$VALUES ('stats-one', false, 1), ('stats-one', true, 1), ('stats-two', false, 1), ('stats-two', true, 1)$$,
+  $$VALUES ('stats-one', false, 1), ('stats-one', true, 1), ('stats-two', true, 1)$$,
   'grouped shipping counts a set once for each of its groups'
 );
 
@@ -312,6 +318,13 @@ SELECT results_eq(
     WHERE month IS NULL$$,
   ARRAY[1],
   'GB launches known only to the quarter have no month'
+);
+
+SELECT results_eq(
+  $$SELECT shipped, keysets FROM public.statistics_shipped(p_profiles => ARRAY['Statistics Test'])
+    WHERE month IS NULL$$,
+  $$VALUES (false, 1)$$,
+  'sets without a GB end are counted without a month'
 );
 
 SELECT results_eq(

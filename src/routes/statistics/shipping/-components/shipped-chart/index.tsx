@@ -20,6 +20,12 @@ const monthYear = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
+const shortMonthYear = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 const parts = ["shipped", "unshipped"] as const;
 type Part = (typeof parts)[number];
 
@@ -40,12 +46,24 @@ export interface ShippedChartProps {
   yearRange: string;
 }
 
+/** Labels each January with its year or, in a range without one, the first and last months. */
+function monthTicks(months: ReadonlyArray<Date>) {
+  const januaries = months.filter((month) => month.getUTCMonth() === 0);
+  if (januaries.length > 0) {
+    return { values: januaries, format: (month: Date) => String(month.getUTCFullYear()) };
+  }
+  return {
+    values: months.filter((_, index) => index === 0 || index === months.length - 1),
+    format: (month: Date) => shortMonthYear.format(month),
+  };
+}
+
 /** Sets per GB-end month, stacked into those that have shipped and those that haven't. */
 export function ShippedChart({ months, yearRange }: ShippedChartProps) {
-  const segments: Array<Segment> = months.flatMap(({ month, ...counts }) =>
-    parts.map((part) => ({ month, part, keysets: counts[part] })),
+  const dates = months.map(({ month }) => new Date(month));
+  const segments: Array<Segment> = months.flatMap((counts, index) =>
+    parts.map((part) => ({ month: dates[index]!, part, keysets: counts[part] })),
   );
-  const januaries = months.flatMap(({ month }) => (month.getUTCMonth() === 0 ? [month] : []));
   const colors = scaleOrdinal<string, string>()
     .domain(parts)
     .range(parts.map((part) => partColors[part]));
@@ -62,13 +80,8 @@ export function ShippedChart({ months, yearRange }: ShippedChartProps) {
     ],
     scales: {
       x: {
-        scale: () =>
-          scaleBand<Date>()
-            .domain(months.map(({ month }) => month))
-            .padding(0.15),
-        axis: {
-          ticks: { values: januaries, format: (month: Date) => String(month.getUTCFullYear()) },
-        },
+        scale: () => scaleBand<Date>().domain(dates).padding(0.15),
+        axis: { ticks: monthTicks(dates) },
       },
       y: { scale: scaleLinear, nice: true, grid: true },
     },

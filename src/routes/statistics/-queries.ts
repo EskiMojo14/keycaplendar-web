@@ -310,8 +310,8 @@ export function durationGroupsOptions({
 }
 
 export interface ShippedMonth {
-  /** The first day of the GB-end month, in UTC. */
-  month: Date;
+  /** The first day of the GB-end month, as an ISO date. */
+  month: string;
   shipped: number;
   unshipped: number;
 }
@@ -338,7 +338,7 @@ interface ShippedOptions {
   selection: StatisticsSelection;
 }
 
-const monthKey = (date: Date) => date.toISOString().slice(0, 7);
+const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
 /** How many sets have shipped, by GB-end month. */
 export function shippedOptions({ supabase, selection }: ShippedOptions) {
@@ -351,27 +351,27 @@ export function shippedOptions({ supabase, selection }: ShippedOptions) {
       )) as Array<ShippedRow>;
       const counts = new Map<string, ShippedMonth>();
       const totals = { shipped: 0, unshipped: 0, noEnd: 0 };
-      let first: Date | undefined;
-      let last: Date | undefined;
+      let first: string | undefined;
+      let last: string | undefined;
       for (const row of rows) {
         totals[row.shipped ? "shipped" : "unshipped"] += row.keysets;
         if (row.month === null) {
           totals.noEnd += row.keysets;
           continue;
         }
-        const month = new Date(`${row.month}T00:00:00Z`);
+        const { month } = row;
         if (!first || month < first) first = month;
         if (!last || month > last) last = month;
-        const entry = counts.get(monthKey(month)) ?? { month, shipped: 0, unshipped: 0 };
+        const entry = counts.get(month) ?? { month, shipped: 0, unshipped: 0 };
         entry[row.shipped ? "shipped" : "unshipped"] += row.keysets;
-        counts.set(monthKey(month), entry);
+        counts.set(month, entry);
       }
       const months: Array<ShippedMonth> = [];
       if (first && last) {
-        const end = last.getTime();
-        for (let month = first; month.getTime() <= end;) {
-          months.push(counts.get(monthKey(month)) ?? { month, shipped: 0, unshipped: 0 });
-          month = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1));
+        const date = new Date(first);
+        for (let month = first; month <= last; month = isoDate(date)) {
+          months.push(counts.get(month) ?? { month, shipped: 0, unshipped: 0 });
+          date.setUTCMonth(date.getUTCMonth() + 1);
         }
       }
       return { months, ...totals };

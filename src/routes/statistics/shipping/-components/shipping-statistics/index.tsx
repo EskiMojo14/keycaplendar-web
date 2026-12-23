@@ -198,7 +198,11 @@ function MonthsCard({ months, shipped, unshipped, noEnd, yearRange }: MonthsCard
           stickyHeader
         />
       )}
-      {noEnd > 0 && <p {...bem({ element: "note" })}>{copy.shipping.months.noEnd(noEnd)}</p>}
+      <p {...bem({ element: "note" })}>
+        {[copy.shipping.months.cancelled, noEnd > 0 && copy.shipping.months.noEnd(noEnd)]
+          .filter(Boolean)
+          .join(" ")}
+      </p>
     </Card>
   );
 }
@@ -210,12 +214,11 @@ const shareOf = ({ shipped, unshipped }: { shipped: number; unshipped: number })
   shipped + unshipped ? shipped / (shipped + unshipped) : 0;
 
 const monthColumns = monthHelper.columns([
-  monthHelper.accessor((row) => row.month.getTime(), {
-    id: "month",
+  monthHelper.accessor("month", {
     header: copy.shipping.months.month,
     sortFn: "basic",
     sortDescFirst: true,
-    cell: (info) => monthYear.format(info.getValue()),
+    cell: (info) => monthYear.format(new Date(info.getValue())),
   }),
   monthHelper.accessor("shipped", {
     header: copy.shipping.shipped,

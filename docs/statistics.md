@@ -39,6 +39,7 @@ small typed row set, so generated types stay precise:
     Cancelled sets are left out, since their planned end isn't how long they
     ran.
   - IC to GB needs a launch known to the month, no earlier than the IC.
+  - `ship` and `delay` leave out cancelled sets too.
   - `ship`, time to ship, counts calendar months from the GB end to the ship
     date. It needs a ship date known to the month, no earlier than the GB end.
   - `delay` counts calendar months from the original ETA to the ship date or,
@@ -46,7 +47,8 @@ small typed row set, so generated types stay precise:
     the month. A delay can be negative, when a set shipped or is now expected
     earlier than first planned.
 - `statistics_shipped`: shipped and unshipped sets, anchored on `gb`, per
-  GB-end month or for each group of a chosen dimension. Sets without a GB end
+  GB-end month or for each group of a chosen dimension. Cancelled sets are left
+  out, since they'll never ship, and the page says so. Sets without a GB end
   come back with a `NULL` month, so the page says how many it leaves out.
 - `statistics_year_bounds`: the first and last years with dated sets, or the
   current year when no set is dated later. The year slider spans these, so

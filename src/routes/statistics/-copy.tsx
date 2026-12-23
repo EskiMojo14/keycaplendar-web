@@ -264,11 +264,11 @@ const unmeasured: Record<DurationMeasure, (keysets: number) => string> = {
   gb: (keysets) =>
     pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} launch day or end date isn't known, or ${[keysets, "it was", "they were"]} cancelled.`,
   ic: (keysets) =>
-    pluralise`${integer.format(keysets)} ${[keysets, "launch is", "launches are"]} only known to the quarter or year, so ${[keysets, "it isn't", "they aren't"]} shown.`,
+    pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} launch is only known to the quarter or year, or is before ${[keysets, "its", "their"]} IC.`,
   ship: (keysets) =>
-    pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "it hasn't", "they haven't"]} shipped or ${[keysets, "its", "their"]} ship date isn't known to the month.`,
+    pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "it hasn't", "they haven't"]} shipped, ${[keysets, "it was", "they were"]} cancelled, ${[keysets, "its", "their"]} GB end or ship month isn't known, or ${[keysets, "its", "their"]} ship date is before ${[keysets, "its", "their"]} GB end.`,
   delay: (keysets) =>
-    pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} original ETA, or ${[keysets, "its", "their"]} ship date or current ETA, isn't known to the month.`,
+    pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} original ETA, or ${[keysets, "its", "their"]} ship date or current ETA, isn't known to the month, or ${[keysets, "it was", "they were"]} cancelled.`,
 };
 
 export const duration = {
@@ -322,6 +322,9 @@ export const duration = {
     /** Shown when the chart leaves groups to the table. */
     limited: (groupBy: StatisticsGroupBy, shown: number) =>
       `The chart shows the ${shown} ${groupPlurals[groupBy]} with the most sets; the table lists them all.`,
+    /** Shown instead when the reader has chosen more groups than the chart shows. */
+    limitedChosen: (groupBy: StatisticsGroupBy, limit: number) =>
+      `The chart shows up to ${limit} of the chosen ${groupPlurals[groupBy]}, in the order they were chosen; the table lists them all.`,
     note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
     /** Sets have durations, but none belong to a group. */
     emptyGroups: (groupBy: StatisticsGroupBy) => `No sets with a known ${groupSingulars[groupBy]}`,
@@ -369,6 +372,7 @@ export const shipping = {
     heading: "Shipped by GB end",
     summary: (keysets: number, shipped: number) =>
       pluralise`${integer.format(keysets)} ${[keysets, "set"]}, ${percent.format(keysets ? shipped / keysets : 0)} shipped`,
+    cancelled: "Cancelled sets aren't counted.",
     noEnd: (keysets: number) =>
       pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} GB end isn't known.`,
     views: {
