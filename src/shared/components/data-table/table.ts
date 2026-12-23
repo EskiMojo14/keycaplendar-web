@@ -1,8 +1,10 @@
 import {
   constructSortFn,
   createColumnHelper,
+  createPaginatedRowModel,
   createSortedRowModel,
   metaHelper,
+  rowPaginationFeature,
   rowSortingFeature,
   sortFn_basic,
   sortFn_text,
@@ -16,6 +18,10 @@ export interface DataTableColumnMeta {
   numeric?: boolean;
 }
 
+/** The rows-per-page choices a paginated table offers. */
+export const dataTablePageSizes = [10, 25, 50, 100] as const;
+export type DataTablePageSize = (typeof dataTablePageSizes)[number];
+
 const collator = new Intl.Collator("en-GB", { numeric: true, sensitivity: "base" });
 
 /** Compares text the way readers expect: locale-aware, with natural number order. */
@@ -27,6 +33,8 @@ const sortFn_collated = constructSortFn({
 export const dataTableFeatures = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
+  rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
   sortFns: { collated: sortFn_collated, basic: sortFn_basic },
   columnMeta: metaHelper<DataTableColumnMeta>(),
 });
@@ -35,11 +43,18 @@ export type DataTableFeatures = typeof dataTableFeatures;
 
 /**
  * Table options a `DataTable` forwards, such as `initialState`, `enableSorting` or `getRowId`.
- * The table owns its sorting state, so it can crossfade the rows when sorting changes.
+ * The table owns its sorting and pagination state, so it can crossfade the rows when either
+ * changes.
  */
 export type DataTableOptions<TData extends RowData> = Omit<
   TableOptions<DataTableFeatures, TData>,
-  "features" | "data" | "columns" | "state" | "onSortingChange"
+  | "features"
+  | "data"
+  | "columns"
+  | "state"
+  | "onSortingChange"
+  | "onPaginationChange"
+  | "manualPagination"
 >;
 
 export type DataTableColumns<TData extends RowData> = TableOptions<

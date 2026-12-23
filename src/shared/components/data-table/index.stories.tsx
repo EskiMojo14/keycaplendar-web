@@ -83,8 +83,11 @@ const meta = preview.meta({
     columns: { table: { disable: true } },
     options: { table: { disable: true } },
     empty: { control: false },
+    pageSize: { control: "select", options: [undefined, 10, 25, 50, 100] },
   },
-  parameters: { controls: { include: ["caption", "hideCaption", "stickyHeader", "empty"] } },
+  parameters: {
+    controls: { include: ["caption", "hideCaption", "stickyHeader", "pageSize", "empty"] },
+  },
   decorators: [(Story) => <div style={{ inlineSize: "min(720px, 100%)" }}>{Story()}</div>],
 });
 
@@ -183,4 +186,40 @@ export const Narrow = meta.story({
 
 export const Dense = meta.story({
   decorators: [(Story) => <div data-density="small">{Story()}</div>],
+});
+
+export const Paginated = meta.story({
+  args: { data: manyRows, pageSize: 10 },
+  play: async ({ canvas, userEvent }) => {
+    const table = canvas.getByRole("table", { name: "Sets by profile" });
+    const pages = canvas.getByRole("navigation", { name: "Table pages" });
+    await expect(pages).toHaveTextContent("1–10 of 40");
+    await expect(canvas.getByRole("button", { name: "Previous page" })).toBeDisabled();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(pages).toHaveTextContent("11–20 of 40");
+    await expect(profileColumn(table)[0]).toBe("Profile 11");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
+    await expect(pages).toHaveTextContent("31–40 of 40");
+    await expect(canvas.getByRole("button", { name: "Next page" })).toBeDisabled();
+
+    // A new order starts from its first page.
+    await userEvent.click(canvas.getByRole("button", { name: "Profile" }));
+    await expect(pages).toHaveTextContent("1–10 of 40");
+
+    // A bigger page keeps the first visible row, here the first row of all.
+    await userEvent.click(canvas.getByRole("button", { name: "Rows per page 10" }));
+    await userEvent.click(await canvas.findByRole("menuitemradio", { name: "25" }));
+    await expect(pages).toHaveTextContent("1–25 of 40");
+    await expect(table.querySelectorAll("tbody tr")).toHaveLength(25);
+  },
+});
+
+export const PaginatedFewRows = meta.story({
+  args: { pageSize: 10 },
+  play: async ({ canvas }) => {
+    // Rows that fit on the smallest page need no page controls.
+    await expect(canvas.queryByRole("navigation")).not.toBeInTheDocument();
+  },
 });

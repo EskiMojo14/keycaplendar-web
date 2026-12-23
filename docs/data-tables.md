@@ -50,8 +50,15 @@ const columns = helper.columns([
   "No data" in place of rows, with a level 3 heading. Pass your own
   `EmptyState` as `empty` for a more specific message or a heading level that
   fits the page outline.
-- **Long tables:** pass `stickyHeader` and set `--data-table-max-block-size` in
-  the table's `style` to keep the header visible while the rows scroll.
+- **Long tables:** pass `pageSize` to split the rows into pages, or pass
+  `stickyHeader` and set `--data-table-max-block-size` in the table's `style`
+  to keep the header visible while the rows scroll.
+- **Pages:** `pageSize` takes one of the rows-per-page choices in
+  `dataTablePageSizes` (10, 25, 50 or 100). The table owns the current page and
+  page size. A footer shows the visible range, a rows-per-page menu and buttons
+  for the first, previous, next and last pages. It appears only when there are
+  more rows than the smallest choice. Sorting returns to the first page, and a
+  new page size keeps the first visible row in view.
 - **Container colour:** the table fills with `surface`. Set
   `--data-table-container-color` in its `style` or class to match a different
   surface, such as a card's.
@@ -59,13 +66,14 @@ const columns = helper.columns([
 Wide tables scroll sideways rather than squeezing their columns. The scroller
 is focusable, so keyboard users can scroll it.
 
-## Sort crossfade
+## Row crossfade
 
-View transitions can't be scoped to a `<tbody>`, and scoping one to the whole
-table would freeze the header's sort icon. Instead, `crossfadeRows` clones the
-table into an inert, `aria-hidden` layer over it, with the clone's header and
-caption hidden, applies the new sort, then fades the clone out and the live
-rows in. The live header keeps animating throughout.
+The rows crossfade when sorting, the page or the page size changes. View
+transitions can't be scoped to a `<tbody>`, and scoping one to the whole table
+would freeze the header's sort icon. Instead, `crossfadeRows` clones the table
+into an inert, `aria-hidden` layer over it, with the clone's header and caption
+hidden, applies the change, then fades the clone out and the live rows in. The
+live header keeps animating throughout.
 
 ## Accessibility
 
@@ -73,11 +81,16 @@ Sortable headers follow the WAI-ARIA sortable table pattern. Each sortable
 header contains a native button named by the column's label, and the sorted
 header sets `aria-sort`. The sort icon is decorative.
 
+The page controls sit in a `nav` named "Table pages", outside the scroller, so
+they stay in view when a wide table scrolls sideways. The visible range is an
+`output`, announced when the page changes. The rows-per-page menu uses
+[selectable menu items](menus.md#selectable-items).
+
 ## React Compiler
 
-`DataTable` owns its TanStack Table instance and its sorting state, so it can
-crossfade the rows when sorting changes. The instance's value changes when
-sorting does, so reads in `DataTable` stay current. Header cells receive their
+`DataTable` owns its TanStack Table instance and its sorting and pagination
+state, so it can crossfade the rows when either changes. The instance's value
+changes when that state does, so reads in `DataTable` stay current. Header cells receive their
 sort state as props rather than reading it from stable `header` objects, which
 React Compiler could otherwise cache. Follow TanStack's
 [React Compiler guide](https://tanstack.com/table/latest/docs/framework/react/guide/react-compiler)
@@ -99,9 +112,12 @@ labels and before numeric ones. The rest follows MD3:
 - **Rows:** rows aren't interactive, so they have no hover state.
 - **Sort icon:** it fades in on hover or focus, stays visible while sorted, and
   turns on the default spatial spring when the direction changes.
-- **Sort changes:** the rows crossfade on the default effects spring. Fades
-  aren't spatial motion, so they still run when reduced motion is requested.
+- **Row changes:** the rows crossfade on the default effects spring when the
+  sort or page changes. Fades aren't spatial motion, so they still run when
+  reduced motion is requested.
+- **Pagination:** the footer follows MD2's layout, end-aligned below the rows,
+  with `body-small` text in `on-surface-variant`, a text button for the
+  rows-per-page menu and standard icon buttons.
 - **Density:** row heights follow the [density](density.md) preference.
 
-Row selection, pagination and fixed column widths from MD2 aren't implemented
-yet.
+Row selection and fixed column widths from MD2 aren't implemented yet.
