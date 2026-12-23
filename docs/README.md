@@ -58,6 +58,9 @@ verified project decisions.
   and checking preloads and hydration time.
 - [Browser polyfills](browser-polyfills.md): Shared feature detection and awaited
   initialization in the root route, browser tests and Storybook.
+- [Tests that guard behaviour](test-value.md): What not to test, avoiding
+  duplicates across test levels, and when stories, play functions, pgTAP and
+  end-to-end tests add value.
 - [Browser testing](browser-testing.md): Rendering, imports, spies and
   user-visible assertions for isolated browser integration tests.
 - [Type testing](type-testing.md): Static tests for inference and compile-time

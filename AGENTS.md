@@ -319,6 +319,13 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Test boundaries
 
+- Write a test only when it guards intended behaviour and would fail only on
+  a regression. Before adding one, search every test level, including story
+  play functions, E2E and pgTAP, for an existing test of the same behaviour
+  and extend it instead. Don't test removed code, native browser, platform or
+  Postgres behaviour, mocks, static content or implementation details, and
+  don't add production code only for tests. See
+  [Tests that guard behaviour](docs/test-value.md).
 - Choose end-to-end tests when the behaviour depends on the real application
   and browser working together, such as route navigation, browser history, or
   server rendering. Use browser integration tests for isolated UI behaviour
