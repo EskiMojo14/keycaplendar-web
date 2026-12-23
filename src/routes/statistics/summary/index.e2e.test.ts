@@ -1,0 +1,76 @@
+import * as crypto from "node:crypto";
+
+import { createTest, expect, seedKeysets, supabaseFixtures, testDesigners } from "#e2e/fixtures";
+
+import { SummaryStatisticsPage } from "./index.e2e.model";
+
+const test = createTest({ summaryPage: SummaryStatisticsPage }).extend(supabaseFixtures);
+
+test("the summary totals the filtered sets and links to each view with the filters", async ({
+  page,
+  supabaseAdmin,
+  testStack,
+  summaryPage,
+}) => {
+  const profile = `Summary ${crypto.randomUUID()}`;
+  const ids = ["early", "late", "waiting"].map((name) => `summary-${name}-${crypto.randomUUID()}`);
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+  const [early, late, waiting] = ids;
+  const base = {
+    profile,
+    thumbnail: "",
+    details: "",
+    designers: testDesigners,
+    ic_date: "2022-12-01",
+  };
+  // GBs of 28, 28 and 9 days.
+  await seedKeysets([
+    { ...base, id: early!, colorway: "Early", gb_launch: "2023-03-01", gb_end: "2023-03-29" },
+    { ...base, id: late!, colorway: "Late", gb_launch: "2023-02-15", gb_end: "2023-03-15" },
+    { ...base, id: waiting!, colorway: "Waiting", gb_launch: "2023-04-01", gb_end: "2023-04-10" },
+  ]);
+  const month = "month" as const;
+  // Shipped 2 months later than first planned.
+  await supabaseAdmin
+    .from("keysets")
+    .update({
+      shipped: true,
+      ship_date: "2023-09-01",
+      ship_date_precision: month,
+      original_eta: "2023-07-01",
+      original_eta_precision: month,
+    })
+    .eq("id", early!)
+    .throwOnError();
+  // Not shipped, and now expected 3 months later than first planned.
+  await supabaseAdmin
+    .from("keysets")
+    .update({
+      eta: "2024-01-01",
+      eta_precision: month,
+      original_eta: "2023-10-01",
+      original_eta_precision: month,
+    })
+    .eq("id", waiting!)
+    .throwOnError();
+
+  await summaryPage.gotoFiltered({ profiles: [profile] });
+  await expect(summaryPage.getFigureValues("sets")).toHaveText(["3"]);
+  await expect(summaryPage.getFigureValues("live")).toHaveText(["0"]);
+  await expect(summaryPage.getFigureValues("shipped")).toHaveText([
+    "33%",
+    "Of 3 sets with a GB end",
+  ]);
+  await expect(summaryPage.getFigureValues("gbLength")).toHaveText(["28 days", "From 3 sets"]);
+  await expect(summaryPage.getFigureValues("delay")).toHaveText(["2.5 months", "From 2 sets"]);
+
+  await summaryPage.getMoreLink("shipping").click();
+  await expect(page).toHaveURL(/\/statistics\/shipping\?/);
+  expect(new URL(page.url()).searchParams.get("profiles")).toBe(JSON.stringify([profile]));
+});

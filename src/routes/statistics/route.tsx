@@ -11,7 +11,6 @@ import {
 import { StatisticsFiltersAction } from "./-components/statistics-filters-action";
 import { StatisticsPage } from "./-components/statistics-page";
 import {
-  builtTabs,
   durationMeasureSchema,
   shippingMeasureSchema,
   panelId,
@@ -57,10 +56,9 @@ function useStatisticsTab() {
   });
 }
 
-/** Whether the current view is built, and so takes filters. */
+/** Whether a view is open, and so takes filters. */
 function useFilterable() {
-  const tab = useStatisticsTab();
-  return tab !== undefined && builtTabs.has(tab);
+  return useStatisticsTab() !== undefined;
 }
 
 function choiceOptions(options: Record<string, { label: string; icon: string }>) {
@@ -188,7 +186,8 @@ function StatisticsLayout() {
                 viewTransition: false,
               }).catch((error: unknown) => console.error("Could not change view.", error));
             }}
-            groupBy={search.groupBy}
+            // The summary shows no groups.
+            groupBy={tab === "summary" ? undefined : search.groupBy}
             onGroupByChange={(groupBy) => updateSearch({ groupBy }, "grouping")}
             filters={filtersFromSearch(search)}
             onFiltersChange={(filters) => updateSearch(filters, "statistics filters")}

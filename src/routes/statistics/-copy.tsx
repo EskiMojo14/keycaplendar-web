@@ -34,15 +34,6 @@ export const metadata: Record<Tab, { title: string; description: string }> = {
   },
 };
 
-export const panel: Record<Tab, string> = {
-  summary: "Statistics summary is coming soon",
-  timelines: "Timeline statistics are coming soon",
-  status: "Status statistics are coming soon",
-  shipping: "Shipping statistics are coming soon",
-  duration: "Duration statistics are coming soon",
-  vendors: "Vendor statistics are coming soon",
-};
-
 const tab: Record<Tab, { label: string; icon: string; canFill: boolean }> = {
   summary: { label: "Summary", icon: "dashboard", canFill: true },
   timelines: { label: "Timelines", icon: "timeline", canFill: false },
@@ -464,4 +455,35 @@ export const vendors = {
     vendor: "Vendor",
     regions: "Regions",
   },
+};
+
+export const summary = {
+  loading: "Loading summary statistics",
+  error: "Could not load summary statistics",
+  refreshError: "Could not refresh summary statistics.",
+  retry: "Retry",
+  empty: "No sets match these filters",
+  emptyHelp: "Try more years or fewer filters.",
+  figures: {
+    heading: "Overview",
+    sets: "Sets",
+    live: "Live group buys",
+    shipped: "Shipped",
+    gbLength: "Median GB length",
+    delay: "Median delay",
+    /** The sets a share or median is taken from, where that isn't every set. */
+    shippedFrom: (keysets: number) =>
+      pluralise`Of ${integer.format(keysets)} ${[keysets, "set"]} with a GB end`,
+    measuredFrom: (keysets: number) =>
+      pluralise`From ${integer.format(keysets)} ${[keysets, "set"]}`,
+    none: "None recorded",
+  },
+  months: {
+    empty: "No group buys with a known launch month",
+    chartLabel: (years: string) => `Group buys per month, ${years}`,
+    chartDescription:
+      "Each bar is a month, as tall as the number of group buys that launched in it.",
+  },
+  /** Each card's link to the tab with the full statistics. */
+  more: (view: Tab) => `See ${tabs.tab[view].label}`,
 };

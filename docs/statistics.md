@@ -92,10 +92,8 @@ Each view is its own route under `/statistics`. The
 - the search params, validated by
   [`statisticsSearchSchema`](../src/routes/statistics/-search.ts), so switching
   views keeps the chosen years and filters;
-- the app bar's filter button and the filter sheet beside the pane. Both show
-  only on views listed in `builtTabs`, in
-  [`-constants.tsx`](../src/routes/statistics/-constants.tsx); add a view
-  there once it uses the filters;
+- the app bar's filter button and the filter sheet beside the pane. Group by
+  is left out on Summary, which shows no groups;
 - each view's own choice in the sheet, such as which date Timelines count by.
   `viewChoice` in the layout route lists them. They live in the URL but aren't
   filters, so they don't badge the filter button and Reset keeps them.
@@ -131,6 +129,17 @@ inclusive years, converted to the half-open date range the functions take. A
 year at the catalogue's bounds is left out of the URL and the request, so the
 full range is the default rather than a filter, and sets later dated outside
 the current bounds still count.
+
+## Summary
+
+[Summary](../src/routes/statistics/summary) reuses the other views' functions
+rather than adding its own. Its overview shows the number of sets, live group
+buys, the share shipped of the sets with a GB end, and the median GB length and
+delay, each with the number of sets it's taken from where that isn't every set.
+A median with no measurable sets shows "None recorded". Below it are compact
+versions of the status bar, group buys per month and the time-to-ship
+histogram. Each links to its view with the current filters, and sets that
+view's own choice, such as Timelines' date, to match the card.
 
 ## Timelines
 
