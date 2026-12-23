@@ -10,7 +10,6 @@ import { filtersFromSearch, selectionFromSearch } from "#/routes/statistics/-sea
 import { StatusStatistics } from "#/routes/statistics/status/-components/status-statistics";
 import { preventSharedCaching } from "#/shared/lib/html-cache";
 import { pageMetadata } from "#/shared/lib/metadata";
-import { currentUtcDate } from "#/shared/lib/utc-today";
 import { promiseAllKeyed } from "#/utils";
 
 import catalogueFilterCss from "#/routes/(keysets)/-components/catalogue-filter/index.css?url";
@@ -28,7 +27,7 @@ export const Route = createFileRoute("/statistics/status/")({
         ...statisticsYearBoundsOptions(supabase),
         staleTime: "static",
       });
-      const selection = selectionFromSearch(deps, bounds, currentUtcDate());
+      const selection = selectionFromSearch(deps, bounds);
       await promiseAllKeyed({
         totals: queryClient.query({
           ...statusTotalsOptions({ supabase, selection }),

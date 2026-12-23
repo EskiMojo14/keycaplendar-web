@@ -38,7 +38,7 @@ test("status statistics count the filtered sets within the chosen years", async 
       gb_launch: daysAgo(120),
       gb_end: daysAgo(100),
     },
-    // Launched long before the default years.
+    // Launched years before the others, so narrowing the years leaves it out.
     {
       ...base,
       id: old!,
@@ -51,14 +51,15 @@ test("status statistics count the filtered sets within the chosen years", async 
 
   await statusPage.gotoFiltered({ profiles: [profile] });
   await expect(statusPage.getStatusCount("ic")).toHaveText("1");
-  await expect(statusPage.getStatusCount("closed")).toHaveText("1");
-  await expect(statusPage.getGroupTotal("profile", profile)).toHaveText("2");
-
-  await statusPage.openFilters();
-  await statusPage.filterSheet.includeEveryYear();
-  await expect(page).toHaveURL(/from=\d{4}/);
   await expect(statusPage.getStatusCount("closed")).toHaveText("2");
   await expect(statusPage.getGroupTotal("profile", profile)).toHaveText("3");
+
+  const firstYear = Number(daysAgo(120).slice(0, 4));
+  await statusPage.openFilters();
+  await statusPage.filterSheet.startFrom(firstYear);
+  await expect(page).toHaveURL(new RegExp(`from=${firstYear}`));
+  await expect(statusPage.getStatusCount("closed")).toHaveText("1");
+  await expect(statusPage.getGroupTotal("profile", profile)).toHaveText("2");
 });
 
 test("status statistics explain when no sets match", async ({ statusPage }) => {

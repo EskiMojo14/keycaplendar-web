@@ -15,17 +15,13 @@ export interface StatisticsYearBounds {
   max: number;
 }
 
-/**
- * The years statistics cover, both inclusive. Without a choice, they run from two years before
- * `today`'s year to the last year with sets, like the legacy statistics.
- */
+/** The years statistics cover, both inclusive. Without a choice, they cover every year with sets. */
 export function statisticsYears(
   { from, to }: { from?: number; to?: number },
   bounds: StatisticsYearBounds,
-  today: string,
 ): [number, number] {
   const clamp = (year: number) => Math.min(bounds.max, Math.max(bounds.min, year));
-  const first = clamp(from ?? Number(today.slice(0, 4)) - 2);
+  const first = clamp(from ?? bounds.min);
   return [first, Math.max(first, clamp(to ?? bounds.max))];
 }
 

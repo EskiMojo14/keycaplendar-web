@@ -26,7 +26,6 @@ import { SideSheet } from "#/shared/components/side-sheet";
 import { RangeSlider } from "#/shared/components/slider";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
-import { useUtcToday } from "#/shared/lib/utc-today";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import {
   modalClosed,
@@ -76,9 +75,15 @@ export function StatisticsFiltersAction({ modified }: StatisticsFiltersActionPro
   );
 }
 
+/** The chosen years. A year at the catalogue's bounds is `undefined`, so every year is the default. */
+export interface ChosenYears {
+  from?: number;
+  to?: number;
+}
+
 interface YearsFieldProps {
-  years: { from?: number; to?: number };
-  onYearsChange: (years: [number, number]) => void;
+  years: ChosenYears;
+  onYearsChange: (years: ChosenYears) => void;
 }
 
 function YearsField(props: YearsFieldProps) {
@@ -105,7 +110,6 @@ function YearsError({ reset }: ErrorComponentProps) {
 
 function YearsFieldData({ years, onYearsChange }: YearsFieldProps) {
   const { supabase } = rootRouteApi.useRouteContext();
-  const today = useUtcToday();
   const result = useSuspenseQuery(statisticsYearBoundsOptions(supabase));
   useFetchErrorSnackbar({
     failed: result.isRefetchError,
@@ -114,14 +118,14 @@ function YearsFieldData({ years, onYearsChange }: YearsFieldProps) {
     retryLabel: filterCopy.retry,
     retry: result.refetch,
   });
-  const value = statisticsYears(years, result.data, today);
+  const value = statisticsYears(years, result.data);
   return <YearsSlider years={value} bounds={result.data} onYearsChange={onYearsChange} />;
 }
 
 interface YearsSliderProps {
   years: [number, number];
   bounds: StatisticsYearBounds;
-  onYearsChange: (years: [number, number]) => void;
+  onYearsChange: (years: ChosenYears) => void;
 }
 
 const yearFormat = { useGrouping: false } satisfies Intl.NumberFormatOptions;
@@ -151,7 +155,11 @@ function YearsSlider({ years, bounds, onYearsChange }: YearsSliderProps) {
         formatOptions={yearFormat}
         onValueChange={setDraft}
         onValueChangeFinished={(next) => {
-          if (next[0] !== years[0] || next[1] !== years[1]) onYearsChange(next);
+          if (next[0] === years[0] && next[1] === years[1]) return;
+          onYearsChange({
+            from: next[0] > bounds.min ? next[0] : undefined,
+            to: next[1] < bounds.max ? next[1] : undefined,
+          });
         }}
       />
     </>
@@ -160,9 +168,9 @@ function YearsSlider({ years, bounds, onYearsChange }: YearsSliderProps) {
 
 export interface StatisticsFilterSheetProps {
   /** The chosen first and last years, if any. */
-  years: { from?: number; to?: number };
+  years: ChosenYears;
   /** Called once a change is finished, such as when the user releases a thumb. */
-  onYearsChange: (years: [number, number]) => void;
+  onYearsChange: (years: ChosenYears) => void;
   /** Leave out on tabs without a breakdown. */
   groupBy?: StatisticsGroupBy;
   onGroupByChange: (groupBy: StatisticsGroupBy) => void;

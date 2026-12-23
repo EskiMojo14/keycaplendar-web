@@ -33,7 +33,6 @@ import { MdSymbol } from "#/shared/components/symbol";
 import type { ExtendedColor } from "#/shared/constants/colors";
 import { keysetStatusColors } from "#/shared/constants/keyset-status";
 import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
-import { useUtcToday } from "#/shared/lib/utc-today";
 import { Constants } from "#types/supabase";
 
 const bem = BEMHelper("status-statistics");
@@ -102,11 +101,10 @@ function StatusError({ reset }: ErrorComponentProps) {
 
 function StatusData({ filters, years, groupBy }: StatusStatisticsProps) {
   const { supabase } = rootRouteApi.useRouteContext();
-  const today = useUtcToday();
   const bounds = useSuspenseQuery(statisticsYearBoundsOptions(supabase)).data;
   const selection = {
     ...filters,
-    ...statisticsDateRange(statisticsYears(years, bounds, today), bounds),
+    ...statisticsDateRange(statisticsYears(years, bounds), bounds),
   };
   const totals = useSuspenseQuery(statusTotalsOptions({ supabase, selection }));
   const groups = useSuspenseQuery(statusGroupsOptions({ supabase, selection, groupBy }));
