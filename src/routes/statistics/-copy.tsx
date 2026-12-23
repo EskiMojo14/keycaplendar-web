@@ -110,6 +110,8 @@ export const status = {
     caption: (groupBy: StatisticsGroupBy) => `Sets by status for each ${groupSingulars[groupBy]}`,
     /** How sets count towards groups, where that isn't obvious. */
     note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
+    /** The header above the status columns. */
+    statuses: "Status",
     total: "Total",
   },
 };

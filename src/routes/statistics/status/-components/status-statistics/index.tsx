@@ -187,19 +187,25 @@ function groupColumns(groupBy: StatisticsGroupBy) {
       header: copy.filters.groupBy.options[groupBy],
       sortFn: "collated",
     }),
-    ...statuses.map((status) =>
-      groupHelper.accessor(
-        (group) => group.statuses.find((count) => count.status === status)?.keysets ?? 0,
-        {
-          id: status,
-          header: copy.statusLabels[status],
-          sortFn: "basic",
-          sortDescFirst: true,
-          meta: { numeric: true },
-          cell: (info) => integer.format(info.getValue()),
-        },
+    groupHelper.group({
+      id: "statuses",
+      header: copy.status.groups.statuses,
+      columns: groupHelper.columns(
+        statuses.map((status) =>
+          groupHelper.accessor(
+            (group) => group.statuses.find((count) => count.status === status)?.keysets ?? 0,
+            {
+              id: status,
+              header: copy.statusLabels[status],
+              sortFn: "basic",
+              sortDescFirst: true,
+              meta: { numeric: true },
+              cell: (info) => integer.format(info.getValue()),
+            },
+          ),
+        ),
       ),
-    ),
+    }),
     groupHelper.accessor("keysets", {
       header: copy.status.groups.total,
       sortFn: "basic",
