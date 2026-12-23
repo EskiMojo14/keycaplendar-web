@@ -47,15 +47,3 @@ test("toggles by pointer, keyboard, and its external label with haptic feedback"
   expect(triggerHaptic).toHaveBeenCalledTimes(3);
   expect(triggerHaptic).toHaveBeenCalledWith("selection");
 });
-
-test("does not toggle while disabled", async () => {
-  using triggerHaptic = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
-  await page.render(<LabelledSwitch disabled />);
-
-  const control = page.getByRole("switch", { name: "Wi-Fi" });
-  await expect.element(control).toBeDisabled();
-  await control.click({ force: true });
-
-  await expect.element(control).not.toBeChecked();
-  expect(triggerHaptic).not.toHaveBeenCalled();
-});

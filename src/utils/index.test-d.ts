@@ -1,6 +1,13 @@
 import { expectTypeOf, test } from "vite-plus/test";
 
-import { promiseAllKeyed, unsafeKeys } from ".";
+import { assert, promiseAllKeyed, unsafeKeys } from ".";
+
+test("assert narrows its condition", () => {
+  const value: unknown = "ready";
+  assert(typeof value === "string");
+
+  expectTypeOf(value).toEqualTypeOf<string>();
+});
 
 test("unsafeKeys preserves the input's key types", () => {
   const symbol = Symbol("key");

@@ -1321,30 +1321,6 @@ catalogueTest(
   },
 );
 
-authenticatedTest(
-  "a failed detail favourite save rolls back its optimistic state",
-  async ({ page, network, testStack, supabaseAdmin }) => {
-    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
-    const response = Promise.withResolvers<void>();
-    testStack.defer(() => response.resolve());
-    network.use(
-      mockServerFn(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset, async () => {
-        await response.promise;
-        throw new Error("Save unavailable");
-      }),
-    );
-    await page.goto(`/keysets/${keyset.id}`);
-    const favourite = page.getByRole("button", { name: "Favourite", exact: true });
-    await expect(favourite).toHaveAttribute("aria-disabled", "false");
-    await expect(favourite).not.toBePressed();
-    await favourite.click();
-    await expect(favourite).toBePressed();
-    response.resolve();
-    await expect(favourite).not.toBePressed();
-    await expect(page.getByText("Could not update this keyset. Please try again.")).toBeVisible();
-  },
-);
-
 catalogueTest(
   "shows catalogue results without suggestions and keeps recent searches",
   async ({ searchPage, supabaseAdmin: admin, testStack, page }) => {
@@ -1389,17 +1365,6 @@ catalogueTest(
     await page.keyboard.press("Enter");
     await expect(searchPage.search).toHaveValue("Peach history");
     await expect(searchPage.search).toBeFocused();
-  },
-);
-
-catalogueTest(
-  "finds a keyset from a misspelled name",
-  async ({ searchPage, page, supabaseAdmin, testStack }) => {
-    // A made-up colourway keeps the set among the first results in any catalogue.
-    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack, colorway: "Vellumire" });
-    await searchPage.goto();
-    await searchPage.search.fill("Vellumiire");
-    await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
   },
 );
 

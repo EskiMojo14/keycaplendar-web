@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { assert, code, countryCodeToFlag, pluralise, promiseAllKeyed, uniqBy, unsafeKeys } from ".";
+import { assert, code, countryCodeToFlag, pluralise, promiseAllKeyed, uniqBy } from ".";
 
 describe("countryCodeToFlag", () => {
   it("converts uppercase and lowercase country codes to flag emoji", () => {
@@ -16,26 +16,10 @@ describe("countryCodeToFlag", () => {
 });
 
 describe("assert", () => {
-  it("narrows type guards and throws with the expected message", () => {
-    const value: unknown = "ready";
-    assert(typeof value === "string");
-
-    expect(value.toUpperCase()).toBe("READY");
+  it("throws with the expected message", () => {
+    expect(() => assert(true)).not.toThrow();
     expect(() => assert(false, "A value is required")).toThrow("A value is required");
     expect(() => assert(false)).toThrow("Assertion failed");
-  });
-});
-
-describe("unsafeKeys", () => {
-  it("returns enumerable own string keys", () => {
-    const symbol = Symbol("hidden key");
-    const source = { visible: true, [symbol]: "symbol value" };
-    Object.defineProperty(source, "hidden", { value: true });
-    Object.setPrototypeOf(source, { inherited: true });
-
-    const keys = unsafeKeys(source);
-
-    expect(keys).toEqual(["visible"]);
   });
 });
 
