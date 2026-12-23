@@ -35,6 +35,11 @@ import {
 const bem = BEMHelper("data-table");
 const emptyBackdrop = materialShape("Puffy");
 
+/** Changes the page size, keeping the first visible row on the new page. */
+function resizePage({ pageIndex, pageSize }: PaginationState, size: number): PaginationState {
+  return { pageIndex: Math.floor((pageIndex * pageSize) / size), pageSize: size };
+}
+
 export interface DataTableProps<TData extends RowData> extends Omit<
   ComponentPropsWithRef<"div">,
   "children"
@@ -54,7 +59,8 @@ export interface DataTableProps<TData extends RowData> extends Omit<
   empty?: ReactNode;
   /**
    * Splits the rows into pages of this many rows, with controls to change page and page size.
-   * The controls appear once there are more rows than the smallest page size.
+   * The controls appear once there are more rows than the smallest page size. Changing this
+   * replaces the size the reader chose.
    */
   pageSize?: DataTablePageSize;
 }
@@ -83,10 +89,22 @@ export function DataTable<TData extends RowData>({
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const outgoingRef = useRef<HTMLDivElement>(null);
   const [sorting, setSorting] = useState<SortingState>(() => options?.initialState?.sorting ?? []);
-  const [pagination, setPagination] = useState<PaginationState>(() => ({
+  const [requestedPagination, setPagination] = useState<PaginationState>(() => ({
     pageIndex: 0,
     pageSize: pageSize ?? dataTablePageSizes[0],
   }));
+  const [previousPageSize, setPreviousPageSize] = useState(pageSize);
+  if (pageSize !== previousPageSize) {
+    setPreviousPageSize(pageSize);
+    if (pageSize !== undefined) setPagination((current) => resizePage(current, pageSize));
+  }
+  const rowCount = data.length;
+  const lastPageIndex = Math.max(0, Math.ceil(rowCount / requestedPagination.pageSize) - 1);
+  // The rows can shrink below the current page when `options` turn off automatic page resets.
+  const pagination =
+    requestedPagination.pageIndex > lastPageIndex
+      ? { ...requestedPagination, pageIndex: lastPageIndex }
+      : requestedPagination;
   /** Crossfades the rows while `update` changes which rows show. */
   const changeRows = (update: () => void) => {
     const [table, body, overlay] = [tableRef.current, bodyRef.current, outgoingRef.current];
@@ -118,7 +136,6 @@ export function DataTable<TData extends RowData>({
     manualPagination: pageSize === undefined,
   });
   const rows = table.getRowModel().rows;
-  const rowCount = table.getRowCount();
   const paginated = pageSize !== undefined && rowCount > dataTablePageSizes[0];
   return (
     <div {...props} {...bem({ modifiers: { "sticky-header": stickyHeader }, extra: className })}>
@@ -173,21 +190,11 @@ export function DataTable<TData extends RowData>({
           pageIndex={pagination.pageIndex}
           pageSize={pagination.pageSize}
           rowCount={rowCount}
-          canPrevious={table.getCanPreviousPage()}
-          canNext={table.getCanNextPage()}
+          lastPageIndex={lastPageIndex}
           onPageIndexChange={(pageIndex) =>
-            changeRows(() => setPagination((current) => ({ ...current, pageIndex })))
+            changeRows(() => setPagination({ ...pagination, pageIndex }))
           }
-          onPageSizeChange={(size) =>
-            changeRows(() =>
-              // Keep the first visible row on the new page.
-              setPagination((current) => ({
-                pageIndex: Math.floor((current.pageIndex * current.pageSize) / size),
-                pageSize: size,
-              })),
-            )
-          }
-          lastPageIndex={Math.max(0, table.getPageCount() - 1)}
+          onPageSizeChange={(size) => changeRows(() => setPagination(resizePage(pagination, size)))}
         />
       )}
     </div>
@@ -199,8 +206,6 @@ interface PaginationProps {
   pageSize: number;
   rowCount: number;
   lastPageIndex: number;
-  canPrevious: boolean;
-  canNext: boolean;
   onPageIndexChange: (pageIndex: number) => void;
   onPageSizeChange: (pageSize: DataTablePageSize) => void;
 }
@@ -210,14 +215,14 @@ function Pagination({
   pageSize,
   rowCount,
   lastPageIndex,
-  canPrevious,
-  canNext,
   onPageIndexChange,
   onPageSizeChange,
 }: PaginationProps) {
   const sizeLabelId = useId();
   const first = pageIndex * pageSize + 1;
   const last = Math.min(rowCount, first + pageSize - 1);
+  const onFirstPage = pageIndex === 0;
+  const onLastPage = pageIndex === lastPageIndex;
   function renderSizeTrigger(props: MenuTriggerProps) {
     return (
       <Button
@@ -251,13 +256,14 @@ function Pagination({
         </Menu>
       </div>
       <output {...bem("range")}>{copy.pagination.range(first, last, rowCount)}</output>
+      {/* `aria-disabled` rather than `disabled`, so a button keeps focus on reaching either end. */}
       <div {...bem("page-buttons")}>
         <IconButton
           type="button"
           color="standard"
           tooltip={copy.pagination.first}
           icon={<MdSymbol>first_page</MdSymbol>}
-          disabled={!canPrevious}
+          aria-disabled={onFirstPage}
           onClick={() => onPageIndexChange(0)}
         />
         <IconButton
@@ -265,7 +271,7 @@ function Pagination({
           color="standard"
           tooltip={copy.pagination.previous}
           icon={<MdSymbol>chevron_left</MdSymbol>}
-          disabled={!canPrevious}
+          aria-disabled={onFirstPage}
           onClick={() => onPageIndexChange(pageIndex - 1)}
         />
         <IconButton
@@ -273,7 +279,7 @@ function Pagination({
           color="standard"
           tooltip={copy.pagination.next}
           icon={<MdSymbol>chevron_right</MdSymbol>}
-          disabled={!canNext}
+          aria-disabled={onLastPage}
           onClick={() => onPageIndexChange(pageIndex + 1)}
         />
         <IconButton
@@ -281,7 +287,7 @@ function Pagination({
           color="standard"
           tooltip={copy.pagination.last}
           icon={<MdSymbol>last_page</MdSymbol>}
-          disabled={!canNext}
+          aria-disabled={onLastPage}
           onClick={() => onPageIndexChange(lastPageIndex)}
         />
       </div>
@@ -299,8 +305,10 @@ interface HeaderCellProps<TData extends RowData> {
 
 function HeaderCell<TData extends RowData>({ header, sorted, canSort }: HeaderCellProps<TData>) {
   const { column } = header;
+  // Fills the space above an ungrouped column, whose own header is in a later row.
+  if (header.isPlaceholder) return <td colSpan={header.colSpan} {...bem("header-cell")} />;
   const numeric = !!column.columnDef.meta?.numeric;
-  const label = header.isPlaceholder ? null : <FlexRender header={header} />;
+  const label = <FlexRender header={header} />;
   const labelText = typeof column.columnDef.header === "string" ? column.columnDef.header : null;
   return (
     <th
