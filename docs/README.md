@@ -43,6 +43,9 @@ verified project decisions.
   Labs M3 Expressive Web implementation references.
 - [Shape foundations](../src/shared/styles/shape.mdx): Corner tokens, Material
   shape presets, image clipping, outlines, and morphing in Storybook.
+- [Keyset status colours](keyset-status-colours.md): The colour family of each
+  keyset status, shared by chips and charts, and the chart tones that keep
+  neighbouring statuses distinguishable.
 - [Image palettes](image-palettes.md): Extract and store seed colours, and
   prefer cacheable palette, extended-colour and harmonised-colour stylesheets
   for dynamic themes.

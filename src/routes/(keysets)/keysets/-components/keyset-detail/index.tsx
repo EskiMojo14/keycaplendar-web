@@ -17,10 +17,10 @@ import { MarkdownPreview } from "#/shared/components/markdown/preview";
 import { MdSymbol } from "#/shared/components/symbol";
 import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
 import { TextPulse } from "#/shared/components/text-pulse";
+import { keysetStatusColors } from "#/shared/constants/keyset-status";
 import { keysetPalette, type Keyset, type KeysetDetailData } from "#/shared/lib/keysets";
 
 import { KeysetColours } from "./colours";
-import { statusColors } from "./constants";
 import * as copy from "./copy";
 import { KeysetFacts } from "./facts";
 import { KeysetImages } from "./images";
@@ -158,7 +158,7 @@ export function KeysetDetail({ keyset, actions, suspendPalette = false }: Keyset
               ) : (
                 <StatusChip
                   icon={<MdSymbol registered>{copy.statusLabels[keyset.status].icon}</MdSymbol>}
-                  color={statusColors[keyset.status]}
+                  color={keysetStatusColors[keyset.status]}
                 >
                   {copy.statusLabels[keyset.status].label}
                 </StatusChip>
