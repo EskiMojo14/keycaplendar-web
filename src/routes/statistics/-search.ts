@@ -2,10 +2,10 @@ import * as v from "valibot";
 
 import {
   defaultStatisticsGroupBy,
-  defaultStatisticsWindow,
+  statisticsDateRange,
   statisticsGroupBySchema,
-  statisticsWindowSchema,
-  statisticsWindowStart,
+  statisticsYears,
+  type StatisticsYearBounds,
 } from "./-constants";
 import type { StatisticsFilters, StatisticsSelection } from "./-queries";
 
@@ -13,13 +13,12 @@ const filterSelectionSchema = v.pipe(
   v.array(v.string()),
   v.transform((values) => [...new Set(values.filter((value) => value.trim().length > 0))]),
 );
+const yearSchema = v.pipe(v.number(), v.integer());
 
 /** Search params every statistics view shares, so a view change keeps the filters. */
 export const statisticsSearchSchema = v.looseObject({
-  window: v.fallback(
-    v.optional(statisticsWindowSchema, defaultStatisticsWindow),
-    defaultStatisticsWindow,
-  ),
+  from: v.fallback(v.optional(yearSchema), undefined),
+  to: v.fallback(v.optional(yearSchema), undefined),
   groupBy: v.fallback(
     v.optional(statisticsGroupBySchema, defaultStatisticsGroupBy),
     defaultStatisticsGroupBy,
@@ -55,14 +54,22 @@ export function filtersFromSearch(search: StatisticsSearch): StatisticsFilters {
   };
 }
 
-export function selectionFromSearch(search: StatisticsSearch, today: string): StatisticsSelection {
-  return { ...filtersFromSearch(search), from: statisticsWindowStart(search.window, today) };
+export function selectionFromSearch(
+  search: StatisticsSearch,
+  bounds: StatisticsYearBounds,
+  today: string,
+): StatisticsSelection {
+  return {
+    ...filtersFromSearch(search),
+    ...statisticsDateRange(statisticsYears(search, bounds, today), bounds),
+  };
 }
 
 /** Whether anything differs from the defaults, so the filters can show a badge and reset. */
 export function isModified(search: StatisticsSearch) {
   return (
-    search.window !== defaultStatisticsWindow ||
+    search.from !== undefined ||
+    search.to !== undefined ||
     search.groupBy !== defaultStatisticsGroupBy ||
     Object.values(filtersFromSearch(search)).some((value) => value !== undefined)
   );

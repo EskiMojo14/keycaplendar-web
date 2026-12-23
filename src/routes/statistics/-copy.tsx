@@ -1,4 +1,4 @@
-import type { StatisticsGroupBy, StatisticsWindow, Tab } from "./-constants";
+import type { StatisticsGroupBy, Tab } from "./-constants";
 import type { KeysetStatus } from "./-queries";
 
 export const title = "Statistics";
@@ -59,14 +59,11 @@ export const filters = {
   action: "Filter statistics",
   modified: "Filters changed",
   reset: "Reset",
-  window: {
-    heading: "Time window",
-    options: {
-      "1y": "1 year",
-      "2y": "2 years",
-      "5y": "5 years",
-      all: "All time",
-    } satisfies Record<StatisticsWindow, string>,
+  years: {
+    heading: "Years",
+    first: "First year",
+    last: "Last year",
+    range: (first: number, last: number) => (first === last ? `${first}` : `${first}–${last}`),
   },
   groupBy: {
     heading: "Group by",
@@ -95,7 +92,7 @@ export const status = {
   refreshError: "Could not refresh status statistics.",
   retry: "Retry",
   empty: "No sets match these filters",
-  emptyHelp: "Try a longer time window or fewer filters.",
+  emptyHelp: "Try more years or fewer filters.",
   totals: {
     heading: "Sets by status",
     anchor: "Sets count from their group buy launch, or their interest check until they launch.",
@@ -108,10 +105,8 @@ export const status = {
     heading: (groupBy: StatisticsGroupBy) =>
       `Status by ${filters.groupBy.options[groupBy].toLowerCase()}`,
     caption: (groupBy: StatisticsGroupBy) => `Sets by status for each ${groupSingulars[groupBy]}`,
-    help: (groupBy: StatisticsGroupBy) =>
-      [`${groupPlurals[groupBy]} with the most sets come first.`, groupNotes[groupBy]]
-        .filter(Boolean)
-        .join(" "),
+    /** How sets count towards groups, where that isn't obvious. */
+    note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
     total: "Total",
   },
 };
@@ -122,14 +117,6 @@ const groupSingulars: Record<StatisticsGroupBy, string> = {
   vendor: "vendor",
   manufacturer: "manufacturer",
   material: "material",
-};
-
-const groupPlurals: Record<StatisticsGroupBy, string> = {
-  profile: "Profiles",
-  designer: "Designers",
-  vendor: "Vendors",
-  manufacturer: "Manufacturers",
-  material: "Materials",
 };
 
 const groupNotes: Record<StatisticsGroupBy, string> = {

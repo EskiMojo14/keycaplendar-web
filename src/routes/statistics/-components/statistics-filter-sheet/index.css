@@ -13,6 +13,13 @@
       letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
     }
 
+    > .statistics-filter-sheet__years {
+      color: var(--md-sys-color-on-surface-variant);
+      font: var(--md-sys-typescale-body-medium);
+      letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+      font-variant-numeric: tabular-nums;
+    }
+
     > .autocomplete-field {
       inline-size: 100%;
     }

@@ -9,13 +9,18 @@ import { Suspense } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
-import type { StatisticsGroupBy } from "#/routes/statistics/-constants";
+import {
+  statisticsDateRange,
+  statisticsYears,
+  type StatisticsGroupBy,
+} from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 import {
+  statisticsYearBoundsOptions,
   statusGroupsOptions,
   statusTotalsOptions,
   type KeysetStatus,
-  type StatisticsSelection,
+  type StatisticsFilters,
   type StatusGroup,
 } from "#/routes/statistics/-queries";
 import { Button } from "#/shared/components/buttons/button";
@@ -25,6 +30,7 @@ import { createDataTableColumnHelper } from "#/shared/components/data-table/tabl
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
+import { useUtcToday } from "#/shared/lib/utc-today";
 import { Constants } from "#types/supabase";
 
 const bem = BEMHelper("status-statistics");
@@ -37,7 +43,9 @@ const integer = new Intl.NumberFormat("en-GB");
 const percent = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 1 });
 
 export interface StatusStatisticsProps {
-  selection: StatisticsSelection;
+  filters: StatisticsFilters;
+  /** The chosen first and last years, if any. */
+  years: { from?: number; to?: number };
   groupBy: StatisticsGroupBy;
 }
 
@@ -89,8 +97,14 @@ function StatusError({ reset }: ErrorComponentProps) {
   );
 }
 
-function StatusData({ selection, groupBy }: StatusStatisticsProps) {
+function StatusData({ filters, years, groupBy }: StatusStatisticsProps) {
   const { supabase } = rootRouteApi.useRouteContext();
+  const today = useUtcToday();
+  const bounds = useSuspenseQuery(statisticsYearBoundsOptions(supabase)).data;
+  const selection = {
+    ...filters,
+    ...statisticsDateRange(statisticsYears(years, bounds, today), bounds),
+  };
   const totals = useSuspenseQuery(statusTotalsOptions({ supabase, selection }));
   const groups = useSuspenseQuery(statusGroupsOptions({ supabase, selection, groupBy }));
   useFetchErrorSnackbar({
@@ -130,12 +144,13 @@ function StatusData({ selection, groupBy }: StatusStatisticsProps) {
       </Card>
       <Card variant="outlined" {...bem({ element: "card", modifier: "wide" })}>
         <h2>{copy.status.groups.heading(groupBy)}</h2>
-        <p>{copy.status.groups.help(groupBy)}</p>
+        {copy.status.groups.note(groupBy) && <p>{copy.status.groups.note(groupBy)}</p>}
         <DataTable
           caption={copy.status.groups.caption(groupBy)}
           hideCaption
           data={groups.data}
           columns={groupColumns(groupBy)}
+          options={groupTableOptions}
           pageSize={10}
         />
       </Card>
@@ -172,6 +187,7 @@ const totalsColumns = totalsHelper.columns([
 ]);
 
 const groupHelper = createDataTableColumnHelper<StatusGroup>();
+const groupTableOptions = { initialState: { sorting: [{ id: "keysets", desc: true }] } };
 
 function groupColumns(groupBy: StatisticsGroupBy) {
   return groupHelper.columns([

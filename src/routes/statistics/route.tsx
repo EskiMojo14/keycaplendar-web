@@ -85,7 +85,7 @@ function StatisticsLayout() {
   const navigate = Route.useNavigate();
 
   const updateSearch = (
-    next: StatisticsFilters & Partial<Pick<StatisticsSearch, "window" | "groupBy">>,
+    next: StatisticsFilters & Partial<Pick<StatisticsSearch, "from" | "to" | "groupBy">>,
     description: string,
   ) => {
     void navigate({
@@ -102,8 +102,8 @@ function StatisticsLayout() {
       sheet={
         filterable ? (
           <StatisticsFilterSheet
-            window={search.window}
-            onWindowChange={(window) => updateSearch({ window }, "time window")}
+            years={{ from: search.from, to: search.to }}
+            onYearsChange={([from, to]) => updateSearch({ from, to }, "years")}
             groupBy={search.groupBy}
             onGroupByChange={(groupBy) => updateSearch({ groupBy }, "grouping")}
             filters={filtersFromSearch(search)}

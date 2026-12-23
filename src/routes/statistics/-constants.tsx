@@ -9,21 +9,35 @@ export const panelId = "statistics-tab-content";
 /** Tabs whose statistics are built; the rest show a placeholder without filters. */
 export const builtTabs = new Set<Tab>(["status"]);
 
-/** How far back statistics reach, counted in whole months from the current one. */
-export const statisticsWindowSchema = v.picklist(["1y", "2y", "5y", "all"]);
-export type StatisticsWindow = v.InferOutput<typeof statisticsWindowSchema>;
-export const defaultStatisticsWindow: StatisticsWindow = "2y";
-
-const windowYears: Record<Exclude<StatisticsWindow, "all">, number> = { "1y": 1, "2y": 2, "5y": 5 };
+/** The years statistics can cover, from the catalogue's earliest dated set to its latest. */
+export interface StatisticsYearBounds {
+  min: number;
+  max: number;
+}
 
 /**
- * The first day a window covers, as an ISO date: the start of the month the given number of
- * years before `today`'s month, or `undefined` for every set.
+ * The years statistics cover, both inclusive. Without a choice, they run from two years before
+ * `today`'s year to the last year with sets, like the legacy statistics.
  */
-export function statisticsWindowStart(window: StatisticsWindow, today: string) {
-  if (window === "all") return undefined;
-  const [year = 0, month = 1] = today.split("-").map(Number);
-  return `${String(year - windowYears[window]).padStart(4, "0")}-${String(month).padStart(2, "0")}-01`;
+export function statisticsYears(
+  { from, to }: { from?: number; to?: number },
+  bounds: StatisticsYearBounds,
+  today: string,
+): [number, number] {
+  const clamp = (year: number) => Math.min(bounds.max, Math.max(bounds.min, year));
+  const first = clamp(from ?? Number(today.slice(0, 4)) - 2);
+  return [first, Math.max(first, clamp(to ?? bounds.max))];
+}
+
+/**
+ * The anchor dates the years cover, as ISO dates: the first included and the first excluded.
+ * Each is `undefined` at the bounds, so sets outside them still count.
+ */
+export function statisticsDateRange([from, to]: [number, number], bounds: StatisticsYearBounds) {
+  return {
+    from: from > bounds.min ? `${from}-01-01` : undefined,
+    to: to < bounds.max ? `${to + 1}-01-01` : undefined,
+  };
 }
 
 export const statisticsGroupBySchema = v.picklist([

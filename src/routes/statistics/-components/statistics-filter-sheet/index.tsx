@@ -1,25 +1,32 @@
+import { QueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
+import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
+import { Suspense, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import {
   CatalogueFilter,
   CatalogueFilterList,
+  FilterError,
   ShippingFilter,
 } from "#/routes/(keysets)/-components/catalogue-filter";
+import * as filterCopy from "#/routes/(keysets)/-components/catalogue-filter/copy";
+import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import {
   statisticsGroupBySchema,
-  statisticsWindowSchema,
+  statisticsYears,
   type StatisticsGroupBy,
-  type StatisticsWindow,
+  type StatisticsYearBounds,
 } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
-import type { StatisticsFilters } from "#/routes/statistics/-queries";
+import { statisticsYearBoundsOptions, type StatisticsFilters } from "#/routes/statistics/-queries";
 import { Badge, BadgedBox } from "#/shared/components/badge";
 import { Button } from "#/shared/components/buttons/button";
-import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { SideSheet } from "#/shared/components/side-sheet";
+import { RangeSlider } from "#/shared/components/slider";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
+import { useUtcToday } from "#/shared/lib/utc-today";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import {
   modalClosed,
@@ -31,6 +38,7 @@ import {
 } from "#/shared/store/ui";
 
 const bem = BEMHelper("statistics-filter-sheet");
+const rootRouteApi = getRouteApi("__root__");
 
 const groupByOptions = statisticsGroupBySchema.options.map((value) => ({
   value,
@@ -68,9 +76,93 @@ export function StatisticsFiltersAction({ modified }: StatisticsFiltersActionPro
   );
 }
 
+interface YearsFieldProps {
+  years: { from?: number; to?: number };
+  onYearsChange: (years: [number, number]) => void;
+}
+
+function YearsField(props: YearsFieldProps) {
+  return (
+    <QueryErrorResetBoundary>
+      {() => (
+        <CatchBoundary
+          getResetKey={() => "years"}
+          errorComponent={YearsError}
+          onCatch={(error) => console.error("Could not load statistics years.", error)}
+        >
+          <Suspense fallback={<p>{filterCopy.loading(copy.filters.years.heading)}</p>}>
+            <YearsFieldData {...props} />
+          </Suspense>
+        </CatchBoundary>
+      )}
+    </QueryErrorResetBoundary>
+  );
+}
+
+function YearsError({ reset }: ErrorComponentProps) {
+  return <FilterError reset={reset} label={copy.filters.years.heading} />;
+}
+
+function YearsFieldData({ years, onYearsChange }: YearsFieldProps) {
+  const { supabase } = rootRouteApi.useRouteContext();
+  const today = useUtcToday();
+  const result = useSuspenseQuery(statisticsYearBoundsOptions(supabase));
+  useFetchErrorSnackbar({
+    failed: result.isRefetchError,
+    errorUpdatedAt: result.errorUpdatedAt,
+    message: filterCopy.refreshError(copy.filters.years.heading),
+    retryLabel: filterCopy.retry,
+    retry: result.refetch,
+  });
+  const value = statisticsYears(years, result.data, today);
+  return <YearsSlider years={value} bounds={result.data} onYearsChange={onYearsChange} />;
+}
+
+interface YearsSliderProps {
+  years: [number, number];
+  bounds: StatisticsYearBounds;
+  onYearsChange: (years: [number, number]) => void;
+}
+
+const yearFormat = { useGrouping: false } satisfies Intl.NumberFormatOptions;
+
+// Dragging changes a draft, so statistics reload once rather than for every year passed.
+function YearsSlider({ years, bounds, onYearsChange }: YearsSliderProps) {
+  const [draft, setDraft] = useState(years);
+  const [committed, setCommitted] = useState(years);
+  // A new value from outside, such as Reset, replaces the draft. Remounting instead would lose
+  // the thumb's focus while the keyboard moves it.
+  if (committed[0] !== years[0] || committed[1] !== years[1]) {
+    setCommitted(years);
+    setDraft(years);
+  }
+  return (
+    <>
+      <output {...bem({ element: "years" })} aria-hidden="true">
+        {copy.filters.years.range(...draft)}
+      </output>
+      <RangeSlider
+        aria-label={copy.filters.years.heading}
+        thumbLabels={[copy.filters.years.first, copy.filters.years.last]}
+        value={draft}
+        minValue={bounds.min}
+        maxValue={bounds.max}
+        step={1}
+        formatOptions={yearFormat}
+        onValueChange={setDraft}
+        onValueChangeFinished={(next) => {
+          if (next[0] !== years[0] || next[1] !== years[1]) onYearsChange(next);
+        }}
+      />
+    </>
+  );
+}
+
 export interface StatisticsFilterSheetProps {
-  window: StatisticsWindow;
-  onWindowChange: (window: StatisticsWindow) => void;
+  /** The chosen first and last years, if any. */
+  years: { from?: number; to?: number };
+  /** Called once a change is finished, such as when the user releases a thumb. */
+  onYearsChange: (years: [number, number]) => void;
   /** Leave out on tabs without a breakdown. */
   groupBy?: StatisticsGroupBy;
   onGroupByChange: (groupBy: StatisticsGroupBy) => void;
@@ -82,8 +174,8 @@ export interface StatisticsFilterSheetProps {
 }
 
 export function StatisticsFilterSheet({
-  window,
-  onWindowChange,
+  years,
+  onYearsChange,
   groupBy,
   onGroupByChange,
   filters,
@@ -109,20 +201,8 @@ export function StatisticsFilterSheet({
       }
     >
       <section {...bem({ element: "section" })}>
-        <h2 id="statistics-window-heading">{copy.filters.window.heading}</h2>
-        <ButtonGroup variant="connected" size="small" aria-labelledby="statistics-window-heading">
-          {statisticsWindowSchema.options.map((option) => (
-            <Button
-              key={option}
-              type="button"
-              color="tonal"
-              selected={window === option}
-              onClick={() => onWindowChange(option)}
-            >
-              {copy.filters.window.options[option]}
-            </Button>
-          ))}
-        </ButtonGroup>
+        <h2>{copy.filters.years.heading}</h2>
+        <YearsField years={years} onYearsChange={onYearsChange} />
       </section>
       {groupBy && (
         <section {...bem({ element: "section" })}>

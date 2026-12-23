@@ -1,0 +1,67 @@
+import * as crypto from "node:crypto";
+
+import { createTest, expect, seedKeysets, supabaseFixtures, testDesigners } from "#e2e/fixtures";
+
+import { StatusStatisticsPage } from "./index.e2e.model";
+
+const test = createTest({ statusPage: StatusStatisticsPage }).extend(supabaseFixtures);
+
+/** An ISO date `days` days before today, in UTC. */
+function daysAgo(days: number) {
+  return new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+}
+
+test("status statistics count the filtered sets within the chosen years", async ({
+  page,
+  statusPage,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const profile = `Statistics ${crypto.randomUUID()}`;
+  const ids = ["interest", "closed", "old"].map((name) => `stats-${name}-${crypto.randomUUID()}`);
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+  const [interest, closed, old] = ids;
+  const base = { profile, thumbnail: "", details: "", designers: testDesigners };
+  await seedKeysets([
+    { ...base, id: interest!, colorway: "Interest", ic_date: daysAgo(30) },
+    {
+      ...base,
+      id: closed!,
+      colorway: "Closed",
+      ic_date: daysAgo(200),
+      gb_launch: daysAgo(120),
+      gb_end: daysAgo(100),
+    },
+    // Launched long before the default years.
+    {
+      ...base,
+      id: old!,
+      colorway: "Old",
+      ic_date: daysAgo(3000),
+      gb_launch: daysAgo(2900),
+      gb_end: daysAgo(2880),
+    },
+  ]);
+
+  await statusPage.gotoFiltered({ profiles: [profile] });
+  await expect(statusPage.getStatusCount("ic")).toHaveText("1");
+  await expect(statusPage.getStatusCount("closed")).toHaveText("1");
+  await expect(statusPage.getGroupTotal("profile", profile)).toHaveText("2");
+
+  await statusPage.openFilters();
+  await statusPage.filterSheet.includeEveryYear();
+  await expect(page).toHaveURL(/from=\d{4}/);
+  await expect(statusPage.getStatusCount("closed")).toHaveText("2");
+  await expect(statusPage.getGroupTotal("profile", profile)).toHaveText("3");
+});
+
+test("status statistics explain when no sets match", async ({ statusPage }) => {
+  await statusPage.gotoFiltered({ profiles: [`Missing ${crypto.randomUUID()}`] });
+  await expect(statusPage.empty).toBeVisible();
+});
