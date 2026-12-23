@@ -79,6 +79,10 @@ function YearsFieldData({ years, onYearsChange }: YearsFieldProps) {
     retry: result.refetch,
   });
   const value = statisticsYears(years, result.data);
+  // A slider needs a range, and there's nothing to choose between within one year.
+  if (result.data.min === result.data.max) {
+    return <p {...bem({ element: "years" })}>{copy.filters.years.range(...value)}</p>;
+  }
   return <YearsSlider years={value} bounds={result.data} onYearsChange={onYearsChange} />;
 }
 

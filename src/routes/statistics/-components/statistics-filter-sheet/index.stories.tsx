@@ -166,6 +166,23 @@ export const Default = meta.story({
   },
 });
 
+/** Every dated set is from one year, so the sheet names it in place of a slider. */
+export const SingleYear = meta.story({
+  name: "Single year",
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(`${origin}/rest/v1/rpc/statistics_year_bounds`, () =>
+        HttpResponse.json({ first_year: 2026, last_year: 2026 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Filter statistics" }));
+    await expect(canvas.findByText("2026")).resolves.toBeVisible();
+    await expect(canvas.queryByRole("slider")).not.toBeInTheDocument();
+  },
+});
+
 /** Narrowed years, a different grouping, and a profile filter, so Reset returns to the defaults. */
 export const Modified = meta.story({
   args: {
