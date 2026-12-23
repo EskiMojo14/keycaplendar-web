@@ -18,6 +18,7 @@ import { pageMetadata } from "#/shared/lib/metadata";
 import { promiseAllKeyed } from "#/utils";
 
 import catalogueFilterCss from "#/routes/(keysets)/-components/catalogue-filter/index.css?url";
+import chartTooltipCss from "#/routes/statistics/-components/chart-tooltip/index.css?url";
 import filterSheetCss from "#/routes/statistics/-components/statistics-filter-sheet/index.css?url";
 import breakdownCss from "#/routes/statistics/timelines/-components/timeline-breakdown/index.css?url";
 import heatmapCss from "#/routes/statistics/timelines/-components/timeline-heatmap/index.css?url";
@@ -74,6 +75,7 @@ export const Route = createFileRoute("/statistics/timelines/")({
         { rel: "stylesheet", href: timelineCss },
         { rel: "stylesheet", href: heatmapCss },
         { rel: "stylesheet", href: breakdownCss },
+        { rel: "stylesheet", href: chartTooltipCss },
       ],
     };
   },

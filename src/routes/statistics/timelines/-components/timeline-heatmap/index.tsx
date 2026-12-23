@@ -1,16 +1,18 @@
 import { cell, defineChart } from "@tanstack/charts";
-import { Chart } from "@tanstack/charts/react";
+import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
 import { tooltip } from "@tanstack/charts/tooltip";
 import BEMHelper from "react-bem-helper";
 
+import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import type { TimelineCategory } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 
 import { levels, type HeatmapCell, type HeatmapLevel } from "./cells";
 
 const bem = BEMHelper("timeline-heatmap");
+const integer = new Intl.NumberFormat("en-GB");
 
 const monthNames = Array.from({ length: 12 }, (_, month) =>
   new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(
@@ -66,11 +68,14 @@ export function TimelineHeatmap({
     color: { scale: levelColor },
     tooltip: {
       use: tooltip,
-      format: ({ datum }) =>
-        copy.timelines.months.tooltip(
-          monthYear.format(Date.UTC(Number(datum.year), datum.month, 1)),
-          datum.keysets,
-        ),
+      content: ([focused]) => ({
+        title: focused
+          ? monthYear.format(Date.UTC(Number(focused.datum.year), focused.datum.month, 1))
+          : "",
+        rows: focused
+          ? [{ label: copy.timelines.months.sets, value: integer.format(focused.datum.keysets) }]
+          : [],
+      }),
     },
   });
 
@@ -79,6 +84,7 @@ export function TimelineHeatmap({
       <Chart
         {...bem({ element: "chart" })}
         definition={definition}
+        renderTooltipBody={({ content }) => <ChartTooltipBody content={content} />}
         ariaLabel={copy.timelines.months.chartLabel(category, yearRange)}
         ariaDescription={copy.timelines.months.chartDescription}
         height={years.length * rowHeight + axisHeight}
