@@ -204,8 +204,8 @@ export const timelines = {
     /** Which groups the table lists. */
     tableHelp: (groupBy: StatisticsGroupBy, chosen: boolean) =>
       chosen
-        ? `The ${groupPlurals[groupBy]} you chose in the filters.`
-        : `Every ${groupSingulars[groupBy]}, with the most sets first.`,
+        ? `The ${groupPlurals[groupBy]} you chose in the filters, for one month.`
+        : `Every ${groupSingulars[groupBy]} with sets in one month, the most first.`,
     /** Shown when more groups are chosen than the chart has colours for. */
     folded: (named: number) => `Past the first ${named}, they count as Other.`,
     note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
@@ -225,8 +225,13 @@ export const timelines = {
         ? "Each bar is a month, split into a block for each group."
         : "Each line is a group, with a point for each month.",
     legend: "Key",
-    caption: (category: TimelineCategory, groupBy: StatisticsGroupBy) =>
-      `${timelineHeadings[category]} for each ${groupSingulars[groupBy]}`,
+    caption: (category: TimelineCategory, groupBy: StatisticsGroupBy, month: string) =>
+      `${timelineHeadings[category]} for each ${groupSingulars[groupBy]}, ${month}`,
+    monthTotal: (month: string, keysets: number) =>
+      pluralise`${integer.format(keysets)} ${[keysets, "set"]} in ${month}.`,
+    emptyMonth: (month: string) => `No sets in ${month}`,
+    sets: "Sets",
+    share: "Share",
     month: "Month",
     total: "Total",
   },

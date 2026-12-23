@@ -103,52 +103,41 @@ export function seriesLabel(series: BreakdownSeries) {
   return series.group ?? copy.timelines.breakdown.other;
 }
 
-export interface BreakdownTableRow {
-  /** The first moment of the month, in UTC. */
-  month: Date;
-  /** Sets for each group, in the table's group order. */
-  counts: Array<number>;
-  total: number;
+export interface MonthGroup {
+  group: string;
+  keysets: number;
+  /** The group's part of the month's sets, from 0 to 1. */
+  share: number;
 }
 
-interface BreakdownTableOptions {
+interface MonthBreakdownOptions {
   /** Every group's counts, without a limit. */
   rows: ReadonlyArray<TimelineGroupMonth>;
-  /** Groups the reader chose, in the order they chose them. Others aren't shown. */
+  /** Groups the reader chose. When there are any, only they are listed, sets or not. */
   chosen: ReadonlyArray<string>;
+  /** The month to break down, as `YYYY-MM`. */
+  month: string;
 }
 
-/**
- * A column for every group, the chosen ones in their order or otherwise the largest first, and a
- * row for each month with sets.
- */
-export function breakdownTable({ rows, chosen }: BreakdownTableOptions) {
-  let groups: Array<string>;
-  if (chosen.length > 0) {
-    groups = [...chosen];
-  } else {
-    const totals = new Map<string, number>();
-    for (const { group, keysets } of rows) {
-      if (group !== null) totals.set(group, (totals.get(group) ?? 0) + keysets);
-    }
-    groups = [...totals]
-      .toSorted(([a, x], [b, y]) => y - x || a.localeCompare(b, "en-GB"))
-      .map(([group]) => group);
+/** Each group's sets in one month, largest first, with the month's total. */
+export function monthBreakdown({ rows, chosen, month }: MonthBreakdownOptions) {
+  const counts = new Map<string, number>(chosen.map((group) => [group, 0]));
+  for (const row of rows) {
+    if (row.group === null || !row.month.startsWith(month)) continue;
+    if (chosen.length > 0 && !counts.has(row.group)) continue;
+    counts.set(row.group, (counts.get(row.group) ?? 0) + row.keysets);
   }
-  const index = new Map(groups.map((group, position) => [group, position]));
-  const months = new Map<string, BreakdownTableRow>();
-  for (const { month, group, keysets } of rows) {
-    const position = group === null ? undefined : index.get(group);
-    if (position === undefined || keysets === 0) continue;
+  const total = [...counts.values()].reduce((sum, keysets) => sum + keysets, 0);
+  const groups: Array<MonthGroup> = [...counts]
+    .toSorted(([a, x], [b, y]) => y - x || a.localeCompare(b, "en-GB"))
+    .map(([group, keysets]) => ({ group, keysets, share: total > 0 ? keysets / total : 0 }));
+  return { groups, total };
+}
+
+/** The latest month with any sets, as `YYYY-MM`, if there is one. */
+export function latestMonth(rows: ReadonlyArray<TimelineGroupMonth>) {
+  return rows.reduce<string | undefined>((latest, { month, keysets }) => {
     const key = month.slice(0, 7);
-    const row = months.get(key) ?? {
-      month: new Date(`${key}-01T00:00:00Z`),
-      counts: groups.map(() => 0),
-      total: 0,
-    };
-    row.counts[position] = (row.counts[position] ?? 0) + keysets;
-    row.total += keysets;
-    months.set(key, row);
-  }
-  return { groups, rows: [...months.values()] };
+    return keysets > 0 && (latest === undefined || key > latest) ? key : latest;
+  }, undefined);
 }

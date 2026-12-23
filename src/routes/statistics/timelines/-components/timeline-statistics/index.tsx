@@ -31,8 +31,9 @@ import {
 import {
   breakdown,
   breakdownLimit,
-  breakdownTable,
-  type BreakdownTableRow,
+  latestMonth,
+  monthBreakdown,
+  type MonthGroup,
   type BreakdownPoint,
   type BreakdownSeries,
 } from "#/routes/statistics/timelines/-components/timeline-breakdown/series";
@@ -46,6 +47,7 @@ import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { Card } from "#/shared/components/card";
 import { DataTable } from "#/shared/components/data-table";
 import { createDataTableColumnHelper } from "#/shared/components/data-table/table";
+import { ImpreciseDatePicker } from "#/shared/components/date-time-pickers/imprecise-date-picker";
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -61,8 +63,9 @@ const monthNames = Array.from({ length: 12 }, (_, month) =>
     Date.UTC(2000, month, 1),
   ),
 );
-const monthYear = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
+const percent = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 1 });
+const monthName = new Intl.DateTimeFormat("en-GB", {
+  month: "long",
   year: "numeric",
   timeZone: "UTC",
 });
@@ -407,7 +410,7 @@ interface BreakdownTableProps {
   chosen: ReadonlyArray<string>;
 }
 
-/** Sets per month with a column for every group, rather than only those the chart can colour. */
+/** Every group's sets in one month, which the reader picks, rather than only those charted. */
 function BreakdownTable({ category, groupBy, selection, chosen }: BreakdownTableProps) {
   const { supabase } = rootRouteApi.useRouteContext();
   const groups = useSuspenseQuery(
@@ -420,57 +423,74 @@ function BreakdownTable({ category, groupBy, selection, chosen }: BreakdownTable
     retryLabel: copy.timelines.retry,
     retry: () => groups.refetch(),
   });
-  const table = breakdownTable({ rows: groups.data, chosen });
+  const [picked, setPicked] = useState<string>();
+  // Opens on the latest month with sets, until the reader picks another.
+  const month = picked ?? latestMonth(groups.data) ?? "";
+  const monthLabel = month ? monthName.format(new Date(`${month}-01T00:00:00Z`)) : "";
+  const { groups: rows, total } = monthBreakdown({ rows: groups.data, chosen, month });
   return (
-    <DataTable
-      caption={copy.timelines.breakdown.caption(category, groupBy)}
-      hideCaption
-      data={table.rows}
-      columns={breakdownColumns(groupBy, table.groups)}
-      options={breakdownTableOptions}
-      pageSize={25}
-      stickyHeader
-    />
+    <div {...bem({ element: "month-table" })}>
+      <div {...bem({ element: "month-header" })}>
+        <ImpreciseDatePicker
+          precision="month"
+          label={copy.timelines.breakdown.month}
+          value={month ? `${month}-01` : null}
+          // An unfinished entry keeps the month already shown.
+          onValueChange={(value) => {
+            if (value) setPicked(value.slice(0, 7));
+          }}
+          {...bem({ element: "month-picker" })}
+        />
+        <p {...bem({ element: "month-total" })}>
+          {copy.timelines.breakdown.monthTotal(monthLabel, total)}
+        </p>
+      </div>
+      <DataTable
+        caption={copy.timelines.breakdown.caption(category, groupBy, monthLabel)}
+        hideCaption
+        data={rows}
+        columns={monthColumns(groupBy)}
+        options={monthTableOptions}
+        pageSize={25}
+        stickyHeader
+        empty={
+          <EmptyState
+            backdrop={emptyBackdrop}
+            icon={<MdSymbol>event_busy</MdSymbol>}
+            title={copy.timelines.breakdown.emptyMonth(monthLabel)}
+            headingLevel={3}
+          />
+        }
+      />
+    </div>
   );
 }
 
-const breakdownHelper = createDataTableColumnHelper<BreakdownTableRow>();
-const breakdownTableOptions = {
-  initialState: { sorting: [{ id: "month", desc: true }] },
+const monthHelper = createDataTableColumnHelper<MonthGroup>();
+const monthTableOptions = {
+  initialState: { sorting: [{ id: "keysets", desc: true }] },
+  getRowId: (row: MonthGroup) => row.group,
 };
 
-function breakdownColumns(groupBy: StatisticsGroupBy, groups: ReadonlyArray<string>) {
-  return breakdownHelper.columns([
-    breakdownHelper.accessor((row) => row.month.getTime(), {
-      id: "month",
-      header: copy.timelines.breakdown.month,
-      sortFn: "basic",
-      sortDescFirst: true,
-      meta: { pin: "start" },
-      cell: (info) => monthYear.format(info.getValue()),
-    }),
-    breakdownHelper.group({
-      id: "groups",
+function monthColumns(groupBy: StatisticsGroupBy) {
+  return monthHelper.columns([
+    monthHelper.accessor("group", {
       header: copy.filters.groupBy.options[groupBy],
-      columns: breakdownHelper.columns(
-        groups.map((group, index) =>
-          breakdownHelper.accessor((row) => row.counts[index] ?? 0, {
-            id: `group-${index}`,
-            header: group,
-            sortFn: "basic",
-            sortDescFirst: true,
-            meta: { numeric: true },
-            cell: (info) => integer.format(info.getValue()),
-          }),
-        ),
-      ),
+      sortFn: "collated",
     }),
-    breakdownHelper.accessor("total", {
-      header: copy.timelines.breakdown.total,
+    monthHelper.accessor("keysets", {
+      header: copy.timelines.breakdown.sets,
       sortFn: "basic",
       sortDescFirst: true,
-      meta: { numeric: true, pin: "end" },
+      meta: { numeric: true },
       cell: (info) => integer.format(info.getValue()),
+    }),
+    monthHelper.accessor("share", {
+      header: copy.timelines.breakdown.share,
+      sortFn: "basic",
+      sortDescFirst: true,
+      meta: { numeric: true },
+      cell: (info) => percent.format(info.getValue()),
     }),
   ]);
 }
