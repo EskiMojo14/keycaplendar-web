@@ -311,16 +311,21 @@ interface HeaderCellProps<TData extends RowData> {
 function HeaderCell<TData extends RowData>({ header, sorted, canSort }: HeaderCellProps<TData>) {
   const { column } = header;
   // Fills the space above an ungrouped column, whose own header is in a later row.
-  if (header.isPlaceholder) return <td colSpan={header.colSpan} {...bem("header-cell")} />;
+  if (header.isPlaceholder) {
+    return <td colSpan={header.colSpan} {...bem("header-cell", "placeholder")} />;
+  }
+  const group = header.subHeaders.length > 0;
   const numeric = !!column.columnDef.meta?.numeric;
   const label = <FlexRender header={header} />;
   const labelText = typeof column.columnDef.header === "string" ? column.columnDef.header : null;
   return (
     <th
-      scope="col"
+      // A group's header names every column below it.
+      scope={group ? "colgroup" : "col"}
       colSpan={header.colSpan}
       aria-sort={sorted ? ariaSort[sorted] : undefined}
       {...bem("header-cell", {
+        group,
         numeric,
         sortable: canSort,
         sorted: !!sorted,
