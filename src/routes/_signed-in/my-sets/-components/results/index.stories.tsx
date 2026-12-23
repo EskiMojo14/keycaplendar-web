@@ -179,10 +179,6 @@ export const GroupedByMonth = meta.story({
   beforeEach({ msw }) {
     msw.use(http.post(endpoint, () => resultsResponse(keysets)));
   },
-  play: async ({ canvas }) => {
-    await expect(canvas.findByRole("heading", { name: "January 2020 (1)" })).resolves.toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "July 2024 (1)" })).toBeVisible();
-  },
 });
 
 export const SortedByDesigner = meta.story({

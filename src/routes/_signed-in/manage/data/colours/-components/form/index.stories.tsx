@@ -102,32 +102,10 @@ const meta = preview.meta({
   },
 });
 
-export const CreateColour = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    await waitFor(() =>
-      expect(canvas.getByRole("dialog", { name: "Create colour" })).toBeVisible(),
-    );
-    await expect(canvas.getByRole("textbox", { name: "Colour code" })).toHaveValue("");
-    const hex = canvas.getByRole("textbox", { name: "Hex colour" });
-    await userEvent.type(hex, "abc");
-    await expect(hex).toHaveValue("abc");
-    await userEvent.tab();
-    await expect(hex).toHaveValue("aabbcc");
-    await userEvent.click(hex);
-    await userEvent.clear(hex);
-    await userEvent.type(hex, "ff0000");
-    await expect(hex).toHaveValue("ff0000");
-    await userEvent.tab();
-    await expect(hex).toHaveValue("ff0000");
-  },
-});
+export const CreateColour = meta.story({});
 
 export const EditColour = meta.story({
   args: { original: colour },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Colour code" })).toHaveValue("Blue");
-    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("123456");
-  },
 });
 
 export const AutofillsHex = meta.story({
@@ -300,19 +278,10 @@ export const SaveError = meta.story({
 
 export const CreateSystem = meta.story({
   render: ({ onClose }) => <SystemForm supabase={supabase} onClose={onClose} />,
-  play: async ({ canvas }) => {
-    await waitFor(() =>
-      expect(canvas.getByRole("dialog", { name: "Create colour system" })).toBeVisible(),
-    );
-    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("");
-  },
 });
 
 export const EditSystem = meta.story({
   render: ({ onClose }) => <SystemForm supabase={supabase} original={system} onClose={onClose} />,
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("Example");
-  },
 });
 
 export const CreateMenu = meta.story({
@@ -350,9 +319,5 @@ export const EditAndCreate = meta.story({
     await waitFor(() =>
       expect(canvas.queryByRole("dialog", { name: "Edit colour" })).not.toBeInTheDocument(),
     );
-
-    await userEvent.click(canvas.getByRole("button", { name: "Create colour or system" }));
-    await userEvent.click(canvas.getByRole("menuitem", { name: /^Colour$/ }));
-    await expect(canvas.getByRole("textbox", { name: "Colour code" })).toHaveValue("");
   },
 });

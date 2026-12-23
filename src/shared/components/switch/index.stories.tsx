@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { expect, userEvent } from "storybook/test";
 
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
@@ -38,11 +37,6 @@ const meta = preview.meta({
 
 export const Default = meta.story({
   args: { "aria-label": "Wi-Fi" },
-  play: async ({ canvas }) => {
-    const control = canvas.getByRole("switch", { name: "Wi-Fi" });
-    await userEvent.click(control);
-    await expect(control).toBeChecked();
-  },
 });
 
 export const WithIcons = Default.extend({

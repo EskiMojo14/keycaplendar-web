@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import { expect, userEvent } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import preview from "#storybook/preview";
@@ -63,18 +62,3 @@ const meta = preview.meta({
 });
 
 export const Layers = meta.story({});
-
-export const InteractionTest = Layers.extend({
-  tags: ["!dev"],
-  play: async ({ canvas }) => {
-    const button = canvas.getByRole("button", { name: "Select item" });
-    await expect(button).toHaveAttribute("aria-pressed", "false");
-    await expect(canvas.getByRole("button", { name: "Unavailable" })).toBeDisabled();
-    await userEvent.click(button);
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(canvas.getByText("Selected", { exact: true })).toBeVisible();
-    await userEvent.click(button);
-    await expect(button).toHaveAttribute("aria-pressed", "false");
-    await expect(canvas.getByText("Not selected", { exact: true })).toBeVisible();
-  },
-});

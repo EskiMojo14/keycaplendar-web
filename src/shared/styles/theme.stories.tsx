@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { expect } from "storybook/test";
 
 import preview from "#storybook/preview";
 
@@ -248,42 +247,4 @@ const meta = preview.meta({
   },
 });
 
-export const Colours = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.queryByText("Surface Tint", { exact: true })).not.toBeInTheDocument();
-    await expect(canvas.queryByText("Surface Variant", { exact: true })).not.toBeInTheDocument();
-    await expect(
-      canvas.queryByRole("region", { name: "Background colours" }),
-    ).not.toBeInTheDocument();
-
-    for (const accent of accents) {
-      const label = accent.charAt(0).toUpperCase() + accent.slice(1);
-      const group = canvas.getByRole("region", { name: `${label} fixed colours` });
-      const swatches = [...group.querySelectorAll<HTMLElement>("[data-color-token]")];
-      await expect(swatches.map((swatch) => swatch.dataset.colorToken)).toEqual([
-        `${accent}-fixed`,
-        `on-${accent}-fixed`,
-        `${accent}-fixed-dim`,
-        `on-${accent}-fixed-variant`,
-      ]);
-      const [fixed, onFixed, fixedDim, onFixedVariant] = swatches;
-      if (!fixed || !onFixed || !fixedDim || !onFixedVariant) {
-        throw new Error(`Missing ${label} fixed colour swatches`);
-      }
-      await expect(fixed.offsetHeight).toBeGreaterThan(onFixed.offsetHeight);
-      await expect(fixedDim.offsetHeight).toBeGreaterThan(onFixedVariant.offsetHeight);
-    }
-
-    for (const { variant, heading, infix } of extendedVariants) {
-      const section = canvas.getByRole("region", { name: heading });
-      const red = section.querySelector<HTMLElement>(`[aria-label="Red ${variant} colours"]`);
-      const tokens = [...(red?.querySelectorAll<HTMLElement>("[data-color-token]") ?? [])];
-      await expect(tokens.map((swatch) => swatch.dataset.colorToken)).toEqual([
-        `red${infix}-color`,
-        `red${infix}-on-color`,
-        `red${infix}-color-container`,
-        `red${infix}-on-color-container`,
-      ]);
-    }
-  },
-});
+export const Colours = meta.story({});

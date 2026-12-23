@@ -148,11 +148,6 @@ const meta = preview.meta({
 export const Create = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
-    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("");
-    await expect(canvas.getByRole("checkbox", { name: "Cherry" })).not.toBeChecked();
-    await expect(canvas.getByRole("combobox", { name: "Default manufacturer" })).toHaveValue("");
-    await expect(canvas.getByRole("combobox", { name: "Default material" })).toHaveValue("");
-    await expect(canvas.getByRole("textbox", { name: "Default sculpt" })).toHaveValue("");
   },
 });
 

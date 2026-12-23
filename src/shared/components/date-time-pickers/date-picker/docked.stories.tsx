@@ -68,10 +68,10 @@ export const DockedInvalidDate = meta.story({
   },
 });
 
-export const DockedWithLeadingIcon = DockedCalendar.extend({
+export const DockedWithLeadingIcon = meta.story({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
 });
-export const Outlined = DockedCalendar.extend({ args: { textFieldVariant: "outlined" } });
+export const Outlined = meta.story({ args: { textFieldVariant: "outlined" } });
 
 export const DockedYearSelection = DockedCalendar.extend({
   play: async ({ canvas, userEvent }) => {

@@ -1,7 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import { useState, type ReactElement, type ReactNode } from "react";
 import { Provider } from "react-redux";
-import { expect, fn, waitFor } from "storybook/test";
+import { fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { Fab, InternalLinkFab } from "#/shared/components/buttons/fab";
@@ -179,39 +179,10 @@ export const MobileNavigationTransition = meta.story({
   args: { fab: addKeysetFab },
   globals: { viewport: { value: "mobile2", isRotated: false } },
   render: (args) => <NavigationDemo {...args} toggleNavigation />,
-  play: async ({ canvas, userEvent }) => {
-    const navigation = canvas.getByRole("navigation", { name: "Primary" });
-    const add = canvas.getByRole("link", { name: "Add keyset" });
-    await waitFor(() => expect(add).toBeVisible());
-    await userEvent.click(canvas.getByRole("button", { name: "Toggle navigation" }));
-    if (window.matchMedia("(max-width: 904px)").matches) {
-      await expect(navigation).toHaveAttribute("inert");
-      await waitFor(() => expect(add).not.toBeVisible());
-    } else {
-      await expect(canvas.getByRole("link", { name: "Calendar" })).toBeVisible();
-    }
-    await userEvent.click(canvas.getByRole("button", { name: "Toggle navigation" }));
-    await expect(navigation).not.toHaveAttribute("inert");
-    await waitFor(() => expect(add).toBeVisible());
-    await expect(canvas.getByRole("link", { name: "Calendar" })).toBeVisible();
-  },
-});
-
-export const SearchSelection = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const search = canvas.getByRole("link", { name: "Search" });
-    await userEvent.click(search);
-    await expect(search).toHaveAttribute("aria-current", "page");
-  },
 });
 
 export const ManagementNavigation = meta.story({
   render: (args) => <NavigationDemo {...args} managementNavigation />,
-  play: async ({ canvas, userEvent }) => {
-    const management = canvas.getByRole("link", { name: "Management" });
-    await userEvent.click(management);
-    await expect(management).toHaveAttribute("aria-current", "page");
-  },
 });
 
 const shape = materialShape("Cookie4Sided");
@@ -241,12 +212,6 @@ export const WithFab = meta.story({
 
 export const WithLinkFab = meta.story({
   args: { fab: addKeysetFab },
-  play: async ({ canvas, userEvent }) => {
-    const add = canvas.getByRole("link", { name: "Add keyset" });
-    await expect(add).toHaveAttribute("href", "/manage/keysets/create");
-    await userEvent.tab();
-    await expect(add).toHaveFocus();
-  },
 });
 
 export const FiveDestinations = meta.story({

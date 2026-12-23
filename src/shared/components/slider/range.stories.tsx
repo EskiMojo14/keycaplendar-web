@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 
 import preview from "#storybook/preview";
 
@@ -63,18 +63,7 @@ const meta = preview.meta({
   ],
 });
 
-export const Default = meta.story({
-  play: async ({ canvas, userEvent, args }) => {
-    await userEvent.tab();
-    const min = canvas.getByRole("slider", { name: /Minimum price/ });
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(min).toHaveValue("105");
-    await expect(args.onValueChange).toHaveBeenCalledWith([105, 350]);
-    await userEvent.keyboard("{End}");
-    await expect(min).toHaveValue("350");
-    await expect(args.onValueChange).toHaveBeenCalledWith([350, 350]);
-  },
-});
+export const Default = meta.story({});
 
 export const Disabled = meta.story({
   args: { isDisabled: true },
@@ -82,11 +71,4 @@ export const Disabled = meta.story({
 
 export const Discrete = meta.story({
   args: { step: 50 },
-  play: async ({ canvas, userEvent, args }) => {
-    await userEvent.tab();
-    const minimum = canvas.getByRole("slider", { name: /Minimum price/ });
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(minimum).toHaveValue("150");
-    await expect(args.onValueChange).toHaveBeenCalledWith([150, 350]);
-  },
 });

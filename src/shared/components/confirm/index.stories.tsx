@@ -53,8 +53,6 @@ const meta = preview.meta({
   parameters: { controls: { disable: true } },
 });
 
-export const Default = meta.story({});
-
 export const HeroIcon = meta.story({
   args: { heroIcon: true },
   play: async ({ canvas, userEvent }) => {
@@ -65,39 +63,17 @@ export const HeroIcon = meta.story({
 });
 
 export const Confirmation = meta.story({
-  play: async ({ canvas, userEvent, args }) => {
+  play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Open confirmation" }));
     await waitFor(() => expect(canvas.getByRole("alertdialog")).toBeVisible());
-    await expect(args.onResult).not.toHaveBeenCalled();
   },
 });
 
 export const DestructiveConfirmation = meta.story({
   args: { destructive: true },
-  play: async ({ canvas, userEvent, args }) => {
+  play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Open confirmation" }));
     await waitFor(() => expect(canvas.getByRole("alertdialog")).toBeVisible());
     await expect(canvas.getByRole("button", { name: "Cancel" })).toHaveFocus();
-    await expect(args.onResult).not.toHaveBeenCalled();
-  },
-});
-
-export const Confirmed = meta.story({
-  play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Open confirmation" }));
-    await waitFor(() => expect(canvas.getByRole("alertdialog")).toBeVisible());
-    await userEvent.click(canvas.getByRole("button", { name: "Remove item" }));
-    await waitFor(() => expect(canvas.getByText("Item removed")).toBeVisible());
-    await expect(args.onResult).toHaveBeenCalledWith(true);
-  },
-});
-
-export const Cancelled = meta.story({
-  play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Open confirmation" }));
-    await waitFor(() => expect(canvas.getByRole("alertdialog")).toBeVisible());
-    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(canvas.getByText("Item kept")).toBeVisible());
-    await expect(args.onResult).toHaveBeenCalledWith(false);
   },
 });

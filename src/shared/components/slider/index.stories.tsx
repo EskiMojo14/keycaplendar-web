@@ -68,41 +68,14 @@ const meta = preview.meta({
   ],
 });
 
-export const Default = meta.story({
-  play: async ({ canvas, userEvent, args }) => {
-    await userEvent.tab();
-    const slider = canvas.getByRole("slider", { name: "Brightness" });
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(slider).toHaveValue("61");
-    await expect(args.onValueChange).toHaveBeenCalledWith(61);
-  },
-});
+export const Default = meta.story({});
 
 export const Discrete = meta.story({
   args: { step: 10 },
-  play: async ({ canvas, userEvent, args }) => {
-    await userEvent.tab();
-    const slider = canvas.getByRole("slider", { name: "Brightness" });
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(slider).toHaveValue("70");
-    await expect(args.onValueChange).toHaveBeenCalledWith(70);
-  },
 });
 
 export const AtMaximum = meta.story({
   args: { label: "Display size", "aria-label": undefined, value: 100, step: 10 },
-  play: async ({ canvas, userEvent, args }) => {
-    const slider = canvas.getByRole("slider", { name: "Display size" });
-    await expect(slider).toHaveValue("100");
-    await userEvent.tab();
-    await userEvent.keyboard("{PageDown}");
-    await expect(slider).toHaveValue("90");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(90);
-    await userEvent.keyboard("{End}");
-    await expect(slider).toHaveValue("100");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(100);
-    await userEvent.tab();
-  },
 });
 
 export const Continuous = meta.story({

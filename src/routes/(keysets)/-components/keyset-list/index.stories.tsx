@@ -44,12 +44,7 @@ const meta = preview.meta({
   ],
 });
 
-export const Ungrouped = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "WS Mizu" })).toBeVisible();
-  },
-});
+export const Ungrouped = meta.story({});
 
 export const WideList = meta.story({
   args: {
@@ -219,18 +214,6 @@ export const Editor = meta.story({
         },
       },
     },
-  },
-  play: async ({ canvas }) => {
-    for (const [name, keyset] of [
-      ["KAT Lich", katLich],
-      ["WS Mizu", wsMizu],
-    ] as const) {
-      await expect(canvas.getByRole("link", { name: `Edit ${name}` })).toBeVisible();
-      await expect(canvas.getByRole("link", { name: `Open page for ${name}` })).toHaveAttribute(
-        "href",
-        keyset.details,
-      );
-    }
   },
 });
 

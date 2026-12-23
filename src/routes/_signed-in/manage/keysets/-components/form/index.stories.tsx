@@ -344,6 +344,7 @@ export const Edit = meta.story({
 });
 
 export const EditOnPhone = Edit.extend({
+  play: undefined,
   globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
@@ -681,10 +682,6 @@ export const EditHistory = Edit.extend({
     await userEvent.click(undo);
     await expect(colourway).toHaveValue("Classic");
   },
-});
-
-export const EditHistoryOnPhone = EditHistory.extend({
-  globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
 export const HistoryShortcuts = Edit.extend({

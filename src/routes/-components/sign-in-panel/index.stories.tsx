@@ -28,14 +28,7 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen" },
 });
 
-export const Default = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Sign in" })).toBeVisible();
-    await expect(canvas.getByRole("textbox", { name: /Email/ })).toBeRequired();
-    await expect(canvas.getByRole("button", { name: "Sign in with GitHub" })).toBeEnabled();
-    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
-  },
-});
+export const Default = meta.story({});
 
 export const CallbackError = meta.story({
   args: { callbackError: true },

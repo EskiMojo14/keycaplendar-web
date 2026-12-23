@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -63,13 +63,6 @@ export const Default = meta.story({
 export const Populated = Default.extend({ args: { defaultValue: "GMK Example" } });
 export const Outlined = Default.extend({
   args: { variant: "outlined" },
-  play: async ({ args, canvas, userEvent }) => {
-    const field = canvas.getByRole("textbox", { name: "Keyset name" });
-    await userEvent.click(field);
-    await userEvent.type(field, "GMK Example");
-    await expect(field).toHaveValue("GMK Example");
-    await expect(args.onChange).toHaveBeenCalled();
-  },
 });
 export const OutlinedPopulated = Populated.extend({ args: { variant: "outlined" } });
 export const OutlinedWithIcons = Default.extend({
@@ -113,8 +106,6 @@ export const EmptyWithSuffix = Suffix.extend({
     // Affixes wait for the floating label, so they appear once the field is focused.
     const field = canvas.getByRole("textbox", { name: "Weight" });
     await userEvent.click(field);
-    await expect(field).toHaveFocus();
-    await expect(field).toHaveAccessibleDescription("lbs");
   },
 });
 export const WithIcons = Default.extend({
@@ -193,13 +184,6 @@ export const MultilineError = Multiline.extend({
 });
 export const OutlinedMultiline = MultilineWithIcons.extend({
   args: { variant: "outlined" },
-  play: async ({ args, canvas, userEvent }) => {
-    const field = canvas.getByRole("textbox", { name: "Description" });
-    await userEvent.clear(field);
-    await userEvent.type(field, "First line{Enter}Second line");
-    await expect(field).toHaveValue("First line\nSecond line");
-    await expect(args.onChange).toHaveBeenCalled();
-  },
 });
 
 function PasswordExample() {

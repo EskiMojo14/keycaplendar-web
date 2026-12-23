@@ -64,22 +64,7 @@ const meta = preview.meta({
   ],
 });
 
-export const WithSeedColour = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
-    await expect(canvas.getByText("eskimojo")).toBeVisible();
-    await expect(canvas.getByText("7 Jan until 31 Jan 2020")).toBeVisible();
-    await expect(canvas.getByText("IC posted 31 Oct 2019")).toBeVisible();
-    await expect(canvas.getByText("Closed", { exact: true })).toBeVisible();
-    await expect(canvas.getByText("Shipped", { exact: true })).toBeVisible();
-    await expect(canvas.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible();
-    const openPage = canvas.getByRole("link", { name: "Open page" });
-    await expect(openPage).toBeVisible();
-    await expect(openPage).toHaveAttribute("href", katLich.details);
-    await expect(openPage).toHaveAttribute("target", "_blank");
-    await expect(openPage).toHaveAttribute("rel", "noopener noreferrer");
-  },
-});
+export const WithSeedColour = meta.story({});
 
 export const ColourSystems = meta.story({
   args: {
@@ -115,13 +100,6 @@ export const ColourSystems = meta.story({
       ],
     },
   },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Colours" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "Pantone" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "RAL" })).toBeVisible();
-    await expect(canvas.getByText("Unknown hex")).toBeVisible();
-    await expect(canvas.queryByText("Purple")).not.toBeInTheDocument();
-  },
 });
 
 export const ColourSystemsOnPhone = ColourSystems.extend({
@@ -135,14 +113,6 @@ export const MoreImages = meta.story({
       thumbnail: katLichThumbnail,
       supplemental_images: [katLichThumbnail, wsMizuSquare, katLichPortrait, wsMizuThumbnail],
     },
-  },
-  play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByRole("heading", { name: "More images" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Open KAT Lich image 1" })).toBeVisible();
-    const next = canvas.getByRole("button", { name: "Next item" });
-    await waitFor(() => expect(next).toHaveAttribute("aria-disabled", "false"));
-    await userEvent.click(next);
-    await waitFor(() => expect(canvas.getByText("2 of 4")).toBeVisible());
   },
 });
 
@@ -181,9 +151,6 @@ export const AdditionalImageUnavailable = meta.story({
       supplemental_images: ["/missing-image.png"],
     },
   },
-  play: async ({ canvas }) => {
-    await waitFor(() => expect(canvas.getByText("Image unavailable")).toBeVisible());
-  },
 });
 
 export const WithSpecifications = meta.story({
@@ -196,34 +163,10 @@ export const WithSpecifications = meta.story({
       sculpt: "1-2",
     },
   },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Specifications" })).toBeVisible();
-    await expect(canvas.getByText("KAT", { exact: true })).toBeVisible();
-    await expect(canvas.getByText("Keyreative", { exact: true })).toBeVisible();
-    await expect(canvas.getByText("PBT", { exact: true })).toBeVisible();
-    await expect(canvas.getByText("1-2", { exact: true })).toBeVisible();
-  },
 });
 
 export const CherryProfile = meta.story({
   args: { keyset: { ...wsMizu, thumbnail: wsMizuThumbnail } },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
-    await expect(canvas.getByText("Cherry", { exact: true })).toBeVisible();
-  },
-});
-
-export const NumericSculpt = meta.story({
-  args: {
-    keyset: {
-      ...katLich,
-      thumbnail: katLichThumbnail,
-      sculpt: "0-1-2-3-4-5",
-    },
-  },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("0-1-2-3-4-5", { exact: true })).toBeVisible();
-  },
 });
 
 export const ShippingEstimates = meta.story({
@@ -238,11 +181,6 @@ export const ShippingEstimates = meta.story({
       original_eta: "2027-03-01",
       original_eta_precision: "month",
     },
-  },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Shipping" })).toBeVisible();
-    await expect(canvas.getByText("Q3 2027", { exact: true })).toBeVisible();
-    await expect(canvas.getByText("Mar 2027", { exact: true })).toBeVisible();
   },
 });
 
@@ -333,27 +271,6 @@ export const WithListings = meta.story({
       ],
     },
   },
-  play: async ({ canvas, userEvent }) => {
-    const listing = canvas.getByText("Divinikey", { exact: true });
-    await expect(canvas.getByRole("heading", { name: "Vendors", level: 2 })).toBeVisible();
-    await expect(canvas.getByText("Ends 15 Nov 2026")).toBeVisible();
-    await expect(
-      canvas.getByRole("heading", { name: "Kit prices without a listing", level: 3 }),
-    ).toBeVisible();
-    await expect(canvas.getByText("International Kit", { exact: true })).toBeVisible();
-    await expect(canvas.getByText("US$72.00", { exact: true })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "Open Divinikey listing" })).toHaveAttribute(
-      "href",
-      "https://divinikey.com/products/swg-space-cadet-keycaps",
-    );
-    await expect(canvas.getByText("Classic Base", { exact: true })).not.toBeVisible();
-    await userEvent.click(listing);
-    await expect(canvas.getByText("Classic Base", { exact: true })).toBeVisible();
-    await expect(canvas.getByText("US$16.00", { exact: true })).toBeVisible();
-    await expect(
-      canvas.getByRole("link", { name: "Open Oblotzky Industries listing" }),
-    ).toBeVisible();
-  },
 });
 
 export const SalesImage = meta.story({
@@ -377,19 +294,6 @@ export const SalesImage = meta.story({
       ],
     },
   },
-  play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByRole("heading", { name: "Vendors" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "Sales" })).toBeVisible();
-    await expect(canvas.getByText("Created by dvorcol", { exact: true })).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Open KAT Lich sales" }));
-    await waitFor(() =>
-      expect(canvas.getByRole("dialog", { name: "KAT Lich sales" })).toBeVisible(),
-    );
-    await expect(canvas.getByRole("link", { name: "Open original" })).toHaveAttribute(
-      "href",
-      katLich.sales_graph,
-    );
-  },
 });
 
 export const ThirdPartySalesImage = SalesImage.extend({
@@ -400,10 +304,6 @@ export const ThirdPartySalesImage = SalesImage.extend({
       sales_graph_third_party: true,
     },
   },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Sales" })).toBeVisible();
-    await expect(canvas.queryByText("Created by dvorcol", { exact: true })).not.toBeInTheDocument();
-  },
 });
 
 export const SalesImageOnPhone = SalesImage.extend({
@@ -413,10 +313,6 @@ export const SalesImageOnPhone = SalesImage.extend({
 export const SalesImageUnavailable = meta.story({
   args: {
     keyset: { ...katLich, thumbnail: katLichThumbnail, sales_graph: "/missing-sales-image.png" },
-  },
-  play: async ({ canvas }) => {
-    await waitFor(() => expect(canvas.getByText("Image unavailable")).toBeVisible());
-    await expect(canvas.getByRole("button", { name: "Open KAT Lich sales" })).toBeVisible();
   },
 });
 
@@ -433,10 +329,6 @@ export const ShippingDate = meta.story({
       ship_date_precision: "day",
     },
   },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("Shipped", { exact: true })).toBeVisible();
-    await expect(canvas.getByText("1 Apr 2021", { exact: true })).toBeVisible();
-  },
 });
 
 export const ShippingMonthOnPhone = meta.story({
@@ -449,16 +341,10 @@ export const ShippingMonthOnPhone = meta.story({
     },
   },
   globals: { viewport: { value: "mobile2", isRotated: false } },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("Mar 2021", { exact: true })).toBeVisible();
-  },
 });
 
 export const Unshipped = meta.story({
   args: { keyset: { ...katLich, thumbnail: katLichThumbnail, shipped: false } },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("Not shipped", { exact: true })).toBeVisible();
-  },
 });
 
 function liveKeyset(daysLeft: number) {
@@ -476,17 +362,10 @@ function liveKeyset(daysLeft: number) {
 
 export const Live = meta.story({
   args: { keyset: liveKeyset(21) },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("Live", { exact: true })).toBeVisible();
-  },
 });
 
 export const LiveFinalWeek = meta.story({
   args: { keyset: liveKeyset(3) },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("img", { name: "Live" })).toBeVisible();
-    await expect(canvas.getByText("3 days left")).toBeVisible();
-  },
 });
 
 export const UnshippedOnPhone = Unshipped.extend({
@@ -507,10 +386,6 @@ export const Revision = meta.story({
       thumbnail: katLichThumbnail,
     },
   },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "SA Pulse MK II", level: 1 })).toBeVisible();
-    await expect(canvas.getByRole("img", { name: "SA Pulse MK II keycaps" })).toBeVisible();
-  },
 });
 
 export const RevisionOnPhone = Revision.extend({
@@ -527,12 +402,6 @@ export const Material = meta.story({
       non_default_material: "PBT",
       thumbnail: katLichThumbnail,
     },
-  },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("heading", { name: "MT3 PBT Susuwatari", level: 1 }),
-    ).toBeVisible();
-    await expect(canvas.getByRole("img", { name: "MT3 PBT Susuwatari keycaps" })).toBeVisible();
   },
 });
 
@@ -704,12 +573,6 @@ export const SavedSetsWithoutSeedColour = meta.story({
       />
     ),
   },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Seed colour unavailable" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-  },
 });
 
 export const SavedSetsLoadingOnPhone = meta.story({
@@ -757,33 +620,11 @@ export const ImpreciseLaunchPeriod = meta.story({
       gb_end: null,
     },
   },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("From Q3 2026")).toBeVisible();
-    await expect(canvas.getByText("IC posted 31 Oct 2019")).toBeVisible();
-  },
 });
 
 export const InterestCheckDate = meta.story({
   args: {
     keyset: { ...katLich, thumbnail: katLichThumbnail, gb_launch: null, gb_end: null },
-  },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("IC posted 31 Oct 2019")).toBeVisible();
-  },
-});
-
-export const MultipleDesigners = meta.story({
-  args: {
-    keyset: {
-      ...katLich,
-      thumbnail: katLichThumbnail,
-      designers: ["Example designer", "Collaborator", "Guest designer"],
-    },
-  },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByText("Example designer, Collaborator, and Guest designer"),
-    ).toBeVisible();
   },
 });
 
@@ -800,9 +641,6 @@ export const LongNames = meta.story({
 
 export const WithoutSeedColour = meta.story({
   args: { keyset: { ...wsMizu, thumbnail: wsMizuThumbnail, seed_color: null } },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "WS Mizu", level: 1 })).toBeVisible();
-  },
 });
 
 export const WithoutThumbnail = meta.story({

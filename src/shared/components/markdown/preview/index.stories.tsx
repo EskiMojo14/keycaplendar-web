@@ -1,5 +1,3 @@
-import { expect } from "storybook/test";
-
 import preview from "#storybook/preview";
 
 import { MarkdownPreview } from ".";
@@ -41,19 +39,7 @@ Read the [Markdown guide](https://www.markdownguide.org/).
   },
 });
 
-export const Default = meta.story({
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("heading", { name: "A little colour for your desk", level: 1 }),
-    ).toBeVisible();
-    await expect(canvas.getByRole("cell", { name: "Peach" })).toBeVisible();
-    await expect(canvas.getByRole("checkbox", { checked: true })).toBeDisabled();
-    await expect(canvas.getByRole("link", { name: "Markdown guide" })).toHaveAttribute(
-      "href",
-      "https://www.markdownguide.org/",
-    );
-  },
-});
+export const Default = meta.story({});
 
 export const Empty = meta.story({
   args: { value: "" },

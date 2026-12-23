@@ -34,12 +34,6 @@ export default meta;
 
 export const Default = meta.story();
 
-export const Body = meta.story({
-  args: {
-    token: "body-large",
-  },
-});
-
 export const Emoji = meta.story({
   args: {
     children: "👩🏽‍💻 Building",

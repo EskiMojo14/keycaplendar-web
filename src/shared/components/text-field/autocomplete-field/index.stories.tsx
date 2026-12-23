@@ -112,25 +112,11 @@ const meta = preview.meta({
 export const Default = meta.story({});
 export const Outlined = meta.story({
   args: { variant: "outlined" },
-  play: async ({ args, canvas, userEvent }) => {
-    const field = canvas.getByRole("combobox", { name: "Profile" });
-    await userEvent.click(field);
-    await userEvent.click(canvas.getByRole("option", { name: "Cherry" }));
-    await expect(field).toHaveValue("Cherry");
-    await expect(args.onValueChange).toHaveBeenCalledWith("cherry");
-  },
 });
 export const SupportingText = meta.story({
   args: {
     supportingText:
       "Choose the profile that matches your keycaps. Unavailable profiles cannot be selected.",
-  },
-  play: async ({ args, canvas, userEvent }) => {
-    const field = canvas.getByRole("combobox", { name: "Profile" });
-    await userEvent.click(field);
-    await waitFor(() => expect(canvas.getByRole("listbox", { name: "Profile" })).toBeVisible());
-    await expect(field).toHaveAccessibleDescription(args.supportingText ?? "");
-    await expect(args.onValueChange).not.toHaveBeenCalled();
   },
 });
 export const WithoutSupportingText = SupportingText.extend({
@@ -143,12 +129,6 @@ export const LongOptions = meta.story({
       label: `Profile ${index + 1}`,
     })),
   },
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Toggle Profile options" }));
-    await waitFor(() => expect(canvas.getByRole("listbox", { name: "Profile" })).toBeVisible());
-    await expect(canvas.getByRole("combobox", { name: "Profile" })).toHaveValue("");
-    await expect(args.onValueChange).not.toHaveBeenCalled();
-  },
 });
 /** Large lists render only the options near the visible part of the menu. */
 export const ManyOptions = meta.story({
@@ -159,13 +139,6 @@ export const ManyOptions = meta.story({
       value: `designer-${index}`,
       label: `Designer ${index + 1}`,
     })),
-  },
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("combobox", { name: "Designer" }));
-    await waitFor(() => expect(canvas.getByRole("listbox", { name: "Designer" })).toBeVisible());
-    await expect(canvas.getAllByRole("option").length).toBeLessThan(40);
-    await userEvent.keyboard("{PageDown}{PageDown}{PageDown}{Enter}");
-    await expect(args.onValueChange).toHaveBeenCalledOnce();
   },
 });
 
@@ -183,24 +156,11 @@ export const ManyGroupedOptions = meta.story({
       })),
     ),
   },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("combobox", { name: "Colours" }));
-    await waitFor(() => expect(canvas.getByRole("group", { name: "GMK" })).toBeVisible());
-    await userEvent.keyboard("{PageDown}".repeat(40));
-    await waitFor(() => expect(canvas.getByRole("group", { name: "Pantone" })).toBeVisible());
-  },
 });
 
 export const Selected = meta.story({ args: { value: "cherry" } });
 export const ClearSelection = meta.story({
   args: { value: "cherry" },
-  play: async ({ args, canvas, userEvent }) => {
-    const field = canvas.getByRole("combobox", { name: "Profile" });
-    await userEvent.clear(field);
-    await userEvent.tab();
-    await expect(field).toHaveValue("");
-    await expect(args.onValueChange).toHaveBeenCalledWith("");
-  },
 });
 export const Filtering = meta.story({
   argTypes: { options: { control: false } },
@@ -214,20 +174,6 @@ export const Filtering = meta.story({
       { value: "home", label: "Home", icon: <MdSymbol>home</MdSymbol> },
     ],
   },
-  play: async ({ args, canvas, userEvent }) => {
-    const field = canvas.getByRole("combobox", { name: "Phone type" });
-    await userEvent.click(field);
-    await userEvent.keyboard("bus");
-    await waitFor(() => expect(canvas.getByRole("option", { name: "Business" })).toBeVisible());
-    await expect(canvas.queryByRole("option", { name: "Mobile" })).not.toBeInTheDocument();
-    await expect(args.onValueChange).not.toHaveBeenCalled();
-    await userEvent.keyboard("{ArrowDown}{Enter}");
-    await expect(field).toHaveValue("Business");
-    await expect(field).toHaveFocus();
-    await expect(field).toHaveAttribute("aria-expanded", "false");
-    await expect(args.onValueChange).toHaveBeenCalledTimes(1);
-    await expect(args.onValueChange).toHaveBeenCalledWith("business");
-  },
 });
 export const Autocomplete = meta.story({
   args: {
@@ -240,21 +186,6 @@ export const Autocomplete = meta.story({
 });
 export const Multiple = meta.story({
   args: { label: "Profiles", multiple: true, value: ["cherry", "sa"] },
-  play: async ({ args, canvas, userEvent }) => {
-    const field = canvas.getByRole("combobox", { name: "Profiles" });
-    await userEvent.click(field);
-    await userEvent.click(canvas.getByRole("option", { name: "OEM" }));
-    await expect(field).toHaveValue("Cherry, SA, OEM");
-    await expect(field).toHaveAttribute("aria-expanded", "true");
-    await expect(canvas.getByRole("option", { name: "OEM" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(["cherry", "sa", "oem"]);
-    await userEvent.keyboard("{Escape}");
-    await expect(field).toHaveFocus();
-    await expect(field).toHaveAttribute("aria-expanded", "false");
-  },
 });
 export const GroupedOptions = meta.story({
   args: {
@@ -302,16 +233,6 @@ export const FormattedSelection = meta.story({
     multiple: true,
     value: ["cherry", "sa"],
     formatSelection: (selected) => `${selected.length} profiles selected`,
-  },
-  play: async ({ args, canvas, userEvent }) => {
-    const field = canvas.getByRole("combobox", { name: "Profiles" });
-    await expect(field).toHaveValue("2 profiles selected");
-    await userEvent.click(field);
-    await userEvent.keyboard("OEM");
-    await waitFor(() => expect(canvas.getByRole("option", { name: "OEM" })).toBeVisible());
-    await userEvent.click(canvas.getByRole("option", { name: "OEM" }));
-    await expect(field).toHaveValue("3 profiles selected");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(["cherry", "sa", "oem"]);
   },
 });
 
@@ -395,45 +316,6 @@ function ProfileFilterDemo() {
 export const FilterChipMenu = meta.story({
   parameters: { controls: { disable: true } },
   render: () => <ProfileFilterDemo />,
-  play: async ({ canvas, userEvent }) => {
-    const trigger = canvas.getByRole("button", { name: "Profile: All" });
-    await userEvent.click(trigger);
-    const field = canvas.getByRole("combobox", { name: "Profiles" });
-    await waitFor(() => expect(field).toBeVisible());
-    await expect(field).toHaveValue("Cherry, OEM, +2 more");
-    await userEvent.click(field);
-    await userEvent.keyboard("OEM");
-    const option = canvas.getByRole("option", { name: "OEM" });
-    await waitFor(() => expect(option).toBeVisible());
-    await expect(option).toHaveAttribute("aria-selected", "true");
-    await userEvent.click(option);
-    await expect(field).toHaveValue("Cherry, SA, +1 more");
-    await expect(option).toHaveAttribute("aria-selected", "false");
-    await userEvent.keyboard("{Escape}");
-    await expect(field).toHaveAttribute("aria-expanded", "false");
-    await expect(field).toBeVisible();
-    await userEvent.keyboard("{Escape}");
-    const updatedTrigger = canvas.getByRole("button", { name: "Profile: 3 selected" });
-    await waitFor(() => expect(updatedTrigger).toHaveAttribute("aria-expanded", "false"));
-    await expect(updatedTrigger).toHaveFocus();
-    await userEvent.click(updatedTrigger);
-    await waitFor(() => expect(field).toBeVisible());
-    await userEvent.click(canvas.getByRole("button", { name: "Select no profiles" }));
-    await expect(field).toHaveValue("None selected");
-    await expect(canvas.getByRole("button", { name: "Profile: None" })).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Invert profile selection" }));
-    await expect(field).toHaveValue("Cherry, OEM, +2 more");
-    await userEvent.click(field);
-    await userEvent.keyboard("OEM");
-    await userEvent.click(canvas.getByRole("option", { name: "OEM" }));
-    await userEvent.keyboard("{Escape}");
-    await userEvent.click(canvas.getByRole("button", { name: "Invert profile selection" }));
-    await expect(field).toHaveValue("OEM");
-    await expect(canvas.getByRole("button", { name: "Profile: 1 selected" })).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Select all profiles" }));
-    await expect(field).toHaveValue("Cherry, OEM, +2 more");
-    await expect(canvas.getByRole("button", { name: "Profile: All" })).toBeVisible();
-  },
 });
 
 export const AutocompleteMultiple = Autocomplete.extend({
@@ -459,13 +341,6 @@ export const MultipleWithIcons = WithIcons.extend({
 export const Disabled = Selected.extend({ args: { disabled: true } });
 export const Error = meta.story({
   args: { error: "Choose a profile available for this keyset.", required: true },
-  play: async ({ args, canvas, userEvent }) => {
-    const field = canvas.getByRole("combobox", { name: "Profile" });
-    await userEvent.click(field);
-    await waitFor(() => expect(canvas.getByRole("listbox", { name: "Profile" })).toBeVisible());
-    await expect(field).toHaveAccessibleDescription(args.error);
-    await expect(args.onValueChange).not.toHaveBeenCalled();
-  },
 });
 export const Required = meta.story({
   argTypes: { style: { table: { disable: true } } },

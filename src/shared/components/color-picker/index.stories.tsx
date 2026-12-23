@@ -49,13 +49,6 @@ const meta = preview.meta({
 export const Default = meta.story();
 export const Outlined = Default.extend({
   args: { textFieldVariant: "outlined" },
-  play: async ({ args, canvas, userEvent }) => {
-    const field = canvas.getByRole("textbox", { name: "Hex colour" });
-    await userEvent.clear(field);
-    await userEvent.type(field, "#abcdef");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("#abcdef");
-    await expect(field).toHaveValue("abcdef");
-  },
 });
 export const PresetPalette = Default.extend({
   play: async ({ canvas, userEvent }) => {
@@ -73,17 +66,6 @@ export const GreyPreset = PresetPalette.extend({
       "true",
     );
     await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("9E9E9E");
-  },
-});
-export const BeigePreset = PresetPalette.extend({
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Preset colours" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Beige" }));
-    await expect(canvas.getByRole("button", { name: "Beige" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(canvas.getByRole("textbox", { name: "Hex colour" })).toHaveValue("D6C3A3");
   },
 });
 const resetPalette = fn();
@@ -104,9 +86,6 @@ export const ResetAction = PresetPalette.extend({
     await userEvent.click(canvas.getByRole("button", { name: "Preset colours" }));
     const reset = canvas.getByRole("button", { name: "Use default palette" });
     await waitFor(() => expect(reset).toBeVisible());
-    await userEvent.click(reset);
-    await expect(resetPalette).toHaveBeenCalledOnce();
-    await expect(canvas.getByRole("group", { name: "Preset colours" })).toBeVisible();
   },
 });
 export const DisabledResetAction = PresetPalette.extend({

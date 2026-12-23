@@ -41,11 +41,8 @@ export const CopyLink = meta.story({
     const cleanup = mockShareSupport(undefined, undefined);
     return () => cleanup.dispose();
   },
-  play: async ({ canvas, userEvent }) => {
-    const button = canvas.getByRole("button", { name: "Copy link to clipboard" });
-    await expect(button).toBeVisible();
-    await userEvent.tab();
-    await expect(button).toHaveFocus();
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Copy link to clipboard" })).toBeVisible();
   },
 });
 

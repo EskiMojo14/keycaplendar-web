@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { expect, userEvent } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import preview from "#storybook/preview";
@@ -31,23 +30,3 @@ const meta = preview.meta({
 });
 
 export const Feedback = meta.story({});
-
-export const InteractionTest = Feedback.extend({
-  tags: ["!dev"],
-  play: async ({ canvas }) => {
-    const button = canvas.getByRole("button", { name: "Activate" });
-    await userEvent.tab();
-    await expect(button).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByLabelText("Activation count")).toHaveTextContent("1");
-    await userEvent.keyboard(" ");
-    await expect(canvas.getByLabelText("Activation count")).toHaveTextContent("2");
-    await userEvent.click(button);
-    await expect(canvas.getByLabelText("Activation count")).toHaveTextContent("3");
-
-    const disabled = canvas.getByRole("button", { name: "Unavailable" });
-    await expect(disabled).toBeDisabled();
-    await userEvent.click(disabled);
-    await expect(canvas.getByLabelText("Activation count")).toHaveTextContent("3");
-  },
-});

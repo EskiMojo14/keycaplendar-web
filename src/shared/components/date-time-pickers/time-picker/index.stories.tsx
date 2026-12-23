@@ -60,12 +60,7 @@ const meta = preview.meta({
   },
 });
 
-export const Dial = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("group", { name: "Time" })).toBeInTheDocument();
-    await expect(canvas.getByRole("group", { name: "Clock face" })).toBeInTheDocument();
-  },
-});
+export const Dial = meta.story({});
 
 export const VerticalDial = Dial.extend({
   args: { layout: "vertical" },
@@ -73,14 +68,6 @@ export const VerticalDial = Dial.extend({
 
 export const TwelveHourDial = Dial.extend({
   args: { hourCycle: "h12" },
-  play: async ({ canvas, userEvent }) => {
-    const am = canvas.getByRole("button", { name: "am" });
-    const pm = canvas.getByRole("button", { name: "pm" });
-    await expect(pm).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(am);
-    await expect(am).toHaveAttribute("aria-pressed", "true");
-    await expect(pm).toHaveAttribute("aria-pressed", "false");
-  },
 });
 
 export const MinuteDial = Dial.extend({

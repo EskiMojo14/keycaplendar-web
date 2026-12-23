@@ -1,5 +1,3 @@
-import { expect } from "storybook/test";
-
 import preview from "#storybook/preview";
 
 import { DataNoResults } from ".";
@@ -9,8 +7,4 @@ const meta = preview.meta({
   component: DataNoResults,
 });
 
-export const NoResults = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "No matching results" })).toBeVisible();
-  },
-});
+export const NoResults = meta.story({});

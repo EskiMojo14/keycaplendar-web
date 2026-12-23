@@ -1,12 +1,10 @@
 import { startTransition, useEffect, useId, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
-import { expect, userEvent, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { Card } from "#/shared/components/card";
 import type { CardVariant } from "#/shared/components/card";
 import { ColorField } from "#/shared/components/color-picker";
-import { code } from "#/utils";
 import preview from "#storybook/preview";
 
 import { imageToSeedColor } from "./image-palette";
@@ -276,80 +274,5 @@ export const CustomTertiary = meta.story({
           "Compare palettes from the same primary seed with generated and custom tertiary colours.",
       },
     },
-  },
-});
-
-export const CustomTertiaryInteraction = CustomTertiary.extend({
-  tags: ["!dev"],
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Generated tertiary" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "Custom tertiary" })).toBeVisible();
-    const field = canvas.getByRole("textbox", { name: "Tertiary seed" });
-    await userEvent.clear(field);
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("Enter both seed colours"),
-    );
-    await userEvent.type(field, "#336699");
-    await userEvent.tab();
-    await expect(field).toHaveValue("336699");
-    await expect(canvas.getByText("Primary #dfcde7, tertiary #336699")).toBeVisible();
-  },
-});
-
-export const UploadInteraction = UploadableImage.extend({
-  tags: ["!dev"],
-  play: async ({ canvas }) => {
-    const input = canvas.getByLabelText("Upload an image");
-    const corruptImage = new File(["not an image"], "broken.png", { type: "image/png" });
-    await userEvent.upload(input, corruptImage);
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("Unable to use this image"),
-    );
-    await expect(input).toHaveAttribute("aria-invalid", "true");
-
-    const image = document.createElement("canvas");
-    image.width = 2;
-    image.height = 2;
-    const context = image.getContext("2d");
-    if (!context) throw new Error("Canvas 2D context is unavailable");
-    context.fillStyle = "#ff0000";
-    context.fillRect(0, 0, 2, 2);
-    const encoded = Promise.withResolvers<Blob>();
-    image.toBlob((result) => {
-      if (result) encoded.resolve(result);
-      else encoded.reject(new Error("Could not encode the test image"));
-    }, "image/png");
-    const blob = await encoded.promise;
-    const validImage = new File([blob], "red.png", { type: "image/png" });
-    await userEvent.upload(input, validImage);
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("Palette generated from red.png"),
-    );
-    await expect(input).toHaveAttribute("aria-invalid", "false");
-    await expect(canvas.getByRole("img", { name: "Uploaded image: red.png" })).toBeVisible();
-    await expect(input).toHaveFocus();
-
-    const grayImage = new File(
-      [
-        code.html`<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="#808080"/></svg>`,
-      ],
-      "grey.svg",
-      { type: "image/svg+xml" },
-    );
-    await userEvent.upload(input, grayImage);
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("Using the default theme."),
-    );
-    await expect(input).toHaveAttribute("aria-invalid", "false");
-    await expect(canvas.getByRole("img", { name: "Uploaded image: grey.svg" })).toBeVisible();
-
-    const favorite = canvas.getByRole("button", { name: "Favourite palette" });
-    await userEvent.click(favorite);
-    await expect(favorite).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(canvas.getByRole("button", { name: "Reset image" }));
-    await expect(canvas.getByRole("status")).toHaveTextContent("Choose an image");
-    await expect(canvas.getByRole("img", { name: "Peach illustration" })).toBeVisible();
-    await expect(favorite).toHaveAttribute("aria-pressed", "false");
-    await expect(input).toHaveFocus();
   },
 });

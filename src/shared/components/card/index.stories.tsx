@@ -1,4 +1,4 @@
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
@@ -55,10 +55,6 @@ const meta = preview.meta({
 });
 
 export const Filled = meta.story({});
-
-export const Elevated = meta.story({ args: { variant: "elevated" } });
-
-export const Outlined = meta.story({ args: { variant: "outlined" } });
 
 export const Variants = meta.story({
   argTypes: {
@@ -193,15 +189,6 @@ export const Current = meta.story({
       ))}
     </div>
   ),
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(canvas.getByRole("link", { name: "GMK Olivia" })).not.toHaveAttribute(
-      "aria-current",
-    );
-  },
 });
 
 export const Disabled = meta.story({

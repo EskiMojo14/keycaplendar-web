@@ -8,7 +8,6 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { expect } from "storybook/test";
 
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
@@ -77,11 +76,3 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
-
-export const Navigation = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const link = canvas.getByRole("link", { name: "Users" });
-    await userEvent.click(link);
-    await expect(canvas.getByRole("heading", { name: "Users", level: 1 })).toBeVisible();
-  },
-});

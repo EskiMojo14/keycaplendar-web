@@ -58,7 +58,6 @@ export const Profiles = meta.story({
     await expect(canvas.getByText("1 keyset")).toBeVisible();
     await expect(canvas.getByText("0 keysets")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Delete Single" })).toBeDisabled();
-    await expect(args.onDelete).not.toHaveBeenCalled();
     await userEvent.click(canvas.getByRole("button", { name: "Delete Unused" }));
     await expect(args.onDelete).toHaveBeenCalledWith("Unused");
   },

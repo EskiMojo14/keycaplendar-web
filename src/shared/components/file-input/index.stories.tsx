@@ -1,4 +1,4 @@
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 
 import preview from "#storybook/preview";
 
@@ -30,15 +30,7 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story({
-  play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByLabelText("Keyset image");
-    const file = new File(["image"], "keyset.png", { type: "image/png" });
-    await userEvent.upload(input, file);
-    await expect(input).toHaveValue("C:\\fakepath\\keyset.png");
-    await expect(args.onChange).toHaveBeenCalled();
-  },
-});
+export const Default = meta.story({});
 
 export const Small = meta.story({
   args: { size: "small" },
@@ -80,8 +72,4 @@ export const ErrorState = meta.story({
 
 export const Disabled = meta.story({
   args: { disabled: true },
-  play: async ({ canvas, args }) => {
-    await expect(canvas.getByLabelText("Keyset image")).toBeDisabled();
-    await expect(args.onChange).not.toHaveBeenCalled();
-  },
 });

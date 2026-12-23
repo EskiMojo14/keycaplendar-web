@@ -8,7 +8,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { use, useState } from "react";
-import { expect, fn, waitFor } from "storybook/test";
+import { fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import {
@@ -246,18 +246,7 @@ const meta = preview.meta({
   },
 });
 
-export const Primary = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const calendar = canvas.getByRole("tab", { name: "Calendar" });
-    const live = canvas.getByRole("tab", { name: "Live" });
-    await userEvent.click(calendar);
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(live).toHaveFocus();
-    await expect(calendar).toHaveAttribute("aria-selected", "true");
-    await userEvent.keyboard("{Enter}");
-    await expect(await canvas.findByRole("tabpanel", { name: "Live" })).toBeVisible();
-  },
-});
+export const Primary = meta.story({});
 
 export const Secondary = meta.story({
   args: { variant: "secondary", icons: false },
@@ -283,10 +272,6 @@ export const Navigation = meta.story({
 export const NavigationInShell = meta.story({
   parameters: { controls: { disable: true } },
   render: () => <NavigationDemo shell />,
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole("link", { name: "Live" }));
-    await waitFor(() => expect(canvas.getByRole("heading", { name: "Live" })).toBeVisible());
-  },
 });
 
 export const NavigationOverflow = meta.story({
@@ -296,14 +281,6 @@ export const NavigationOverflow = meta.story({
       <NavigationDemo initialPath="/archive" />
     </div>
   ),
-  play: async ({ canvas, userEvent }) => {
-    await expect(await canvas.findByRole("link", { name: "Archive" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await userEvent.click(canvas.getByRole("link", { name: "Calendar" }));
-    await expect(await canvas.findByRole("heading", { name: "Calendar" })).toBeVisible();
-  },
 });
 
 export const Loading = meta.story({

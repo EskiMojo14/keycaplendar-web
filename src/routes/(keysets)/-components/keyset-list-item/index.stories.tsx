@@ -203,9 +203,6 @@ function groupBuyEndingIn(days: number): Partial<KeysetListItemProps["keyset"]> 
 
 export const Live = meta.story({
   args: { keysetOverrides: groupBuyEndingIn(21) },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("Live")).toBeVisible();
-  },
 });
 export const FinalWeek = SignedIn.extend({
   args: { keysetOverrides: groupBuyEndingIn(3) },

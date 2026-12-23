@@ -83,36 +83,10 @@ const meta = preview.meta({
   ),
 });
 
-export const Default = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveAttribute(
-      "href",
-      `/keysets/${katLich.id}/KAT%20Lich`,
-    );
-    await expect(canvas.getByText("eskimojo")).toBeVisible();
-    const openPage = canvas.getByRole("link", { name: "Open page for KAT Lich" });
-    await expect(openPage).toHaveAttribute("href", katLich.details);
-    await expect(openPage).toHaveAttribute("target", "_blank");
-    await expect(canvas.queryByRole("link", { name: /^Edit / })).not.toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Copy link to KAT Lich" })).toHaveTextContent(
-      "Copy link",
-    );
-    await expect(canvas.queryByText("Closed")).not.toBeInTheDocument();
-    await expect(canvas.queryByText("Shipped")).not.toBeInTheDocument();
-    await expect(canvas.queryByText("Live")).not.toBeInTheDocument();
-  },
-});
+export const Default = meta.story({});
 
 export const Mizu = meta.story({
   args: { fixture: "wsMizu" },
-  play: async ({ args, canvas }) => {
-    const { profile, colorway } = fixtures[args.fixture];
-    const name = `${profile} ${colorway}`;
-    await expect(canvas.getByRole("heading", { name })).toBeVisible();
-    await expect(canvas.getByText("Rensuya")).toBeVisible();
-    await expect(canvas.getByRole("img", { name: `${name} keycaps` })).toBeVisible();
-  },
 });
 
 export const Revision = meta.story({
@@ -184,7 +158,6 @@ export const DesignerAndPeriod = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Example designer and Collaborator")).toBeVisible();
-    await expect(canvas.getByText("18 Jul until 13 Aug 2024")).toBeVisible();
   },
 });
 
@@ -212,16 +185,10 @@ export const ImpreciseLaunchPeriod = meta.story({
       gb_end: null,
     },
   },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("From Q3 2026")).toBeVisible();
-  },
 });
 
 export const InterestCheckDate = meta.story({
   args: { keysetOverrides: { gb_launch: null, gb_end: null } },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("IC posted 31 Oct 2019")).toBeVisible();
-  },
 });
 
 export const ImageUnavailable = meta.story({

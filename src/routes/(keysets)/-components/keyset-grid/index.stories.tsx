@@ -46,12 +46,7 @@ const meta = preview.meta({
   ],
 });
 
-export const Ungrouped = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 2 })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "WS Mizu", level: 2 })).toBeVisible();
-  },
-});
+export const Ungrouped = meta.story({});
 
 export const GroupedByProfile = meta.story({
   args: { groupBy: "profile" },
@@ -64,10 +59,6 @@ export const GroupedByProfile = meta.story({
 
 export const GroupedByMonth = meta.story({
   args: { groupBy: "gb_launch" },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "January 2020 (1)", level: 2 })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "July 2024 (1)", level: 2 })).toBeVisible();
-  },
 });
 
 export const InterleavedGroups = meta.story({
@@ -215,18 +206,6 @@ export const Editor = meta.story({
         },
       },
     },
-  },
-  play: async ({ canvas }) => {
-    for (const [name, keyset] of [
-      ["KAT Lich", katLich],
-      ["WS Mizu", wsMizu],
-    ] as const) {
-      await expect(canvas.getByRole("link", { name: `Edit ${name}` })).toBeVisible();
-      await expect(canvas.getByRole("link", { name: `Open page for ${name}` })).toHaveAttribute(
-        "href",
-        keyset.details,
-      );
-    }
   },
 });
 

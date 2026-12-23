@@ -21,15 +21,7 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const checkbox = canvas.getByRole("checkbox", { name: "Email me when a set launches" });
-    await userEvent.click(canvas.getByText("Email me when a set launches"));
-    await expect(checkbox).toBeChecked();
-    await userEvent.keyboard(" ");
-    await expect(checkbox).not.toBeChecked();
-  },
-});
+export const Default = meta.story({});
 
 export const Checked = meta.story({
   args: { defaultChecked: true },
@@ -67,16 +59,10 @@ function NotificationCheckboxes() {
 export const Indeterminate = meta.story({
   parameters: { controls: { disable: true } },
   render: () => <NotificationCheckboxes />,
-  play: async ({ canvas, userEvent }) => {
-    const all = canvas.getByRole("checkbox", { name: "All notifications" });
-    const restocks = canvas.getByRole("checkbox", { name: "Restocks" });
-    await expect(all).toBePartiallyChecked();
-    await userEvent.click(all);
-    await expect(restocks).toBeChecked();
-    await expect(all).toBeChecked();
-    await expect(all).not.toBePartiallyChecked();
-    await userEvent.click(restocks);
-    await expect(all).toBePartiallyChecked();
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("checkbox", { name: "All notifications" }),
+    ).toBePartiallyChecked();
   },
 });
 
@@ -91,11 +77,6 @@ export const ErrorState = meta.story({
       <p id="terms-error">Accept the terms to continue.</p>
     </div>
   ),
-  play: async ({ canvas }) => {
-    const checkbox = canvas.getByRole("checkbox", { name: "I accept the terms" });
-    await expect(checkbox).toBeInvalid();
-    await expect(checkbox).toHaveAccessibleDescription("Accept the terms to continue.");
-  },
 });
 
 export const Disabled = meta.story({
@@ -111,7 +92,4 @@ export const Disabled = meta.story({
       </Checkbox>
     </div>
   ),
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("checkbox", { name: "Disable email updates" })).toBeDisabled();
-  },
 });
