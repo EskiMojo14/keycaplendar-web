@@ -602,41 +602,52 @@ test("Manage navigation transitions follow hierarchy and browser history", async
   await finishViewTransition(transitions);
 });
 
-test("review navigation marks detail and filter changes and moves through Manage", async () => {
-  using transitions = vi.spyOn(document, "startViewTransition");
-  const keyset = {
-    id: "kat-lich",
-    profile: "KAT",
-    non_default_material: null,
-    colorway: "Lich",
-    revision: null,
-    thumbnail: "",
+const reviewKeyset = {
+  id: "kat-lich",
+  profile: "KAT",
+  non_default_material: null,
+  colorway: "Lich",
+  revision: null,
+  thumbnail: "",
+};
+
+function reviewIssue({ id, reason, vendor }: { id: number; reason: string; vendor?: string }) {
+  return {
+    id,
+    reason,
+    details: null,
+    created_at: "2026-12-22T00:00:00Z",
+    vendor_name: vendor ?? null,
+    designer_name: null,
+    keyset: vendor ? null : reviewKeyset,
+    listing: null,
   };
+}
+
+interface ReviewQueueOptions {
+  issues: ReadonlyArray<ReturnType<typeof reviewIssue>>;
+  initialEntry?: string;
+  /** Answers each dismissal, after the issues it deletes have been removed. */
+  onDismiss?: (ids: ReadonlyArray<number>) => Promise<void> | void;
+}
+
+/** Renders the review queue for an editor, serving issues until they are dismissed. */
+async function renderReviewQueue({
+  issues,
+  initialEntry = "/manage/review",
+  onDismiss,
+}: ReviewQueueOptions) {
+  let remaining = [...issues];
   network.use(
-    http.get("*/rest/v1/catalog_review_issues", () =>
-      HttpResponse.json([
-        {
-          id: 1,
-          reason: "legacy_invalid_date",
-          details: null,
-          created_at: "2026-12-22T00:00:00Z",
-          vendor_name: null,
-          designer_name: null,
-          keyset,
-          listing: null,
-        },
-        {
-          id: 2,
-          reason: "legacy_name_variants",
-          details: null,
-          created_at: "2026-12-22T00:00:00Z",
-          vendor_name: "NovelKeys",
-          designer_name: null,
-          keyset: null,
-          listing: null,
-        },
-      ]),
-    ),
+    http.get("*/rest/v1/catalog_review_issues", () => HttpResponse.json(remaining)),
+    http.delete("*/rest/v1/catalog_review_issues", async ({ request }) => {
+      const filter = new URL(request.url).searchParams.get("id") ?? "";
+      const ids = (/^in\.\((.*)\)$/.exec(filter)?.[1] ?? "").split(",").map(Number);
+      const deleted = remaining.filter((issue) => ids.includes(issue.id));
+      remaining = remaining.filter((issue) => !ids.includes(issue.id));
+      await onDismiss?.(ids);
+      return HttpResponse.json(deleted.map(({ id }) => ({ id })));
+    }),
   );
   const router = createNavigationRouter();
   const signedIn = router.routesById["/_signed-in"];
@@ -649,9 +660,20 @@ test("review navigation marks detail and filter changes and moves through Manage
   });
   router.update({
     ...router.options,
-    history: createMemoryHistory({ initialEntries: ["/manage/review"] }),
+    history: createMemoryHistory({ initialEntries: [initialEntry] }),
   });
   await page.render(<RouterProvider router={router} />);
+  return router;
+}
+
+test("review navigation marks detail and filter changes and moves through Manage", async () => {
+  using transitions = vi.spyOn(document, "startViewTransition");
+  const router = await renderReviewQueue({
+    issues: [
+      reviewIssue({ id: 1, reason: "legacy_invalid_date" }),
+      reviewIssue({ id: 2, reason: "legacy_name_variants", vendor: "NovelKeys" }),
+    ],
+  });
   await expect.element(page.getByRole("link", { name: "KAT Lich" })).toBeVisible();
   await finishViewTransition(transitions);
   transitions.mockClear();
@@ -691,6 +713,82 @@ test("review navigation marks detail and filter changes and moves through Manage
   );
   await expect.element(page.getByRole("link", { name: "KAT Lich" })).not.toBeInTheDocument();
   expect(typesOfLast()).toEqual(["review-filter"]);
+});
+
+test("review filters toggled in quick succession both apply", async () => {
+  const router = await renderReviewQueue({
+    issues: [
+      reviewIssue({ id: 1, reason: "legacy_invalid_date" }),
+      reviewIssue({ id: 2, reason: "legacy_name_variants", vendor: "NovelKeys" }),
+    ],
+  });
+  const filters = page.getByRole("group", { name: "Filter by type" });
+  await expect.element(page.getByRole("link", { name: "KAT Lich" })).toBeVisible();
+
+  // Both clicks land before the first navigation commits.
+  filters
+    .getByRole("button", { name: "Keysets" })
+    .element()
+    .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  filters
+    .getByRole("button", { name: "Vendors" })
+    .element()
+    .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+  await expect.poll(() => router.state.location.search).toEqual({ types: ["keyset", "vendor"] });
+  await expect.element(page.getByRole("link", { name: "KAT Lich" })).toBeVisible();
+  await expect.element(page.getByRole("link", { name: "NovelKeys" })).toBeVisible();
+});
+
+test("dismissing an issue again while its dismissal is pending sends nothing more", async () => {
+  using consoleError = vi.spyOn(console, "error");
+  const dismissals: Array<ReadonlyArray<number>> = [];
+  const firstDismissal = Promise.withResolvers<void>();
+  await renderReviewQueue({
+    initialEntry: "/manage/review/keyset/kat-lich",
+    issues: [
+      reviewIssue({ id: 1, reason: "legacy_invalid_date" }),
+      reviewIssue({ id: 2, reason: "legacy_thumbnail_unavailable" }),
+      reviewIssue({ id: 3, reason: "legacy_name_variants" }),
+    ],
+    onDismiss: (ids) => {
+      dismissals.push(ids);
+      return dismissals.length === 1 ? firstDismissal.promise : undefined;
+    },
+  });
+  const dismissDate = page.getByRole("button", { name: "Dismiss Unreadable date" });
+  await dismissDate.click();
+  await expect.element(dismissDate).toHaveAttribute("aria-busy", "true");
+
+  // Dismiss all only sends the issues not already on their way out.
+  await page.getByRole("button", { name: "Dismiss all" }).click();
+  await expect.poll(() => dismissals).toEqual([[1], [2, 3]]);
+  await expect.element(dismissDate).toHaveAttribute("aria-busy", "true");
+  // The pending button is aria-disabled, which Playwright refuses to click.
+  dismissDate.element().dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+  firstDismissal.resolve();
+  await expect.element(page.getByRole("heading", { name: "Nothing to review here" })).toBeVisible();
+  expect(dismissals).toEqual([[1], [2, 3]]);
+  expect(consoleError).not.toHaveBeenCalledWith(
+    "Could not dismiss review issues",
+    expect.anything(),
+  );
+});
+
+test("dismissing the last subject from its detail shows the empty queue in the list", async () => {
+  await renderReviewQueue({
+    initialEntry: "/manage/review/keyset/kat-lich",
+    issues: [reviewIssue({ id: 1, reason: "legacy_invalid_date" })],
+  });
+  await page.getByRole("button", { name: "Dismiss Unreadable date" }).click();
+
+  await expect
+    .element(page.getByRole("heading", { name: "Nothing to review", exact: true }))
+    .toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Nothing of this type" }))
+    .not.toBeInTheDocument();
 });
 
 test("keyset editor routes submit new and existing form values", async () => {

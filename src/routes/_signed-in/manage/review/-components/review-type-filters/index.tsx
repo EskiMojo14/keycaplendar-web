@@ -68,7 +68,10 @@ export function ReviewTypeFilters() {
           try {
             await navigate({
               to: ".",
-              search: (previous) => ({ ...previous, types: toggleType(types, type) }),
+              search: (previous: { types?: ReadonlyArray<ReviewSubjectKind> }) => ({
+                ...previous,
+                types: toggleType(previous.types, type),
+              }),
               replace: true,
               resetScroll: false,
               viewTransition: { types: [reviewFilterTransitionType] },
