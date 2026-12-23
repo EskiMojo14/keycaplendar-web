@@ -1,4 +1,5 @@
-import { fn } from "storybook/test";
+import { useState } from "react";
+import { expect, fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -228,4 +229,71 @@ export const WithLinks = base.extend({
       </>
     ),
   },
+});
+
+const sizes = ["Small", "Medium", "Large"] as const;
+
+function SingleSelectionMenu(props: Parameters<typeof Menu>[0]) {
+  const [size, setSize] = useState<(typeof sizes)[number]>("Medium");
+  return (
+    <Menu {...props}>
+      {sizes.map((option) => (
+        <MenuItem key={option} selected={option === size} onClick={() => setSize(option)}>
+          {option}
+        </MenuItem>
+      ))}
+    </Menu>
+  );
+}
+
+export const SingleSelection = base.extend({
+  render: (args) => <SingleSelectionMenu {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await userEvent.click(await canvas.findByRole("menuitemradio", { name: "Large" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
+    await expect(await canvas.findByRole("menuitemradio", { name: "Large" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await expect(canvas.getByRole("menuitemradio", { name: "Medium" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+  },
+});
+
+const columns = [
+  { name: "Designer", icon: "person" },
+  { name: "Vendor", icon: "store" },
+  { name: "Ship date", icon: "local_shipping" },
+] as const;
+
+function MultipleSelectionMenu(props: Parameters<typeof Menu>[0]) {
+  const [shown, setShown] = useState<ReadonlySet<string>>(() => new Set(["Designer"]));
+  return (
+    <Menu {...props}>
+      {columns.map(({ name, icon }) => (
+        <MenuItem
+          key={name}
+          selection="multiple"
+          selected={shown.has(name)}
+          icon={<MdSymbol>{icon}</MdSymbol>}
+          onClick={() =>
+            setShown((current) => {
+              const next = new Set(current);
+              if (!next.delete(name)) next.add(name);
+              return next;
+            })
+          }
+        >
+          {name}
+        </MenuItem>
+      ))}
+    </Menu>
+  );
+}
+
+export const MultipleSelection = base.extend({
+  render: (args) => <MultipleSelectionMenu {...args} />,
 });

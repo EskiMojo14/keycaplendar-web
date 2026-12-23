@@ -12,6 +12,7 @@ import { useFilter } from "react-aria/useFilter";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
+import { MdSymbol } from "#/shared/components/symbol";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { isPopoverOpen as isOpen } from "#/shared/lib/popover";
@@ -54,7 +55,15 @@ interface MenuItemAppearance {
 }
 
 export interface MenuItemProps
-  extends Omit<ComponentPropsWithRef<"button">, "role" | "tabIndex">, MenuItemAppearance {}
+  extends Omit<ComponentPropsWithRef<"button">, "role" | "tabIndex">, MenuItemAppearance {
+  /**
+   * Makes the item a choice, shown with a selected container and a checkmark. Leave out for
+   * items that only perform an action.
+   */
+  selected?: boolean;
+  /** Whether the item is one of several exclusive choices, or can be chosen alongside others. */
+  selection?: "single" | "multiple";
+}
 
 export interface ExternalLinkMenuItemProps
   extends Omit<ComponentPropsWithRef<"a">, "role" | "tabIndex">, MenuItemAppearance {
@@ -62,6 +71,8 @@ export interface ExternalLinkMenuItemProps
 }
 
 type MenuActionElement = HTMLButtonElement | HTMLAnchorElement;
+
+const menuItemSelector = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
 
 const blockActivation: MouseEventHandler<MenuActionElement> = (event) => {
   event.preventDefault();
@@ -105,7 +116,7 @@ function CommandMenu({
 
   function isMenuItem(element: Element) {
     return (
-      element.matches('[role="menuitem"]') && element.closest('[role="menu"]') === groupRef.current
+      element.matches(menuItemSelector) && element.closest('[role="menu"]') === groupRef.current
     );
   }
 
@@ -205,7 +216,7 @@ function CommandMenu({
   }
   const closeOnActivation: MouseEventHandler<HTMLDivElement> = (event) => {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
-    const item = event.target.closest<MenuActionElement>('[role="menuitem"]');
+    const item = event.target.closest<MenuActionElement>(menuItemSelector);
     if (!item || item.matches(":disabled, [aria-disabled='true'], a:not([href])")) return;
     closeMenu();
   };
@@ -277,11 +288,25 @@ function CommandMenu({
   );
 }
 
-function MenuItemContent({ children, icon, trailingIcon, trailingText }: MenuItemAppearance) {
+interface MenuItemContentProps extends MenuItemAppearance {
+  selected?: boolean;
+}
+
+function MenuItemContent({
+  children,
+  icon,
+  trailingIcon,
+  trailingText,
+  selected,
+}: MenuItemContentProps) {
+  const selectable = selected !== undefined;
   return (
     <>
-      <span {...itemBem({ element: "icon" })} aria-hidden="true">
-        {icon}
+      <span
+        {...itemBem({ element: "icon", modifiers: { checkmark: selectable && !icon } })}
+        aria-hidden="true"
+      >
+        {selectable && (selected || !icon) ? <MdSymbol>check</MdSymbol> : icon}
       </span>
       <WillEmphasize {...itemBem({ element: "label" })}>{children}</WillEmphasize>
       {(trailingText || trailingIcon) && (
@@ -310,6 +335,8 @@ export function MenuItem({
   onPointerLeave,
   onPointerMove,
   type = "button",
+  selected,
+  selection = "single",
   ...props
 }: MenuItemProps) {
   const isDisabled =
@@ -330,7 +357,14 @@ export function MenuItem({
       {...handlers}
       {...itemBem({ extra: className ?? "" })}
       type={type}
-      role="menuitem"
+      role={
+        selected === undefined
+          ? "menuitem"
+          : selection === "single"
+            ? "menuitemradio"
+            : "menuitemcheckbox"
+      }
+      aria-checked={selected}
       aria-disabled={isDisabled || props["aria-disabled"]}
       tabIndex={-1}
       onClick={isDisabled ? blockActivation : onClick}
@@ -343,7 +377,12 @@ export function MenuItem({
       }}
     >
       {ripple}
-      <MenuItemContent icon={icon} trailingIcon={trailingIcon} trailingText={trailingText}>
+      <MenuItemContent
+        icon={icon}
+        trailingIcon={trailingIcon}
+        trailingText={trailingText}
+        selected={selected}
+      >
         {children}
       </MenuItemContent>
     </button>

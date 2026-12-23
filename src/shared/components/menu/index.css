@@ -276,7 +276,7 @@
     outline: none;
   }
 
-  &[aria-selected="true"] {
+  &:is([aria-selected="true"], [aria-checked="true"]) {
     --menu-item-content-color: var(--menu-selected-content-color);
 
     border-radius: var(--md-sys-shape-medium);
@@ -301,7 +301,7 @@
       color: inherit;
     }
 
-    &[aria-selected="true"] {
+    &:is([aria-selected="true"], [aria-checked="true"]) {
       background: var(--menu-selected-disabled-container-color);
     }
 
@@ -329,6 +329,33 @@
       > .menu-item
       > & {
       display: none;
+    }
+
+    /* A choice without an icon reveals its checkmark only while selected. */
+    &--checkmark {
+      inline-size: 0;
+      /* Cancel the row gap while the checkmark slot is collapsed. */
+      margin-inline-end: -8px;
+      overflow: clip;
+
+      > .md-symbol {
+        flex: none;
+      }
+
+      .menu-item:is([aria-selected="true"], [aria-checked="true"]) > & {
+        inline-size: 20px;
+        margin-inline-end: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          color var(--md-sys-motion-spring-fast-effects-duration)
+            var(--md-sys-motion-spring-fast-effects),
+          inline-size var(--md-sys-motion-spring-fast-spatial-duration)
+            var(--md-sys-motion-spring-fast-spatial),
+          margin-inline-end var(--md-sys-motion-spring-fast-spatial-duration)
+            var(--md-sys-motion-spring-fast-spatial);
+      }
     }
   }
 
@@ -364,7 +391,7 @@
       display: none;
     }
 
-    &[aria-selected="true"] {
+    &:is([aria-selected="true"], [aria-checked="true"]) {
       background: Highlight;
       color: HighlightText;
       forced-color-adjust: none;

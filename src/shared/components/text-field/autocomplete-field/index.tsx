@@ -195,11 +195,7 @@ function AutocompleteFieldOptionItem({
     >
       {ripple}
       <span
-        {...autocompleteFieldBem({
-          element: "icon",
-          modifiers: { checkmark: !option.icon },
-          extra: "menu-item__icon",
-        })}
+        className={option.icon ? "menu-item__icon" : "menu-item__icon menu-item__icon--checkmark"}
         aria-hidden="true"
       >
         {option.icon && !isSelected ? option.icon : <MdSymbol>check</MdSymbol>}
