@@ -431,6 +431,7 @@ test("a failed route loader shows the global error and retry loads the page", as
       return { slowPromise: Promise.resolve() };
     }),
   );
+  router.stubs.use(stubOption(route.options, "component", () => <p>Summary loaded</p>));
 
   await page.render(<RouterProvider router={router} />);
   await expect.element(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
@@ -441,9 +442,7 @@ test("a failed route loader shows the global error and retry loads the page", as
 
   fail = false;
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect
-    .element(page.getByRole("heading", { name: "Statistics summary is coming soon" }))
-    .toBeVisible();
+  await expect.element(page.getByText("Summary loaded")).toBeVisible();
   await expect
     .element(page.getByRole("heading", { name: "Something went wrong" }))
     .not.toBeInTheDocument();
@@ -479,14 +478,14 @@ test("the root route uses the same error view and can recover", async () => {
       return undefined;
     }),
   );
+  const summary = router.routesById["/statistics/summary/"];
+  router.stubs.use(stubOption(summary.options, "component", () => <p>Summary loaded</p>));
 
   await page.render(<RouterProvider router={router} />);
   await expect.element(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
   fail = false;
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect
-    .element(page.getByRole("heading", { name: "Statistics summary is coming soon" }))
-    .toBeVisible();
+  await expect.element(page.getByText("Summary loaded")).toBeVisible();
 });
 
 test("navigation tabs select directional panel transitions for links and browser history", async () => {

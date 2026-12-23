@@ -16,10 +16,6 @@ export class StatisticsPage extends PageObjectModel {
   getTab(tab: Tab) {
     return this.tabs.getByRole("link", { name: copy.tabs.tab[tab].label, exact: true });
   }
-
-  getHeading(tab: Tab) {
-    return this.main.getByRole("heading", { name: copy.panel[tab] });
-  }
 }
 
 export class StatisticsFilterSheet {
