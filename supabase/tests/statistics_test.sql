@@ -1,0 +1,141 @@
+BEGIN;
+
+SELECT plan(13);
+
+INSERT INTO public.profiles (name) VALUES ('Statistics Test');
+INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
+INSERT INTO public.designers (username) VALUES ('stats-one'), ('stats-two');
+INSERT INTO public.vendors (name) VALUES ('Stats Vendor A'), ('Stats Vendor B');
+
+INSERT INTO public.keysets
+  (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, gb_end, manufacturer, status_override, thumbnail, details)
+VALUES
+  ('stats-ic', 'Statistics Test', 'Interest', '2026-03-10', NULL, 'day', NULL, 'Statistics Maker', NULL, '', ''),
+  ('stats-closed', 'Statistics Test', 'Closed', '2025-01-01', '2026-02-01', 'day', '2026-02-28', 'Statistics Maker', NULL, '', ''),
+  ('stats-canceled', 'Statistics Test', 'Canceled', '2025-06-01', '2026-01-01', 'month', NULL, NULL, 'canceled', '', ''),
+  ('stats-old', 'Statistics Test', 'Old', '2024-01-01', '2025-12-31', 'day', '2026-01-20', NULL, NULL, '', '');
+
+INSERT INTO public.designs (keyset_id, designer_name)
+VALUES
+  ('stats-ic', 'stats-one'),
+  ('stats-closed', 'stats-one'),
+  ('stats-closed', 'stats-two'),
+  ('stats-canceled', 'stats-two'),
+  ('stats-old', 'stats-one');
+
+INSERT INTO public.listings (keyset_id, vendor_name, regions)
+VALUES
+  ('stats-closed', 'Stats Vendor A', ARRAY['Europe']),
+  ('stats-closed', 'Stats Vendor A', ARRAY['Oceania']),
+  ('stats-closed', 'Stats Vendor B', ARRAY['Europe']),
+  ('stats-canceled', 'Stats Vendor B', ARRAY['North America']);
+
+SET LOCAL ROLE anon;
+
+SELECT results_eq(
+  $$SELECT id FROM public.statistics_keysets(
+      p_profiles => ARRAY['Statistics Test'], p_from => '2026-01-01', p_to => '2026-03-10'
+    ) ORDER BY id$$,
+  ARRAY['stats-canceled', 'stats-closed'],
+  'the launch anchor includes the start of the window and excludes its end'
+);
+
+SELECT results_eq(
+  $$SELECT id FROM public.statistics_keysets(
+      p_profiles => ARRAY['Statistics Test'], p_from => '2026-03-01'
+    ) ORDER BY id$$,
+  ARRAY['stats-ic'],
+  'sets that have not launched are anchored on their IC'
+);
+
+SELECT results_eq(
+  $$SELECT id FROM public.statistics_keysets(
+      p_anchor => 'gb', p_profiles => ARRAY['Statistics Test']
+    ) ORDER BY id$$,
+  ARRAY['stats-canceled', 'stats-closed', 'stats-old'],
+  'the GB anchor leaves out sets that have not launched'
+);
+
+SELECT results_eq(
+  $$SELECT id FROM public.statistics_keysets(
+      p_anchor => 'ic', p_profiles => ARRAY['Statistics Test'], p_to => '2025-01-01'
+    )$$,
+  ARRAY['stats-old'],
+  'the IC anchor uses the IC date even for launched sets'
+);
+
+SELECT results_eq(
+  $$SELECT id FROM public.statistics_keysets(
+      p_profiles => ARRAY['Statistics Test'], p_manufacturers => ARRAY['Statistics Maker']
+    ) ORDER BY id$$,
+  ARRAY['stats-closed', 'stats-ic'],
+  'the manufacturer filter matches the effective manufacturer'
+);
+
+SELECT results_eq(
+  $$SELECT id FROM public.statistics_keysets(
+      p_profiles => ARRAY['Statistics Test'], p_designers => ARRAY['stats-two'], p_exclude_designers => true
+    ) ORDER BY id$$,
+  ARRAY['stats-ic', 'stats-old'],
+  'excluding a designer leaves out every set they designed'
+);
+
+SELECT results_eq(
+  $$SELECT id FROM public.statistics_keysets(
+      p_profiles => ARRAY['Statistics Test'], p_vendors => ARRAY['Stats Vendor A'], p_regions => ARRAY['Oceania']
+    )$$,
+  ARRAY['stats-closed'],
+  'vendor and region filters must match the same listing'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.statistics_keysets(p_anchor => 'eta')$$,
+  '22023', 'Invalid statistics anchor',
+  'an unknown anchor is rejected'
+);
+
+SELECT results_eq(
+  $$SELECT status::text, keysets, group_keysets
+    FROM public.statistics_status(p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES ('ic', 1, 4), ('closed', 2, 4), ('canceled', 1, 4)$$,
+  'status totals count every selected set, including cancelled ones'
+);
+
+SELECT results_eq(
+  $$SELECT group_value, status::text, keysets, group_keysets
+    FROM public.statistics_status(p_group_by => 'designer', p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES
+    ('stats-one', 'ic', 1, 3),
+    ('stats-one', 'closed', 2, 3),
+    ('stats-two', 'closed', 1, 2),
+    ('stats-two', 'canceled', 1, 2)$$,
+  'a set counts once for each of its designers'
+);
+
+SELECT results_eq(
+  $$SELECT group_value, sum(keysets)::integer
+    FROM public.statistics_status(p_group_by => 'vendor', p_profiles => ARRAY['Statistics Test'])
+    GROUP BY group_value ORDER BY group_value$$,
+  $$VALUES ('Stats Vendor A', 1), ('Stats Vendor B', 2)$$,
+  'a set counts once per vendor however many listings it has'
+);
+
+SELECT results_eq(
+  $$SELECT DISTINCT group_value
+    FROM public.statistics_status(p_group_by => 'designer', p_limit => 1, p_profiles => ARRAY['Statistics Test'])$$,
+  ARRAY['stats-one'],
+  'a limited breakdown keeps only the largest groups'
+);
+
+SELECT results_eq(
+  $$SELECT group_value, sum(keysets)::integer
+    FROM public.statistics_status(p_group_by => 'manufacturer', p_profiles => ARRAY['Statistics Test'])
+    GROUP BY group_value$$,
+  $$VALUES ('Statistics Maker', 2)$$,
+  'sets without a manufacturer are left out of the manufacturer breakdown'
+);
+
+RESET ROLE;
+
+SELECT * FROM finish();
+ROLLBACK;

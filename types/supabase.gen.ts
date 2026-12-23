@@ -1184,6 +1184,98 @@ export type Database = {
           error: true;
         } & "the function public.sort_designer with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache";
       };
+      statistics_group_values: {
+        Args: {
+          p_group_by: string;
+          p_keyset: Omit<
+            Database["public"]["Views"]["keysets_with_status"]["Row"],
+            Database["public"]["Views"]["keysets_with_status"]["ComputedFields"]
+          >;
+        };
+        Returns: string[];
+      };
+      statistics_keysets: {
+        Args: {
+          p_anchor?: string;
+          p_cherry?: boolean;
+          p_designers?: string[];
+          p_exclude_designers?: boolean;
+          p_exclude_regions?: boolean;
+          p_exclude_vendors?: boolean;
+          p_from?: string;
+          p_manufacturers?: string[];
+          p_materials?: string[];
+          p_profiles?: string[];
+          p_regions?: string[];
+          p_shipped?: boolean;
+          p_to?: string;
+          p_vendors?: string[];
+        };
+        Returns: {
+          colorway: string;
+          created_at: string;
+          details: string;
+          eta: string | null;
+          eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          gb_end: string | null;
+          gb_launch: string | null;
+          gb_launch_precision: Database["public"]["Enums"]["date_precision"];
+          ic_date: string;
+          id: string;
+          manufacturer: string | null;
+          material: string | null;
+          non_default_material: string | null;
+          notes: string | null;
+          original_eta: string | null;
+          original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
+          profile: string;
+          revision: string | null;
+          sales_graph: string | null;
+          sales_graph_third_party: boolean | null;
+          sculpt: string | null;
+          seed_color: string | null;
+          ship_date: string | null;
+          ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
+          shipped: boolean | null;
+          short_id: string;
+          status: Database["public"]["Enums"]["keyset_status"] | null;
+          status_override: Database["public"]["Enums"]["keyset_status"] | null;
+          supplemental_images: string[];
+          thumbnail: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "keysets_with_status";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      statistics_status: {
+        Args: {
+          p_cherry?: boolean;
+          p_designers?: string[];
+          p_exclude_designers?: boolean;
+          p_exclude_regions?: boolean;
+          p_exclude_vendors?: boolean;
+          p_from?: string;
+          p_group_by?: string;
+          p_limit?: number;
+          p_manufacturers?: string[];
+          p_materials?: string[];
+          p_profiles?: string[];
+          p_regions?: string[];
+          p_shipped?: boolean;
+          p_to?: string;
+          p_vendors?: string[];
+        };
+        Returns: {
+          group_keysets: number;
+          group_value: string;
+          keysets: number;
+          status: Database["public"]["Enums"]["keyset_status"];
+        }[];
+      };
       unlink_designer_user: { Args: { p_designer_username: string }; Returns: undefined };
     };
     Enums: {
