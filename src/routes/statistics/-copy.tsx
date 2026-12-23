@@ -322,9 +322,6 @@ export const duration = {
     /** Shown when the chart leaves groups to the table. */
     limited: (groupBy: StatisticsGroupBy, shown: number) =>
       `The chart shows the ${shown} ${groupPlurals[groupBy]} with the most sets; the table lists them all.`,
-    /** Shown instead when the reader has chosen more groups than the chart shows. */
-    limitedChosen: (groupBy: StatisticsGroupBy, limit: number) =>
-      `The chart shows up to ${limit} of the chosen ${groupPlurals[groupBy]}, in the order they were chosen; the table lists them all.`,
     note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
     /** Sets have durations, but none belong to a group. */
     emptyGroups: (groupBy: StatisticsGroupBy) => `No sets with a known ${groupSingulars[groupBy]}`,
