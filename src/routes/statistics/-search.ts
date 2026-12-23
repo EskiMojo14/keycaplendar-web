@@ -13,6 +13,7 @@ import {
   timelineCategorySchema,
   type StatisticsGroupBy,
   type StatisticsYearBounds,
+  type Tab,
 } from "./-constants";
 import type { StatisticsFilters, StatisticsSelection } from "./-queries";
 
@@ -86,12 +87,18 @@ export function selectionFromSearch(
   };
 }
 
-/** Whether anything differs from the defaults, so the filters can show a badge and reset. */
-export function isModified(search: StatisticsSearch) {
+/** Whether a view shows groups, and so offers Group by. */
+export const showsGroups = (tab: Tab | undefined) => tab !== "summary";
+
+/**
+ * Whether anything the view offers differs from the defaults, so the filters can show a badge and
+ * reset.
+ */
+export function isModified(search: StatisticsSearch, tab: Tab | undefined) {
   return (
     search.from !== undefined ||
     search.to !== undefined ||
-    search.groupBy !== defaultStatisticsGroupBy ||
+    (showsGroups(tab) && search.groupBy !== defaultStatisticsGroupBy) ||
     Object.values(filtersFromSearch(search)).some((value) => value !== undefined)
   );
 }

@@ -1,15 +1,24 @@
 import { expect } from "@playwright/test";
 
+import type { StatisticsGroupBy } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 import type { StatisticsFilters } from "#/routes/statistics/-queries";
-import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
+import { StatisticsFilterSheet, StatisticsPage } from "#/routes/statistics/route.e2e.model";
 
 type SummaryFigure = "sets" | "live" | "shipped" | "gbLength" | "delay";
 type SummaryLink = "status" | "shipping" | "timelines";
 
 export class SummaryStatisticsPage extends StatisticsPage {
-  /** Opens the page with only the given filters applied. */
-  async gotoFiltered(filters: StatisticsFilters) {
+  filtersButton = this.page.getByRole("button", { name: copy.filters.action });
+  filterSheet = new StatisticsFilterSheet(this.page);
+
+  async openFilters() {
+    await this.filtersButton.click();
+    await this.filterSheet.root.waitFor();
+  }
+
+  /** Opens the page with only the given filters, and a grouping for the other views, applied. */
+  async gotoFiltered(filters: StatisticsFilters & { groupBy?: StatisticsGroupBy }) {
     const search = new URLSearchParams(
       Object.entries(filters).map(([key, value]) => [key, JSON.stringify(value)]),
     );
