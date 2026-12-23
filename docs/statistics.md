@@ -120,7 +120,8 @@ one line per group:
 
 Its table view lists every group for one month, picked with a month picker,
 and opens on the month with the most sets. That query asks for every group, so
-it loads only when the table opens.
+it loads only when the table opens, and a failure shows inside the card with the
+charts still in place.
 
 A month's total, in the table and the chart's tooltip, comes from the ungrouped
 timeline rather than from adding up its groups. A set counts once for each of its

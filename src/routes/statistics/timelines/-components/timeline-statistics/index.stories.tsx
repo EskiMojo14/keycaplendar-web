@@ -144,7 +144,7 @@ export const Lines = meta.story({
 
 /**
  * The table lists one month's profiles. It opens on the month with the most sets, and picking
- * another month lists that month's instead.
+ * another month lists that month's instead. The month shown stays while a year is being typed.
  */
 export const Table = meta.story({
   play: async ({ canvas, userEvent }) => {
@@ -155,6 +155,31 @@ export const Table = meta.story({
     await userEvent.click(canvas.getByRole("combobox", { name: "Month" }));
     await userEvent.click(await canvas.findByRole("option", { name: "March" }));
     await expect(canvas.findByText(/ sets? in March 2021\.$/)).resolves.toBeVisible();
+
+    const year = canvas.getByRole("textbox", { name: "Year" });
+    await userEvent.type(year, "{Backspace}");
+    await expect(year).toHaveValue("202");
+    await expect(canvas.getByText(/ sets? in March 2021\.$/)).toBeVisible();
+    await userEvent.type(year, "0");
+    await expect(canvas.findByText(/ sets? in March 2020\.$/)).resolves.toBeVisible();
+  },
+});
+
+/** The table's rows fail to load, which leaves the charts in place, and Retry loads them. */
+export const TableLoadError = meta.story({
+  name: "Table load error",
+  play: async ({ canvas, userEvent, msw }) => {
+    const [, breakdownTable] = await canvas.findAllByRole("button", { name: "Table" });
+    msw.use(
+      http.post(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 503 })),
+    );
+    await userEvent.click(breakdownTable!);
+    const retry = await canvas.findByRole("button", { name: "Retry" });
+    await expect(canvas.getByRole("heading", { name: "Group buys per month" })).toBeVisible();
+
+    msw.use(timelineHandler);
+    await userEvent.click(retry);
+    await expect(canvas.findByText(/ sets in June 2021\.$/)).resolves.toBeVisible();
   },
 });
 
