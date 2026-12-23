@@ -1042,7 +1042,36 @@ test("keyset editor routes submit new and existing form values", async () => {
   expect(error).toHaveBeenCalledTimes(2);
 });
 
-test("tab transitions ignore search-only navigation and links on another origin", async () => {
+test("search-only navigation crossfades the tab panel alone", async () => {
+  using transitions = vi.spyOn(document, "startViewTransition");
+  using panels = vi.spyOn(Element.prototype, "startViewTransition");
+  const router = createNavigationRouter(true, true);
+  await page.render(<RouterProvider router={router} />);
+  await expect.element(page.getByRole("heading", { name: "/statistics/summary" })).toBeVisible();
+  await finishViewTransition(transitions);
+  transitions.mockClear();
+
+  router.history.push("/statistics/summary?view=filtered");
+  await vi.waitFor(() => {
+    expect(router.stores.resolvedLocation.get()?.href).toContain("?view=filtered");
+  });
+  expect(panels).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ types: ["tabs-crossfade"] }),
+  );
+  expect(transitions).not.toHaveBeenCalled();
+  await panels.mock.results.at(-1)?.value.finished;
+
+  // Leaving it again goes back to the first view, so its old search params don't count.
+  router.history.push("/statistics/summary");
+  await vi.waitFor(() => {
+    expect(router.stores.resolvedLocation.get()?.href).not.toContain("?view=filtered");
+  });
+  expect(panels).toHaveBeenCalledTimes(2);
+  expect(transitions).not.toHaveBeenCalled();
+  await panels.mock.results.at(-1)?.value.finished;
+});
+
+test("tab transitions ignore links on another origin", async () => {
   using transitions = vi.spyOn(document, "startViewTransition");
   using panels = vi.spyOn(Element.prototype, "startViewTransition");
   const router = createNavigationRouter(true, true);
@@ -1050,13 +1079,6 @@ test("tab transitions ignore search-only navigation and links on another origin"
   await expect.element(page.getByRole("heading", { name: "/statistics/summary" })).toBeVisible();
   await finishViewTransition(transitions);
   panels.mockClear();
-
-  router.history.push("/statistics/summary?view=filtered");
-  await vi.waitFor(() => {
-    expect(router.stores.resolvedLocation.get()?.href).toContain("?view=filtered");
-  });
-  expect(panels).not.toHaveBeenCalled();
-  await finishViewTransition(transitions);
 
   const timelines = page.getByRole("link", { name: "Timelines", exact: true }).element();
   timelines.setAttribute("href", "https://example.com/statistics/timelines");

@@ -57,6 +57,35 @@ function getTabNavigationTransition(
   return undefined;
 }
 
+/**
+ * A navigation that only changes the search params of a routed tab's page, such as switching a
+ * view within it, crossfades that tab's panel rather than the whole page.
+ */
+function getTabSearchTransition(
+  fromHref: string | undefined,
+  toHref: string,
+): TabNavigationTransition | undefined {
+  if (!fromHref) return undefined;
+
+  const from = new URL(fromHref, document.baseURI);
+  const to = new URL(toHref, document.baseURI);
+  if (!matchesTabLocation(from, to) || from.search === to.search) return undefined;
+
+  for (const navigation of document.querySelectorAll<HTMLElement>("nav[data-tabs-panel]")) {
+    // The tab's link may carry the old search params, so it's matched by path, not aria-current.
+    const links = navigation.querySelectorAll<HTMLAnchorElement>(":scope > .tabs__list > a[href]");
+    const isTab = [...links].some((link) =>
+      matchesTabLocation(new URL(link.href, document.baseURI), to),
+    );
+    if (!isTab) continue;
+
+    const panelId = navigation.dataset.tabsPanel;
+    const panel = panelId ? document.getElementById(panelId) : null;
+    if (panel) return { scope: panel, types: ["tabs-crossfade"] };
+  }
+  return undefined;
+}
+
 const offscreenPartAttribute = "data-tabs-offscreen";
 
 function clearOffscreenParts(scope: HTMLElement) {
@@ -128,6 +157,20 @@ export function setupTabNavigationTransitions(router: AnyRouter) {
     const preference = router.shouldViewTransition ?? router.options.defaultViewTransition;
     if (preference !== true) return startGlobalTransition.call(router, update);
     const from = router.stores.resolvedLocation.get();
+    const searchTransition = getTabSearchTransition(from?.href, router.latestLocation.href);
+    if (searchTransition) {
+      router.shouldViewTransition = undefined;
+      const { scope, types } = searchTransition;
+      // A fade doesn't move anything, so it runs with reduced motion too.
+      if (!scope.startViewTransition) return Promise.resolve(update());
+      const viewTransition = scope.startViewTransition({ types, update });
+      void viewTransition.ready.catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          console.error("Tab panel view transition could not start.", error);
+        }
+      });
+      return viewTransition.updateCallbackDone;
+    }
     const transition = getTabNavigationTransition(from?.href, router.latestLocation.href);
     if (!transition) return startGlobalTransition.call(router, update);
 
