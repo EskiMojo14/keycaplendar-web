@@ -92,7 +92,13 @@ export function getRouter({
         ].filter((type) => type !== undefined);
         if (types.length) router.shouldViewTransition = { types };
       }
-      return holdCssTransitions(() => startViewTransition(update));
+      // Rendering only pauses when a view transition starts; otherwise running transitions stay live.
+      const viewTransition =
+        (router.shouldViewTransition ?? router.options.defaultViewTransition) &&
+        typeof document.startViewTransition === "function";
+      return viewTransition
+        ? holdCssTransitions(() => startViewTransition(update))
+        : startViewTransition(update);
     };
 
     router.subscribe("onResolved", ({ fromLocation, toLocation, pathChanged }) => {
