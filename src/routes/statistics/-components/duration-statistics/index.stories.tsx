@@ -165,6 +165,40 @@ export const ChosenGroups = meta.story({
   args: { filters: { profiles: ["KAT", "GMK", "MT3"] } },
 });
 
+/** With more than ten chosen profiles, the box plot shows the first ten chosen, not the largest. */
+export const ManyChosenGroups = meta.story({
+  name: "Many chosen groups",
+  args: { filters: { profiles: profiles.toReversed() } },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByText(/The chart shows up to 10 of the chosen profiles/),
+    ).resolves.toBeVisible();
+  },
+});
+
+/** Every GB ran for between 8 and 13 days, so no length is a whole number of weeks. */
+export const NarrowRange = meta.story({
+  name: "Narrow range",
+  beforeEach({ msw }) {
+    msw.use(
+      http.post<never, DurationArgs>(endpoint, async ({ request }) => {
+        const { p_group_by: groupBy } = await request.json();
+        return HttpResponse.json(
+          [8, 9, 10, 10, 11, 13].map((duration, index) => ({
+            keyset_id: `set-${index}`,
+            group_value: groupBy === undefined ? null : "GMK",
+            duration,
+          })),
+        );
+      }),
+    );
+  },
+  play: async ({ canvas }) => {
+    const chart = await canvas.findByRole("img", { name: /^GB length, / });
+    await expect(chart).toHaveTextContent("13");
+  },
+});
+
 /** Months from the original ETA to shipping, including sets that shipped early. */
 export const Delay = meta.story({
   args: { measure: "delay" },
