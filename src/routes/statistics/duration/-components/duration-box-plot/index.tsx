@@ -5,6 +5,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import BEMHelper from "react-bem-helper";
 
+import { chartAnimation } from "#/routes/statistics/-chart-animation";
 import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import type { DurationMeasure, StatisticsGroupBy } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
@@ -42,6 +43,7 @@ export function DurationBoxPlot({
     durations.map((duration, index) => ({ group: value, duration, key: `${value}|${index}` })),
   );
   const definition = defineChart({
+    svgAnimation: chartAnimation,
     marks: [
       boxX(observations, {
         x: "duration",
