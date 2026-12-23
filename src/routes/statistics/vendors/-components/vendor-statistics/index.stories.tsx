@@ -1,10 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { Provider } from "react-redux";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
+import { Button } from "#/shared/components/buttons/button";
+import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
@@ -64,6 +66,17 @@ const handlers = [
   http.post(rpc("statistics_regions"), () => HttpResponse.json(regions)),
   http.post(rpc("statistics_vendors"), () => HttpResponse.json(vendors)),
 ];
+
+function RefreshableStatistics(props: ComponentProps<typeof VendorStatistics>) {
+  const queryClient = useQueryClient();
+  return (
+    <>
+      <Button onClick={() => void queryClient.invalidateQueries()}>Refresh statistics</Button>
+      <VendorStatistics {...props} />
+      <SnackbarHost />
+    </>
+  );
+}
 
 const meta = preview.meta({
   title: "Features/Statistics/Vendors",
@@ -142,6 +155,36 @@ export const Empty = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(canvas.findByText("No sets match these filters")).resolves.toBeVisible();
+  },
+});
+
+/** Checking again for matching sets fails, so Retry is offered beside the empty state. */
+export const EmptyRefreshError = meta.story({
+  name: "Empty refresh error",
+  render: (args) => <RefreshableStatistics {...args} />,
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(rpc("statistics_durations"), () => HttpResponse.json([])),
+      http.post(rpc("statistics_regions"), () => HttpResponse.json([])),
+      http.post(rpc("statistics_vendors"), () => HttpResponse.json([])),
+    );
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    await canvas.findByText("No sets match these filters");
+    msw.use(
+      http.post(rpc("statistics_durations"), () =>
+        HttpResponse.json({ message: "Unavailable" }, { status: 503 }),
+      ),
+      ...handlers,
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Refresh statistics" }));
+    await waitFor(() =>
+      expect(canvas.getByText("Could not refresh vendor statistics.")).toBeVisible(),
+    );
+
+    msw.use(...handlers);
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+    await expect(canvas.findByRole("heading", { name: "Listing regions" })).resolves.toBeVisible();
   },
 });
 

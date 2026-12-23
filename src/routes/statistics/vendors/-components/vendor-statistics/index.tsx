@@ -107,15 +107,18 @@ function VendorData({ filters, years, children }: VendorStatisticsProps) {
   const perSet = useSuspenseQuery(durationOptions({ supabase, selection, measure: "vendors" }));
   const regions = useSuspenseQuery(regionsOptions({ supabase, selection }));
   const vendors = useSuspenseQuery(vendorsOptions({ supabase, selection }));
+  const empty = perSet.data.durations.length + perSet.data.unmeasured === 0;
+  // The vendors per set card reports its own failures, but isn't there when no sets match.
+  const reported = empty ? [perSet, regions, vendors] : [regions, vendors];
   useFetchErrorSnackbar({
-    failed: regions.isRefetchError || vendors.isRefetchError,
-    errorUpdatedAt: Math.max(regions.errorUpdatedAt, vendors.errorUpdatedAt),
+    failed: reported.some((query) => query.isRefetchError),
+    errorUpdatedAt: Math.max(...reported.map((query) => query.errorUpdatedAt)),
     message: copy.vendors.refreshError,
     retryLabel: copy.vendors.retry,
-    retry: () => Promise.all([regions.refetch(), vendors.refetch()]),
+    retry: () => Promise.all(reported.map((query) => query.refetch())),
   });
 
-  if (perSet.data.durations.length + perSet.data.unmeasured === 0) {
+  if (empty) {
     return (
       <EmptyState
         backdrop={emptyBackdrop}
