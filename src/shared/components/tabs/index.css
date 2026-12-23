@@ -396,6 +396,20 @@
       animation-name: tabs-panel-slide-in, var(--tabs-panel-enter-fade, none);
     }
 
+    &:active-view-transition-type(tabs-crossfade)::view-transition-old(tabs-panel),
+    &:active-view-transition-type(tabs-crossfade)::view-transition-new(tabs-panel) {
+      animation-duration: var(--md-sys-motion-spring-default-effects-duration);
+      animation-timing-function: var(--md-sys-motion-spring-default-effects);
+    }
+
+    &:active-view-transition-type(tabs-crossfade)::view-transition-old(tabs-panel) {
+      animation-name: tabs-panel-fade-out;
+    }
+
+    &:active-view-transition-type(tabs-crossfade)::view-transition-new(tabs-panel) {
+      animation-name: tabs-panel-fade-in;
+    }
+
     > .tabs__panel:focus-visible {
       outline-offset: -3px;
     }

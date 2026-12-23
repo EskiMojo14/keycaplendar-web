@@ -188,6 +188,14 @@ Unsupported element transitions and reduced motion switch panels immediately,
 without falling back to a document-wide transition. External document navigation
 is unchanged.
 
+A navigation that changes only the search params of a connected tab's page,
+such as switching a view within it, crossfades that tab's panel instead of the
+whole page, and keeps its scroll position. The fade runs with reduced motion
+too, since nothing moves. The adapter matches the tab by path rather than
+`aria-current`, because the tab's link can still carry the old search params
+when the transition starts. Navigations that pass `viewTransition: false`, such
+as filter changes, are unaffected.
+
 Omit `panelId` to retain the application's ordinary global fade-through.
 Navigation outside a connected tab group also keeps that global transition.
 Explicit router `viewTransition` options remain authoritative.
