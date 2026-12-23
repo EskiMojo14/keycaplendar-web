@@ -78,6 +78,8 @@ export const filters = {
   filter: { heading: "Filters" },
 };
 
+const partList = new Intl.ListFormat("en-US", { style: "long", type: "conjunction" });
+
 export const statusLabels = {
   ic: "Interest check",
   future: "Future",
@@ -96,10 +98,11 @@ export const status = {
   totals: {
     heading: "Sets by status",
     anchor: "Sets count from their group buy launch, or their interest check until they launch.",
-    caption: "Sets by status",
-    status: "Status",
-    sets: "Sets",
-    share: "Share",
+    /** The status bar's accessible name: each status with its sets and share, in bar order. */
+    bar: (parts: Array<{ status: KeysetStatus; sets: string; share: string }>) =>
+      `Sets by status: ${partList.format(
+        parts.map((part) => `${statusLabels[part.status]} ${part.sets} (${part.share})`),
+      )}`,
   },
   groups: {
     heading: (groupBy: StatisticsGroupBy) =>

@@ -15,6 +15,7 @@ import { promiseAllKeyed } from "#/utils";
 
 import catalogueFilterCss from "#/routes/(keysets)/-components/catalogue-filter/index.css?url";
 import filterSheetCss from "#/routes/statistics/-components/statistics-filter-sheet/index.css?url";
+import statusBarCss from "#/routes/statistics/status/-components/status-bar/index.css?url";
 import statusCss from "#/routes/statistics/status/-components/status-statistics/index.css?url";
 import dataTableCss from "#/shared/components/data-table/index.css?url";
 import filterControlsCss from "#/shared/components/filter-controls/index.css?url";
@@ -57,6 +58,7 @@ export const Route = createFileRoute("/statistics/status/")({
         { rel: "stylesheet", href: filterControlsCss },
         { rel: "stylesheet", href: dataTableCss },
         { rel: "stylesheet", href: statusCss },
+        { rel: "stylesheet", href: statusBarCss },
       ],
     };
   },

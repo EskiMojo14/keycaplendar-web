@@ -19,10 +19,10 @@ import {
   statisticsYearBoundsOptions,
   statusGroupsOptions,
   statusTotalsOptions,
-  type KeysetStatus,
   type StatisticsFilters,
   type StatusGroup,
 } from "#/routes/statistics/-queries";
+import { StatusBar } from "#/routes/statistics/status/-components/status-bar";
 import { Button } from "#/shared/components/buttons/button";
 import { Card } from "#/shared/components/card";
 import { DataTable } from "#/shared/components/data-table";
@@ -30,6 +30,9 @@ import { createDataTableColumnHelper } from "#/shared/components/data-table/tabl
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
+import type { ExtendedColor } from "#/shared/constants/colors";
+import { keysetStatusColors } from "#/shared/constants/keyset-status";
+import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import { useUtcToday } from "#/shared/lib/utc-today";
 import { Constants } from "#types/supabase";
 
@@ -129,18 +132,26 @@ function StatusData({ filters, years, groupBy }: StatusStatisticsProps) {
     );
   }
 
-  const rows = statuses.map((status) => ({ status, keysets: counts.get(status) ?? 0, total }));
+  const rows = statuses.map((status) => ({ status, keysets: counts.get(status) ?? 0 }));
   return (
     <div {...bem()}>
       <Card variant="outlined" {...bem({ element: "card" })}>
         <h2>{copy.status.totals.heading}</h2>
         <p>{copy.status.totals.anchor}</p>
-        <DataTable
-          caption={copy.status.totals.caption}
-          hideCaption
-          data={rows}
-          columns={totalsColumns}
-        />
+        <StatusBar counts={rows} />
+        <dl {...bem({ element: "figures" })}>
+          {rows.map(({ status, keysets }) => (
+            <div
+              key={status}
+              {...bem({ element: "figure" })}
+              style={figureColors(keysetStatusColors[status])}
+            >
+              <dt {...bem({ element: "status" })}>{copy.statusLabels[status]}</dt>
+              <dd {...bem({ element: "count" })}>{integer.format(keysets)}</dd>
+              <dd {...bem({ element: "share" })}>{percent.format(keysets / total)}</dd>
+            </div>
+          ))}
+        </dl>
       </Card>
       <Card variant="outlined" {...bem({ element: "card", modifier: "wide" })}>
         <h2>{copy.status.groups.heading(groupBy)}</h2>
@@ -159,33 +170,15 @@ function StatusData({ filters, years, groupBy }: StatusStatisticsProps) {
   );
 }
 
-interface TotalsRow {
-  status: KeysetStatus;
-  keysets: number;
-  total: number;
+/** A status figure's container colours, harmonised like the status chips so the two match. */
+function figureColors(color: ExtendedColor) {
+  const foreground = `--md-extended-color-${color}-harmonized-on-color-container`;
+  return {
+    "--status-figure-container": `var(--md-extended-color-${color}-harmonized-color-container)`,
+    "--status-figure-foreground": `var(${foreground})`,
+    "--status-figure-foreground-is-light": schemeLightnessValue(foreground),
+  };
 }
-
-const totalsHelper = createDataTableColumnHelper<TotalsRow>();
-const totalsColumns = totalsHelper.columns([
-  totalsHelper.accessor("status", {
-    header: copy.status.totals.status,
-    enableSorting: false,
-    cell: (info) => copy.statusLabels[info.getValue()],
-  }),
-  totalsHelper.accessor("keysets", {
-    header: copy.status.totals.sets,
-    enableSorting: false,
-    meta: { numeric: true },
-    cell: (info) => integer.format(info.getValue()),
-  }),
-  totalsHelper.accessor((row) => row.keysets / row.total, {
-    id: "share",
-    header: copy.status.totals.share,
-    enableSorting: false,
-    meta: { numeric: true },
-    cell: (info) => percent.format(info.getValue()),
-  }),
-]);
 
 const groupHelper = createDataTableColumnHelper<StatusGroup>();
 const groupTableOptions = { initialState: { sorting: [{ id: "keysets", desc: true }] } };
