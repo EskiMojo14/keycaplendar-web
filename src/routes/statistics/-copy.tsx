@@ -290,6 +290,8 @@ export const duration = {
     limited: (groupBy: StatisticsGroupBy, shown: number) =>
       `The chart shows the ${shown} ${groupPlurals[groupBy]} with the most sets; the table lists them all.`,
     note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
+    /** Sets have durations, but none belong to a group. */
+    emptyGroups: (groupBy: StatisticsGroupBy) => `No sets with a known ${groupSingulars[groupBy]}`,
     /** Shown when sets past the axis's end are drawn at its edge. */
     clamped: (measure: DurationMeasure, edge: number) =>
       `Sets taking ${durationValue(measure, edge)} or more sit at the right edge.`,

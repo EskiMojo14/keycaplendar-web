@@ -232,6 +232,20 @@ function plottedGroups(groups: ReadonlyArray<DurationGroup>, chosen: ReadonlyArr
 
 function BreakdownCard({ measure, groupBy, groups, chosen, edge, yearRange }: BreakdownCardProps) {
   const [view, setView] = useState<"chart" | "table">("chart");
+  // Every measured set can lack a known group, such as a manufacturer.
+  if (groups.length === 0) {
+    return (
+      <Card variant="outlined" {...bem({ element: "card" })}>
+        <h2>{copy.duration.breakdown.heading(measure, groupBy)}</h2>
+        <EmptyState
+          backdrop={emptyBackdrop}
+          icon={<MdSymbol>timer_off</MdSymbol>}
+          title={copy.duration.breakdown.emptyGroups(groupBy)}
+          headingLevel={3}
+        />
+      </Card>
+    );
+  }
   const plotted = plottedGroups(groups, chosen);
   const help = [
     view === "chart" &&

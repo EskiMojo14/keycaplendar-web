@@ -147,6 +147,33 @@ export const ChosenGroups = meta.story({
   args: { filters: { profiles: ["KAT", "GMK", "MT3"] } },
 });
 
+/** Sets have GB lengths, but none has a known manufacturer to group by. */
+export const NoKnownGroups = meta.story({
+  name: "No known groups",
+  args: { groupBy: "manufacturer" },
+  beforeEach({ msw }) {
+    msw.use(
+      http.post<never, DurationArgs>(endpoint, async ({ request }) => {
+        const { p_group_by: groupBy } = await request.json();
+        return HttpResponse.json(
+          groupBy === undefined
+            ? [28, 30, 31].map((duration) => ({
+                keyset_id: `set-${duration}`,
+                group_value: null,
+                duration,
+              }))
+            : [],
+        );
+      }),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "No sets with a known manufacturer" }),
+    ).resolves.toBeVisible();
+  },
+});
+
 /** No sets match the filters. */
 export const Empty = meta.story({
   beforeEach({ msw }) {
