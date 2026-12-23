@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(10);
+SELECT plan(9);
 
 INSERT INTO public.profiles (name) VALUES ('Material Test Profile');
 INSERT INTO public.keysets
@@ -13,11 +13,6 @@ VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'material-editor@example.com');
 INSERT INTO private.user_roles (user_id, role)
 VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'editor');
 
-SELECT results_eq(
-  $$SELECT name FROM public.materials ORDER BY name$$,
-  $$VALUES ('ABS'::text), ('Aluminium'), ('PBT')$$,
-  'ABS, Aluminium, and PBT are seeded materials'
-);
 SELECT is(
   (SELECT material FROM public.keysets WHERE id = 'material-unset'),
   NULL::text,

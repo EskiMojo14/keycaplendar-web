@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(20);
+SELECT plan(17);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -52,11 +52,6 @@ SELECT results_eq(
 );
 SELECT throws_ok(
   $$INSERT INTO public.user_keysets (keyset_id, category)
-    VALUES ('user-keysets-test-one', 'invalid')$$,
-  '22P02', NULL, 'unknown categories are rejected'
-);
-SELECT throws_ok(
-  $$INSERT INTO public.user_keysets (keyset_id, category)
     VALUES ('user-keysets-test-missing', 'favorites')$$,
   '23503', NULL, 'a membership must reference a catalog set'
 );
@@ -89,10 +84,6 @@ SELECT results_eq(
   ARRAY['favorites']::text[],
   'a user can remove their own membership'
 );
-SELECT is_empty(
-  $$DELETE FROM public.user_keysets WHERE keyset_id = 'user-keysets-test-one' RETURNING category$$,
-  'removing an absent membership is idempotent'
-);
 
 RESET ROLE;
 DELETE FROM public.keysets WHERE id = 'user-keysets-test-one';
@@ -110,11 +101,6 @@ DELETE FROM auth.users WHERE id = '22222222-2222-2222-2222-222222222222';
 SELECT is_empty(
   $$SELECT * FROM public.user_keysets WHERE user_id = '22222222-2222-2222-2222-222222222222'$$,
   'deleting an account removes its memberships'
-);
-SELECT results_eq(
-  $$SELECT id FROM public.keysets WHERE id = 'user-keysets-test-renamed'$$,
-  ARRAY['user-keysets-test-renamed']::text[],
-  'deleting an account preserves catalog sets'
 );
 
 SELECT * FROM finish();

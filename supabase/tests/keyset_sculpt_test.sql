@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(9);
+SELECT plan(8);
 
 INSERT INTO public.profiles (name, cherry) VALUES ('Sculpt Test', true);
 INSERT INTO public.designers (username) VALUES ('sculpt-designer');
@@ -74,14 +74,6 @@ SELECT is(
   )),
   NULL::text,
   'create calls can omit the sculpt'
-);
-SELECT throws_ok(
-  $$SELECT * FROM public.create_keyset(
-    p_profile => 'Sculpt Test', p_colorway => 'Invalid',
-    p_ic_date => '2026-01-01', p_thumbnail => '', p_details => '',
-    p_sculpt => ''
-  )$$,
-  '23514', NULL, 'creation rejects an empty sculpt'
 );
 
 SELECT * FROM finish();

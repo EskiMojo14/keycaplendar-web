@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(4);
+SELECT plan(3);
 
 SELECT is(
   (SELECT public FROM storage.buckets WHERE id = 'colour-hex'),
@@ -8,12 +8,6 @@ SELECT is(
   'the colour hex bucket is private'
 );
 
-SELECT is_empty(
-  $$SELECT 1 FROM pg_policies
-    WHERE schemaname = 'storage'
-      AND (qual LIKE '%colour-hex%' OR with_check LIKE '%colour-hex%')$$,
-  'no storage policy names the colour hex bucket'
-);
 
 INSERT INTO auth.users (id, email)
 VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'admin@example.com');

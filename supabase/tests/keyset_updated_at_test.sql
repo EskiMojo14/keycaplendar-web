@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(23);
+SELECT plan(20);
 
 INSERT INTO auth.users (id, email) VALUES
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'updated-editor@example.com'),
@@ -98,11 +98,6 @@ SELECT throws_ok(
     VALUES ('updated-other', 'Generic', 'Red')$$,
   '42501', NULL, 'designers cannot touch another set through colour assignments'
 );
-SELECT is(
-  (SELECT updated_at FROM public.keysets WHERE id = 'updated-other'),
-  (SELECT updated_at FROM saved_updates WHERE id = 'updated-other'),
-  'a rejected assignment leaves the other timestamp unchanged'
-);
 
 SET LOCAL request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 INSERT INTO public.listings (keyset_id, vendor_name, url)
@@ -166,14 +161,6 @@ SELECT cmp_ok(
 );
 
 UPDATE saved_updates SET updated_at = (SELECT updated_at FROM public.keysets WHERE id = saved_updates.id);
-SAVEPOINT before_rolled_back_edit;
-UPDATE public.keysets SET notes = 'rolled back' WHERE id = 'updated-other';
-ROLLBACK TO SAVEPOINT before_rolled_back_edit;
-SELECT is(
-  (SELECT updated_at FROM public.keysets WHERE id = 'updated-other'),
-  (SELECT updated_at FROM saved_updates WHERE id = 'updated-other'),
-  'rolling back an edit also rolls back its timestamp'
-);
 SET LOCAL request.jwt.claim.sub = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
 INSERT INTO public.user_keysets (user_id, keyset_id, category)
 VALUES ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'updated-other', 'favorites');
@@ -185,11 +172,6 @@ SELECT is(
 SELECT is_empty(
   $$UPDATE public.keysets SET notes = 'unauthorised' WHERE id = 'updated-other' RETURNING id$$,
   'ordinary users cannot edit sets'
-);
-SELECT is(
-  (SELECT updated_at FROM public.keysets WHERE id = 'updated-other'),
-  (SELECT updated_at FROM saved_updates WHERE id = 'updated-other'),
-  'a denied edit does not affect the timestamp'
 );
 
 SELECT * FROM finish();

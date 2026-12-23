@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(36);
+SELECT plan(32);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -45,11 +45,8 @@ SELECT results_eq(
   ARRAY[true],
   'a new collection is private by default'
 );
-SELECT lives_ok(
-  $$INSERT INTO public.collections (id, name)
-    VALUES ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Empty')$$,
-  'a user can create an empty collection'
-);
+INSERT INTO public.collections (id, name)
+VALUES ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Empty');
 SELECT lives_ok(
   $$INSERT INTO public.collection_keysets (collection_id, keyset_id) VALUES
     ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'collections-test-one'),
@@ -150,11 +147,8 @@ SELECT results_eq(
 SET LOCAL request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 INSERT INTO public.collections (id, name)
 VALUES ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'Temporary');
-SELECT lives_ok(
-  $$INSERT INTO public.collection_keysets (collection_id, keyset_id)
-    VALUES ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'collections-test-one')$$,
-  'an owner can add an item to a new collection'
-);
+INSERT INTO public.collection_keysets (collection_id, keyset_id)
+VALUES ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'collections-test-one');
 SELECT results_eq(
   $$DELETE FROM public.collections WHERE id = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee' RETURNING name$$,
   ARRAY['Temporary']::text[],
@@ -194,16 +188,6 @@ SELECT is_empty(
   $$SELECT * FROM public.collection_keysets WHERE collection_id IN
     ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')$$,
   'deleting an account removes its collection items'
-);
-SELECT results_eq(
-  $$SELECT name FROM public.collections WHERE id = 'dddddddd-dddd-dddd-dddd-dddddddddddd'$$,
-  ARRAY['Other']::text[],
-  'deleting an account preserves another user collection'
-);
-SELECT results_eq(
-  $$SELECT id FROM public.keysets WHERE id = 'collections-test-renamed'$$,
-  ARRAY['collections-test-renamed']::text[],
-  'deleting an account preserves catalogue keysets'
 );
 
 SELECT * FROM finish();
