@@ -193,8 +193,9 @@ Items are exclusive choices by default and render as `menuitemradio`. Pass
 Both set `aria-checked`. Selected items look like selected
 [autocomplete options](autocomplete-fields.md): the selected container colour,
 emphasized label and a leading checkmark. An item with an `icon` swaps it for the
-checkmark while selected; an item without one reveals the checkmark slot only
-while selected, so unselected labels stay aligned with the menu's other items.
+checkmark while selected. When no item in the menu or group has an icon, choices
+reveal the checkmark slot only while selected, so unselected labels align with
+any commands. Beside items with icons, every item keeps the slot.
 
 ## Styling and references
 
