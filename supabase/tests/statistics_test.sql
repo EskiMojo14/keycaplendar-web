@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(20);
+SELECT plan(19);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
@@ -156,13 +156,6 @@ SELECT results_eq(
     ('2026-02-01', 'stats-one', 1),
     ('2026-02-01', NULL, 1)$$,
   'a limited timeline keeps the largest groups and gathers the rest without a name'
-);
-
-SELECT results_eq(
-  $$SELECT group_value, keysets
-    FROM public.statistics_ranked('designer', p_profiles => ARRAY['Statistics Test'])$$,
-  $$VALUES ('stats-one', 3), ('stats-two', 2)$$,
-  'ranked groups count each set once per group, largest first'
 );
 
 SELECT throws_ok(

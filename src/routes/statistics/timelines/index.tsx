@@ -2,11 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import * as copy from "#/routes/statistics/-copy";
 import {
-  rankedOptions,
   statisticsYearBoundsOptions,
+  timelineGroupsOptions,
   timelineOptions,
 } from "#/routes/statistics/-queries";
-import { filtersFromSearch, selectionFromSearch } from "#/routes/statistics/-search";
+import {
+  filtersFromSearch,
+  groupFilterValues,
+  selectionFromSearch,
+} from "#/routes/statistics/-search";
+import { breakdownLimit } from "#/routes/statistics/timelines/-components/timeline-breakdown/series";
 import { TimelineStatistics } from "#/routes/statistics/timelines/-components/timeline-statistics";
 import { preventSharedCaching } from "#/shared/lib/html-cache";
 import { pageMetadata } from "#/shared/lib/metadata";
@@ -14,6 +19,7 @@ import { promiseAllKeyed } from "#/utils";
 
 import catalogueFilterCss from "#/routes/(keysets)/-components/catalogue-filter/index.css?url";
 import filterSheetCss from "#/routes/statistics/-components/statistics-filter-sheet/index.css?url";
+import breakdownCss from "#/routes/statistics/timelines/-components/timeline-breakdown/index.css?url";
 import heatmapCss from "#/routes/statistics/timelines/-components/timeline-heatmap/index.css?url";
 import timelineCss from "#/routes/statistics/timelines/-components/timeline-statistics/index.css?url";
 import dataTableCss from "#/shared/components/data-table/index.css?url";
@@ -33,8 +39,14 @@ export const Route = createFileRoute("/statistics/timelines/")({
           ...timelineOptions({ supabase, selection, category: deps.timeline }),
           staleTime: "static",
         }),
-        ranked: queryClient.query({
-          ...rankedOptions({ supabase, selection, groupBy: deps.groupBy, anchor: deps.timeline }),
+        groups: queryClient.query({
+          ...timelineGroupsOptions({
+            supabase,
+            selection,
+            category: deps.timeline,
+            groupBy: deps.groupBy,
+            limit: breakdownLimit(groupFilterValues(deps.groupBy, filtersFromSearch(deps))),
+          }),
           staleTime: "static",
         }),
       });
@@ -61,6 +73,7 @@ export const Route = createFileRoute("/statistics/timelines/")({
         { rel: "stylesheet", href: dataTableCss },
         { rel: "stylesheet", href: timelineCss },
         { rel: "stylesheet", href: heatmapCss },
+        { rel: "stylesheet", href: breakdownCss },
       ],
     };
   },

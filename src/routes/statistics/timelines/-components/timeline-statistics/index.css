@@ -51,6 +51,10 @@
 
   &__views {
     inline-size: 192px;
+
+    &--breakdown {
+      inline-size: 240px;
+    }
   }
 
   &__heading {

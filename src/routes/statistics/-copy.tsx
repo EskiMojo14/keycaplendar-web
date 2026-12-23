@@ -185,15 +185,29 @@ export const timelines = {
     year: "Year",
     yearTotal: "Total",
   },
-  ranked: {
-    heading: (groupBy: StatisticsGroupBy) =>
-      `Sets by ${filters.groupBy.options[groupBy].toLowerCase()}`,
-    help: (groupBy: StatisticsGroupBy) =>
-      `Choose ${groupPlurals[groupBy]} to show only their sets in the chart. With none chosen, it shows every set.`,
-    caption: (groupBy: StatisticsGroupBy) => `Sets for each ${groupSingulars[groupBy]}`,
+  breakdown: {
+    heading: (groupBy: StatisticsGroupBy) => `Sets per month by ${groupSingulars[groupBy]}`,
+    /** Which groups are shown: the largest, or the ones the reader chose in the filters. */
+    help: (groupBy: StatisticsGroupBy, named: number, chosen: boolean) =>
+      chosen
+        ? `The ${groupPlurals[groupBy]} you chose in the filters.`
+        : `The ${named} ${groupPlurals[groupBy]} with the most sets, with the rest as Other. Choose ${groupPlurals[groupBy]} in the filters to compare them.`,
+    /** Shown when more groups are chosen than the chart has colours for. */
+    folded: (named: number) => `Past the first ${named}, they count as Other.`,
     note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
-    sets: "Sets",
-    choose: (value: string) => `Show ${value}`,
-    chooseAll: (groupBy: StatisticsGroupBy) => `Show every ${groupSingulars[groupBy]}`,
+    views: { label: "View", bars: "Bars", lines: "Lines", table: "Table" },
+    other: "Other",
+    tooltipRow: (label: string, keysets: number) => `${label}: ${integer.format(keysets)}`,
+    chartLabel: (category: TimelineCategory, groupBy: StatisticsGroupBy, years: string) =>
+      `${timelineHeadings[category]} by ${groupSingulars[groupBy]}, ${years}`,
+    chartDescription: (view: "bars" | "lines") =>
+      view === "bars"
+        ? "Each bar is a month, split into a block for each group."
+        : "Each line is a group, with a point for each month.",
+    legend: "Key",
+    caption: (category: TimelineCategory, groupBy: StatisticsGroupBy) =>
+      `${timelineHeadings[category]} for each ${groupSingulars[groupBy]}`,
+    month: "Month",
+    total: "Total",
   },
 };

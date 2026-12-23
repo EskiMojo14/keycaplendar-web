@@ -159,33 +159,56 @@ export function timelineOptions({ supabase, selection, category }: TimelineOptio
   });
 }
 
-export interface RankedGroup {
-  value: string;
+export interface TimelineGroupMonth {
+  /** The first day of the month, as an ISO date. */
+  month: string;
+  /** The group, or `null` for the groups after the largest `limit`. */
+  group: string | null;
   keysets: number;
 }
 
-interface RankedOptions {
-  supabase: AppSupabaseClient;
-  selection: StatisticsSelection;
+interface TimelineGroupsOptions extends TimelineOptions {
   groupBy: StatisticsGroupBy;
-  /** The date that places a set in the selected years. */
-  anchor: "ic" | "gb" | "launch";
+  /** Names only this many of the largest groups, or every group when absent. */
+  limit?: number;
 }
 
-/** Sets in every group, largest first. */
-export function rankedOptions({ supabase, selection, groupBy, anchor }: RankedOptions) {
+/** Sets per month for each group. Sets without a month are left out. */
+export function timelineGroupsOptions({
+  supabase,
+  selection,
+  category,
+  groupBy,
+  limit,
+}: TimelineGroupsOptions) {
   return queryOptions({
-    queryKey: [statisticsQueryRoot, "ranked", anchor, groupBy, selection] as const,
-    queryFn: async ({ signal }): Promise<Array<RankedGroup>> => {
+    queryKey: [
+      statisticsQueryRoot,
+      "timeline",
+      category,
+      groupBy,
+      limit ?? null,
+      selection,
+    ] as const,
+    queryFn: async ({ signal }): Promise<Array<TimelineGroupMonth>> => {
       const { data, error } = await supabase
-        .rpc("statistics_ranked", {
+        .rpc("statistics_timeline", {
           ...filterArgs(selection),
+          p_category: category,
           p_group_by: groupBy,
-          p_anchor: anchor,
+          p_limit: limit,
         })
         .abortSignal(signal);
       if (error) throw error;
-      return data.map(({ group_value, keysets }) => ({ value: group_value, keysets }));
+      // The generated types miss that months and groups can be absent.
+      const rows = data as Array<{
+        month: string | null;
+        group_value: string | null;
+        keysets: number;
+      }>;
+      return rows.flatMap(({ month, group_value, keysets }) =>
+        month === null ? [] : [{ month, group: group_value, keysets }],
+      );
     },
   });
 }
