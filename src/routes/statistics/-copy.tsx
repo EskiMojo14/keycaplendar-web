@@ -157,7 +157,10 @@ export const timelines = {
   emptyHelp: "Try more years or fewer filters.",
   categories: {
     label: "Count sets by",
-    options: { gb: "Group buys", ic: "Interest checks" } satisfies Record<TimelineCategory, string>,
+    options: {
+      gb: { label: "Group buys", icon: "shopping_cart" },
+      ic: { label: "Interest checks", icon: "forum" },
+    } satisfies Record<TimelineCategory, { label: string; icon: string }>,
   },
   months: {
     heading: (category: TimelineCategory) => timelineHeadings[category],
@@ -168,7 +171,13 @@ export const timelines = {
     total: (keysets: number) => pluralise`${integer.format(keysets)} ${[keysets, "set"]}`,
     undated: (keysets: number) =>
       pluralise`${integer.format(keysets)} ${[keysets, "launch is", "launches are"]} only known to the quarter or year, so ${[keysets, "it isn't", "they aren't"]} shown.`,
-    views: { label: "View", chart: "Chart", table: "Table" },
+    views: {
+      label: "View",
+      options: {
+        chart: { label: "Chart", icon: "calendar_view_month" },
+        table: { label: "Table", icon: "table" },
+      },
+    },
     chartLabel: (category: TimelineCategory, years: string) =>
       `${timelineHeadings[category]}, ${years}`,
     chartDescription:
@@ -195,7 +204,14 @@ export const timelines = {
     /** Shown when more groups are chosen than the chart has colours for. */
     folded: (named: number) => `Past the first ${named}, they count as Other.`,
     note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
-    views: { label: "View", bars: "Bars", lines: "Lines", table: "Table" },
+    views: {
+      label: "View",
+      options: {
+        bars: { label: "Bars", icon: "bar_chart" },
+        lines: { label: "Lines", icon: "show_chart" },
+        table: { label: "Table", icon: "table" },
+      },
+    },
     other: "Other",
     tooltipRow: (label: string, keysets: number) => `${label}: ${integer.format(keysets)}`,
     chartLabel: (category: TimelineCategory, groupBy: StatisticsGroupBy, years: string) =>
