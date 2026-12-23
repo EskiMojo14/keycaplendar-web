@@ -51,7 +51,7 @@ export function ColourSystemsList({ systems, onCreate, onEdit, onDelete }: Colou
       {systems.map((system) => (
         <ListItem
           key={system.name}
-          supporting={copy.systemDescription(system.is_generic)}
+          supporting={system.is_generic ? copy.genericSystem : undefined}
           leading={<MdSymbol>palette</MdSymbol>}
           trailing={
             <>

@@ -27,7 +27,6 @@ export function ProfileList({ profiles, onCreate, onEdit, onDelete }: ProfileLis
         backdrop={backdrop}
         icon={<MdSymbol>keyboard_keys</MdSymbol>}
         title={copy.emptyTitle}
-        supporting={copy.emptyDescription}
         action={
           <Button color="outlined" onClick={onCreate}>
             {copy.emptyAction}

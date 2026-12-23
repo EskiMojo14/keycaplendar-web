@@ -4,7 +4,6 @@ export const title = "Designers";
 export const description = "Manage keyset designers";
 export const create = "Create designer";
 export const emptyTitle = "No designers yet";
-export const emptyDescription = "Add a designer to keep track of their keysets.";
 export const emptyAction = "Add a designer";
 export const edit = "Edit designer";
 export const username = "Name";

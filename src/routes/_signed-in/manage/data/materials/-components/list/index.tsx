@@ -27,7 +27,6 @@ export function MaterialList({ materials, onCreate, onEdit, onDelete }: Material
         backdrop={backdrop}
         icon={<MdSymbol>texture</MdSymbol>}
         title={copy.emptyTitle}
-        supporting={copy.emptyDescription}
         action={
           <Button color="outlined" onClick={onCreate}>
             {copy.emptyAction}

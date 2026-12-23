@@ -31,8 +31,8 @@ export const refreshError = "Could not refresh colours.";
 export const retry = "Retry";
 export const deleteAction = "Delete";
 export const deleteError = "Could not delete the item.";
-export const systemDescription = (genericSystem: boolean) =>
-  genericSystem ? "Generic colour system" : "Colour system";
+/** Marks a generic colour system; others need no description. */
+export const genericSystem = "Generic colour system";
 export const editSystemLabel = (name: string) => `Edit colour system ${name}`;
 export const deleteSystemLabel = (name: string) => `Delete colour system ${name}`;
 export const editColourLabel = (systemName: string, colourCode: string) =>

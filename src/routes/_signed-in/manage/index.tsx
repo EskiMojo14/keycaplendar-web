@@ -50,7 +50,6 @@ function RouteComponent() {
             icon={<MdSymbol>database</MdSymbol>}
             backdrop={backdrops.data}
             title={copy.editorList.destinations.data.title}
-            description={copy.editorList.destinations.data.description}
           />
           <DestinationCard
             to="/manage/review"
@@ -70,7 +69,6 @@ function RouteComponent() {
               icon={<MdSymbol registered>{copy.adminList.destinations.users.icon}</MdSymbol>}
               backdrop={backdrops.users}
               title={copy.adminList.destinations.users.title}
-              description={copy.adminList.destinations.users.description}
             />
           </div>
         </section>
