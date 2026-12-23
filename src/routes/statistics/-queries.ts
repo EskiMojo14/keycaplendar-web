@@ -220,7 +220,7 @@ export function timelineGroupsOptions({
   });
 }
 
-/** Measured durations: days for GB length, months for IC to GB. */
+/** Measured durations: days for GB length, months for the other measures. */
 export interface Durations {
   /** Each measured set's duration, shortest first. */
   durations: Array<number>;
@@ -304,6 +304,115 @@ export function durationGroupsOptions({
       ).toSorted(
         (a, b) =>
           b.durations.length - a.durations.length || a.value.localeCompare(b.value, "en-GB"),
+      );
+    },
+  });
+}
+
+export interface ShippedMonth {
+  /** The first day of the GB-end month, in UTC. */
+  month: Date;
+  shipped: number;
+  unshipped: number;
+}
+
+export interface Shipped {
+  /** Every month from the first GB end to the last, including empty ones. */
+  months: Array<ShippedMonth>;
+  shipped: number;
+  unshipped: number;
+  /** Sets without a GB end, which no month shows. */
+  noEnd: number;
+}
+
+// The generated types miss that sets without a GB end, and every grouped row, have no month.
+interface ShippedRow {
+  month: string | null;
+  group_value: string | null;
+  shipped: boolean;
+  keysets: number;
+}
+
+interface ShippedOptions {
+  supabase: AppSupabaseClient;
+  selection: StatisticsSelection;
+}
+
+const monthKey = (date: Date) => date.toISOString().slice(0, 7);
+
+/** How many sets have shipped, by GB-end month. */
+export function shippedOptions({ supabase, selection }: ShippedOptions) {
+  return queryOptions({
+    queryKey: [statisticsQueryRoot, "shipped", selection] as const,
+    queryFn: async ({ signal }): Promise<Shipped> => {
+      const rows = (await batchQuery(
+        supabase.rpc("statistics_shipped", filterArgs(selection)),
+        signal,
+      )) as Array<ShippedRow>;
+      const counts = new Map<string, ShippedMonth>();
+      const totals = { shipped: 0, unshipped: 0, noEnd: 0 };
+      let first: Date | undefined;
+      let last: Date | undefined;
+      for (const row of rows) {
+        totals[row.shipped ? "shipped" : "unshipped"] += row.keysets;
+        if (row.month === null) {
+          totals.noEnd += row.keysets;
+          continue;
+        }
+        const month = new Date(`${row.month}T00:00:00Z`);
+        if (!first || month < first) first = month;
+        if (!last || month > last) last = month;
+        const entry = counts.get(monthKey(month)) ?? { month, shipped: 0, unshipped: 0 };
+        entry[row.shipped ? "shipped" : "unshipped"] += row.keysets;
+        counts.set(monthKey(month), entry);
+      }
+      const months: Array<ShippedMonth> = [];
+      if (first && last) {
+        const end = last.getTime();
+        for (let month = first; month.getTime() <= end;) {
+          months.push(counts.get(monthKey(month)) ?? { month, shipped: 0, unshipped: 0 });
+          month = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1));
+        }
+      }
+      return { months, ...totals };
+    },
+  });
+}
+
+export interface ShippedGroup {
+  value: string;
+  shipped: number;
+  unshipped: number;
+}
+
+interface ShippedGroupsOptions extends ShippedOptions {
+  groupBy: StatisticsGroupBy;
+}
+
+/** How many sets have shipped in every group, largest group first. */
+export function shippedGroupsOptions({ supabase, selection, groupBy }: ShippedGroupsOptions) {
+  return queryOptions({
+    queryKey: [statisticsQueryRoot, "shipped", groupBy, selection] as const,
+    queryFn: async ({ signal }): Promise<Array<ShippedGroup>> => {
+      const rows = (await batchQuery(
+        supabase.rpc("statistics_shipped", { ...filterArgs(selection), p_group_by: groupBy }),
+        signal,
+      )) as Array<ShippedRow>;
+      const groups = new Map<string, ShippedGroup>();
+      for (const row of rows) {
+        if (row.group_value === null) continue;
+        const group = groups.get(row.group_value) ?? {
+          value: row.group_value,
+          shipped: 0,
+          unshipped: 0,
+        };
+        group[row.shipped ? "shipped" : "unshipped"] += row.keysets;
+        groups.set(row.group_value, group);
+      }
+      return [...groups.values()].toSorted(
+        (a, b) =>
+          b.shipped + b.unshipped - (a.shipped + a.unshipped) ||
+          a.value.localeCompare(b.value, "en-GB"),
       );
     },
   });

@@ -19,9 +19,10 @@ export const metadata: Record<Tab, { title: string; description: string }> = {
     description:
       "Explore how keycap sets are distributed across group buy and production statuses.",
   },
-  shipped: {
-    title: "Shipped Keycap Statistics",
-    description: "Explore shipping statistics for completed keycap group buys.",
+  shipping: {
+    title: "Keycap Shipping Statistics",
+    description:
+      "Explore how many keycap sets have shipped, how long they took, and how late they ran.",
   },
   duration: {
     title: "Keycap Duration Statistics",
@@ -37,7 +38,7 @@ export const panel: Record<Tab, string> = {
   summary: "Statistics summary is coming soon",
   timelines: "Timeline statistics are coming soon",
   status: "Status statistics are coming soon",
-  shipped: "Shipping statistics are coming soon",
+  shipping: "Shipping statistics are coming soon",
   duration: "Duration statistics are coming soon",
   vendors: "Vendor statistics are coming soon",
 };
@@ -46,7 +47,7 @@ const tab: Record<Tab, { label: string; icon: string; canFill: boolean }> = {
   summary: { label: "Summary", icon: "dashboard", canFill: true },
   timelines: { label: "Timelines", icon: "timeline", canFill: false },
   status: { label: "Status", icon: "traffic", canFill: true },
-  shipped: { label: "Shipped", icon: "local_shipping", canFill: true },
+  shipping: { label: "Shipping", icon: "local_shipping", canFill: true },
   duration: { label: "Duration", icon: "date_range", canFill: true },
   vendors: { label: "Vendors", icon: "store", canFill: true },
 };
@@ -232,29 +233,59 @@ export const timelines = {
 const durationHeadings: Record<DurationMeasure, string> = {
   gb: "GB length",
   ic: "Time from IC to GB",
+  ship: "Time to ship",
+  delay: "Delay",
+};
+
+/** What each measure's statistics are called in loading and error messages. */
+const durationSubjects: Record<DurationMeasure, string> = {
+  gb: "duration statistics",
+  ic: "duration statistics",
+  ship: "shipping times",
+  delay: "delays",
 };
 
 const decimal = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
 
-/** A duration with its unit: days for GB length, months for IC to GB. */
+/** A duration with its unit: days for GB length, months for the others. */
 function durationValue(measure: DurationMeasure, value: number) {
   const unit = measure === "gb" ? "day" : "month";
   return pluralise`${decimal.format(value)} ${[value, unit]}`;
 }
 
+const unmeasurableTitles: Record<DurationMeasure, string> = {
+  gb: "No GB lengths to show",
+  ic: "No times from IC to GB to show",
+  ship: "No shipping times to show",
+  delay: "No delays to show",
+};
+
+const unmeasured: Record<DurationMeasure, (keysets: number) => string> = {
+  gb: (keysets) =>
+    pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} launch day or end date isn't known, or ${[keysets, "it was", "they were"]} cancelled.`,
+  ic: (keysets) =>
+    pluralise`${integer.format(keysets)} ${[keysets, "launch is", "launches are"]} only known to the quarter or year, so ${[keysets, "it isn't", "they aren't"]} shown.`,
+  ship: (keysets) =>
+    pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "it hasn't", "they haven't"]} shipped or ${[keysets, "its", "their"]} ship date isn't known to the month.`,
+  delay: (keysets) =>
+    pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} original ETA, or ${[keysets, "its", "their"]} ship date or current ETA, isn't known to the month.`,
+};
+
 export const duration = {
-  loading: "Loading duration statistics",
-  error: "Could not load duration statistics",
-  refreshError: "Could not refresh duration statistics.",
+  loading: (measure: DurationMeasure) => `Loading ${durationSubjects[measure]}`,
+  error: (measure: DurationMeasure) => `Could not load ${durationSubjects[measure]}`,
+  refreshError: (measure: DurationMeasure) => `Could not refresh ${durationSubjects[measure]}.`,
   retry: "Retry",
   empty: "No sets match these filters",
   emptyHelp: "Try more years or fewer filters.",
+  /** Shown when sets match, but none can be measured. */
+  unmeasurable: (measure: DurationMeasure) => unmeasurableTitles[measure],
   measures: {
     label: "Measure",
     options: {
       gb: { label: "GB length", icon: "timer" },
       ic: { label: "IC to GB", icon: "hourglass_top" },
-    } satisfies Record<DurationMeasure, { label: string; icon: string }>,
+    } satisfies Record<"gb" | "ic", { label: string; icon: string }>,
   },
   value: durationValue,
   /** A unit on its own, for an axis or column. */
@@ -262,10 +293,12 @@ export const duration = {
   summary: {
     heading: (measure: DurationMeasure) => durationHeadings[measure],
     total: (keysets: number) => pluralise`${integer.format(keysets)} ${[keysets, "set"]}`,
-    unmeasured: (measure: DurationMeasure, keysets: number) =>
-      measure === "gb"
-        ? pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} launch day or end date isn't known, or ${[keysets, "it was", "they were"]} cancelled.`
-        : pluralise`${integer.format(keysets)} ${[keysets, "launch is", "launches are"]} only known to the quarter or year, so ${[keysets, "it isn't", "they aren't"]} shown.`,
+    unmeasured: (measure: DurationMeasure, keysets: number) => unmeasured[measure](keysets),
+    /** What a negative value means, for measures that can have one. */
+    note: (measure: DurationMeasure) =>
+      measure === "delay"
+        ? "Below zero, a set shipped, or is now expected, earlier than first planned."
+        : undefined,
     figures: "Averages",
     mean: "Mean",
     median: "Median",
@@ -294,7 +327,9 @@ export const duration = {
     emptyGroups: (groupBy: StatisticsGroupBy) => `No sets with a known ${groupSingulars[groupBy]}`,
     /** Shown when sets past the axis's end are drawn at its edge. */
     clamped: (measure: DurationMeasure, edge: number) =>
-      `Sets taking ${durationValue(measure, edge)} or more sit at the right edge.`,
+      measure === "delay"
+        ? `Delays of ${durationValue(measure, edge)} or more sit at the right edge.`
+        : `Sets taking ${durationValue(measure, edge)} or more sit at the right edge.`,
     views: {
       label: "View",
       options: {
@@ -312,4 +347,52 @@ export const duration = {
     quartiles: "Middle half",
     outlier: "Outlier",
   },
+};
+
+const percent = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 0 });
+
+export const shipping = {
+  loading: "Loading shipping statistics",
+  error: "Could not load shipping statistics",
+  refreshError: "Could not refresh shipping statistics.",
+  retry: "Retry",
+  empty: "No sets match these filters",
+  emptyHelp: "Try more years or fewer filters.",
+  /** The filter sheet's choice of what the durations below measure. */
+  measures: {
+    ship: { label: "Time to ship", icon: "local_shipping" },
+    delay: { label: "Delay", icon: "running_with_errors" },
+  } satisfies Record<"ship" | "delay", { label: string; icon: string }>,
+  shipped: "Shipped",
+  unshipped: "Not shipped",
+  months: {
+    heading: "Shipped by GB end",
+    summary: (keysets: number, shipped: number) =>
+      pluralise`${integer.format(keysets)} ${[keysets, "set"]}, ${percent.format(keysets ? shipped / keysets : 0)} shipped`,
+    noEnd: (keysets: number) =>
+      pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} GB end isn't known.`,
+    views: {
+      label: "View",
+      options: {
+        chart: { label: "Chart", icon: "bar_chart" },
+        table: { label: "Table", icon: "table" },
+      },
+    },
+    legend: "Key",
+    chartLabel: (years: string) => `Sets shipped by GB end month, ${years}`,
+    chartDescription:
+      "Each bar is a month, split into the sets that have shipped and the sets that haven't.",
+    caption: "Sets shipped by GB end month",
+    month: "GB end",
+    total: "Total",
+    share: "Shipped",
+  },
+  groups: {
+    heading: (groupBy: StatisticsGroupBy) => `Shipped by ${groupSingulars[groupBy]}`,
+    caption: (groupBy: StatisticsGroupBy) => `Sets shipped for each ${groupSingulars[groupBy]}`,
+    note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
+    sets: "Sets",
+    share: "Shipped share",
+  },
+  share: (value: number) => percent.format(value),
 };

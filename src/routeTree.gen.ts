@@ -24,7 +24,7 @@ import { Route as SignedInManageKeysetsRouteRouteImport } from './routes/_signed
 import { Route as SignedInManageReviewRouteRouteImport } from './routes/_signed-in/manage/review/route'
 import { Route as SignedInMySetsTabRouteImport } from './routes/_signed-in/my-sets/$tab'
 import { Route as StatisticsDurationIndexRouteImport } from './routes/statistics/duration/index'
-import { Route as StatisticsShippedIndexRouteImport } from './routes/statistics/shipped/index'
+import { Route as StatisticsShippingIndexRouteImport } from './routes/statistics/shipping/index'
 import { Route as StatisticsStatusIndexRouteImport } from './routes/statistics/status/index'
 import { Route as StatisticsSummaryIndexRouteImport } from './routes/statistics/summary/index'
 import { Route as StatisticsTimelinesIndexRouteImport } from './routes/statistics/timelines/index'
@@ -125,9 +125,9 @@ const StatisticsDurationIndexRoute = StatisticsDurationIndexRouteImport.update({
   path: '/duration/',
   getParentRoute: () => StatisticsRouteRoute,
 } as any)
-const StatisticsShippedIndexRoute = StatisticsShippedIndexRouteImport.update({
-  id: '/shipped/',
-  path: '/shipped/',
+const StatisticsShippingIndexRoute = StatisticsShippingIndexRouteImport.update({
+  id: '/shipping/',
+  path: '/shipping/',
   getParentRoute: () => StatisticsRouteRoute,
 } as any)
 const StatisticsStatusIndexRoute = StatisticsStatusIndexRouteImport.update({
@@ -274,7 +274,7 @@ export interface FileRoutesByFullPath {
   '/search/': typeof keysetsSearchIndexRoute
   '/manage/': typeof SignedInManageIndexRoute
   '/statistics/duration/': typeof StatisticsDurationIndexRoute
-  '/statistics/shipped/': typeof StatisticsShippedIndexRoute
+  '/statistics/shipping/': typeof StatisticsShippingIndexRoute
   '/statistics/status/': typeof StatisticsStatusIndexRoute
   '/statistics/summary/': typeof StatisticsSummaryIndexRoute
   '/statistics/timelines/': typeof StatisticsTimelinesIndexRoute
@@ -309,7 +309,7 @@ export interface FileRoutesByTo {
   '/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/search': typeof keysetsSearchIndexRoute
   '/statistics/duration': typeof StatisticsDurationIndexRoute
-  '/statistics/shipped': typeof StatisticsShippedIndexRoute
+  '/statistics/shipping': typeof StatisticsShippingIndexRoute
   '/statistics/status': typeof StatisticsStatusIndexRoute
   '/statistics/summary': typeof StatisticsSummaryIndexRoute
   '/statistics/timelines': typeof StatisticsTimelinesIndexRoute
@@ -350,7 +350,7 @@ export interface FileRoutesById {
   '/(keysets)/search/': typeof keysetsSearchIndexRoute
   '/_signed-in/manage/': typeof SignedInManageIndexRoute
   '/statistics/duration/': typeof StatisticsDurationIndexRoute
-  '/statistics/shipped/': typeof StatisticsShippedIndexRoute
+  '/statistics/shipping/': typeof StatisticsShippingIndexRoute
   '/statistics/status/': typeof StatisticsStatusIndexRoute
   '/statistics/summary/': typeof StatisticsSummaryIndexRoute
   '/statistics/timelines/': typeof StatisticsTimelinesIndexRoute
@@ -391,7 +391,7 @@ export interface FileRouteTypes {
     | '/search/'
     | '/manage/'
     | '/statistics/duration/'
-    | '/statistics/shipped/'
+    | '/statistics/shipping/'
     | '/statistics/status/'
     | '/statistics/summary/'
     | '/statistics/timelines/'
@@ -426,7 +426,7 @@ export interface FileRouteTypes {
     | '/my-sets/$tab'
     | '/search'
     | '/statistics/duration'
-    | '/statistics/shipped'
+    | '/statistics/shipping'
     | '/statistics/status'
     | '/statistics/summary'
     | '/statistics/timelines'
@@ -466,7 +466,7 @@ export interface FileRouteTypes {
     | '/(keysets)/search/'
     | '/_signed-in/manage/'
     | '/statistics/duration/'
-    | '/statistics/shipped/'
+    | '/statistics/shipping/'
     | '/statistics/status/'
     | '/statistics/summary/'
     | '/statistics/timelines/'
@@ -612,11 +612,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatisticsDurationIndexRouteImport
       parentRoute: typeof StatisticsRouteRoute
     }
-    '/statistics/shipped/': {
-      id: '/statistics/shipped/'
-      path: '/shipped'
-      fullPath: '/statistics/shipped/'
-      preLoaderRoute: typeof StatisticsShippedIndexRouteImport
+    '/statistics/shipping/': {
+      id: '/statistics/shipping/'
+      path: '/shipping'
+      fullPath: '/statistics/shipping/'
+      preLoaderRoute: typeof StatisticsShippingIndexRouteImport
       parentRoute: typeof StatisticsRouteRoute
     }
     '/statistics/status/': {
@@ -890,7 +890,7 @@ const SignedInRouteRouteWithChildren = SignedInRouteRoute._addFileChildren(
 interface StatisticsRouteRouteChildren {
   StatisticsIndexRoute: typeof StatisticsIndexRoute
   StatisticsDurationIndexRoute: typeof StatisticsDurationIndexRoute
-  StatisticsShippedIndexRoute: typeof StatisticsShippedIndexRoute
+  StatisticsShippingIndexRoute: typeof StatisticsShippingIndexRoute
   StatisticsStatusIndexRoute: typeof StatisticsStatusIndexRoute
   StatisticsSummaryIndexRoute: typeof StatisticsSummaryIndexRoute
   StatisticsTimelinesIndexRoute: typeof StatisticsTimelinesIndexRoute
@@ -900,7 +900,7 @@ interface StatisticsRouteRouteChildren {
 const StatisticsRouteRouteChildren: StatisticsRouteRouteChildren = {
   StatisticsIndexRoute: StatisticsIndexRoute,
   StatisticsDurationIndexRoute: StatisticsDurationIndexRoute,
-  StatisticsShippedIndexRoute: StatisticsShippedIndexRoute,
+  StatisticsShippingIndexRoute: StatisticsShippingIndexRoute,
   StatisticsStatusIndexRoute: StatisticsStatusIndexRoute,
   StatisticsSummaryIndexRoute: StatisticsSummaryIndexRoute,
   StatisticsTimelinesIndexRoute: StatisticsTimelinesIndexRoute,

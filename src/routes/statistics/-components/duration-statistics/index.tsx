@@ -5,10 +5,12 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useState } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import { DurationBoxPlot } from "#/routes/statistics/-components/duration-box-plot";
+import { DurationHistogram } from "#/routes/statistics/-components/duration-histogram";
 import {
   statisticsDateRange,
   statisticsYears,
@@ -24,8 +26,6 @@ import {
   type StatisticsFilters,
 } from "#/routes/statistics/-queries";
 import { groupFilterValues } from "#/routes/statistics/-search";
-import { DurationBoxPlot } from "#/routes/statistics/duration/-components/duration-box-plot";
-import { DurationHistogram } from "#/routes/statistics/duration/-components/duration-histogram";
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { Card } from "#/shared/components/card";
@@ -65,13 +65,13 @@ export function DurationStatistics(props: DurationStatisticsProps) {
         {() => (
           <CatchBoundary
             getResetKey={() => JSON.stringify(props)}
-            errorComponent={DurationError}
+            errorComponent={durationErrors[props.measure]}
             onCatch={(error) => console.error("Could not load duration statistics.", error)}
           >
             <Suspense
               fallback={
                 <div {...bem({ element: "loading" })}>
-                  <LoadingIndicator label={copy.duration.loading} />
+                  <LoadingIndicator label={copy.duration.loading(props.measure)} />
                 </div>
               }
             >
@@ -84,13 +84,21 @@ export function DurationStatistics(props: DurationStatisticsProps) {
   );
 }
 
-function DurationError({ reset }: ErrorComponentProps) {
+/** Each measure's error state, defined once so boundaries don't remount it. */
+const durationErrors: Record<DurationMeasure, (props: ErrorComponentProps) => ReactNode> = {
+  gb: (props) => <DurationError {...props} measure="gb" />,
+  ic: (props) => <DurationError {...props} measure="ic" />,
+  ship: (props) => <DurationError {...props} measure="ship" />,
+  delay: (props) => <DurationError {...props} measure="delay" />,
+};
+
+function DurationError({ reset, measure }: ErrorComponentProps & { measure: DurationMeasure }) {
   const queryReset = useQueryErrorResetBoundary();
   return (
     <EmptyState
       backdrop={errorBackdrop}
       icon={<MdSymbol>error</MdSymbol>}
-      title={copy.duration.error}
+      title={copy.duration.error(measure)}
       headingLevel={2}
       action={
         <Button
@@ -117,7 +125,7 @@ function DurationData({ filters, years, groupBy, measure }: DurationStatisticsPr
   useFetchErrorSnackbar({
     failed: overall.isRefetchError || groups.isRefetchError,
     errorUpdatedAt: Math.max(overall.errorUpdatedAt, groups.errorUpdatedAt),
-    message: copy.duration.refreshError,
+    message: copy.duration.refreshError(measure),
     retryLabel: copy.duration.retry,
     retry: () => Promise.all([overall.refetch(), groups.refetch()]),
   });
@@ -125,7 +133,16 @@ function DurationData({ filters, years, groupBy, measure }: DurationStatisticsPr
   const { durations, unmeasured } = overall.data;
   const summary = summarise(durations);
   if (!summary) {
-    return (
+    // Sets that match but can't be measured need explaining, not the filters loosening.
+    return unmeasured > 0 ? (
+      <EmptyState
+        backdrop={emptyBackdrop}
+        icon={<MdSymbol>timer_off</MdSymbol>}
+        title={copy.duration.unmeasurable(measure)}
+        supporting={copy.duration.summary.unmeasured(measure, unmeasured)}
+        headingLevel={2}
+      />
+    ) : (
       <EmptyState
         backdrop={emptyBackdrop}
         icon={<MdSymbol>filter_alt_off</MdSymbol>}
@@ -152,9 +169,14 @@ function DurationData({ filters, years, groupBy, measure }: DurationStatisticsPr
           yearRange={yearRange}
         />
         <SummaryFigures measure={measure} summary={summary} />
-        {unmeasured > 0 && (
+        {(unmeasured > 0 || copy.duration.summary.note(measure)) && (
           <p {...bem({ element: "note" })}>
-            {copy.duration.summary.unmeasured(measure, unmeasured)}
+            {[
+              copy.duration.summary.note(measure),
+              unmeasured > 0 && copy.duration.summary.unmeasured(measure, unmeasured),
+            ]
+              .filter(Boolean)
+              .join(" ")}
           </p>
         )}
       </Card>
@@ -163,6 +185,7 @@ function DurationData({ filters, years, groupBy, measure }: DurationStatisticsPr
         groupBy={groupBy}
         groups={groups.data}
         chosen={groupFilterValues(groupBy, filters)}
+        start={Math.min(0, summary.min)}
         edge={histogramBins(durations).at(-1)?.value ?? summary.max}
         yearRange={yearRange}
       />
@@ -212,6 +235,8 @@ interface BreakdownCardProps {
   groups: ReadonlyArray<DurationGroup>;
   /** Groups the reader chose in the filters, in their order. */
   chosen: ReadonlyArray<string>;
+  /** Where the box plot's axis starts: zero, or the shortest duration when it's negative. */
+  start: number;
   /** Where the box plot's axis ends, matching the histogram's final bar. */
   edge: number;
   yearRange: string;
@@ -233,7 +258,15 @@ function plottedGroups(groups: ReadonlyArray<DurationGroup>, chosen: ReadonlyArr
   return picked.slice(0, boxPlotLimit);
 }
 
-function BreakdownCard({ measure, groupBy, groups, chosen, edge, yearRange }: BreakdownCardProps) {
+function BreakdownCard({
+  measure,
+  groupBy,
+  groups,
+  chosen,
+  start,
+  edge,
+  yearRange,
+}: BreakdownCardProps) {
   const [view, setView] = useState<"chart" | "table">("chart");
   // Every measured set can lack a known group, such as a manufacturer.
   if (groups.length === 0) {
@@ -294,6 +327,7 @@ function BreakdownCard({ measure, groupBy, groups, chosen, edge, yearRange }: Br
           measure={measure}
           groupBy={groupBy}
           groups={plotted}
+          start={start}
           edge={edge}
           yearRange={yearRange}
         />

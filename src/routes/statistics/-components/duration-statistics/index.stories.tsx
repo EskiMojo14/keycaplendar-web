@@ -14,8 +14,8 @@ import { DurationStatistics } from ".";
 
 import "./index.css";
 import "#/routes/statistics/-components/chart-tooltip/index.css";
-import "#/routes/statistics/duration/-components/duration-box-plot/index.css";
-import "#/routes/statistics/duration/-components/duration-histogram/index.css";
+import "#/routes/statistics/-components/duration-box-plot/index.css";
+import "#/routes/statistics/-components/duration-histogram/index.css";
 import "#/shared/components/data-table/index.css";
 
 const origin = "https://statistics-duration.storybook.test";
@@ -41,17 +41,20 @@ const profiles = [
 ];
 
 interface DurationArgs {
-  p_measure: "gb" | "ic";
+  p_measure: "gb" | "ic" | "ship" | "delay";
   p_group_by?: string;
   p_profiles?: Array<string>;
 }
 
-/** Each profile's sets, fewer for smaller profiles, with lengths spread around a typical month. */
+/**
+ * Each profile's sets, fewer for smaller profiles, with lengths spread around a typical month.
+ * Delays can be negative, for sets that shipped early.
+ */
 function profileSets(measure: DurationArgs["p_measure"], profileIndex: number) {
   return Array.from({ length: 30 - profileIndex * 2 }, (_, index) => {
     const spread = Math.round(Math.sin(index * 1.7 + profileIndex) * (measure === "gb" ? 9 : 3));
     const typical = measure === "gb" ? 28 + profileIndex : 3 + (profileIndex % 4);
-    return Math.max(0, typical + spread);
+    return measure === "delay" ? typical - 3 + spread : Math.max(0, typical + spread);
   });
 }
 
@@ -79,13 +82,14 @@ const meta = preview.meta({
   title: "Features/Statistics/Duration",
   component: DurationStatistics,
   args: { filters: {}, years: {}, groupBy: "profile", measure: "gb" },
+  argTypes: { measure: { control: "select", options: ["gb", "ic", "ship", "delay"] } },
   parameters: {
     controls: { include: ["groupBy", "measure"] },
     tanstack: { router: { context: { supabase, account: null } } },
     docs: {
       description: {
         component:
-          "How long sets took for the chosen years and filters, as GB length in days or the months from IC to GB: a histogram with averages, then a box plot of the largest groups and a table of every group. It loads its own data, shows an empty state when no sets match, and offers a retry when loading fails.",
+          "How long sets took for the chosen years and filters, as GB length in days or, in months, IC to GB, time to ship or delay: a histogram with averages, then a box plot of the largest groups and a table of every group. It loads its own data, shows an empty state when no sets match, and offers a retry when loading fails.",
       },
     },
   },
@@ -159,6 +163,38 @@ export const LargestChosenGroups = meta.story({
 export const ChosenGroups = meta.story({
   name: "Chosen groups",
   args: { filters: { profiles: ["KAT", "GMK", "MT3"] } },
+});
+
+/** Months from the original ETA to shipping, including sets that shipped early. */
+export const Delay = meta.story({
+  args: { measure: "delay" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByText(/Below zero, a set shipped, or is now expected, earlier/),
+    ).resolves.toBeVisible();
+  },
+});
+
+/** Sets match, but none can be measured, so the empty state says why. */
+export const NoneMeasured = meta.story({
+  name: "None measured",
+  args: { measure: "delay" },
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(endpoint, () =>
+        HttpResponse.json([
+          { keyset_id: "a", group_value: null, duration: null },
+          { keyset_id: "b", group_value: null, duration: null },
+        ]),
+      ),
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "No delays to show" }),
+    ).resolves.toBeVisible();
+    await expect(canvas.getByText(/2 sets aren't shown/)).toBeVisible();
+  },
 });
 
 /** Sets have GB lengths, but none has a known manufacturer to group by. */
