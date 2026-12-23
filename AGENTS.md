@@ -230,6 +230,11 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   "Required" into supporting text. See [Field requirements](docs/field-requirements.md).
 - When an example adequately communicates an input format, use the example
   alone in help text instead of also describing the format.
+- Add descriptions, subtitles, supporting text, and help text only when they
+  tell readers something the label, heading, or control doesn't already make
+  clear, such as a hidden consequence, an exception, or a non-obvious next step.
+  Never restate the label or describe what a control visibly does. See
+  [Descriptions and supporting text](docs/production-copy.md#descriptions-and-supporting-text).
 - Use `pluralise` from `#/utils` for count-dependent singular and plural copy.
   Supply the count separately when it should appear in the message.
 

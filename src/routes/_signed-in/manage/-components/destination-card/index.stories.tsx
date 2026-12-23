@@ -61,7 +61,6 @@ const meta = preview.meta({
     icon: <MdSymbol>manage_accounts</MdSymbol>,
     backdrop,
     title: "Users",
-    description: "Manage users and their roles.",
   },
   argTypes: {
     icon: { control: false },
@@ -76,3 +75,13 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
+
+/** A description for a title that doesn't say where the card leads on its own. */
+export const WithDescription = meta.story({
+  args: {
+    to: "/manage/review",
+    icon: <MdSymbol>rate_review</MdSymbol>,
+    title: "Review",
+    description: "Check data that didn't carry over cleanly.",
+  },
+});

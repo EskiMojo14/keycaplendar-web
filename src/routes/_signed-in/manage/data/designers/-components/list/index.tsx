@@ -27,7 +27,6 @@ export function DesignerList({ designers, onCreate, onEdit, onDelete }: Designer
         backdrop={backdrop}
         icon={<MdSymbol>person</MdSymbol>}
         title={copy.emptyTitle}
-        supporting={copy.emptyDescription}
         action={
           <Button color="outlined" onClick={onCreate}>
             {copy.emptyAction}

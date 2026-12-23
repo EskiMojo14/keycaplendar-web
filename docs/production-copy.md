@@ -27,6 +27,39 @@ writing "Optional" or "Required" into supporting text. See
 When an example adequately communicates an input format, use the example alone
 in help text instead of also describing the format.
 
+## Descriptions and supporting text
+
+Add a description, subtitle, supporting text, or help text only when it tells
+readers something the label, heading, control, or surrounding content doesn't
+already make clear. Leave it out by default; most labels and headings stand on
+their own.
+
+Useful descriptions:
+
+- explain a consequence that isn't visible, such as what a role lets someone
+  do or that changes save without a button;
+- explain an exception or a rule that changes how to read the content, such
+  as sets counting once for each of their designers, or sets left out because
+  a date is only known to the quarter;
+- explain a dependency or next step the reader wouldn't guess, such as
+  creating a colour system before adding colours;
+- show an input format with an example.
+
+Don't add descriptions that:
+
+- restate the label or heading in other words, such as "Manage users" under
+  "Users" or "Sets count in the month their group buy launched" under "Group
+  buys per month";
+- describe what the control visibly does, such as "Ticks every second" under
+  "Show seconds";
+- repeat an action that's already a button, such as "Add a vendor to record
+  where keysets are sold" above an "Add a vendor" button;
+- list what a legend, table, or chart already shows.
+
+Accessible descriptions read only by assistive technology, such as a chart's
+summary of its structure, are judged by what a screen reader user would
+otherwise miss rather than by what sighted readers can see.
+
 For count-dependent wording, use `pluralise` from `#/utils`. Pass a tuple
 containing the numeric count and singular form; the default plural appends
 `s`. Supply the plural form explicitly when needed. The tuple selects the

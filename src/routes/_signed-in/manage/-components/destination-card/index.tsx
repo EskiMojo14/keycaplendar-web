@@ -12,7 +12,8 @@ interface DestinationCardContent {
   icon: ReactNode;
   backdrop: RoundedPolygon;
   title: string;
-  description: string;
+  /** Only when the title doesn't already say where the card leads. */
+  description?: string;
 }
 
 export type DestinationCardProps<
@@ -33,7 +34,10 @@ export function DestinationCard({
   const backdropPath = toSvgPathData(polygonToPath(backdrop));
 
   return (
-    <Card variant="outlined" {...destinationCardBem()}>
+    <Card
+      variant="outlined"
+      {...destinationCardBem({ modifiers: { "no-description": !description } })}
+    >
       <div {...destinationCardBem({ element: "icon" })} aria-hidden="true">
         <svg viewBox="0 0 1 1" focusable="false">
           <path d={backdropPath} />
@@ -43,7 +47,7 @@ export function DestinationCard({
       <h3 {...destinationCardBem({ element: "title" })}>
         <InternalLinkCardAction {...linkProps}>{title}</InternalLinkCardAction>
       </h3>
-      <p {...destinationCardBem({ element: "description" })}>{description}</p>
+      {description && <p {...destinationCardBem({ element: "description" })}>{description}</p>}
       <span {...destinationCardBem({ element: "arrow" })} aria-hidden="true">
         <MdSymbol flipRtl>arrow_forward</MdSymbol>
       </span>

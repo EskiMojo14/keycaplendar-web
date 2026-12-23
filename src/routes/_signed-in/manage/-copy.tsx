@@ -6,7 +6,6 @@ export const editorList = {
   destinations: {
     data: {
       title: "Data",
-      description: "Manage catalogue data.",
     },
     review: {
       title: "Review",
@@ -21,7 +20,6 @@ export const adminList = {
     users: {
       title: "Users",
       icon: "manage_accounts",
-      description: "Manage users and their roles.",
     },
   },
 };

@@ -9,6 +9,14 @@
   row-gap: 4px;
   padding: 20px;
 
+  &--no-description {
+    grid-template-areas: "icon title arrow";
+
+    & > .destination-card__title {
+      align-self: center;
+    }
+  }
+
   &__icon {
     grid-area: icon;
     display: grid;
