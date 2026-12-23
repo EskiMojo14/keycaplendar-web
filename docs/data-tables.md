@@ -58,7 +58,13 @@ const columns = helper.columns([
   page size. A footer shows the visible range, a rows-per-page menu and buttons
   for the first, previous, next and last pages. It appears only when there are
   more rows than the smallest choice. Sorting returns to the first page, and a
-  new page size keeps the first visible row in view.
+  new page size keeps the first visible row in view. Changing the `pageSize`
+  prop replaces the size the reader chose. New data also returns to the first
+  page; pass `options={{ autoResetPageIndex: false }}` to keep the reader's page,
+  or the last page if there are now fewer.
+- **Grouped columns:** use the column helper's `group` to put a shared header
+  above related columns. Columns outside a group leave the space above their
+  header empty.
 - **Container colour:** the table fills with `surface`. Set
   `--data-table-container-color` in its `style` or class to match a different
   surface, such as a card's.
@@ -73,7 +79,8 @@ transitions can't be scoped to a `<tbody>`, and scoping one to the whole table
 would freeze the header's sort icon. Instead, `crossfadeRows` clones the table
 into an inert, `aria-hidden` layer over it, with the clone's header and caption
 hidden, applies the change, then fades the clone out and the live rows in. The
-live header keeps animating throughout.
+live header keeps animating throughout. Browsers that don't support the
+spring's `linear()` easing change the rows without a fade.
 
 ## Accessibility
 
@@ -84,7 +91,9 @@ header sets `aria-sort`. The sort icon is decorative.
 The page controls sit in a `nav` named "Table pages", outside the scroller, so
 they stay in view when a wide table scrolls sideways. The visible range is an
 `output`, announced when the page changes. The rows-per-page menu uses
-[selectable menu items](menus.md#selectable-items).
+[selectable menu items](menus.md#selectable-items). Page buttons that can't go
+further use `aria-disabled`, so a button keeps focus when it reaches the first
+or last page.
 
 ## React Compiler
 

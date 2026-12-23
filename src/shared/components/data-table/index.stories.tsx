@@ -61,6 +61,21 @@ const columns = helper.columns([
   }),
 ]);
 
+const groupedColumns = helper.columns([
+  helper.accessor("profile", { header: "Profile", sortFn: "collated" }),
+  helper.group({
+    header: "Group buys",
+    columns: helper.columns([
+      helper.accessor("sets", { header: "Sets", sortFn: "basic", meta: { numeric: true } }),
+      helper.accessor("medianDays", {
+        header: "Median length (days)",
+        sortFn: "basic",
+        meta: { numeric: true },
+      }),
+    ]),
+  }),
+]);
+
 const manyRows: Array<ProfileRow> = Array.from({ length: 40 }, (_, index) => ({
   profile: `Profile ${index + 1}`,
   sets: (index * 37) % 211,
@@ -134,6 +149,15 @@ export const NotSortable = meta.story({
   },
 });
 
+export const GroupedColumns = meta.story({
+  args: { columns: groupedColumns },
+  play: async ({ canvas }) => {
+    // The space above an ungrouped column doesn't repeat its header.
+    await expect(canvas.getAllByRole("columnheader", { name: "Profile" })).toHaveLength(1);
+    await expect(canvas.getAllByRole("button", { name: "Profile" })).toHaveLength(1);
+  },
+});
+
 export const ChangingData = meta.story({
   args: { options: { initialState: { sorting: [{ id: "sets", desc: true }] } } },
   parameters: { controls: { disable: true } },
@@ -194,15 +218,21 @@ export const Paginated = meta.story({
     const table = canvas.getByRole("table", { name: "Sets by profile" });
     const pages = canvas.getByRole("navigation", { name: "Table pages" });
     await expect(pages).toHaveTextContent("1–10 of 40");
-    await expect(canvas.getByRole("button", { name: "Previous page" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Previous page" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
 
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
     await expect(pages).toHaveTextContent("11–20 of 40");
     await expect(profileColumn(table)[0]).toBe("Profile 11");
 
-    await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
+    const lastPage = canvas.getByRole("button", { name: "Last page" });
+    await userEvent.click(lastPage);
     await expect(pages).toHaveTextContent("31–40 of 40");
-    await expect(canvas.getByRole("button", { name: "Next page" })).toBeDisabled();
+    await expect(lastPage).toHaveAttribute("aria-disabled", "true");
+    // Keyboard users keep their place at either end.
+    await expect(lastPage).toHaveFocus();
 
     // A new order starts from its first page.
     await userEvent.click(canvas.getByRole("button", { name: "Profile" }));
