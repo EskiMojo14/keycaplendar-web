@@ -97,7 +97,6 @@ export const status = {
   emptyHelp: "Try more years or fewer filters.",
   totals: {
     heading: "Sets by status",
-    anchor: "Sets count from their group buy launch, or their interest check until they launch.",
     /** The status bar's accessible name: each status with its sets and share, in bar order. */
     bar: (parts: Array<{ status: KeysetStatus; sets: string; share: string }>) =>
       `Sets by status: ${partList.format(

@@ -135,7 +135,6 @@ function StatusData({ filters, years, groupBy }: StatusStatisticsProps) {
     <div {...bem()}>
       <Card variant="outlined" {...bem({ element: "card" })}>
         <h2>{copy.status.totals.heading}</h2>
-        <p>{copy.status.totals.anchor}</p>
         <StatusBar counts={rows} />
         <dl {...bem({ element: "figures" })}>
           {rows.map(({ status, keysets }) => (
