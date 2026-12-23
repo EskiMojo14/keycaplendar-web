@@ -7,7 +7,7 @@ export type Tab = (typeof tabs)[number];
 export const panelId = "statistics-tab-content";
 
 /** Tabs whose statistics are built; the rest show a placeholder without filters. */
-export const builtTabs = new Set<Tab>(["status"]);
+export const builtTabs = new Set<Tab>(["status", "timelines"]);
 
 /** The years statistics can cover, from the catalogue's earliest dated set to its latest. */
 export interface StatisticsYearBounds {
@@ -45,3 +45,8 @@ export const statisticsGroupBySchema = v.picklist([
 ]);
 export type StatisticsGroupBy = v.InferOutput<typeof statisticsGroupBySchema>;
 export const defaultStatisticsGroupBy: StatisticsGroupBy = "profile";
+
+/** Which date a timeline counts sets by: their interest check or their group buy launch. */
+export const timelineCategorySchema = v.picklist(["gb", "ic"]);
+export type TimelineCategory = v.InferOutput<typeof timelineCategorySchema>;
+export const defaultTimelineCategory: TimelineCategory = "gb";

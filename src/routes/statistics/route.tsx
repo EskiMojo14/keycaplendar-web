@@ -125,7 +125,8 @@ function StatisticsLayout() {
             onReset={() => {
               void navigate({
                 to: viewPath,
-                search: {},
+                // Timelines' choice of date is a view setting, not a filter.
+                search: ({ timeline }) => ({ timeline }),
                 replace: true,
                 resetScroll: false,
                 viewTransition: false,
