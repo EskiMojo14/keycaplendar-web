@@ -1276,6 +1276,13 @@ export type Database = {
           status: Database["public"]["Enums"]["keyset_status"];
         }[];
       };
+      statistics_year_bounds: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          first_year: number;
+          last_year: number;
+        }[];
+      };
       unlink_designer_user: { Args: { p_designer_username: string }; Returns: undefined };
     };
     Enums: {
