@@ -1,3 +1,15 @@
+/* Every view with charts loads this stylesheet, so it also gives them the app's focus ring in place
+   of the browser's. */
+.ts-chart:focus-visible {
+  border-radius: var(--md-sys-shape-small);
+  outline: 3px solid var(--md-sys-color-secondary);
+  outline-offset: 2px;
+
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+  }
+}
+
 /* A custom body replaces the chart's own tooltip surface, so the body draws the rich tooltip's. */
 .chart-tooltip {
   max-inline-size: min(20rem, calc(100vw - 1rem));
