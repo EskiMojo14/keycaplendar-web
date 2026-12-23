@@ -76,6 +76,27 @@ const groupedColumns = helper.columns([
   }),
 ]);
 
+const pinnedColumns = helper.columns([
+  helper.accessor("profile", { header: "Profile", sortFn: "collated", meta: { pin: "start" } }),
+  helper.group({
+    header: "Group buys",
+    columns: helper.columns([
+      helper.accessor("sets", { header: "Sets", sortFn: "basic", meta: { numeric: true } }),
+      helper.accessor("medianDays", {
+        header: "Median GB length (days)",
+        sortFn: "basic",
+        meta: { numeric: true },
+      }),
+    ]),
+  }),
+  helper.accessor("shipped", {
+    header: "Shipped",
+    sortFn: "basic",
+    meta: { numeric: true, pin: "end" },
+    cell: (info) => percent.format(info.getValue()),
+  }),
+]);
+
 const manyRows: Array<ProfileRow> = Array.from({ length: 40 }, (_, index) => ({
   profile: `Profile ${index + 1}`,
   sets: (index * 37) % 211,
@@ -212,6 +233,17 @@ export const StickyGroupedHeader = meta.story({
     stickyHeader: true,
     style: { "--data-table-max-block-size": "360px" },
   },
+});
+
+/** The first and last columns stay in view while the ones between scroll sideways. */
+export const PinnedColumns = meta.story({
+  args: {
+    columns: pinnedColumns,
+    data: manyRows,
+    stickyHeader: true,
+    style: { "--data-table-max-block-size": "360px" },
+  },
+  decorators: [(Story) => <div style={{ inlineSize: "360px" }}>{Story()}</div>],
 });
 
 export const Narrow = meta.story({

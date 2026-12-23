@@ -16,6 +16,11 @@ import {
 export interface DataTableColumnMeta {
   /** Right-aligns the column, header included, and uses tabular figures. */
   numeric?: boolean;
+  /**
+   * Keeps the column in view while the rest scroll sideways. Pin only the first column to the start
+   * and the last to the end; a pinned column never moves away from its edge.
+   */
+  pin?: "start" | "end";
 }
 
 /** The rows-per-page choices a paginated table offers. */

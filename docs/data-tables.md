@@ -35,7 +35,8 @@ const columns = helper.columns([
 
 - **Caption:** every table needs one, because it names the table and its
   scroll region. Pass `hideCaption` when a visible heading nearby already says
-  the same thing.
+  the same thing. The caption's text stays in view when a wide table scrolls
+  sideways.
 - **Numeric columns:** set `meta: { numeric: true }`. The column, header
   included, aligns to the end and uses tabular figures. Format values in
   `cell` with `en-GB` formatters.
@@ -68,6 +69,12 @@ const columns = helper.columns([
   rule beneath it spanning them, and its header has `scope="colgroup"` so
   screen readers announce it with each column. Columns outside a group leave
   the space above their header empty.
+- **Pinned columns:** set `meta: { pin: "start" }` on the first column or
+  `meta: { pin: "end" }` on the last to keep it in view while the columns
+  between scroll sideways, such as a row's name and its total. A rule
+  separates each pinned column from those scrolling beneath it. Pin only the
+  outermost column on each side, and don't pin the first column of a table
+  with row selection, whose checkboxes come first.
 - **Row selection:** pass `selection` with the chosen row IDs, a change
   handler and a label for each row's checkbox. Each row starts with a
   checkbox, and selected rows take an 8% `primary` tint. The header checkbox
