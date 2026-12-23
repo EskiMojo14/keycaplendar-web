@@ -16,10 +16,12 @@ import {
   statisticsYears,
   type StatisticsGroupBy,
   type StatisticsYearBounds,
+  type TimelineCategory,
 } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 import { statisticsYearBoundsOptions, type StatisticsFilters } from "#/routes/statistics/-queries";
 import { Button } from "#/shared/components/buttons/button";
+import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { SideSheet } from "#/shared/components/side-sheet";
 import { RangeSlider } from "#/shared/components/slider";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -29,6 +31,8 @@ import { modalClosed, modalOpened, selectModalOpen, selectModalPrepared } from "
 
 const bem = BEMHelper("statistics-filter-sheet");
 const rootRouteApi = getRouteApi("__root__");
+
+const timelineCategories = ["gb", "ic"] as const satisfies ReadonlyArray<TimelineCategory>;
 
 const groupByOptions = statisticsGroupBySchema.options.map((value) => ({
   value,
@@ -135,6 +139,9 @@ export interface StatisticsFilterSheetProps {
   years: ChosenYears;
   /** Called once a change is finished, such as when the user releases a thumb. */
   onYearsChange: (years: ChosenYears) => void;
+  /** Whether timelines count group buys or interest checks. Leave out on other tabs. */
+  timeline?: TimelineCategory;
+  onTimelineChange: (timeline: TimelineCategory) => void;
   /** Leave out on tabs without a breakdown. */
   groupBy?: StatisticsGroupBy;
   onGroupByChange: (groupBy: StatisticsGroupBy) => void;
@@ -148,6 +155,8 @@ export interface StatisticsFilterSheetProps {
 export function StatisticsFilterSheet({
   years,
   onYearsChange,
+  timeline,
+  onTimelineChange,
   groupBy,
   onGroupByChange,
   filters,
@@ -172,6 +181,29 @@ export function StatisticsFilterSheet({
         </Button>
       }
     >
+      {timeline && (
+        <section {...bem({ element: "section" })}>
+          <h2>{copy.timelines.categories.label}</h2>
+          <ButtonGroup variant="connected" aria-label={copy.timelines.categories.label}>
+            {timelineCategories.map((option) => (
+              <Button
+                key={option}
+                type="button"
+                color="outlined"
+                selected={option === timeline}
+                onClick={() => {
+                  if (option !== timeline) onTimelineChange(option);
+                }}
+                icon={
+                  <MdSymbol registered>{copy.timelines.categories.options[option].icon}</MdSymbol>
+                }
+              >
+                {copy.timelines.categories.options[option].label}
+              </Button>
+            ))}
+          </ButtonGroup>
+        </section>
+      )}
       <section {...bem({ element: "section" })}>
         <h2>{copy.filters.years.heading}</h2>
         <YearsField years={years} onYearsChange={onYearsChange} />

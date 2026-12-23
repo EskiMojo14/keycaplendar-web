@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import type { StatisticsGroupBy, TimelineCategory } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 import type { StatisticsFilters } from "#/routes/statistics/-queries";
+import { StatisticsFilterSheet } from "#/routes/statistics/route.e2e.model";
 import { pageTitle } from "#/shared/lib/metadata/copy";
 import { PageObjectModel } from "#e2e/fixtures/base";
 
@@ -19,10 +20,13 @@ export class TimelineStatisticsPage extends PageObjectModel {
     await expect(this.page).toHaveTitle(this.title);
   }
 
-  getCategory(category: TimelineCategory) {
-    return this.main.getByRole("link", {
-      name: copy.timelines.categories.options[category].label,
-    });
+  filtersButton = this.page.getByRole("button", { name: copy.filters.action });
+  filterSheet = new StatisticsFilterSheet(this.page);
+
+  /** Counts group buys or interest checks, from the filter sheet. */
+  async chooseTimeline(category: TimelineCategory) {
+    await this.filtersButton.click();
+    await this.filterSheet.getTimeline(category).click();
   }
 
   /** The total under the months card's heading, such as "3 sets". */

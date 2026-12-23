@@ -93,6 +93,7 @@ function StatisticsFilters() {
 // oxlint-disable-next-line react/only-export-components
 function StatisticsLayout() {
   const filterable = useFilterable();
+  const tab = useStatisticsTab();
   const viewPath = useCurrentViewPath();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -117,6 +118,16 @@ function StatisticsLayout() {
           <StatisticsFilterSheet
             years={{ from: search.from, to: search.to }}
             onYearsChange={(years) => updateSearch(years, "years")}
+            timeline={tab === "timelines" ? search.timeline : undefined}
+            onTimelineChange={(timeline) => {
+              // A view change, so the pane crossfades to it.
+              void navigate({
+                to: viewPath,
+                search: (previous) => ({ ...previous, timeline }),
+                replace: true,
+                resetScroll: false,
+              }).catch((error: unknown) => console.error("Could not change timeline.", error));
+            }}
             groupBy={search.groupBy}
             onGroupByChange={(groupBy) => updateSearch({ groupBy }, "grouping")}
             filters={filtersFromSearch(search)}
