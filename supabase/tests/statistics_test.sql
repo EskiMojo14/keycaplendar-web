@@ -268,8 +268,8 @@ SELECT results_eq(
 
 SELECT results_eq(
   $$SELECT month, shipped, keysets FROM public.statistics_shipped(p_profiles => ARRAY['Statistics Test'])$$,
-  $$VALUES ('2026-01-01'::date, false, 1), ('2026-02-01', true, 1)$$,
-  'shipped sets are counted by GB-end month, leaving out cancelled sets'
+  $$VALUES ('2026-01-01'::date, false, 1), ('2026-02-01', true, 1), (NULL, NULL, 1)$$,
+  'shipped sets are counted by GB-end month, with cancelled sets apart'
 );
 
 SELECT results_eq(
@@ -322,7 +322,7 @@ SELECT results_eq(
 
 SELECT results_eq(
   $$SELECT shipped, keysets FROM public.statistics_shipped(p_profiles => ARRAY['Statistics Test'])
-    WHERE month IS NULL$$,
+    WHERE month IS NULL AND shipped IS NOT NULL$$,
   $$VALUES (false, 1)$$,
   'sets without a GB end are counted without a month'
 );

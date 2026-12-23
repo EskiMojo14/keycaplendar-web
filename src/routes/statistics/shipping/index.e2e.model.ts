@@ -11,6 +11,9 @@ export class ShippingStatisticsPage extends DurationStatisticsPage {
     .getByRole("heading", { name: copy.shipping.months.heading })
     .locator("xpath=following-sibling::p[1]");
 
+  /** Shown in place of the statistics when every matching set was cancelled. */
+  allCancelledHeading = this.main.getByRole("heading", { name: copy.shipping.allCancelled });
+
   /** Measures time to ship or delay, from the filter sheet. */
   async chooseShippingMeasure(measure: keyof typeof copy.shipping.measures) {
     await this.openFilters();
