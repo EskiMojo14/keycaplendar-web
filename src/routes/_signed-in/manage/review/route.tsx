@@ -60,17 +60,16 @@ function ReviewLayout() {
     retry: subjects.refetch,
   });
 
-  if (!subjects.data.length && !open) {
-    return (
-      <EmptyState
-        backdrop={emptyBackdrop}
-        icon={<MdSymbol>task_alt</MdSymbol>}
-        title={copy.emptyQueue.title}
-        supporting={copy.emptyQueue.supporting}
-        headingLevel={1}
-      />
-    );
-  }
+  const emptyQueue = (
+    <EmptyState
+      backdrop={emptyBackdrop}
+      icon={<MdSymbol>task_alt</MdSymbol>}
+      title={copy.emptyQueue.title}
+      supporting={copy.emptyQueue.supporting}
+      headingLevel={open ? undefined : 1}
+    />
+  );
+  if (!subjects.data.length && !open) return emptyQueue;
 
   const visibleSubjects = types
     ? subjects.data.filter((subject) => types.includes(subject.kind))
@@ -83,6 +82,8 @@ function ReviewLayout() {
         <div {...bem("subjects")}>
           {visibleSubjects.length ? (
             <ReviewSubjectList subjects={visibleSubjects} />
+          ) : !subjects.data.length ? (
+            emptyQueue
           ) : (
             <EmptyState
               backdrop={noMatchesBackdrop}

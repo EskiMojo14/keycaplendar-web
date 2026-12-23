@@ -164,6 +164,7 @@ function invalidateReviewSubjects(client: QueryClient, supabase: AppSupabaseClie
 /** Deletes issues an editor has checked; resolving an issue removes it. */
 export function dismissReviewIssues(supabase: AppSupabaseClient) {
   return mutationOptions({
+    mutationKey: ["catalog-review-issues", "dismiss"],
     mutationFn: async (issues: ReadonlyArray<ReviewIssue>) => {
       const ids = issues.map((issue) => issue.id);
       const { data } = await supabase

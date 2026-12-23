@@ -1,4 +1,5 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useMutationState } from "@tanstack/react-query";
+import * as v from "valibot";
 
 import * as copy from "#/routes/_signed-in/manage/review/-copy";
 import {
@@ -9,6 +10,8 @@ import {
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 import type { AppSupabaseClient } from "#types/supabase";
+
+const pendingIssuesSchema = v.array(v.object({ id: v.number() }));
 
 /**
  * Dismisses review issues, offering Undo in a snackbar and reporting failures
@@ -29,8 +32,9 @@ export function useDismissReviewIssues(supabase: AppSupabaseClient) {
       );
     },
   });
+  const dismissOptions = dismissReviewIssues(supabase);
   const dismiss = useMutation({
-    ...dismissReviewIssues(supabase),
+    ...dismissOptions,
     onSuccess: (_data, issues) => {
       dispatch(
         showSnackbar({
@@ -50,11 +54,20 @@ export function useDismissReviewIssues(supabase: AppSupabaseClient) {
       );
     },
   });
+  // A mutation observer only tracks its latest call, so read every pending dismissal from the cache.
+  const pending = useMutationState({
+    filters: { mutationKey: dismissOptions.mutationKey, status: "pending" },
+    select: ({ state: { variables } }) =>
+      v.is(pendingIssuesSchema, variables) ? variables.map((issue) => issue.id) : [],
+  });
+  /** Issues whose dismissal is in progress. */
+  const dismissing = new Set(pending.flat());
   return {
-    dismiss: (issues: ReadonlyArray<ReviewIssue>) => dismiss.mutate(issues),
-    /** Issues whose dismissal is in progress. */
-    dismissing: new Set<number>(
-      dismiss.isPending ? dismiss.variables.map((issue) => issue.id) : [],
-    ),
+    dismiss: (issues: ReadonlyArray<ReviewIssue>) => {
+      // Dismissing an issue twice would delete nothing the second time and report a failure.
+      const remaining = issues.filter((issue) => !dismissing.has(issue.id));
+      if (remaining.length) dismiss.mutate(remaining);
+    },
+    dismissing,
   };
 }
