@@ -1,26 +1,62 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, stripSearchParams, useLocation } from "@tanstack/react-router";
 
 import { MdSymbol } from "#/shared/components/symbol";
 import { TabNav, TabPanels, InternalLinkTab } from "#/shared/components/tabs";
 
-import { panelId, tabs, type Tab } from "./-constants";
+import {
+  StatisticsFilterSheet,
+  StatisticsFiltersAction,
+} from "./-components/statistics-filter-sheet";
+import { StatisticsPage } from "./-components/statistics-page";
+import { builtTabs, panelId, tabs, type Tab } from "./-constants";
 import * as copy from "./-copy";
+import type { StatisticsFilters } from "./-queries";
+import {
+  filtersFromSearch,
+  isModified,
+  statisticsSearchDefaults,
+  statisticsSearchSchema,
+  type StatisticsSearch,
+} from "./-search";
+
+import statisticsPageCss from "./-components/statistics-page/index.css?url";
 
 const iconMotion: Partial<Record<Tab, string>> = { shipped: "shipped", timelines: "timeline" };
 
 export const Route = createFileRoute("/statistics")({
-  staticData: { appBar: { title: copy.title, tabs: <StatisticsTabs /> } },
+  validateSearch: statisticsSearchSchema,
+  search: { middlewares: [stripSearchParams(statisticsSearchDefaults)] },
+  head: () => ({ links: [{ rel: "stylesheet", href: statisticsPageCss }] }),
+  staticData: {
+    contentWidth: "wide",
+    appBar: { title: copy.title, actions: <StatisticsFilters />, tabs: <StatisticsTabs /> },
+  },
   component: StatisticsLayout,
 });
 
+/** The statistics view being shown, if any. */
+function useStatisticsTab() {
+  return useLocation({
+    select: ({ pathname }) => tabs.find((tab) => pathname === `/statistics/${tab}`),
+  });
+}
+
+/** Whether the current view is built, and so takes filters. */
+function useFilterable() {
+  const tab = useStatisticsTab();
+  return tab !== undefined && builtTabs.has(tab);
+}
+
 // oxlint-disable-next-line react/only-export-components
 function StatisticsTabs() {
+  const search = Route.useSearch();
   return (
     <TabNav aria-label={copy.tabs.label} panelId={panelId} responsive>
       {tabs.map((tab) => (
         <InternalLinkTab
           key={tab}
           to={`/statistics/${tab}`}
+          search={search}
           data-icon-motion={iconMotion[tab]}
           icon={
             <MdSymbol registered canFill={copy.tabs.tab[tab].canFill}>
@@ -36,10 +72,61 @@ function StatisticsTabs() {
 }
 
 // oxlint-disable-next-line react/only-export-components
+function StatisticsFilters() {
+  const search = Route.useSearch();
+  if (!useFilterable()) return null;
+  return <StatisticsFiltersAction modified={isModified(search)} />;
+}
+
+// oxlint-disable-next-line react/only-export-components
 function StatisticsLayout() {
+  const filterable = useFilterable();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  const updateSearch = (
+    next: StatisticsFilters & Partial<Pick<StatisticsSearch, "window" | "groupBy">>,
+    description: string,
+  ) => {
+    void navigate({
+      to: ".",
+      search: (previous) => ({ ...previous, ...next }),
+      replace: true,
+      resetScroll: false,
+      viewTransition: false,
+    }).catch((error: unknown) => console.error(`Could not update ${description}.`, error));
+  };
+
   return (
-    <TabPanels id={panelId}>
-      <Outlet />
-    </TabPanels>
+    <StatisticsPage
+      sheet={
+        filterable ? (
+          <StatisticsFilterSheet
+            window={search.window}
+            onWindowChange={(window) => updateSearch({ window }, "time window")}
+            groupBy={search.groupBy}
+            onGroupByChange={(groupBy) => updateSearch({ groupBy }, "grouping")}
+            filters={filtersFromSearch(search)}
+            onFiltersChange={(filters) => updateSearch(filters, "statistics filters")}
+            modified={isModified(search)}
+            onReset={() => {
+              void navigate({
+                to: ".",
+                search: {},
+                replace: true,
+                resetScroll: false,
+                viewTransition: false,
+              }).catch((error: unknown) =>
+                console.error("Could not reset statistics filters.", error),
+              );
+            }}
+          />
+        ) : undefined
+      }
+    >
+      <TabPanels id={panelId}>
+        <Outlet />
+      </TabPanels>
+    </StatisticsPage>
   );
 }

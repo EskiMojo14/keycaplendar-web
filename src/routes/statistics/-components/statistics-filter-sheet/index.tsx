@@ -1,0 +1,211 @@
+import BEMHelper from "react-bem-helper";
+
+import {
+  CatalogueFilter,
+  CatalogueFilterList,
+  ShippingFilter,
+} from "#/routes/(keysets)/-components/catalogue-filter";
+import {
+  statisticsGroupBySchema,
+  statisticsWindowSchema,
+  type StatisticsGroupBy,
+  type StatisticsWindow,
+} from "#/routes/statistics/-constants";
+import * as copy from "#/routes/statistics/-copy";
+import type { StatisticsFilters } from "#/routes/statistics/-queries";
+import { Badge, BadgedBox } from "#/shared/components/badge";
+import { Button } from "#/shared/components/buttons/button";
+import { ButtonGroup } from "#/shared/components/buttons/button-group";
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { SideSheet } from "#/shared/components/side-sheet";
+import { MdSymbol } from "#/shared/components/symbol";
+import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
+import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
+import {
+  modalClosed,
+  modalOpened,
+  modalPrepared,
+  modalToggled,
+  selectModalOpen,
+  selectModalPrepared,
+} from "#/shared/store/ui";
+
+const bem = BEMHelper("statistics-filter-sheet");
+
+const groupByOptions = statisticsGroupBySchema.options.map((value) => ({
+  value,
+  label: copy.filters.groupBy.options[value],
+}));
+
+export interface StatisticsFiltersActionProps {
+  modified: boolean;
+}
+
+/** Opens the statistics filter sheet, with a badge while anything differs from the defaults. */
+export function StatisticsFiltersAction({ modified }: StatisticsFiltersActionProps) {
+  const open = useAppSelector((state) => selectModalOpen(state, "statisticsFilters"));
+  const dispatch = useAppDispatch();
+  const prepare = () => dispatch(modalPrepared("statisticsFilters"));
+  return (
+    <IconButton
+      type="button"
+      color="standard"
+      aria-description={modified ? copy.filters.modified : undefined}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      tooltip={copy.filters.action}
+      tooltipOpts={{ placement: "bottom" }}
+      icon={
+        <BadgedBox badge={modified && <Badge />}>
+          <MdSymbol>filter_list</MdSymbol>
+        </BadgedBox>
+      }
+      onPointerEnter={prepare}
+      onFocus={prepare}
+      onPointerDown={prepare}
+      onClick={() => dispatch(modalToggled("statisticsFilters"))}
+    />
+  );
+}
+
+export interface StatisticsFilterSheetProps {
+  window: StatisticsWindow;
+  onWindowChange: (window: StatisticsWindow) => void;
+  /** Leave out on tabs without a breakdown. */
+  groupBy?: StatisticsGroupBy;
+  onGroupByChange: (groupBy: StatisticsGroupBy) => void;
+  filters: StatisticsFilters;
+  /** Receives only the filters that changed. */
+  onFiltersChange: (filters: StatisticsFilters) => void;
+  modified: boolean;
+  onReset: () => void;
+}
+
+export function StatisticsFilterSheet({
+  window,
+  onWindowChange,
+  groupBy,
+  onGroupByChange,
+  filters,
+  onFiltersChange,
+  modified,
+  onReset,
+}: StatisticsFilterSheetProps) {
+  const open = useAppSelector((state) => selectModalOpen(state, "statisticsFilters"));
+  const prepared = useAppSelector((state) => selectModalPrepared(state, "statisticsFilters"));
+  const dispatch = useAppDispatch();
+  return (
+    <SideSheet
+      open={open}
+      onOpenChange={(next) =>
+        dispatch(next ? modalOpened("statisticsFilters") : modalClosed("statisticsFilters"))
+      }
+      title={copy.filters.label}
+      preload={prepared}
+      actions={
+        <Button type="button" color="text" disabled={!modified} onClick={onReset}>
+          {copy.filters.reset}
+        </Button>
+      }
+    >
+      <section {...bem({ element: "section" })}>
+        <h2 id="statistics-window-heading">{copy.filters.window.heading}</h2>
+        <ButtonGroup variant="connected" size="small" aria-labelledby="statistics-window-heading">
+          {statisticsWindowSchema.options.map((option) => (
+            <Button
+              key={option}
+              type="button"
+              color="tonal"
+              selected={window === option}
+              onClick={() => onWindowChange(option)}
+            >
+              {copy.filters.window.options[option]}
+            </Button>
+          ))}
+        </ButtonGroup>
+      </section>
+      {groupBy && (
+        <section {...bem({ element: "section" })}>
+          <h2>{copy.filters.groupBy.heading}</h2>
+          <AutocompleteField
+            variant="outlined"
+            label={copy.filters.groupBy.heading}
+            value={groupBy}
+            options={groupByOptions}
+            leadingIcon={<MdSymbol>group_work</MdSymbol>}
+            onValueChange={(value) => {
+              if (value && value !== groupBy) onGroupByChange(value);
+            }}
+          />
+        </section>
+      )}
+      <section {...bem({ element: "section" })}>
+        <h2>{copy.filters.filter.heading}</h2>
+        <CatalogueFilterList>
+          <CatalogueFilter
+            kind="profiles"
+            value={filters.profiles}
+            onChange={(profiles) =>
+              onFiltersChange({ profiles: profiles && [...profiles], cherry: undefined })
+            }
+            cherry={filters.cherry}
+            onCherryChange={(cherry) =>
+              onFiltersChange({ cherry: cherry || undefined, profiles: undefined })
+            }
+            icon={<MdSymbol>keyboard_keys</MdSymbol>}
+          />
+          <hr aria-hidden="true" />
+          <CatalogueFilter
+            kind="materials"
+            value={filters.materials}
+            onChange={(materials) => onFiltersChange({ materials: materials && [...materials] })}
+            icon={<MdSymbol>texture</MdSymbol>}
+          />
+          <hr aria-hidden="true" />
+          <CatalogueFilter
+            kind="manufacturers"
+            value={filters.manufacturers}
+            onChange={(manufacturers) =>
+              onFiltersChange({ manufacturers: manufacturers && [...manufacturers] })
+            }
+            icon={<MdSymbol>factory</MdSymbol>}
+          />
+          <hr aria-hidden="true" />
+          <ShippingFilter
+            shipped={filters.shipped}
+            onShippedChange={(shipped) => onFiltersChange({ shipped })}
+          />
+          <hr aria-hidden="true" />
+          <CatalogueFilter
+            kind="designers"
+            value={filters.designers}
+            onChange={(designers) => onFiltersChange({ designers: designers && [...designers] })}
+            exclude={filters.excludeDesigners}
+            onExcludeChange={(exclude) =>
+              onFiltersChange({ excludeDesigners: exclude || undefined })
+            }
+            icon={<MdSymbol>person</MdSymbol>}
+          />
+          <hr aria-hidden="true" />
+          <CatalogueFilter
+            kind="regions"
+            value={filters.regions}
+            onChange={(regions) => onFiltersChange({ regions: regions && [...regions] })}
+            exclude={filters.excludeRegions}
+            onExcludeChange={(exclude) => onFiltersChange({ excludeRegions: exclude || undefined })}
+            icon={<MdSymbol>public</MdSymbol>}
+          />
+          <hr aria-hidden="true" />
+          <CatalogueFilter
+            kind="vendors"
+            value={filters.vendors}
+            onChange={(vendors) => onFiltersChange({ vendors: vendors && [...vendors] })}
+            exclude={filters.excludeVendors}
+            onExcludeChange={(exclude) => onFiltersChange({ excludeVendors: exclude || undefined })}
+            icon={<MdSymbol>store</MdSymbol>}
+          />
+        </CatalogueFilterList>
+      </section>
+    </SideSheet>
+  );
+}

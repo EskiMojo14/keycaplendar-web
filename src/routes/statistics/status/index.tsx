@@ -1,10 +1,62 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ComingSoon } from "#/routes/statistics/-components/coming-soon";
 import * as copy from "#/routes/statistics/-copy";
+import { statusGroupsOptions, statusTotalsOptions } from "#/routes/statistics/-queries";
+import { selectionFromSearch } from "#/routes/statistics/-search";
+import { StatusStatistics } from "#/routes/statistics/status/-components/status-statistics";
+import { preventSharedCaching } from "#/shared/lib/html-cache";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { currentUtcDate, useUtcToday } from "#/shared/lib/utc-today";
+import { promiseAllKeyed } from "#/utils";
+
+import catalogueFilterCss from "#/routes/(keysets)/-components/catalogue-filter/index.css?url";
+import filterSheetCss from "#/routes/statistics/-components/statistics-filter-sheet/index.css?url";
+import statusCss from "#/routes/statistics/status/-components/status-statistics/index.css?url";
+import dataTableCss from "#/shared/components/data-table/index.css?url";
+import filterControlsCss from "#/shared/components/filter-controls/index.css?url";
 
 export const Route = createFileRoute("/statistics/status/")({
-  head: () => pageMetadata({ ...copy.metadata.status, canonicalPath: "/statistics/status" }),
-  component: () => <ComingSoon tab="status" />,
+  loaderDeps: ({ search }) => search,
+  loader: async ({ context: { queryClient, supabase }, deps }) => {
+    const selection = selectionFromSearch(deps, currentUtcDate());
+    await promiseAllKeyed({
+      totals: queryClient.query({
+        ...statusTotalsOptions({ supabase, selection }),
+        staleTime: "static",
+      }),
+      groups: queryClient.query({
+        ...statusGroupsOptions({ supabase, selection, groupBy: deps.groupBy }),
+        staleTime: "static",
+      }),
+    }).catch((error: unknown) => {
+      console.error("Could not preload status statistics.", error);
+      // The statistics boundary retries in the browser, so later visitors must not share this render.
+      preventSharedCaching();
+    });
+  },
+  head: () => {
+    const metadata = pageMetadata({ ...copy.metadata.status, canonicalPath: "/statistics/status" });
+    return {
+      ...metadata,
+      links: [
+        ...metadata.links,
+        // The layout shows the filter sheet on built views.
+        { rel: "stylesheet", href: filterSheetCss },
+        { rel: "stylesheet", href: catalogueFilterCss },
+        { rel: "stylesheet", href: filterControlsCss },
+        { rel: "stylesheet", href: dataTableCss },
+        { rel: "stylesheet", href: statusCss },
+      ],
+    };
+  },
+  component: StatusRoute,
 });
+
+// oxlint-disable-next-line react/only-export-components
+function StatusRoute() {
+  const search = Route.useSearch();
+  const today = useUtcToday();
+  return (
+    <StatusStatistics selection={selectionFromSearch(search, today)} groupBy={search.groupBy} />
+  );
+}
