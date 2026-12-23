@@ -30,7 +30,7 @@ export const metadata: Record<Tab, { title: string; description: string }> = {
   },
   vendors: {
     title: "Keycap Vendor Statistics",
-    description: "Explore keycap group buy statistics by vendor.",
+    description: "Explore how many vendors list each keycap set, and the regions they sell to.",
   },
 };
 
@@ -235,6 +235,7 @@ const durationHeadings: Record<DurationMeasure, string> = {
   ic: "Time from IC to GB",
   ship: "Time to ship",
   delay: "Delay",
+  vendors: "Vendors per set",
 };
 
 /** What each measure's statistics are called in loading and error messages. */
@@ -243,14 +244,22 @@ const durationSubjects: Record<DurationMeasure, string> = {
   ic: "duration statistics",
   ship: "shipping times",
   delay: "delays",
+  vendors: "vendor counts",
 };
 
 const decimal = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
 
-/** A duration with its unit: days for GB length, months for the others. */
+const units: Record<DurationMeasure, { singular: string; plural: string }> = {
+  gb: { singular: "day", plural: "Days" },
+  ic: { singular: "month", plural: "Months" },
+  ship: { singular: "month", plural: "Months" },
+  delay: { singular: "month", plural: "Months" },
+  vendors: { singular: "vendor", plural: "Vendors" },
+};
+
+/** A value with its unit, such as "28 days" or "5 vendors". */
 function durationValue(measure: DurationMeasure, value: number) {
-  const unit = measure === "gb" ? "day" : "month";
-  return pluralise`${decimal.format(value)} ${[value, unit]}`;
+  return pluralise`${decimal.format(value)} ${[value, units[measure].singular]}`;
 }
 
 const unmeasurableTitles: Record<DurationMeasure, string> = {
@@ -258,6 +267,7 @@ const unmeasurableTitles: Record<DurationMeasure, string> = {
   ic: "No times from IC to GB to show",
   ship: "No shipping times to show",
   delay: "No delays to show",
+  vendors: "No vendor counts to show",
 };
 
 const unmeasured: Record<DurationMeasure, (keysets: number) => string> = {
@@ -267,8 +277,19 @@ const unmeasured: Record<DurationMeasure, (keysets: number) => string> = {
     pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} launch is only known to the quarter or year, or is before ${[keysets, "its", "their"]} IC.`,
   ship: (keysets) =>
     pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "it hasn't", "they haven't"]} shipped, ${[keysets, "it was", "they were"]} cancelled, ${[keysets, "its", "their"]} GB end or ship month isn't known, or ${[keysets, "its", "their"]} ship date is before ${[keysets, "its", "their"]} GB end.`,
+  // Every set has a vendor count, so none are left out.
+  vendors: () => "",
   delay: (keysets) =>
     pluralise`${integer.format(keysets)} ${[keysets, "set isn't", "sets aren't"]} shown, because ${[keysets, "its", "their"]} original ETA, or ${[keysets, "its", "their"]} ship date or current ETA, isn't known to the month, or ${[keysets, "it was", "they were"]} cancelled.`,
+};
+
+/** What sits at a box plot's right edge, before the edge's value. */
+const clampedSubjects: Record<DurationMeasure, string> = {
+  gb: "Sets taking",
+  ic: "Sets taking",
+  ship: "Sets taking",
+  delay: "Delays of",
+  vendors: "Sets with",
 };
 
 export const duration = {
@@ -289,7 +310,7 @@ export const duration = {
   },
   value: durationValue,
   /** A unit on its own, for an axis or column. */
-  unit: (measure: DurationMeasure) => (measure === "gb" ? "Days" : "Months"),
+  unit: (measure: DurationMeasure) => units[measure].plural,
   summary: {
     heading: (measure: DurationMeasure) => durationHeadings[measure],
     total: (keysets: number) => pluralise`${integer.format(keysets)} ${[keysets, "set"]}`,
@@ -311,7 +332,10 @@ export const duration = {
         : `${decimal.format(min)}–${durationValue(measure, max)}`,
     chartLabel: (measure: DurationMeasure, years: string) =>
       `${durationHeadings[measure]}, ${years}`,
-    chartDescription: "Each bar is a length, as tall as the number of sets that took it.",
+    chartDescription: (measure: DurationMeasure) =>
+      measure === "vendors"
+        ? "Each bar is a number of vendors, as tall as the number of sets that many vendors list."
+        : "Each bar is a length, as tall as the number of sets that took it.",
     /** The final bar, which gathers the longest durations. */
     overflow: (value: number) => `${integer.format(value)}+`,
     sets: "Sets",
@@ -327,9 +351,7 @@ export const duration = {
     emptyGroups: (groupBy: StatisticsGroupBy) => `No sets with a known ${groupSingulars[groupBy]}`,
     /** Shown when sets past the axis's end are drawn at its edge. */
     clamped: (measure: DurationMeasure, edge: number) =>
-      measure === "delay"
-        ? `Delays of ${durationValue(measure, edge)} or more sit at the right edge.`
-        : `Sets taking ${durationValue(measure, edge)} or more sit at the right edge.`,
+      `${clampedSubjects[measure]} ${durationValue(measure, edge)} or more sit at the right edge.`,
     views: {
       label: "View",
       options: {
@@ -406,4 +428,40 @@ export const shipping = {
     share: "Shipped share",
   },
   share: (value: number) => percent.format(value),
+};
+
+export const vendors = {
+  loading: "Loading vendor statistics",
+  error: "Could not load vendor statistics",
+  refreshError: "Could not refresh vendor statistics.",
+  retry: "Retry",
+  empty: "No sets match these filters",
+  emptyHelp: "Try more years or fewer filters.",
+  views: {
+    label: "View",
+    options: {
+      chart: { label: "Chart", icon: "bar_chart" },
+      table: { label: "Table", icon: "table" },
+    },
+  },
+  sets: "Sets",
+  regions: {
+    heading: "Listing regions",
+    note: "A set counts once for each region it's listed in.",
+    /** Shown when the chart leaves regions to the table. */
+    limited: (shown: number) =>
+      `The chart shows the ${shown} regions with the most sets; the table lists them all.`,
+    empty: "No listings with a region",
+    chartLabel: (years: string) => `Sets per listing region, ${years}`,
+    chartDescription: "Each bar is a region, as long as the number of sets listed there.",
+    caption: "Sets and vendors per listing region",
+    region: "Region",
+    vendors: "Vendors",
+  },
+  top: {
+    heading: "Vendors",
+    caption: "Sets and listing regions for each vendor",
+    vendor: "Vendor",
+    regions: "Regions",
+  },
 };

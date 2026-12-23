@@ -7,7 +7,7 @@ export type Tab = (typeof tabs)[number];
 export const panelId = "statistics-tab-content";
 
 /** Tabs whose statistics are built; the rest show a placeholder without filters. */
-export const builtTabs = new Set<Tab>(["status", "timelines", "duration", "shipping"]);
+export const builtTabs = new Set<Tab>(["status", "timelines", "duration", "shipping", "vendors"]);
 
 /** The years statistics can cover, from the catalogue's earliest dated set to its latest. */
 export interface StatisticsYearBounds {
@@ -55,7 +55,8 @@ export const defaultTimelineCategory: TimelineCategory = "gb";
  * What a duration measures: a GB's length in days, or in calendar months the time from IC to GB
  * launch, from GB end to shipping, or from the original ETA to shipping or the current ETA.
  */
-export type DurationMeasure = "gb" | "ic" | "ship" | "delay";
+/** A per-set measure the duration components chart: a length of time, or how many vendors list a set. */
+export type DurationMeasure = "gb" | "ic" | "ship" | "delay" | "vendors";
 
 /** The Duration tab's measures. */
 export const durationMeasureSchema = v.picklist(["gb", "ic"]);

@@ -41,7 +41,7 @@ const profiles = [
 ];
 
 interface DurationArgs {
-  p_measure: "gb" | "ic" | "ship" | "delay";
+  p_measure: "gb" | "ic" | "ship" | "delay" | "vendors";
   p_group_by?: string;
   p_profiles?: Array<string>;
 }
@@ -82,7 +82,7 @@ const meta = preview.meta({
   title: "Features/Statistics/Duration",
   component: DurationStatistics,
   args: { filters: {}, years: {}, groupBy: "profile", measure: "gb" },
-  argTypes: { measure: { control: "select", options: ["gb", "ic", "ship", "delay"] } },
+  argTypes: { measure: { control: "select", options: ["gb", "ic", "ship", "delay", "vendors"] } },
   parameters: {
     controls: { include: ["groupBy", "measure"] },
     tanstack: { router: { context: { supabase, account: null } } },

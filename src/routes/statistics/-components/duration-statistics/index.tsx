@@ -90,6 +90,7 @@ const durationErrors: Record<DurationMeasure, (props: ErrorComponentProps) => Re
   ic: (props) => <DurationError {...props} measure="ic" />,
   ship: (props) => <DurationError {...props} measure="ship" />,
   delay: (props) => <DurationError {...props} measure="delay" />,
+  vendors: (props) => <DurationError {...props} measure="vendors" />,
 };
 
 function DurationError({ reset, measure }: ErrorComponentProps & { measure: DurationMeasure }) {
