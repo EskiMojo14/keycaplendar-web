@@ -46,11 +46,14 @@ export const Route = createFileRoute("/statistics/duration/")({
         }),
       });
     };
-    await preload().catch((error: unknown) => {
+    const loading = preload().catch((error: unknown) => {
       console.error("Could not preload duration statistics.", error);
       // The statistics boundary retries in the browser, so later visitors must not share this render.
       preventSharedCaching();
     });
+    // Browser loads must not wait: the filter sheet shows a change only once the navigation commits,
+    // and the statistics boundary shows its own loading indicator.
+    if (typeof window === "undefined") await loading;
   },
   head: () => {
     const metadata = pageMetadata({

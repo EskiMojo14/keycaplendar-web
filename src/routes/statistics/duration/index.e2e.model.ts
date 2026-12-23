@@ -25,9 +25,14 @@ export class DurationStatisticsPage extends PageObjectModel {
   filtersButton = this.page.getByRole("button", { name: copy.filters.action });
   filterSheet = new StatisticsFilterSheet(this.page);
 
+  async openFilters() {
+    await this.filtersButton.click();
+    await this.filterSheet.root.waitFor();
+  }
+
   /** Measures GB length or the time from IC to GB, from the filter sheet. */
   async chooseMeasure(measure: DurationMeasure) {
-    await this.filtersButton.click();
+    await this.openFilters();
     await this.filterSheet.getChoice(copy.duration.measures.options[measure].label).click();
   }
 
