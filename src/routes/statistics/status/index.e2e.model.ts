@@ -15,6 +15,7 @@ class StatisticsFilterSheet {
   readonly firstYear;
   readonly lastYear;
   readonly profiles;
+  readonly manufacturers;
 
   constructor(page: Page) {
     this.root = page.getByRole("dialog", { name: copy.filters.label });
@@ -23,6 +24,9 @@ class StatisticsFilterSheet {
     this.lastYear = this.root.getByRole("slider", { name: copy.filters.years.last });
     this.profiles = new AutocompleteField(
       this.root.getByRole("combobox", { name: filterCopy.kind.profiles }),
+    );
+    this.manufacturers = new AutocompleteField(
+      this.root.getByRole("combobox", { name: filterCopy.kind.manufacturers }),
     );
   }
 

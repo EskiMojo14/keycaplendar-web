@@ -1,7 +1,11 @@
 import * as crypto from "node:crypto";
 
+import * as rootCopy from "#/routes/-copy";
 import { MaterialsPage } from "#/routes/_signed-in/manage/data/materials/index.e2e.model";
 import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
+import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
+import { StatusStatisticsPage } from "#/routes/statistics/status/index.e2e.model";
+import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import {
   adminFixtures,
   authenticationFixtures,
@@ -18,6 +22,9 @@ const base = createTest({
   managePage: ManagePage,
   manufacturersPage: ManufacturersPage,
   materialsPage: MaterialsPage,
+  navigationBar: NavigationBar,
+  statisticsPage: StatisticsPage,
+  statusPage: StatusStatisticsPage,
 });
 const signedInTest = base.extend(authenticationFixtures).extend(supabaseFixtures);
 const editorTest = signedInTest.extend(databaseFixtures);
@@ -197,4 +204,45 @@ test("profile defaults prevent deleting manufacturers and materials", async ({
   await materialsPage.search.fill(material);
   await expect(materialsPage.getItem(material).getByText("0 keysets, 1 profile")).toBeVisible();
   await expect(materialsPage.getDeleteButton(material)).toBeDisabled();
+});
+
+test("renamed manufacturers show in filters that have already loaded", async ({
+  managePage,
+  manufacturersPage,
+  navigationBar,
+  statisticsPage,
+  statusPage,
+  localDatabase,
+}) => {
+  const suffix = crypto.randomUUID();
+  const original = `Manufacturer ${suffix}`;
+  const renamed = `Renamed ${suffix}`;
+  await using cleanup = new AsyncDisposableStack();
+  cleanup.defer(async () => {
+    await localDatabase.sql`DELETE FROM public.manufacturers WHERE name IN (${original}, ${renamed})`;
+  });
+  await localDatabase.sql`INSERT INTO public.manufacturers (name) VALUES (${original})`;
+
+  await statusPage.goto();
+  await statusPage.openFilters();
+  const { manufacturers } = statusPage.filterSheet;
+  await manufacturers.search(suffix);
+  await expect(manufacturers.getOption(original)).toBeVisible();
+  await manufacturers.combobox.press("Escape");
+
+  // Client navigations keep the loaded filter options.
+  await navigationBar.getLink(rootCopy.navigation.manage).click();
+  await managePage.dataLink.click();
+  await manufacturersPage.tab.select();
+  const edit = await manufacturersPage.openEditDialog(original);
+  await edit.name.fill(renamed);
+  await edit.submit.click();
+  await expect(manufacturersPage.getEditButton(renamed)).toBeVisible();
+
+  await navigationBar.getLink(rootCopy.navigation.statistics).click();
+  await statisticsPage.getTab("status").click();
+  await statusPage.openFilters();
+  await manufacturers.search(suffix);
+  await expect(manufacturers.getOption(renamed)).toBeVisible();
+  await expect(manufacturers.getOption(original)).toHaveCount(0);
 });
