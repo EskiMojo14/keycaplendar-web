@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { paneScrollId } from "#/shared/components/pane";
+import { PaneFooter } from "#/shared/components/pane/footer";
 
 const bem = BEMHelper("statistics-page");
 
@@ -20,6 +21,7 @@ export function StatisticsPage({ children, sheet }: StatisticsPageProps) {
         data-scroll-restoration-id={paneScrollId}
       >
         {children}
+        <PaneFooter />
       </div>
       {sheet}
     </div>

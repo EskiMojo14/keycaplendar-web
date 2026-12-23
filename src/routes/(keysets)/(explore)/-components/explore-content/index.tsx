@@ -9,6 +9,7 @@ import { ExploreResults } from "#/routes/(keysets)/(explore)/-components/explore
 import { panelId } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import { paneScrollId } from "#/shared/components/pane";
+import { PaneFooter } from "#/shared/components/pane/footer";
 import { TabPanels } from "#/shared/components/tabs";
 
 const bem = BEMHelper("explore-page");
@@ -61,6 +62,7 @@ export function ExploreContent({ tab, ...filters }: ExploreFilterDrawerProps) {
             </div>
           </div>
         </TabPanels>
+        <PaneFooter />
       </div>
       <ExploreFilterDrawer tab={tab} {...filters} />
     </div>

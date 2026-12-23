@@ -9,7 +9,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "The site footer, with a compact link to the project on GitHub. From 905px it stays in view below a page's scrolling pane.",
+          "The site footer, with a compact link to the project on GitHub. From 905px, pages with a scrolling pane show it at the end of the pane instead.",
       },
     },
   },

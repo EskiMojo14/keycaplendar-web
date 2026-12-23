@@ -20,6 +20,7 @@ import {
   type KeysetGrouping,
 } from "#/routes/(keysets)/-components/keyset-group";
 import { paneScrollId } from "#/shared/components/pane";
+import { PaneFooter } from "#/shared/components/pane/footer";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
 import { keysetPalette } from "#/shared/lib/keysets";
@@ -143,6 +144,7 @@ function SearchPage() {
         supabase={supabase}
         accountId={account?.id ?? null}
       />
+      <PaneFooter />
     </div>
   );
 }

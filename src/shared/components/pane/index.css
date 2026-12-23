@@ -1,5 +1,10 @@
+/* Below tablet-large a pane is ordinary page content, and the layout's footer follows it. */
+.pane__footer {
+  display: none;
+}
+
 /* From tablet-large, the page sits on surface-container and its content on a rounded surface pane
-   that fills the window above the footer and scrolls on its own. */
+   that fills the window below the app bar and scrolls on its own, ending with the footer. */
 @media (--tablet-large), (--laptop), (--desktop) {
   body:has(.pane) {
     &,
@@ -12,9 +17,9 @@
       background: none;
     }
 
-    /* The footer stays in view below the pane, so it keeps to the pane's gap above it. */
-    .site-footer {
-      padding-block-start: 0;
+    /* The pane ends with its own footer, so the layout's would only take space below it. */
+    .navigation-rail-layout__content > .site-footer {
+      display: none;
     }
 
     .navigation-rail-layout__main:has(.pane) {
@@ -28,12 +33,20 @@
   }
 
   .pane {
+    display: flex;
     flex: 1;
+    flex-direction: column;
     min-block-size: 0;
     overflow: auto;
     overscroll-behavior: contain;
     border-radius: var(--md-sys-shape-large-increased);
     background-color: var(--md-sys-color-surface);
+  }
+
+  /* The footer ends the pane's content, at the bottom when the content is short. */
+  .pane__footer {
+    display: flex;
+    margin-block-start: auto;
   }
 
   /* A standard side sheet beside a pane is a pane of its own. Its gap from the pane grows and

@@ -12,6 +12,7 @@ import {
 import { keysetSortBySchema, keysetSortOptions } from "#/routes/(keysets)/-components/keyset-sort";
 import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { paneScrollId } from "#/shared/components/pane";
+import { PaneFooter } from "#/shared/components/pane/footer";
 import { SortModal } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
@@ -201,6 +202,7 @@ function RouteComponent() {
       id={panelId}
       className="my-sets-panels pane"
       data-scroll-restoration-id={paneScrollId}
+      footer={<PaneFooter />}
     >
       {/* Tab-specific identity prevents shared cards from moving between panels. */}
       <MySetsResults
