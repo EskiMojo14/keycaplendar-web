@@ -31,7 +31,13 @@
       inset-block-start: calc(
         var(--data-table-header-depth, 0) * var(--data-table-header-row-height)
       );
-      z-index: 1;
+      /* Above pinned body cells, which scroll up beneath the header. */
+      z-index: 2;
+
+      /* Pinned header cells sit above both the scrolling rows and the other headers. */
+      &:is(.data-table__header-cell--pinned-start, .data-table__header-cell--pinned-end) {
+        z-index: 3;
+      }
     }
   }
 
@@ -52,6 +58,13 @@
     border: 0;
     border-spacing: 0;
     white-space: nowrap;
+  }
+
+  /* The caption is as wide as the table, so only its text can stay put while the table scrolls. */
+  &__caption-text {
+    position: sticky;
+    inset-inline-start: 16px;
+    display: inline-block;
   }
 
   &__caption {
@@ -182,6 +195,27 @@
     thead,
     caption {
       visibility: hidden;
+    }
+  }
+
+  /* Pinned columns stay at their edge, covering the columns that scroll beneath them. */
+  &__cell,
+  &__header-cell {
+    &--pinned-start,
+    &--pinned-end {
+      position: sticky;
+      z-index: 1;
+      background-color: var(--data-table-container-color);
+    }
+
+    &--pinned-start {
+      inset-inline-start: 0;
+      border-inline-end: 1px solid var(--data-table-outline-color);
+    }
+
+    &--pinned-end {
+      inset-inline-end: 0;
+      border-inline-start: 1px solid var(--data-table-outline-color);
     }
   }
 

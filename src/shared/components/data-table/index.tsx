@@ -28,6 +28,7 @@ import {
   dataTableFeatures,
   dataTablePageSizes,
   type DataTablePageSize,
+  type DataTableColumnMeta,
   type DataTableColumns,
   type DataTableFeatures,
   type DataTableOptions,
@@ -164,7 +165,7 @@ export function DataTable<TData extends RowData>({
       <section {...bem("scroller")} aria-labelledby={captionId} tabIndex={0}>
         <table ref={tableRef} {...bem("table")}>
           <caption id={captionId} {...bem("caption", { hidden: hideCaption })}>
-            {caption}
+            <span {...bem("caption-text")}>{caption}</span>
           </caption>
           <thead>
             {table.getHeaderGroups().map((group) => (
@@ -218,7 +219,10 @@ export function DataTable<TData extends RowData>({
                   {row.getAllCells().map((cell) => (
                     <td
                       key={cell.id}
-                      {...bem("cell", { numeric: !!cell.column.columnDef.meta?.numeric })}
+                      {...bem("cell", {
+                        numeric: !!cell.column.columnDef.meta?.numeric,
+                        ...pinModifiers(cell.column.columnDef.meta?.pin),
+                      })}
                     >
                       <FlexRender cell={cell} />
                     </td>
@@ -357,11 +361,23 @@ interface HeaderCellProps<TData extends RowData> {
   canSort: boolean;
 }
 
+function pinModifiers(pin: DataTableColumnMeta["pin"]) {
+  return { "pinned-start": pin === "start", "pinned-end": pin === "end" };
+}
+
 function HeaderCell<TData extends RowData>({ header, sorted, canSort }: HeaderCellProps<TData>) {
   const { column } = header;
   // Fills the space above an ungrouped column, whose own header is in a later row.
   if (header.isPlaceholder) {
-    return <td colSpan={header.colSpan} {...bem("header-cell", "placeholder")} />;
+    return (
+      <td
+        colSpan={header.colSpan}
+        {...bem("header-cell", {
+          placeholder: true,
+          ...pinModifiers(column.columnDef.meta?.pin),
+        })}
+      />
+    );
   }
   const group = header.subHeaders.length > 0;
   const numeric = !!column.columnDef.meta?.numeric;
@@ -379,6 +395,7 @@ function HeaderCell<TData extends RowData>({ header, sorted, canSort }: HeaderCe
         sortable: canSort,
         sorted: !!sorted,
         descending: sorted === "desc",
+        ...pinModifiers(group ? undefined : column.columnDef.meta?.pin),
       })}
     >
       {canSort ? (
