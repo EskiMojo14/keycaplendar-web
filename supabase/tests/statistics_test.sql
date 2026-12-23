@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(37);
+SELECT plan(43);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
@@ -350,6 +350,56 @@ SELECT results_eq(
     WHERE keyset_id = 'stats-early'$$,
   $$VALUES ('ship', NULL::integer), ('delay', -2)$$,
   'a ship date before the GB end is left out, and shipping early gives a negative delay'
+);
+
+SELECT results_eq(
+  $$SELECT keyset_id, duration
+    FROM public.statistics_durations('vendors', p_profiles => ARRAY['Statistics Test'])
+    WHERE keyset_id IN ('stats-closed', 'stats-canceled')
+    ORDER BY 1$$,
+  $$VALUES ('stats-canceled', 1), ('stats-closed', 2)$$,
+  'vendors per set counts each vendor once, and keeps cancelled sets'
+);
+
+SELECT results_eq(
+  $$SELECT duration
+    FROM public.statistics_durations(
+      'vendors', p_profiles => ARRAY['Statistics Test'], p_vendors => ARRAY['Stats Vendor A']
+    )$$,
+  ARRAY[2],
+  'vendors per set counts every vendor of a set the vendor filter matches'
+);
+
+SELECT results_eq(
+  $$SELECT region, keysets, vendors
+    FROM public.statistics_regions(p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES ('Europe', 1, 2), ('North America', 1, 1), ('Oceania', 1, 1)$$,
+  'regions count each set and vendor once, the most sets first'
+);
+
+SELECT results_eq(
+  $$SELECT region, keysets, vendors
+    FROM public.statistics_regions(
+      p_profiles => ARRAY['Statistics Test'], p_regions => ARRAY['Oceania']
+    )$$,
+  $$VALUES ('Oceania', 1, 1)$$,
+  'filtering by region leaves the other regions of matching listings out'
+);
+
+SELECT results_eq(
+  $$SELECT vendor, keysets, regions
+    FROM public.statistics_vendors(p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES ('Stats Vendor B', 2, 2), ('Stats Vendor A', 1, 2)$$,
+  'vendors count their sets and listing regions, the most sets first'
+);
+
+SELECT results_eq(
+  $$SELECT vendor, keysets, regions
+    FROM public.statistics_vendors(
+      p_profiles => ARRAY['Statistics Test'], p_regions => ARRAY['Europe']
+    )$$,
+  $$VALUES ('Stats Vendor A', 1, 1), ('Stats Vendor B', 1, 1)$$,
+  'filtering by region counts only the listings and regions it matches'
 );
 
 SELECT results_eq(

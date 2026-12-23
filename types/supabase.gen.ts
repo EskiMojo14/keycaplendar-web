@@ -1281,6 +1281,28 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      statistics_regions: {
+        Args: {
+          p_cherry?: boolean;
+          p_designers?: string[];
+          p_exclude_designers?: boolean;
+          p_exclude_regions?: boolean;
+          p_exclude_vendors?: boolean;
+          p_from?: string;
+          p_manufacturers?: string[];
+          p_materials?: string[];
+          p_profiles?: string[];
+          p_regions?: string[];
+          p_shipped?: boolean;
+          p_to?: string;
+          p_vendors?: string[];
+        };
+        Returns: {
+          keysets: number;
+          region: string;
+          vendors: number;
+        }[];
+      };
       statistics_shipped: {
         Args: {
           p_cherry?: boolean;
@@ -1353,6 +1375,28 @@ export type Database = {
           group_value: string;
           keysets: number;
           month: string;
+        }[];
+      };
+      statistics_vendors: {
+        Args: {
+          p_cherry?: boolean;
+          p_designers?: string[];
+          p_exclude_designers?: boolean;
+          p_exclude_regions?: boolean;
+          p_exclude_vendors?: boolean;
+          p_from?: string;
+          p_manufacturers?: string[];
+          p_materials?: string[];
+          p_profiles?: string[];
+          p_regions?: string[];
+          p_shipped?: boolean;
+          p_to?: string;
+          p_vendors?: string[];
+        };
+        Returns: {
+          keysets: number;
+          regions: number;
+          vendor: string;
         }[];
       };
       statistics_year_bounds: {
