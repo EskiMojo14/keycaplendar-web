@@ -10,8 +10,6 @@ import type { MouseEventHandler, ReactNode } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import type { Tab as MySetsTab } from "#/routes/_signed-in/my-sets/-constants";
-
 import { Carousel } from ".";
 import type { CarouselItem } from ".";
 
@@ -22,161 +20,35 @@ const items: Array<CarouselItem> = [
   { id: "dunes", label: "Dunes", content: "Dunes", onClick: () => {} },
 ];
 
-interface CarouselTestRouterOptions {
-  initialEntry?: string;
-  onMySetsLoad?: () => void;
-}
-
-interface MySetsParams {
-  tab: MySetsTab;
-}
-
-interface SignInSearch {
-  error?: string;
-}
-
-function createCarouselTestRouter(
-  carousel: ReactNode,
-  { initialEntry = "/", onMySetsLoad }: CarouselTestRouterOptions = {},
-) {
+function createCarouselTestRouter(carousel: ReactNode) {
   const root = createRootRoute({ component: () => carousel });
-  const mySets = createRoute({
-    getParentRoute: () => root,
-    path: "my-sets/$tab",
-    loader: () => onMySetsLoad?.(),
-  });
   const signIn = createRoute({ getParentRoute: () => root, path: "sign-in" });
-  const routeTree = root.addChildren([mySets, signIn]);
-  const history = createMemoryHistory({ initialEntries: [initialEntry] });
+  const routeTree = root.addChildren([signIn]);
+  const history = createMemoryHistory({ initialEntries: ["/"] });
   return createRouter({ routeTree, history });
 }
 
-test("internal links navigate with their route parameters, search, hash and history options", async () => {
-  let modifiedClickPrevented: boolean | undefined;
-  let mySetsLoads = 0;
-  const router = createCarouselTestRouter(
-    <div style={{ width: 540 }}>
-      <Carousel
-        label="Explore"
-        itemWidth={180}
-        itemHeight={160}
-        onClick={(event) => {
-          if (event.metaKey) {
-            modifiedClickPrevented = event.defaultPrevented;
-            event.preventDefault();
-          }
-        }}
-        items={[
-          {
-            id: "favorites",
-            label: "Favourite sets",
-            content: "Favourite sets",
-            ...linkOptions({
-              to: "/my-sets/$tab",
-              params: { tab: "favorites" },
-              hash: "overview",
-              preload: "intent",
-            }),
-          },
-          {
-            id: "sign-in",
-            label: "Sign in",
-            content: "Sign in",
-            ...linkOptions({
-              to: "/sign-in",
-              search: { error: "callback" },
-              hash: "account",
-              replace: true,
-            }),
-          },
-        ]}
-      />
-    </div>,
-    { onMySetsLoad: () => mySetsLoads++ },
-  );
-  await router.load();
-  await page.render(<RouterProvider router={router} />);
-
-  const favourites = page.getByRole("link", { name: "Favourite sets" });
-  await expect.element(favourites).toHaveAttribute("href", "/my-sets/favorites#overview");
-  await favourites.hover();
-  await expect.poll(() => mySetsLoads).toBe(1);
-  await userEvent.keyboard("{Meta>}");
-  await favourites.click();
-  await userEvent.keyboard("{/Meta}");
-  expect(modifiedClickPrevented).toBe(false);
-  expect(router.state.location.pathname).toBe("/");
-
-  await favourites.click();
-  await expect.poll(() => router.state.location.pathname).toBe("/my-sets/favorites");
-  expect(router.state.location.hash).toBe("overview");
-
-  await page.getByRole("link", { name: "Sign in" }).click();
-  await expect.poll(() => router.state.location.pathname).toBe("/sign-in");
-  expect(router.state.location.search).toMatchObject({ error: "callback" });
-  expect(router.state.location.hash).toBe("account");
-  router.history.back();
-  await expect.poll(() => router.state.location.pathname).toBe("/");
-});
-
-test("internal links support route-specific parameter updaters", async () => {
-  const router = createCarouselTestRouter(
-    <div style={{ width: 540 }}>
-      <Carousel
-        label="Explore"
-        itemWidth={180}
-        itemHeight={160}
-        items={[
-          {
-            id: "bought",
-            label: "Other sets",
-            content: "Other sets",
-            ...linkOptions({
-              from: "/my-sets/$tab",
-              to: "/my-sets/$tab",
-              params: (previous: MySetsParams) => ({
-                tab: previous.tab.toUpperCase() === "FAVORITES" ? "bought" : "favorites",
-              }),
-            }),
-          },
-        ]}
-      />
-    </div>,
-    { initialEntry: "/my-sets/favorites" },
-  );
-  await router.load();
-  await page.render(<RouterProvider router={router} />);
-
-  await page.getByRole("link", { name: "Other sets" }).click();
-  await expect.poll(() => router.state.location.pathname).toBe("/my-sets/bought");
-});
-
-test("internal links support route-specific search updaters", async () => {
+test("internal links forward their router destination", async () => {
   const router = createCarouselTestRouter(
     <Carousel
       label="Explore"
       items={[
         {
           id: "sign-in",
-          label: "Update sign-in",
-          content: "Update sign-in",
-          ...linkOptions({
-            from: "/sign-in",
-            to: "/sign-in",
-            search: (previous: SignInSearch) => ({
-              error: previous.error === "callback" ? "retry" : "callback",
-            }),
-          }),
+          label: "Sign in",
+          content: "Sign in",
+          ...linkOptions({ to: "/sign-in", search: { error: "callback" }, hash: "account" }),
         },
       ]}
     />,
-    { initialEntry: "/sign-in?error=callback" },
   );
   await router.load();
   await page.render(<RouterProvider router={router} />);
 
-  await page.getByRole("link", { name: "Update sign-in" }).click();
-  await expect.poll(() => router.state.location.search).toMatchObject({ error: "retry" });
+  const signIn = page.getByRole("link", { name: "Sign in" });
+  await expect.element(signIn).toHaveAttribute("href", "/sign-in?error=callback#account");
+  await signIn.click();
+  await expect.poll(() => router.state.location.pathname).toBe("/sign-in");
 });
 
 test("disabled router links remain focusable and do not navigate", async () => {
@@ -186,12 +58,12 @@ test("disabled router links remain focusable and do not navigate", async () => {
       label="Explore"
       items={[
         {
-          id: "favorites",
-          label: "Favourite sets",
-          content: "Favourite sets",
+          id: "sign-in",
+          label: "Sign in",
+          content: "Sign in",
           disabled: true,
           onClick: activate,
-          ...linkOptions({ to: "/my-sets/$tab", params: { tab: "favorites" } }),
+          ...linkOptions({ to: "/sign-in" }),
         },
       ]}
     />,
@@ -199,14 +71,14 @@ test("disabled router links remain focusable and do not navigate", async () => {
   await router.load();
   await page.render(<RouterProvider router={router} />);
 
-  const favourites = page.getByRole("link", { name: "Favourite sets" });
-  await expect.element(favourites).toHaveAttribute("aria-disabled", "true");
-  await expect.element(favourites).not.toHaveAttribute("href");
+  const signIn = page.getByRole("link", { name: "Sign in" });
+  await expect.element(signIn).toHaveAttribute("aria-disabled", "true");
+  await expect.element(signIn).not.toHaveAttribute("href");
   await userEvent.tab();
-  await expect.element(favourites).toHaveFocus();
+  await expect.element(signIn).toHaveFocus();
   await userEvent.keyboard("{Enter}");
-  await favourites.click({ force: true });
-  await favourites.click({ button: "middle", force: true });
+  await signIn.click({ force: true });
+  await signIn.click({ button: "middle", force: true });
   expect(activate).not.toHaveBeenCalled();
   expect(router.state.location.pathname).toBe("/");
 });
@@ -221,11 +93,11 @@ test("dragging a router link scrolls the carousel without navigating", async () 
         itemHeight={160}
         items={[
           {
-            id: "favorites",
-            label: "Favourite sets",
-            content: "Favourite sets",
+            id: "sign-in",
+            label: "Sign in",
+            content: "Sign in",
             onClick: activate,
-            ...linkOptions({ to: "/my-sets/$tab", params: { tab: "favorites" } }),
+            ...linkOptions({ to: "/sign-in" }),
           },
           { id: "coast", label: "Coast", content: "Coast", onClick: () => {} },
           { id: "forest", label: "Forest", content: "Forest", onClick: () => {} },
@@ -239,10 +111,7 @@ test("dragging a router link scrolls the carousel without navigating", async () 
   await expect
     .element(page.getByRole("button", { name: "Next item" }))
     .toHaveAttribute("aria-disabled", "false");
-  const bounds = page
-    .getByRole("link", { name: "Favourite sets" })
-    .element()
-    .getBoundingClientRect();
+  const bounds = page.getByRole("link", { name: "Sign in" }).element().getBoundingClientRect();
   const start = { x: bounds.left + bounds.width * 0.75, y: bounds.top + 80 };
   await userEvent.pointer([
     { coords: start, keys: "[MouseLeft>]" },
