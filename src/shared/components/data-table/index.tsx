@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import {
   FlexRender,
   functionalUpdate,
@@ -12,6 +13,7 @@ import { useId, useRef, useState, type ComponentPropsWithRef, type ReactNode } f
 import BEMHelper from "react-bem-helper";
 import { flushSync } from "react-dom";
 
+import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
 
@@ -25,6 +27,7 @@ import {
 } from "./table";
 
 const bem = BEMHelper("data-table");
+const emptyBackdrop = materialShape("Puffy");
 
 export interface DataTableProps<TData extends RowData> extends Omit<
   ComponentPropsWithRef<"div">,
@@ -41,7 +44,7 @@ export interface DataTableProps<TData extends RowData> extends Omit<
   hideCaption?: boolean;
   /** Keeps the header row visible while the rows scroll within `--data-table-max-block-size`. */
   stickyHeader?: boolean;
-  /** Shown in place of rows when there are none. */
+  /** Replaces the default empty state shown when there are no rows, such as with a more specific `EmptyState`. */
   empty?: ReactNode;
 }
 
@@ -52,7 +55,14 @@ export function DataTable<TData extends RowData>({
   caption,
   hideCaption = false,
   stickyHeader = false,
-  empty = copy.empty,
+  empty = (
+    <EmptyState
+      icon={<MdSymbol>table_rows</MdSymbol>}
+      backdrop={emptyBackdrop}
+      title={copy.empty}
+      headingLevel={3}
+    />
+  ),
   className,
   ...props
 }: DataTableProps<TData>) {

@@ -114,8 +114,8 @@
     }
 
     &--empty {
-      color: var(--md-sys-color-on-surface-variant);
-      text-align: center;
+      padding-block: 24px;
+      white-space: normal;
     }
   }
 

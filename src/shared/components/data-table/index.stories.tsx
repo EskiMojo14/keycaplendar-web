@@ -1,7 +1,10 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { useState } from "react";
 import { expect } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
+import { EmptyState } from "#/shared/components/empty-state";
+import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
 import { DataTable } from ".";
@@ -79,7 +82,7 @@ const meta = preview.meta({
     data: { table: { disable: true } },
     columns: { table: { disable: true } },
     options: { table: { disable: true } },
-    empty: { control: "text" },
+    empty: { control: false },
   },
   parameters: { controls: { include: ["caption", "hideCaption", "stickyHeader", "empty"] } },
   decorators: [(Story) => <div style={{ inlineSize: "min(720px, 100%)" }}>{Story()}</div>],
@@ -154,6 +157,21 @@ export const ChangingData = meta.story({
 export const HiddenCaption = meta.story({ args: { hideCaption: true } });
 
 export const Empty = meta.story({ args: { data: [] } });
+
+export const EmptyWithMessage = meta.story({
+  args: {
+    data: [],
+    empty: (
+      <EmptyState
+        icon={<MdSymbol>filter_alt_off</MdSymbol>}
+        backdrop={materialShape("Cookie4Sided")}
+        title="No sets match these filters"
+        supporting="Try a wider time window or fewer filters."
+        headingLevel={3}
+      />
+    ),
+  },
+});
 
 export const StickyHeader = meta.story({
   args: { data: manyRows, stickyHeader: true, style: { "--data-table-max-block-size": "360px" } },
