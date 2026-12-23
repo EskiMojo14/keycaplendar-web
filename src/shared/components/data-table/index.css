@@ -138,6 +138,11 @@
     display: flex;
     align-items: center;
     gap: 8px;
+
+    /* The menu arrow trails the page size, as in a select field. */
+    > .button {
+      flex-direction: row-reverse;
+    }
   }
 
   &__range {
