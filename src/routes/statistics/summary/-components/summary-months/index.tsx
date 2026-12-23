@@ -1,8 +1,9 @@
-import { barY, defineChart } from "@tanstack/charts";
+import { areaY, d3Curve, defineChart, lineY } from "@tanstack/charts";
 import { Chart } from "@tanstack/charts/react/tooltip";
-import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
+import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
+import { curveMonotoneX } from "d3-shape";
 import BEMHelper from "react-bem-helper";
 
 import { chartAnimation } from "#/routes/statistics/-chart-animation";
@@ -25,23 +26,36 @@ export interface SummaryMonthsProps {
   yearRange: string;
 }
 
-/** Group buys per month, as a compact bar chart. */
+/** Group buys per month, as a compact smoothed area chart. */
 export function SummaryMonths({ months, yearRange }: SummaryMonthsProps) {
   const dates = months.map(({ month }) => month);
   const januaries = dates.filter((month) => month.getUTCMonth() === 0);
+  // Passes through every month without overshooting, so the line never dips below zero.
+  const curve = d3Curve(curveMonotoneX);
   const definition = defineChart({
     svgAnimation: chartAnimation,
     marks: [
-      barY(months, {
+      areaY(months, {
+        x: "month",
+        y1: 0,
+        y2: "keysets",
+        key: (count) => count.month.getTime(),
+        fill: "var(--summary-months-line)",
+        curve,
+      }),
+      // The area's own stroke would also outline the baseline, so the top edge is a line of its own.
+      lineY(months, {
         x: "month",
         y: "keysets",
         key: (count) => count.month.getTime(),
-        fill: "var(--summary-months-bar)",
+        stroke: "var(--summary-months-line)",
+        strokeWidth: 2,
+        curve,
       }),
     ],
     scales: {
       x: {
-        scale: () => scaleBand<Date>().domain(dates).padding(0.15),
+        scale: () => scalePoint<Date>().domain(dates).padding(0.5),
         axis: {
           ticks: { values: januaries, format: (month: Date) => String(month.getUTCFullYear()) },
         },
