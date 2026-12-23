@@ -84,7 +84,16 @@ BEGIN
   SELECT measured.id, value.group_value, measured.duration
   FROM selected
   JOIN measured ON measured.id = selected.id
-  CROSS JOIN LATERAL public.statistics_group_values(p_group_by, selected) AS value(group_value)
+  CROSS JOIN LATERAL public.statistics_group_values(
+    p_group_by => p_group_by,
+    p_keyset => selected,
+    p_vendors => p_vendors,
+    p_exclude_vendors => p_exclude_vendors,
+    p_regions => p_regions,
+    p_exclude_regions => p_exclude_regions,
+    p_designers => p_designers,
+    p_exclude_designers => p_exclude_designers
+  ) AS value(group_value)
   WHERE p_group_by <> 'none'
   ORDER BY 2, 3, 1;
 END;

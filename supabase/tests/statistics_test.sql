@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(28);
+SELECT plan(29);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
@@ -216,6 +216,15 @@ SELECT results_eq(
     ('stats-two', 'stats-canceled', NULL::integer),
     ('stats-two', 'stats-closed', 27)$$,
   'a grouped duration counts a set once for each of its groups'
+);
+
+SELECT results_eq(
+  $$SELECT DISTINCT group_value
+    FROM public.statistics_durations(
+      'gb', 'designer', p_profiles => ARRAY['Statistics Test'], p_designers => ARRAY['stats-two']
+    )$$,
+  ARRAY['stats-two'],
+  'filtering by a designer leaves their co-designers out of grouped durations'
 );
 
 SELECT throws_ok(
