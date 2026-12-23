@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(29);
+SELECT plan(35);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
@@ -29,6 +29,19 @@ VALUES
   ('stats-closed', 'Stats Vendor A', ARRAY['Oceania']),
   ('stats-closed', 'Stats Vendor B', ARRAY['Europe']),
   ('stats-canceled', 'Stats Vendor B', ARRAY['North America']);
+
+-- Shipping: 'stats-closed' shipped two months after its original ETA, and
+-- 'stats-old' hasn't shipped and now expects to arrive three months late.
+UPDATE public.keysets
+SET shipped = true,
+  ship_date = '2026-07-01', ship_date_precision = 'month',
+  original_eta = '2026-05-01', original_eta_precision = 'month'
+WHERE id = 'stats-closed';
+UPDATE public.keysets
+SET shipped = false,
+  eta = '2026-09-01', eta_precision = 'month',
+  original_eta = '2026-06-01', original_eta_precision = 'month'
+WHERE id = 'stats-old';
 
 SET LOCAL ROLE anon;
 
@@ -233,6 +246,40 @@ SELECT throws_ok(
   'an unknown duration measure is rejected'
 );
 
+SELECT results_eq(
+  $$SELECT keyset_id, duration FROM public.statistics_durations('ship', p_profiles => ARRAY['Statistics Test'])
+    ORDER BY keyset_id$$,
+  $$VALUES ('stats-canceled', NULL::integer), ('stats-closed', 5), ('stats-old', NULL)$$,
+  'time to ship counts calendar months from the GB end to the ship date'
+);
+
+SELECT results_eq(
+  $$SELECT keyset_id, duration FROM public.statistics_durations('delay', p_profiles => ARRAY['Statistics Test'])
+    ORDER BY keyset_id$$,
+  $$VALUES ('stats-canceled', NULL::integer), ('stats-closed', 2), ('stats-old', 3)$$,
+  'a delay runs from the original ETA to the ship date, or to the current ETA before shipping'
+);
+
+SELECT results_eq(
+  $$SELECT month, shipped, keysets FROM public.statistics_shipped(p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES ('2026-01-01'::date, false, 1), ('2026-02-01', true, 1), (NULL, false, 1)$$,
+  'shipped sets are counted by GB-end month, with no month for sets without an end'
+);
+
+SELECT results_eq(
+  $$SELECT group_value, shipped, keysets
+    FROM public.statistics_shipped('designer', p_profiles => ARRAY['Statistics Test'])
+    WHERE month IS NULL$$,
+  $$VALUES ('stats-one', false, 1), ('stats-one', true, 1), ('stats-two', false, 1), ('stats-two', true, 1)$$,
+  'grouped shipping counts a set once for each of its groups'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.statistics_shipped('colorway')$$,
+  '22023', 'Invalid statistics selection',
+  'an unknown shipping grouping is rejected'
+);
+
 RESET ROLE;
 
 INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, details)
@@ -262,6 +309,22 @@ SELECT results_eq(
     WHERE keyset_id = 'stats-quarter'$$,
   ARRAY[NULL::integer],
   'IC to GB leaves out launches known only to the quarter'
+);
+
+INSERT INTO public.keysets
+  (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, gb_end, shipped,
+    ship_date, ship_date_precision, original_eta, original_eta_precision, thumbnail, details)
+VALUES
+  ('stats-early', 'Statistics Test', 'Early', '2025-02-01', '2026-02-01', 'day', '2026-03-15', true,
+    '2026-01-01', 'month', '2026-03-01', 'month', '', '');
+
+SELECT results_eq(
+  $$SELECT measure, duration
+    FROM unnest(ARRAY['ship', 'delay']) AS measure,
+      LATERAL public.statistics_durations(measure, p_profiles => ARRAY['Statistics Test'])
+    WHERE keyset_id = 'stats-early'$$,
+  $$VALUES ('ship', NULL::integer), ('delay', -2)$$,
+  'a ship date before the GB end is left out, and shipping early gives a negative delay'
 );
 
 SELECT results_eq(

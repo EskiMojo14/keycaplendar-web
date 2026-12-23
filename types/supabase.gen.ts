@@ -1281,6 +1281,30 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      statistics_shipped: {
+        Args: {
+          p_cherry?: boolean;
+          p_designers?: string[];
+          p_exclude_designers?: boolean;
+          p_exclude_regions?: boolean;
+          p_exclude_vendors?: boolean;
+          p_from?: string;
+          p_group_by?: string;
+          p_manufacturers?: string[];
+          p_materials?: string[];
+          p_profiles?: string[];
+          p_regions?: string[];
+          p_shipped?: boolean;
+          p_to?: string;
+          p_vendors?: string[];
+        };
+        Returns: {
+          group_value: string;
+          keysets: number;
+          month: string;
+          shipped: boolean;
+        }[];
+      };
       statistics_status: {
         Args: {
           p_cherry?: boolean;
