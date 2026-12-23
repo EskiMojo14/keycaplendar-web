@@ -139,8 +139,9 @@ buys, the share shipped of the sets with a GB end, and the median GB length and
 delay, each with the number of sets it's taken from where that isn't every set.
 A figure that no set can give, such as the median delay before any set has an
 original ETA, is left out until one can. Below it are compact versions of the
-status bar, group buys per month and the time-to-ship
-histogram. Each links to its view with the current filters, and sets that
+status bar, group buys per month and the time-to-ship histogram. The months run
+from January of the first year with sets, so the axis always has a year to
+label. Each links to its view with the current filters, and sets that
 view's own choice, such as Timelines' date, to match the card.
 
 ## Timelines
