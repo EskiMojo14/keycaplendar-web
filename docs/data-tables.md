@@ -52,7 +52,8 @@ const columns = helper.columns([
   fits the page outline.
 - **Long tables:** pass `pageSize` to split the rows into pages, or pass
   `stickyHeader` and set `--data-table-max-block-size` in the table's `style`
-  to keep the header visible while the rows scroll.
+  to keep the header visible while the rows scroll. Grouped header rows stack,
+  so each group stays above its columns.
 - **Pages:** `pageSize` takes one of the rows-per-page choices in
   `dataTablePageSizes` (10, 25, 50 or 100). The table owns the current page and
   page size. A footer shows the visible range, a rows-per-page menu and buttons
