@@ -1,0 +1,168 @@
+import { useState } from "react";
+import { expect } from "storybook/test";
+
+import { Button } from "#/shared/components/buttons/button";
+import preview from "#storybook/preview";
+
+import { DataTable } from ".";
+import { createDataTableColumnHelper } from "./table";
+
+import "./index.css";
+
+interface ProfileRow {
+  profile: string;
+  sets: number;
+  medianDays: number;
+  shipped: number;
+}
+
+const rows: Array<ProfileRow> = [
+  { profile: "GMK", sets: 412, medianDays: 31, shipped: 0.82 },
+  { profile: "KAT", sets: 96, medianDays: 28, shipped: 0.74 },
+  { profile: "SA", sets: 58, medianDays: 30, shipped: 0.69 },
+  { profile: "Cherry", sets: 143, medianDays: 21, shipped: 0.88 },
+  { profile: "MT3", sets: 37, medianDays: 35, shipped: 0.61 },
+  { profile: "DSA", sets: 24, medianDays: 27, shipped: 0.9 },
+];
+
+const laterRows: Array<ProfileRow> = [
+  { profile: "GMK", sets: 430, medianDays: 30, shipped: 0.84 },
+  { profile: "KAT", sets: 101, medianDays: 28, shipped: 0.75 },
+  { profile: "XDA", sets: 12, medianDays: 24, shipped: 0.5 },
+];
+
+const integer = new Intl.NumberFormat("en-GB");
+const percent = new Intl.NumberFormat("en-GB", { style: "percent" });
+const helper = createDataTableColumnHelper<ProfileRow>();
+const columns = helper.columns([
+  helper.accessor("profile", { header: "Profile", sortFn: "collated" }),
+  helper.accessor("sets", {
+    header: "Sets",
+    sortFn: "basic",
+    sortDescFirst: true,
+    meta: { numeric: true },
+    cell: (info) => integer.format(info.getValue()),
+  }),
+  helper.accessor("medianDays", {
+    header: "Median GB length (days)",
+    sortFn: "basic",
+    meta: { numeric: true },
+    cell: (info) => integer.format(info.getValue()),
+  }),
+  helper.accessor("shipped", {
+    header: "Shipped",
+    sortFn: "basic",
+    sortDescFirst: true,
+    meta: { numeric: true },
+    cell: (info) => percent.format(info.getValue()),
+  }),
+]);
+
+const manyRows: Array<ProfileRow> = Array.from({ length: 40 }, (_, index) => ({
+  profile: `Profile ${index + 1}`,
+  sets: (index * 37) % 211,
+  medianDays: 14 + ((index * 11) % 30),
+  shipped: ((index * 13) % 100) / 100,
+}));
+
+const meta = preview.meta({
+  title: "Components/Data table",
+  component: DataTable<ProfileRow>,
+  args: {
+    caption: "Sets by profile",
+    hideCaption: false,
+    stickyHeader: false,
+    data: rows,
+    columns,
+  },
+  argTypes: {
+    data: { table: { disable: true } },
+    columns: { table: { disable: true } },
+    options: { table: { disable: true } },
+    empty: { control: "text" },
+  },
+  parameters: { controls: { include: ["caption", "hideCaption", "stickyHeader", "empty"] } },
+  decorators: [(Story) => <div style={{ inlineSize: "min(720px, 100%)" }}>{Story()}</div>],
+});
+
+function profileColumn(table: HTMLElement) {
+  return Array.from(
+    table.querySelectorAll<HTMLTableRowElement>("tbody tr"),
+    (row) => row.cells[0]?.textContent,
+  );
+}
+
+export const Sortable = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const table = canvas.getByRole("table", { name: "Sets by profile" });
+    const setsHeader = canvas.getByRole("columnheader", { name: "Sets" });
+    await expect(setsHeader).not.toHaveAttribute("aria-sort");
+
+    // Counts start with the largest, as readers usually want them.
+    await userEvent.click(canvas.getByRole("button", { name: "Sets" }));
+    await expect(setsHeader).toHaveAttribute("aria-sort", "descending");
+    await expect(profileColumn(table)).toEqual(["GMK", "Cherry", "KAT", "SA", "MT3", "DSA"]);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Sets" }));
+    await expect(setsHeader).toHaveAttribute("aria-sort", "ascending");
+    await expect(profileColumn(table)).toEqual(["DSA", "MT3", "SA", "KAT", "Cherry", "GMK"]);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Profile" }));
+    await expect(setsHeader).not.toHaveAttribute("aria-sort");
+    await expect(canvas.getByRole("columnheader", { name: "Profile" })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+    await expect(profileColumn(table)).toEqual(["Cherry", "DSA", "GMK", "KAT", "MT3", "SA"]);
+  },
+});
+
+export const Sorted = meta.story({
+  args: { options: { initialState: { sorting: [{ id: "shipped", desc: true }] } } },
+});
+
+export const NotSortable = meta.story({
+  args: { options: { enableSorting: false } },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+  },
+});
+
+export const ChangingData = meta.story({
+  args: { options: { initialState: { sorting: [{ id: "sets", desc: true }] } } },
+  parameters: { controls: { disable: true } },
+  render: function Render(args) {
+    const [later, setLater] = useState(false);
+    return (
+      <div style={{ display: "grid", gap: 16, justifyItems: "start" }}>
+        <Button color="tonal" onClick={() => setLater(true)}>
+          Load later figures
+        </Button>
+        <DataTable {...args} data={later ? laterRows : rows} />
+      </div>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const table = canvas.getByRole("table", { name: "Sets by profile" });
+    await userEvent.click(canvas.getByRole("button", { name: "Load later figures" }));
+    // New data keeps the chosen sort.
+    await expect(profileColumn(table)).toEqual(["GMK", "KAT", "XDA"]);
+    await expect(canvas.getByRole("cell", { name: "430" })).toBeVisible();
+  },
+});
+
+export const HiddenCaption = meta.story({ args: { hideCaption: true } });
+
+export const Empty = meta.story({ args: { data: [] } });
+
+export const StickyHeader = meta.story({
+  args: { data: manyRows, stickyHeader: true, style: { "--data-table-max-block-size": "360px" } },
+});
+
+export const Narrow = meta.story({
+  decorators: [(Story) => <div style={{ inlineSize: "320px" }}>{Story()}</div>],
+});
+
+export const Dense = meta.story({
+  decorators: [(Story) => <div data-density="small">{Story()}</div>],
+});

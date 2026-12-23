@@ -146,6 +146,9 @@ verified project decisions.
   spring motion, reduced-motion behaviour, and usage.
 - [Lists](lists.md): Expressive standard and segmented rows, independent actions,
   controlled selection, expansion, keyboard behavior, and MD3 measurements.
+- [Data tables](data-tables.md): MD2 data tables adapted to MD3, TanStack Table
+  columns and sorting, numeric columns, sticky headers, and React Compiler
+  behaviour.
 - [Dialogs](dialogs.md): Controlled native modal dialogs, queued confirmations, dismissal policy,
   cancelable close requests, return values, accessible content, and animation fallback.
 - [Side sheets](side-sheets.md): Responsive standard and modal supplementary content,

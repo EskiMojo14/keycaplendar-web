@@ -1,0 +1,105 @@
+# Data tables
+
+A data table shows exact values in rows and columns, such as the figures behind
+a chart. It renders a semantic `<table>` and uses
+[TanStack Table](https://tanstack.com/table) for column definitions and sorting.
+
+MD3 has no data table component. This one adapts the
+[Material Design 2 data table](https://m2.material.io/components/data-tables)
+to MD3 tokens and the app's shapes.
+
+## Using data tables
+
+Define columns at module scope with `createDataTableColumnHelper`, and pass
+them with the rows to `DataTable`. Keep `data` stable between meaningful
+changes, so the sorted row model isn't rebuilt on every render.
+
+```tsx
+import { DataTable } from "#/shared/components/data-table";
+import { createDataTableColumnHelper } from "#/shared/components/data-table/table";
+
+const helper = createDataTableColumnHelper<ProfileRow>();
+const columns = helper.columns([
+  helper.accessor("profile", { header: copy.profile, sortFn: "collated" }),
+  helper.accessor("sets", {
+    header: copy.sets,
+    sortFn: "basic",
+    sortDescFirst: true,
+    meta: { numeric: true },
+    cell: (info) => integer.format(info.getValue()),
+  }),
+]);
+
+<DataTable caption={copy.caption} data={rows} columns={columns} />;
+```
+
+- **Caption:** every table needs one, because it names the table and its
+  scroll region. Pass `hideCaption` when a visible heading nearby already says
+  the same thing.
+- **Numeric columns:** set `meta: { numeric: true }`. The column, header
+  included, aligns to the end and uses tabular figures. Format values in
+  `cell` with `en-GB` formatters.
+- **Sorting:** every column with an accessor is sortable. Use the `collated`
+  sort function for text, which is locale-aware and orders numbers naturally,
+  and `basic` for numbers. Give counts and other "largest first" measures
+  `sortDescFirst: true`. Pass `options={{ enableSorting: false }}` for a table
+  that shouldn't sort, or set `enableSorting: false` on one column.
+- **Initial sort and other table options:** pass `options`, such as
+  `{ initialState: { sorting: [{ id: "sets", desc: true }] } }`.
+- **Empty tables:** the table shows "No data" in place of rows. Pass `empty`
+  to say something more specific.
+- **Long tables:** pass `stickyHeader` and set `--data-table-max-block-size` in
+  the table's `style` to keep the header visible while the rows scroll.
+- **Container colour:** the table fills with `surface`. Set
+  `--data-table-container-color` in its `style` or class to match a different
+  surface, such as a card's.
+
+Wide tables scroll sideways rather than squeezing their columns. The scroller
+is focusable, so keyboard users can scroll it.
+
+## Sort crossfade
+
+View transitions can't be scoped to a `<tbody>`, and scoping one to the whole
+table would freeze the header's sort icon. Instead, `crossfadeRows` clones the
+table into an inert, `aria-hidden` layer over it, with the clone's header and
+caption hidden, applies the new sort, then fades the clone out and the live
+rows in. The live header keeps animating throughout.
+
+## Accessibility
+
+Sortable headers follow the WAI-ARIA sortable table pattern. Each sortable
+header contains a native button named by the column's label, and the sorted
+header sets `aria-sort`. The sort icon is decorative.
+
+## React Compiler
+
+`DataTable` owns its TanStack Table instance and its sorting state, so it can
+crossfade the rows when sorting changes. The instance's value changes when
+sorting does, so reads in `DataTable` stay current. Header cells receive their
+sort state as props rather than reading it from stable `header` objects, which
+React Compiler could otherwise cache. Follow TanStack's
+[React Compiler guide](https://tanstack.com/table/latest/docs/framework/react/guide/react-compiler)
+when adding features that read other table state.
+
+## Adaptations from MD2
+
+The MD2 measurements carry over: 52px rows, 56px header rows, 16px cell
+padding, end-aligned numeric columns, and a sort arrow placed after text
+labels and before numeric ones. The rest follows MD3:
+
+- **Colour:** the outline and row dividers use `outline-variant`, headers use
+  `on-surface-variant`, and cells use `on-surface`.
+- **Typography:** headers use `title-small` and cells use `body-medium`. A
+  sorted header switches to emphasised `title-small` and `on-surface`, through
+  [`WillEmphasize`](selection-typography.md).
+- **Shape:** the table uses the medium corner. Sort buttons are pill-shaped,
+  with MD3 hover, focus and pressed state layers.
+- **Rows:** rows aren't interactive, so they have no hover state.
+- **Sort icon:** it fades in on hover or focus, stays visible while sorted, and
+  turns on the default spatial spring when the direction changes.
+- **Sort changes:** the rows crossfade on the default effects spring. Fades
+  aren't spatial motion, so they still run when reduced motion is requested.
+- **Density:** row heights follow the [density](density.md) preference.
+
+Row selection, pagination and fixed column widths from MD2 aren't implemented
+yet.

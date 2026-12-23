@@ -225,7 +225,12 @@ const config = defineConfig(({ command }) => ({
   },
   optimizeDeps: {
     // Avoid dependency-discovery reloads while form and data-fetching stories are running.
-    include: ["@formisch/react", "@supabase/supabase-js", "@tanstack/react-query"],
+    include: [
+      "@formisch/react",
+      "@supabase/supabase-js",
+      "@tanstack/react-query",
+      "@tanstack/react-table",
+    ],
   },
   resolve: {
     tsconfigPaths: true,
