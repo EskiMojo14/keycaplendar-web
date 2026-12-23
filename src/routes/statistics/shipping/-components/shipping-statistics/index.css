@@ -29,6 +29,11 @@
       border: 0;
       border-radius: 0;
     }
+
+    /* The table view's note follows the table, which otherwise runs to the card's bottom edge. */
+    &--table > .data-table:has(+ .shipping-statistics__note) {
+      margin-block-end: 0;
+    }
   }
 
   &__header {

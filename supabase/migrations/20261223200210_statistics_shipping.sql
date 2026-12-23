@@ -5,6 +5,7 @@
 --   'delay': from the original ETA to the ship date, or for an unshipped set to
 --            its current ETA. Both need to be known to the month. Negative when
 --            a set shipped, or is now expected, earlier than first planned.
+-- Cancelled sets are left out of both, as they are of 'gb'.
 -- 'gb' and 'ic' are unchanged; see 20261223184424_statistics_duration.sql.
 CREATE OR REPLACE FUNCTION public.statistics_durations(
   p_measure text,
@@ -59,9 +60,10 @@ BEGIN
   ),
   measured AS (
     SELECT selected.id, CASE
+      -- A cancelled set's planned dates aren't when anything happened.
+      WHEN p_measure <> 'ic' AND selected.status = 'canceled' THEN NULL
       WHEN p_measure = 'gb' THEN CASE
         WHEN selected.gb_launch_precision = 'day'
-          AND selected.status <> 'canceled'
           AND selected.gb_end >= selected.gb_launch
           THEN selected.gb_end - selected.gb_launch
       END
@@ -124,7 +126,8 @@ $function$;
 --   without a GB end come back with a NULL month.
 --   By group: one row per group and shipped flag, with a NULL month. A set
 --   counts once for each of its groups.
--- A set counts as shipped only when it's marked shipped.
+-- A set counts as shipped only when it's marked shipped. Cancelled sets are left
+-- out, since they'll never ship.
 CREATE FUNCTION public.statistics_shipped(
   p_group_by text DEFAULT 'none',
   p_from date DEFAULT NULL,
@@ -172,6 +175,7 @@ BEGIN
       p_exclude_designers => p_exclude_designers,
       p_shipped => p_shipped
     )
+    WHERE status <> 'canceled'
   ),
   rows AS (
     SELECT
