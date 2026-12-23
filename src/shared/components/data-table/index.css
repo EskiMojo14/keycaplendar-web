@@ -92,6 +92,16 @@
     font: var(--unselected-font);
     letter-spacing: var(--unselected-font-letter-spacing);
 
+    /* A group's label centres over its columns, whichever way they align. */
+    &--group {
+      text-align: center;
+    }
+
+    /* Only the group above a column is underlined, so each rule shows a group's span. */
+    &--placeholder {
+      border-block-end-color: transparent;
+    }
+
     &--sortable {
       /* The sort button's state layer reaches the cell edges. */
       padding-inline: 4px;

@@ -64,8 +64,10 @@ const columns = helper.columns([
   page; pass `options={{ autoResetPageIndex: false }}` to keep the reader's page,
   or the last page if there are now fewer.
 - **Grouped columns:** use the column helper's `group` to put a shared header
-  above related columns. Columns outside a group leave the space above their
-  header empty.
+  above related columns. The group's label centres over its columns, with a
+  rule beneath it spanning them, and its header has `scope="colgroup"` so
+  screen readers announce it with each column. Columns outside a group leave
+  the space above their header empty.
 - **Container colour:** the table fills with `surface`. Set
   `--data-table-container-color` in its `style` or class to match a different
   surface, such as a card's.
