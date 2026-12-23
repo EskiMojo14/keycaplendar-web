@@ -1,0 +1,71 @@
+/* From tablet-large, the page sits on surface-container and its content on a rounded surface pane
+   that fills the window above the footer and scrolls on its own. */
+@media (--tablet-large), (--laptop), (--desktop) {
+  body:has(.pane) {
+    &,
+    .top-app-bar {
+      background-color: var(--md-sys-color-surface-container);
+    }
+
+    /* The pane's edge separates it from the tabs, so the divider is redundant. */
+    .top-app-bar .tabs__list[data-orientation="horizontal"] {
+      background: none;
+    }
+
+    .navigation-rail-layout__main:has(.pane) {
+      flex: 1 1 0;
+      inline-size: auto;
+      max-inline-size: none;
+      min-block-size: 0;
+      margin: 0;
+      padding: 8px 16px 16px 0;
+    }
+  }
+
+  .pane {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--md-sys-shape-large-increased);
+    background-color: var(--md-sys-color-surface);
+  }
+
+  /* A standard side sheet beside a pane is a pane of its own. Its gap from the pane grows and
+     shrinks with its width, so closing doesn't end with a jump. */
+  .pane ~ .side-sheet:not(:modal) {
+    position: static;
+    align-self: stretch;
+    block-size: auto;
+    margin-inline-start: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-large-increased);
+    background-color: var(--md-sys-color-surface-container-low);
+    transition:
+      flex-basis var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial),
+      inline-size var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial),
+      margin-inline-start var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial),
+      opacity var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects),
+      translate var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial),
+      display var(--md-sys-motion-spring-default-spatial-duration) linear,
+      overlay var(--md-sys-motion-spring-default-spatial-duration) linear;
+    transition-behavior: allow-discrete;
+
+    &[open] {
+      margin-inline-start: 16px;
+
+      @starting-style {
+        margin-inline-start: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}

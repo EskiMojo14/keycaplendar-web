@@ -68,6 +68,8 @@
 @import "#/shared/components/wordmark/index.css";
 @import "#/shared/components/toolbar/index.css";
 @import "#/shared/components/tooltip/index.css";
+/* Last: a pane restyles containers that other components own, such as tab panels. */
+@import "#/shared/components/pane/index.css";
 
 *,
 *:before,

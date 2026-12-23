@@ -235,39 +235,8 @@
   }
 }
 
-/* Experiment: from tablet-large, the page sits on surface-container and the results on a
-   rounded surface pane that fills the window above the footer and scrolls on its own. */
+/* From tablet-large, Search's results sit in a pane. */
 @media (--tablet-large), (--laptop), (--desktop) {
-  body:has(.keyset-results-pane) {
-    &,
-    .top-app-bar {
-      background-color: var(--md-sys-color-surface-container);
-    }
-
-    /* The pane's edge separates it from the tabs, so the divider is redundant. */
-    .top-app-bar .tabs__list[data-orientation="horizontal"] {
-      background: none;
-    }
-
-    .navigation-rail-layout__main:has(.keyset-results-pane) {
-      flex: 1 1 0;
-      inline-size: auto;
-      max-inline-size: none;
-      min-block-size: 0;
-      margin: 0;
-      padding: 8px 16px 16px 0;
-    }
-  }
-
-  .keyset-results-pane {
-    flex: 1;
-    min-block-size: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    border-radius: var(--md-sys-shape-large-increased);
-    background-color: var(--md-sys-color-surface);
-  }
-
   .search-page {
     padding: 2rem;
   }

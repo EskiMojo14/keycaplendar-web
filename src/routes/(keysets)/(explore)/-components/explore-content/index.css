@@ -12,13 +12,6 @@
   min-inline-size: 0;
   min-block-size: 0;
 
-  > .side-sheet:not(:modal) {
-    position: sticky;
-    inset-block-start: var(--app-bar-block-size, 0px);
-    align-self: flex-start;
-    block-size: max(0px, 100dvh - var(--app-bar-block-size, 0px));
-  }
-
   &__content {
     display: flex;
     flex: 1;
@@ -135,45 +128,5 @@
       :active-view-transition-type(tabs-vertical)
     )::view-transition-new(tabs-panel) {
     --tabs-panel-distance: calc(100% + var(--main-margin, 2rem));
-  }
-}
-
-/* From 905px, the standard filter sheet is a pane of its own beside the results. Its gap from
-   the results grows and shrinks with its width, so closing doesn't end with a jump. */
-@media (--tablet-large), (--laptop), (--desktop) {
-  .explore-page > .side-sheet:not(:modal) {
-    position: static;
-    align-self: stretch;
-    block-size: auto;
-    margin-inline-start: 0;
-    border: 0;
-    border-radius: var(--md-sys-shape-large-increased);
-    background-color: var(--md-sys-color-surface-container-low);
-    transition:
-      flex-basis var(--md-sys-motion-spring-default-spatial-duration)
-        var(--md-sys-motion-spring-default-spatial),
-      inline-size var(--md-sys-motion-spring-default-spatial-duration)
-        var(--md-sys-motion-spring-default-spatial),
-      margin-inline-start var(--md-sys-motion-spring-default-spatial-duration)
-        var(--md-sys-motion-spring-default-spatial),
-      opacity var(--md-sys-motion-spring-default-effects-duration)
-        var(--md-sys-motion-spring-default-effects),
-      translate var(--md-sys-motion-spring-default-spatial-duration)
-        var(--md-sys-motion-spring-default-spatial),
-      display var(--md-sys-motion-spring-default-spatial-duration) linear,
-      overlay var(--md-sys-motion-spring-default-spatial-duration) linear;
-    transition-behavior: allow-discrete;
-
-    &[open] {
-      margin-inline-start: 16px;
-
-      @starting-style {
-        margin-inline-start: 0;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
   }
 }
