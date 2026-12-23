@@ -201,6 +201,11 @@ export const timelines = {
       chosen
         ? `The ${groupPlurals[groupBy]} you chose in the filters.`
         : `The ${named} ${groupPlurals[groupBy]} with the most sets, with the rest as Other. Choose ${groupPlurals[groupBy]} in the filters to compare them.`,
+    /** Which groups the table lists. */
+    tableHelp: (groupBy: StatisticsGroupBy, chosen: boolean) =>
+      chosen
+        ? `The ${groupPlurals[groupBy]} you chose in the filters.`
+        : `Every ${groupSingulars[groupBy]}, with the most sets first.`,
     /** Shown when more groups are chosen than the chart has colours for. */
     folded: (named: number) => `Past the first ${named}, they count as Other.`,
     note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
