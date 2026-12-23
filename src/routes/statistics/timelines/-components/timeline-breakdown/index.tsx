@@ -8,6 +8,7 @@ import { tooltip } from "@tanstack/charts/tooltip";
 import { curveMonotoneX } from "d3-shape";
 import BEMHelper from "react-bem-helper";
 
+import { chartAnimation } from "#/routes/statistics/-chart-animation";
 import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import type { StatisticsGroupBy, TimelineCategory } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
@@ -68,6 +69,7 @@ export function TimelineBreakdown({
     ticks: { values: januaries, format: (month: Date) => String(month.getUTCFullYear()) },
   };
   const definition = defineChart({
+    svgAnimation: chartAnimation,
     marks: [
       view === "bars"
         ? barY(points, {

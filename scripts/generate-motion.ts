@@ -2,70 +2,24 @@
  * Generates src/shared/styles/motion/springs.gen.css: Material 3 spring motion tokens as CSS
  * linear() easings plus settle durations.
  *
- * The damping ratios and stiffnesses are copied from Compose Material 3's
- * StandardMotionTokens.kt and ExpressiveMotionTokens.kt. Each spring is solved
- * analytically (mass 1, starting at rest), its duration is the time it takes to stay
- * within `settleThreshold` of the target, and the curve is sampled and simplified.
+ * The springs and their solution live in src/shared/lib/springs.ts. Each curve is
+ * sampled over its settle time and simplified.
  */
+import {
+  effectsSprings,
+  spatialSprings,
+  springPosition,
+  springSettleTime,
+  type Spring,
+  type SpringSpeed,
+} from "#/shared/lib/springs";
 import { assert, code } from "#/utils";
 
 import { writeFormatted } from "./write-formatted";
 
-type Spring = { damping: number; stiffness: number };
-
-type Speed = "fast" | "default" | "slow";
-
-const schemes: Record<"standard" | "expressive", Record<Speed, Spring>> = {
-  standard: {
-    fast: { damping: 0.9, stiffness: 1400 },
-    default: { damping: 0.9, stiffness: 700 },
-    slow: { damping: 0.9, stiffness: 300 },
-  },
-  expressive: {
-    fast: { damping: 0.6, stiffness: 800 },
-    default: { damping: 0.8, stiffness: 380 },
-    slow: { damping: 0.8, stiffness: 200 },
-  },
-};
-
-// Effects springs never overshoot and are the same in both schemes.
-const effects: Record<Speed, Spring> = {
-  fast: { damping: 1, stiffness: 3800 },
-  default: { damping: 1, stiffness: 1600 },
-  slow: { damping: 1, stiffness: 800 },
-};
-
-/** How close to the target (as a fraction of the distance) counts as settled. */
-const settleThreshold = 0.001;
-
 /** Maximum error allowed when dropping points from the sampled curve. */
 const tolerance = 0.002;
 const samples = 200;
-
-/** Progress (0 at rest → 1 at the target) after t seconds. */
-function position({ damping: z, stiffness }: Spring, t: number): number {
-  const w0 = Math.sqrt(stiffness);
-
-  if (z >= 1) {
-    return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
-  }
-
-  const wd = w0 * Math.sqrt(1 - z * z);
-
-  return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + ((z * w0) / wd) * Math.sin(wd * t));
-}
-
-/** Seconds until the spring stays within settleThreshold of the target. */
-function settleTime(spring: Spring): number {
-  const step = 0.0005;
-  let lastOutside = 0;
-
-  for (let t = 0; t < 5; t += step) {
-    if (Math.abs(1 - position(spring, t)) > settleThreshold) lastOutside = t;
-  }
-
-  return lastOutside + step;
-}
 
 type Point = [x: number, y: number];
 
@@ -105,12 +59,12 @@ interface CssMotion {
 }
 
 function toCss(spring: Spring): CssMotion {
-  const duration = settleTime(spring);
+  const duration = springSettleTime(spring);
 
   const points: Array<Point> = Array.from({ length: samples + 1 }, (_, i) => {
     const x = i / samples;
 
-    return [x, i === samples ? 1 : position(spring, x * duration)];
+    return [x, i === samples ? 1 : springPosition(spring, x * duration)];
   });
 
   const stops = simplify(points).map(([x, y], i, all) =>
@@ -125,7 +79,7 @@ function toCss(spring: Spring): CssMotion {
 
 const describe = ({ damping, stiffness }: Spring) => `damping ${damping}, stiffness ${stiffness}`;
 
-function declarations(type: "spatial" | "effects", speeds: Record<Speed, Spring>) {
+function declarations(type: "spatial" | "effects", speeds: Record<SpringSpeed, Spring>) {
   return Object.entries(speeds).flatMap(([speed, params]) => {
     const { easing, duration } = toCss(params);
     const name = `--md-sys-motion-spring-${speed}-${type}`;
@@ -139,7 +93,7 @@ function declarations(type: "spatial" | "effects", speeds: Record<Speed, Spring>
 }
 
 const blocks = [
-  ...Object.entries(schemes).map(
+  ...Object.entries(spatialSprings).map(
     ([scheme, speeds]) => code.css`
       %motion-${scheme} {
         ${declarations("spatial", speeds).join("\n")}
@@ -148,7 +102,7 @@ const blocks = [
   ),
   code.css`
     :root {
-      ${declarations("effects", effects).join("\n")}
+      ${declarations("effects", effectsSprings).join("\n")}
     }
   `,
 ];

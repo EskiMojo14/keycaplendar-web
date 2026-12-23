@@ -5,6 +5,7 @@ import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
 import { tooltip } from "@tanstack/charts/tooltip";
 import BEMHelper from "react-bem-helper";
 
+import { chartAnimation } from "#/routes/statistics/-chart-animation";
 import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import type { TimelineCategory } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
@@ -51,6 +52,7 @@ export function TimelineHeatmap({
 }: TimelineHeatmapProps) {
   const years = [...new Set(cells.map((heatmapCell) => heatmapCell.year))];
   const definition = defineChart({
+    svgAnimation: chartAnimation,
     marks: [
       cell(cells, {
         x: (heatmapCell) => monthNames[heatmapCell.month],
