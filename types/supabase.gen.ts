@@ -1184,6 +1184,30 @@ export type Database = {
           error: true;
         } & "the function public.sort_designer with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache";
       };
+      statistics_durations: {
+        Args: {
+          p_cherry?: boolean;
+          p_designers?: string[];
+          p_exclude_designers?: boolean;
+          p_exclude_regions?: boolean;
+          p_exclude_vendors?: boolean;
+          p_from?: string;
+          p_group_by?: string;
+          p_manufacturers?: string[];
+          p_materials?: string[];
+          p_measure: string;
+          p_profiles?: string[];
+          p_regions?: string[];
+          p_shipped?: boolean;
+          p_to?: string;
+          p_vendors?: string[];
+        };
+        Returns: {
+          duration: number;
+          group_value: string;
+          keyset_id: string;
+        }[];
+      };
       statistics_group_values: {
         Args: {
           p_designers?: string[];

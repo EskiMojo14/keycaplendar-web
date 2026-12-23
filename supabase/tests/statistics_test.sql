@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(23);
+SELECT plan(28);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
@@ -192,6 +192,38 @@ SELECT throws_ok(
   'an unknown timeline category is rejected'
 );
 
+SELECT results_eq(
+  $$SELECT keyset_id, duration FROM public.statistics_durations('gb', p_profiles => ARRAY['Statistics Test'])
+    ORDER BY keyset_id$$,
+  $$VALUES ('stats-canceled', NULL::integer), ('stats-closed', 27), ('stats-old', 20)$$,
+  'GB length counts days from launch to end, leaving out cancelled sets and unlaunched ones'
+);
+
+SELECT results_eq(
+  $$SELECT keyset_id, duration FROM public.statistics_durations('ic', p_profiles => ARRAY['Statistics Test'])
+    ORDER BY keyset_id$$,
+  $$VALUES ('stats-canceled', 7), ('stats-closed', 13), ('stats-old', 23)$$,
+  'IC to GB counts calendar months, including month-precision launches'
+);
+
+SELECT results_eq(
+  $$SELECT group_value, keyset_id, duration
+    FROM public.statistics_durations('gb', 'designer', p_profiles => ARRAY['Statistics Test'])
+    ORDER BY group_value, keyset_id$$,
+  $$VALUES
+    ('stats-one', 'stats-closed', 27),
+    ('stats-one', 'stats-old', 20),
+    ('stats-two', 'stats-canceled', NULL::integer),
+    ('stats-two', 'stats-closed', 27)$$,
+  'a grouped duration counts a set once for each of its groups'
+);
+
+SELECT throws_ok(
+  $$SELECT * FROM public.statistics_durations('eta')$$,
+  '22023', 'Invalid statistics selection',
+  'an unknown duration measure is rejected'
+);
+
 RESET ROLE;
 
 INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, details)
@@ -214,6 +246,13 @@ SELECT results_eq(
     WHERE month IS NULL$$,
   ARRAY[1],
   'GB launches known only to the quarter have no month'
+);
+
+SELECT results_eq(
+  $$SELECT duration FROM public.statistics_durations('ic', p_profiles => ARRAY['Statistics Test'])
+    WHERE keyset_id = 'stats-quarter'$$,
+  ARRAY[NULL::integer],
+  'IC to GB leaves out launches known only to the quarter'
 );
 
 SELECT results_eq(
