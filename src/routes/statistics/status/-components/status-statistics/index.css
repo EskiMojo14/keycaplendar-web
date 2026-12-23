@@ -21,6 +21,17 @@
       margin: 0;
       color: var(--card-supporting-color);
     }
+
+    /* Tables run to the card's edges, so the card is their only container. Cells keep their own
+       16px inset, which lines them up with the card's text. */
+    > .data-table {
+      --data-table-container-color: transparent;
+
+      margin: 0 -16px -16px;
+      max-inline-size: none;
+      border: 0;
+      border-radius: 0;
+    }
   }
 
   &__loading {
