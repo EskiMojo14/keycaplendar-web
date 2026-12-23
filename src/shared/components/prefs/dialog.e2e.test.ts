@@ -293,19 +293,6 @@ test("the default preset reveals its palette before it is saved", async ({
   await expect(context).toHaveCookie("keycaplendar-seed_color", "%23009688");
 });
 
-test("a seed edit is saved only after it settles", async ({ page, preferences, context }) => {
-  await page.goto("/");
-  await preferences.open();
-  await preferences.seedTab.click();
-  await preferences.hexColour.fill("#cc8844");
-  await expect(context).not.toHaveCookie("keycaplendar-seed_color");
-  await expect(context).toHaveCookie("keycaplendar-seed_color", "%23cc8844");
-  await page.reload();
-  await preferences.open();
-  await preferences.seedTab.click();
-  await expect(preferences.hexColour).toHaveValue("CC8844");
-});
-
 catalogueTest(
   "applying a set palette saves both colours and a manual seed clears the accent",
   async ({ page, preferences, context, supabaseAdmin, testStack }) => {

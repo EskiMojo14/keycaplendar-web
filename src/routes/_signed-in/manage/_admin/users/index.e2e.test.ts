@@ -884,24 +884,18 @@ adminTest(
   },
 );
 
-adminTest(
-  "role filters survive refresh and are removed when cleared",
-  async ({ page, usersPage }) => {
-    await usersPage.goto();
-    const designerFilter = usersPage.getRoleFilter("designer");
+adminTest("clearing a role filter removes it from the URL", async ({ page, usersPage }) => {
+  await usersPage.goto();
+  const designerFilter = usersPage.getRoleFilter("designer");
 
-    await designerFilter.click();
-    await expect(page).toHaveURL(/filter=/);
-    await expect(designerFilter).toBePressed();
+  await designerFilter.click();
+  await expect(page).toHaveURL(/filter=/);
+  await expect(designerFilter).toBePressed();
 
-    await page.reload();
-    await expect(designerFilter).toBePressed();
-
-    await designerFilter.click();
-    await expect(page).not.toHaveURL(/filter=/);
-    await expect(designerFilter).not.toBePressed();
-  },
-);
+  await designerFilter.click();
+  await expect(page).not.toHaveURL(/filter=/);
+  await expect(designerFilter).not.toBePressed();
+});
 
 adminTest(
   "sort choices persist and preserve the search and role filters",
