@@ -123,6 +123,10 @@ that generates the CSS spring tokens. The library doesn't tween colours, so the
 heatmaps' cells fade between colours with a CSS transition instead. Both are
 skipped for reduced motion.
 
+Every view with a chart links the
+[chart tooltip's stylesheet](../src/routes/statistics/-components/chart-tooltip/index.css),
+which also draws the charts' keyboard focus ring.
+
 ## Years
 
 Without a choice, statistics cover every year. `from` and `to` in the URL are
