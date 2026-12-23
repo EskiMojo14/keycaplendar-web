@@ -48,6 +48,7 @@ import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { Card } from "#/shared/components/card";
 import { DataTable } from "#/shared/components/data-table";
 import { createDataTableColumnHelper } from "#/shared/components/data-table/table";
+import type { IsoDate } from "#/shared/components/date-time-pickers/date-picker/lib";
 import { ImpreciseDatePicker } from "#/shared/components/date-time-pickers/imprecise-date-picker";
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
@@ -106,14 +107,23 @@ export function TimelineStatistics({ category, ...props }: TimelineStatisticsPro
   );
 }
 
-function TimelineError({ reset }: ErrorComponentProps) {
+function TimelineError(props: ErrorComponentProps) {
+  return <LoadFailure {...props} headingLevel={2} />;
+}
+
+/** The breakdown table's own failure, inside its card. */
+function BreakdownTableError(props: ErrorComponentProps) {
+  return <LoadFailure {...props} headingLevel={3} />;
+}
+
+function LoadFailure({ reset, headingLevel }: ErrorComponentProps & { headingLevel: 2 | 3 }) {
   const queryReset = useQueryErrorResetBoundary();
   return (
     <EmptyState
       backdrop={errorBackdrop}
       icon={<MdSymbol>error</MdSymbol>}
       title={copy.timelines.error}
-      headingLevel={2}
+      headingLevel={headingLevel}
       action={
         <Button
           color="outlined"
@@ -368,21 +378,32 @@ function BreakdownCard({
         </ButtonGroup>
       </div>
       {view === "table" ? (
-        <Suspense
-          fallback={
-            <div {...bem({ element: "loading" })}>
-              <LoadingIndicator label={copy.timelines.loading} />
-            </div>
-          }
-        >
-          <BreakdownTable
-            category={category}
-            groupBy={groupBy}
-            selection={selection}
-            chosen={chosen}
-            totals={totals}
-          />
-        </Suspense>
+        // The table loads its own rows, so its failure mustn't replace the charts already shown.
+        <QueryErrorResetBoundary>
+          {() => (
+            <CatchBoundary
+              getResetKey={() => JSON.stringify({ category, groupBy, selection })}
+              errorComponent={BreakdownTableError}
+              onCatch={(error) => console.error("Could not load the timeline table.", error)}
+            >
+              <Suspense
+                fallback={
+                  <div {...bem({ element: "loading" })}>
+                    <LoadingIndicator label={copy.timelines.loading} />
+                  </div>
+                }
+              >
+                <BreakdownTable
+                  category={category}
+                  groupBy={groupBy}
+                  selection={selection}
+                  chosen={chosen}
+                  totals={totals}
+                />
+              </Suspense>
+            </CatchBoundary>
+          )}
+        </QueryErrorResetBoundary>
       ) : (
         <TimelineBreakdown
           category={category}
@@ -408,6 +429,13 @@ interface BreakdownTableProps {
   totals: ReadonlyMap<string, number>;
 }
 
+interface PickedMonth {
+  /** The picker's value, `null` while an entry is unfinished. */
+  value: IsoDate | null;
+  /** The month the table shows, as `YYYY-MM`, which an unfinished entry keeps. */
+  month: string;
+}
+
 /** Every group's sets in one month, which the reader picks, rather than only those charted. */
 function BreakdownTable({ category, groupBy, selection, chosen, totals }: BreakdownTableProps) {
   const { supabase } = rootRouteApi.useRouteContext();
@@ -421,9 +449,10 @@ function BreakdownTable({ category, groupBy, selection, chosen, totals }: Breakd
     retryLabel: copy.timelines.retry,
     retry: () => groups.refetch(),
   });
-  const [picked, setPicked] = useState<string>();
+  const [picked, setPicked] = useState<PickedMonth>();
   // Opens on the busiest month, until the reader picks another.
-  const month = picked ?? defaultMonth(groups.data, totals) ?? "";
+  const month = picked?.month ?? defaultMonth(groups.data, totals) ?? "";
+  const shownDate: IsoDate | null = month ? `${month}-01` : null;
   const monthLabel = month ? monthName.format(new Date(`${month}-01T00:00:00Z`)) : "";
   const total = totals.get(month) ?? 0;
   const rows = monthBreakdown({ rows: groups.data, chosen, month, total });
@@ -433,11 +462,8 @@ function BreakdownTable({ category, groupBy, selection, chosen, totals }: Breakd
         <ImpreciseDatePicker
           precision="month"
           label={copy.timelines.breakdown.month}
-          value={month ? `${month}-01` : null}
-          // An unfinished entry keeps the month already shown.
-          onValueChange={(value) => {
-            if (value) setPicked(value.slice(0, 7));
-          }}
+          value={picked ? picked.value : shownDate}
+          onValueChange={(value) => setPicked({ value, month: value?.slice(0, 7) ?? month })}
           {...bem({ element: "month-picker" })}
         />
         <p {...bem({ element: "month-total" })}>
