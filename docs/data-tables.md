@@ -46,8 +46,10 @@ const columns = helper.columns([
   that shouldn't sort, or set `enableSorting: false` on one column.
 - **Initial sort and other table options:** pass `options`, such as
   `{ initialState: { sorting: [{ id: "sets", desc: true }] } }`.
-- **Empty tables:** the table shows "No data" in place of rows. Pass `empty`
-  to say something more specific.
+- **Empty tables:** the table shows an [empty state](empty-states.md) titled
+  "No data" in place of rows, with a level 3 heading. Pass your own
+  `EmptyState` as `empty` for a more specific message or a heading level that
+  fits the page outline.
 - **Long tables:** pass `stickyHeader` and set `--data-table-max-block-size` in
   the table's `style` to keep the header visible while the rows scroll.
 - **Container colour:** the table fills with `surface`. Set
