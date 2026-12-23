@@ -446,6 +446,7 @@ function breakdownColumns(groupBy: StatisticsGroupBy, groups: ReadonlyArray<stri
       header: copy.timelines.breakdown.month,
       sortFn: "basic",
       sortDescFirst: true,
+      meta: { pin: "start" },
       cell: (info) => monthYear.format(info.getValue()),
     }),
     breakdownHelper.group({
@@ -468,7 +469,7 @@ function breakdownColumns(groupBy: StatisticsGroupBy, groups: ReadonlyArray<stri
       header: copy.timelines.breakdown.total,
       sortFn: "basic",
       sortDescFirst: true,
-      meta: { numeric: true },
+      meta: { numeric: true, pin: "end" },
       cell: (info) => integer.format(info.getValue()),
     }),
   ]);
