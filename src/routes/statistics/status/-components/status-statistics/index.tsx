@@ -136,6 +136,7 @@ function StatusData({ selection, groupBy }: StatusStatisticsProps) {
           hideCaption
           data={groups.data}
           columns={groupColumns(groupBy)}
+          pageSize={10}
         />
       </Card>
     </div>
