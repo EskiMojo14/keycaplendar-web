@@ -48,6 +48,14 @@ small typed row set, so generated types stay precise:
     for a set that hasn't shipped, its current ETA. Both need to be known to
     the month. A delay can be negative, when a set shipped or is now expected
     earlier than first planned.
+  - `vendors` counts the distinct vendors that list each set. It counts every
+    vendor of a set whatever the vendor and region filters, since it describes
+    the set, and keeps cancelled sets, which were still listed.
+- `statistics_regions` and `statistics_vendors`: sets and vendors per listing
+  region, and sets and regions per vendor, anchored on `gb`. Both count only
+  listings the vendor and region filters match, as a vendor breakdown does. A
+  region filter also keeps only the chosen regions, or leaves out the excluded
+  ones, like designers in a designer breakdown.
 - `statistics_shipped`: shipped and unshipped sets, anchored on `gb`, per
   GB-end month or for each group of a chosen dimension. Cancelled sets will
   never ship, so groups leave them out. Overall, they come back as one row with
@@ -196,3 +204,11 @@ search param.
 Only sets with an original ETA have a delay, and editors record it by hand, so
 the delay view shows an empty state until they do. It says how many sets it
 leaves out.
+
+## Vendors
+
+[Vendors](../src/routes/statistics/vendors) uses the Duration components with
+the `vendors` measure for vendors per set, then shows sets per listing region,
+as bars for the 12 regions with the most sets or a table of them all, and a
+table of every vendor. Regions are free text that editors enter, so variants of
+one region, such as a misspelling, count separately.

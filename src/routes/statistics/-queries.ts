@@ -424,3 +424,38 @@ export function shippedGroupsOptions({ supabase, selection, groupBy }: ShippedGr
     },
   });
 }
+
+interface ListingStatisticsOptions {
+  supabase: AppSupabaseClient;
+  selection: StatisticsSelection;
+}
+
+export interface RegionCount {
+  region: string;
+  keysets: number;
+  vendors: number;
+}
+
+/** Sets and vendors in each listing region the filters match, the most sets first. */
+export function regionsOptions({ supabase, selection }: ListingStatisticsOptions) {
+  return queryOptions({
+    queryKey: [statisticsQueryRoot, "regions", selection] as const,
+    queryFn: async ({ signal }): Promise<Array<RegionCount>> =>
+      await batchQuery(supabase.rpc("statistics_regions", filterArgs(selection)), signal),
+  });
+}
+
+export interface VendorCount {
+  vendor: string;
+  keysets: number;
+  regions: number;
+}
+
+/** Sets and listing regions for each vendor the filters match, the most sets first. */
+export function vendorsOptions({ supabase, selection }: ListingStatisticsOptions) {
+  return queryOptions({
+    queryKey: [statisticsQueryRoot, "vendors", selection] as const,
+    queryFn: async ({ signal }): Promise<Array<VendorCount>> =>
+      await batchQuery(supabase.rpc("statistics_vendors", filterArgs(selection)), signal),
+  });
+}

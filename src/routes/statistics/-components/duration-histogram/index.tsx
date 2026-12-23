@@ -15,7 +15,7 @@ const bem = BEMHelper("duration-histogram");
 const integer = new Intl.NumberFormat("en-GB");
 
 /** Axis ticks fall on whole weeks for days and quarters for months. */
-const tickStep: Record<DurationMeasure, number> = { gb: 7, ic: 3, ship: 3, delay: 3 };
+const tickStep: Record<DurationMeasure, number> = { gb: 7, ic: 3, ship: 3, delay: 3, vendors: 2 };
 
 /** The bins on whole steps and the final overflow, or every bin when none falls on a step. */
 function tickValues(measure: DurationMeasure, bins: ReadonlyArray<HistogramBin>) {
@@ -89,7 +89,7 @@ export function DurationHistogram({ measure, bins, yearRange }: DurationHistogra
       definition={definition}
       renderTooltipBody={({ content }) => <ChartTooltipBody content={content} />}
       ariaLabel={copy.duration.summary.chartLabel(measure, yearRange)}
-      ariaDescription={copy.duration.summary.chartDescription}
+      ariaDescription={copy.duration.summary.chartDescription(measure)}
       height={260}
     />
   );
