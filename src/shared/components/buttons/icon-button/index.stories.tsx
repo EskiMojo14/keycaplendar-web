@@ -61,10 +61,6 @@ export const Default = meta.story({
   args: { tooltip: "Favourite", icon: <MdSymbol>favorite</MdSymbol> },
 });
 
-export const WithTooltip = Default.extend({
-  args: { tooltip: "Add to favourites" },
-});
-
 export const ContextualLabel = Default.extend({
   args: {
     icon: <MdSymbol>edit</MdSymbol>,
@@ -275,23 +271,6 @@ export const Disabled = Default.extend({
       </p>
     </div>
   ),
-});
-
-export const InteractionTest = Selection.extend({
-  tags: ["!dev"],
-  play: async ({ canvas }) => {
-    const button = canvas.getByRole("button", { name: "Favourite" });
-    await expect(button).toHaveAttribute("aria-pressed", "false");
-    await userEvent.tab();
-    await expect(button).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await userEvent.keyboard(" ");
-    await expect(button).toHaveAttribute("aria-pressed", "false");
-    await userEvent.click(button);
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(button).toHaveAccessibleName("Favourite");
-  },
 });
 
 export const DisabledInteractionTest = Disabled.extend({

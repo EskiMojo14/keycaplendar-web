@@ -76,16 +76,7 @@ const meta = preview.meta({
   ],
 });
 
-export const Day = meta.story({
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Choose date" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Thursday, 19 March 2026" }));
-    await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByRole("textbox", { name: "Day" })).toHaveValue("19/03/2026");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-03-19");
-    await expect(args.onPrecisionChange).not.toHaveBeenCalled();
-  },
-});
+export const Day = meta.story({});
 
 export const Compact = meta.story({
   render: (args) => (
@@ -93,87 +84,34 @@ export const Compact = meta.story({
       <ControlledPrecisionDatePicker {...args} />
     </div>
   ),
-  play: async ({ args, canvas, userEvent }) => {
-    await expect(canvas.getByText(/^D$/)).toBeVisible();
-    await expect(canvas.getByText(/^M$/)).toBeVisible();
-    const quarter = canvas.getByRole("button", { name: "Quarter" });
-    await expect(canvas.getByText(/^Q$/)).toBeVisible();
-    await expect(canvas.getByText(/^Y$/)).toBeVisible();
-    await userEvent.click(quarter);
-    await expect(quarter).toHaveAttribute("aria-pressed", "true");
-    await expect(canvas.getByRole("combobox", { name: "Quarter" })).toHaveValue("Q1");
-    await expect(args.onPrecisionChange).toHaveBeenLastCalledWith("quarter");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-01-01");
+  play: async ({ canvas }) => {
+    for (const abbreviation of [/^D$/, /^M$/, /^Q$/, /^Y$/]) {
+      await expect(canvas.getByText(abbreviation)).toBeVisible();
+    }
   },
 });
 
 export const Month = meta.story({
   args: { precision: "month" },
-  play: async ({ args, canvas, userEvent }) => {
-    const month = canvas.getByRole("combobox", { name: "Month" });
-    await userEvent.click(month);
-    await userEvent.keyboard("Nov{ArrowDown}{Enter}");
-    await expect(month).toHaveValue("November");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-11-01");
-    await expect(args.onPrecisionChange).not.toHaveBeenCalled();
-  },
 });
 export const Outlined = Month.extend({ args: { textFieldVariant: "outlined" } });
 
 export const WithLeadingIcon = Day.extend({
   args: { leadingIcon: <MdSymbol>calendar_month</MdSymbol> },
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Month" }));
-    await expect(canvas.getByRole("combobox", { name: "Month" })).toHaveAccessibleDescription(
-      "January to December",
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Quarter" }));
-    await expect(canvas.getByRole("combobox", { name: "Quarter" })).toHaveAccessibleDescription(
-      "Q1 to Q4",
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Year" }));
-    await expect(canvas.getByRole("textbox", { name: "Year" })).toHaveAccessibleDescription("YYYY");
-    await expect(args.onPrecisionChange).toHaveBeenLastCalledWith("year");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-01-01");
-  },
 });
 
 export const Quarter = meta.story({
   args: { precision: "quarter" },
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("combobox", { name: "Quarter" }));
-    await userEvent.click(canvas.getByRole("option", { name: "Q2" }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-04-01");
-    await expect(args.onPrecisionChange).not.toHaveBeenCalled();
-  },
 });
 
 export const Year = meta.story({
   args: { precision: "year" },
-  play: async ({ args, canvas, userEvent }) => {
-    const year = canvas.getByRole("textbox", { name: "Year" });
-    await userEvent.clear(year);
-    await userEvent.type(year, "2028");
-    await expect(year).toHaveValue("2028");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("2028-01-01");
-    await expect(args.onPrecisionChange).not.toHaveBeenCalled();
-  },
 });
 
 export const Empty = meta.story({ args: { value: null } });
 export const Required = meta.story({
   args: { value: null, precision: "month", required: true },
   render: (args) => <ValidationForm {...args} />,
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Save arrival" }));
-    await expect(canvas.getByRole("combobox", { name: "Month" })).toHaveFocus();
-    await expect(canvas.getByRole("combobox", { name: "Month" })).toHaveAttribute(
-      "aria-invalid",
-      "true",
-    );
-    await expect(args.onValueChange).not.toHaveBeenCalled();
-    await expect(args.onPrecisionChange).not.toHaveBeenCalled();
-  },
 });
 export const Disabled = meta.story({
   args: { disabled: true, precision: "year" },

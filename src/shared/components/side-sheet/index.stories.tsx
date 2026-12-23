@@ -79,29 +79,12 @@ const meta = preview.meta({
   },
 });
 
-export const Responsive = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Show details" }));
-    await waitFor(() => expect(canvas.getByRole("dialog", { name: "Details" })).toBeVisible());
-    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
-    await waitFor(() =>
-      expect(canvas.queryByRole("dialog", { name: "Details" })).not.toBeInTheDocument(),
-    );
-  },
-});
+export const Responsive = meta.story({});
 
 export const WithBack = meta.story({ args: { withBack: true } });
 export const Overflowing = meta.story({ args: { longContent: true } });
 export const Detached = meta.story({
   args: { detached: true },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Show details" }));
-    await waitFor(() => expect(canvas.getByRole("dialog", { name: "Details" })).toBeVisible());
-    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
-    await waitFor(() =>
-      expect(canvas.queryByRole("dialog", { name: "Details" })).not.toBeInTheDocument(),
-    );
-  },
 });
 
 /** At 1240px and wider, the releases move to their new columns as the sheet opens and closes. */

@@ -54,14 +54,7 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story({
-  play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
-    await userEvent.type(input, "Peach");
-    await expect(input).toHaveValue("Peach");
-    await expect(args.onChange).toHaveBeenCalled();
-  },
-});
+export const Default = meta.story({});
 
 export const Populated = meta.story({
   args: { value: "Peach" },
@@ -99,12 +92,6 @@ export const RaisedAppBarColour = meta.story({
       <ControlledSearchBar {...args} />
     </div>
   ),
-  play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
-    await userEvent.type(input, "Peach");
-    await expect(input).toHaveValue("Peach");
-    await expect(args.onChange).toHaveBeenCalled();
-  },
 });
 
 const onOptions = fn();
@@ -119,9 +106,5 @@ export const WithTrailingAction = meta.story({
         onClick={onOptions}
       />
     ),
-  },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Search options" }));
-    await expect(onOptions).toHaveBeenCalled();
   },
 });

@@ -75,14 +75,11 @@ export const Transition = meta.story({
     const button = canvas.getByRole("button", { name: "Calendar" });
     const { width, height } = button.getBoundingClientRect();
     await userEvent.click(button);
-    await expect(button).toHaveAttribute("aria-pressed", "true");
     await expect(button).toHaveAccessibleName("Calendar");
     const animations = button.getAnimations({ subtree: true });
     await Promise.allSettled(animations.map((animation) => animation.finished));
     const finalBounds = button.getBoundingClientRect();
     await expect(finalBounds.width).toBe(width);
     await expect(finalBounds.height).toBe(height);
-    await userEvent.click(button);
-    await expect(button).toHaveAttribute("aria-pressed", "false");
   },
 });

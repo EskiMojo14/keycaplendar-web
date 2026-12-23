@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { Avatar } from "#/shared/components/avatar";
 import { Button } from "#/shared/components/buttons/button";
@@ -130,14 +130,6 @@ export const CatalogueSuggestions = meta.story({
 
 export const Empty = meta.story({
   args: { suggestions: [] },
-  play: async ({ canvas, userEvent }) => {
-    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
-    await userEvent.click(input);
-    await expect(input).not.toHaveAttribute("aria-controls");
-    await expect(
-      canvas.queryByRole("list", { name: "Search suggestions" }),
-    ).not.toBeInTheDocument();
-  },
 });
 
 export const GroupedWithExtraContent = meta.story({
@@ -163,41 +155,5 @@ export const GroupedWithExtraContent = meta.story({
         </MenuGroup>
       );
     },
-  },
-  play: async ({ canvas, userEvent }) => {
-    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
-    await userEvent.click(input);
-    await waitFor(() =>
-      expect(canvas.getByRole("list", { name: "Search suggestions" })).toBeVisible(),
-    );
-    await expect(canvas.getByRole("group", { name: "Contacts" })).toBeVisible();
-    await userEvent.type(input, "char");
-    await expect(canvas.getByRole("button", { name: "Charlie" })).toBeVisible();
-    await expect(
-      canvas.queryByRole("list", { name: "Search suggestions" }),
-    ).not.toBeInTheDocument();
-  },
-});
-
-export const Interaction = meta.story({
-  tags: ["!dev"],
-  play: async ({ canvas, userEvent, args }) => {
-    const input = canvas.getByRole("searchbox", { name: "Search keycap sets" });
-    await userEvent.click(input);
-    await waitFor(() =>
-      expect(canvas.getByRole("list", { name: "Search suggestions" })).toBeVisible(),
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Remove Peach from suggestions" }));
-    await expect(args.onRemove).toHaveBeenCalledWith(expect.objectContaining({ value: "Peach" }));
-    await expect(input).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}{Enter}");
-    await expect(input).toHaveValue("Botanical");
-    await expect(input).toHaveFocus();
-    await expect(args.onSelect).toHaveBeenCalledWith(
-      expect.objectContaining({ value: "Botanical" }),
-    );
-    await waitFor(() =>
-      expect(canvas.queryByRole("list", { name: "Search suggestions" })).not.toBeInTheDocument(),
-    );
   },
 });

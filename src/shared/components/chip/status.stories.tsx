@@ -28,10 +28,6 @@ const meta = preview.meta({
 
 export const Shipped = meta.story({});
 
-export const WithIcon = meta.story({
-  args: { icon: <MdSymbol>local_shipping</MdSymbol> },
-});
-
 export const Statuses = meta.story({
   argTypes: { children: { control: false }, color: { control: false } },
   render: () => (

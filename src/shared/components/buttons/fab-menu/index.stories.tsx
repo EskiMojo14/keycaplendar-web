@@ -74,9 +74,9 @@ export const Tablet = meta.story({
   },
 });
 
-export const Secondary = Default.extend({ args: { color: "secondary", size: "medium" } });
-export const Tertiary = Default.extend({ args: { color: "tertiary", size: "large" } });
-export const SixActions = Default.extend({
+export const Secondary = meta.story({ args: { color: "secondary", size: "medium" } });
+export const Tertiary = meta.story({ args: { color: "tertiary", size: "large" } });
+export const SixActions = meta.story({
   args: {
     size: "large",
     mobileMenu: (

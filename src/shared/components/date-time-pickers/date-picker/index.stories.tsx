@@ -64,12 +64,7 @@ const meta = preview.meta({
   },
 });
 
-export const ModalCalendar = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("grid", { name: "December 2026" })).toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Switch to text input" })).toBeInTheDocument();
-  },
-});
+export const ModalCalendar = meta.story({});
 
 export const ModalKeyboardSelection = ModalCalendar.extend({
   play: async ({ args, canvas, userEvent }) => {

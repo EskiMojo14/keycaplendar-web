@@ -97,4 +97,3 @@ export const Colours = Default.extend({
 export const Disabled = Default.extend({ args: { disabled: true } });
 export const Loading = Default.extend({ args: { loading: true } });
 export const WavyLoading = Loading.extend({ args: { loadingShape: "wavy", size: "large" } });
-export const WithTooltip = Default.extend({ args: { tooltip: "Create a set" } });

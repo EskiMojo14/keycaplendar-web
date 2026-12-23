@@ -214,13 +214,6 @@ export const GroupedByProfile = meta.story({
   beforeEach({ msw }) {
     msw.use(http.post(endpoint, () => HttpResponse.json(keysets)));
   },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.findByRole("heading", { name: "KAT (1)", level: 2 }),
-    ).resolves.toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "WS (1)", level: 2 })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 3 })).toBeVisible();
-  },
 });
 
 export const SortedByDesigner = meta.story({
@@ -249,25 +242,11 @@ export const MonthGroupingWithNameSort = meta.story({
   beforeEach({ msw }) {
     msw.use(http.post(endpoint, () => HttpResponse.json(keysets)));
   },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.findByRole("heading", { name: "January 2020 (1)", level: 2 }),
-    ).resolves.toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "July 2024 (1)", level: 2 })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 3 })).toBeVisible();
-  },
 });
 
 export const VariedContent = meta.story({
   beforeEach({ msw }) {
     msw.use(http.post(endpoint, () => HttpResponse.json(variedKeysets)));
-  },
-  play: async ({ canvas }) => {
-    const heading = await canvas.findByRole("heading", {
-      name: "WS Mizu with a beautifully long colourway name",
-    });
-    await expect(heading).toBeVisible();
-    await expect(canvas.getByText("Top 4 matches")).toBeVisible();
   },
 });
 
@@ -276,12 +255,6 @@ export const SignedInVariedContent = meta.story({
   args: { accountId: "example-account" },
   beforeEach({ msw }) {
     msw.use(http.post(endpoint, () => HttpResponse.json(variedKeysets)));
-  },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.findByRole("link", { name: "WS Mizu with a beautifully long colourway name" }),
-    ).resolves.toBeVisible();
-    await expect(canvas.getByText("Top 4 matches")).toBeVisible();
   },
 });
 

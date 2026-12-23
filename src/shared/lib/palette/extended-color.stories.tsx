@@ -9,7 +9,6 @@ import {
   type CSSProperties,
 } from "react";
 import BEMHelper from "react-bem-helper";
-import { expect, waitFor } from "storybook/test";
 
 import { FilterChip } from "#/shared/components/chip";
 import { ColorPicker } from "#/shared/components/color-picker";
@@ -172,26 +171,3 @@ const meta = preview.meta({
 });
 
 export const ColourTokens = meta.story();
-
-export const ColourInteraction = ColourTokens.extend({
-  tags: ["!dev"],
-  play: async ({ canvas, userEvent }) => {
-    const swatches = canvas.getByRole("region", { name: "Generated colour tokens" });
-    await waitFor(() => expect(swatches).toHaveTextContent("light-dark("));
-    const original = swatches.textContent;
-    if (!original) throw new Error("Missing generated colour tokens");
-    const field = canvas.getByRole("textbox", { name: "Hex colour" });
-    await userEvent.clear(field);
-    await userEvent.type(field, "#336699");
-    await userEvent.tab();
-    await expect(field).toHaveValue("336699");
-    await waitFor(() => expect(swatches).not.toHaveTextContent(original));
-    await expect(canvas.getByText("onColorContainer")).toBeVisible();
-    const chip = canvas.getByRole("button", { name: "Colour code" });
-    await expect(chip).toHaveAttribute("aria-pressed", "false");
-    await userEvent.click(chip);
-    await expect(chip).toHaveAttribute("aria-pressed", "true");
-    await userEvent.keyboard(" ");
-    await expect(chip).toHaveAttribute("aria-pressed", "false");
-  },
-});

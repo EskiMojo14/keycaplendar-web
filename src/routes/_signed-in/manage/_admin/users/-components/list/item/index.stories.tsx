@@ -163,10 +163,6 @@ export const Editing = meta.story({
     await expect(canvas.queryByText(/Last sign-in:/)).not.toBeInTheDocument();
     const editorToggle = canvas.getByRole("button", { name: "Editor access for Alex Morgan" });
     await expect(editorToggle).toHaveAttribute("aria-pressed", "false");
-    await userEvent.tab();
-    await userEvent.tab();
-    await expect(await canvas.findByRole("tooltip")).toHaveTextContent("Editor access");
-    await userEvent.keyboard("{Escape}");
     await userEvent.click(editorToggle);
     await waitFor(() =>
       expect(

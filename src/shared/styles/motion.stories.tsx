@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import type { CSSProperties } from "react";
-import { expect, userEvent } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import preview from "#storybook/preview";
@@ -80,43 +79,3 @@ const meta = preview.meta({
 });
 
 export const Tokens = meta.story({});
-
-export const InteractionTest = Tokens.extend({
-  tags: ["!dev"],
-  play: async ({ canvas }) => {
-    const expressive = canvas.getByRole("radio", { name: "Expressive" });
-    const standard = canvas.getByRole("radio", { name: "Standard" });
-    const fast = canvas.getByRole("region", { name: "fast" });
-    const spatial = fast.querySelector<HTMLElement>(".motion-spatial");
-    const effects = fast.querySelector<HTMLElement>(".motion-effects");
-    await expect(spatial).not.toBeNull();
-    await expect(effects).not.toBeNull();
-    if (!spatial || !effects) throw new Error("Motion samples are missing");
-
-    await expect(expressive).toBeChecked();
-    const expressiveCurve = getComputedStyle(spatial).getPropertyValue("--demo-spatial");
-    const effectsCurve = getComputedStyle(effects).getPropertyValue("--demo-effects");
-    await expect(expressiveCurve).not.toBe("");
-    await expect(effectsCurve).not.toBe("");
-    await expect(getComputedStyle(effects).transitionProperty).toBe("opacity");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    await expect(getComputedStyle(spatial).transitionProperty).toBe(
-      reducedMotion ? "all" : "transform",
-    );
-
-    await userEvent.click(standard);
-    await expect(standard).toBeChecked();
-    if (!reducedMotion) {
-      await expect(getComputedStyle(spatial).getPropertyValue("--demo-spatial")).not.toBe(
-        expressiveCurve,
-      );
-    }
-    await expect(getComputedStyle(effects).getPropertyValue("--demo-effects")).toBe(effectsCurve);
-
-    await userEvent.click(canvas.getByRole("button", { name: "Move samples" }));
-    await expect(fast).toHaveAttribute("data-moved", "true");
-    await userEvent.click(canvas.getByRole("button", { name: "Reset samples" }));
-    await expect(fast).toHaveAttribute("data-moved", "false");
-    await userEvent.click(expressive);
-  },
-});

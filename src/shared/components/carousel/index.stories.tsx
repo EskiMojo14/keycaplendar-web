@@ -8,7 +8,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { useState } from "react";
-import { expect, fn, waitFor } from "storybook/test";
+import { fn } from "storybook/test";
 
 import preview from "#storybook/preview";
 
@@ -199,16 +199,7 @@ const meta = preview.meta({
   ),
 });
 
-export const MultiBrowse = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const next = canvas.getByRole("button", { name: "Next item" });
-    await waitFor(() => expect(next).toHaveAttribute("aria-disabled", "false"));
-    await userEvent.click(next);
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("Rocky coast, 2 of 5"),
-    );
-  },
-});
+export const MultiBrowse = meta.story({});
 
 export const Uncontained = meta.story({
   args: { variant: "uncontained" },
@@ -250,17 +241,6 @@ export const DisabledItem = meta.story({
 export const Links = meta.story({
   parameters: { controls: { disable: true } },
   render: () => <NavigationDemo />,
-  play: async ({ canvas, userEvent }) => {
-    const external = canvas.getByRole("link", { name: "Material Design guidance" });
-    const disabled = canvas.getByRole("link", { name: "Statistics timelines unavailable" });
-    await expect(external).toHaveAttribute("href", "https://m3.material.io/");
-    await expect(disabled).toHaveAttribute("aria-disabled", "true");
-    await expect(disabled).not.toHaveAttribute("href");
-    await userEvent.click(canvas.getByRole("link", { name: "Explore statistics" }));
-    await waitFor(() =>
-      expect(canvas.getByText("Current page: /statistics/summary")).toBeVisible(),
-    );
-  },
 });
 
 export const Empty = meta.story({

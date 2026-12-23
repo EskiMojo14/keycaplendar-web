@@ -42,7 +42,7 @@ export const Default = meta.story({
   },
 });
 
-export const Narrow = Default.extend({
+export const Narrow = meta.story({
   decorators: [
     (Story) => (
       <div style={{ inlineSize: 220 }}>

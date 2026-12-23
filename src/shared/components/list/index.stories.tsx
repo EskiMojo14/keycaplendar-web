@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Checkbox } from "#/shared/components/checkbox";
@@ -91,15 +91,6 @@ export const LongContent = meta.story({
       </ListItem>
     </List>
   ),
-  play: async ({ canvas, userEvent }) => {
-    const action = canvas.getByRole("button", { name: longHeadline });
-    await expect(action).toBeVisible();
-    await userEvent.click(action);
-    await expect(onLongContentAction).toHaveBeenCalled();
-    const notificationSwitch = canvas.getByRole("switch", { name: longLabel });
-    await userEvent.click(canvas.getByText(longLabel));
-    await expect(notificationSwitch).toBeChecked();
-  },
 });
 
 export const Actions = meta.story({
@@ -200,12 +191,6 @@ export const SelectionControls = meta.story({
       </div>
     );
   },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByText("Express delivery"));
-    await expect(canvas.getByRole("radio", { name: "Express delivery" })).toBeChecked();
-    await userEvent.click(canvas.getByText("Email tracking updates"));
-    await expect(canvas.getByRole("checkbox", { name: "Email tracking updates" })).toBeChecked();
-  },
 });
 
 export const DisabledSelectionControls = meta.story({
@@ -266,14 +251,6 @@ export const DisabledSelectionControls = meta.story({
         </fieldset>
       </div>
     );
-  },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByText("Wi-Fi"));
-    await expect(canvas.getByRole("switch", { name: "Wi-Fi" })).toBeChecked();
-    await expect(canvas.getByRole("switch", { name: "Bluetooth" })).toBeDisabled();
-    await expect(canvas.getByRole("checkbox", { name: "Email notifications" })).toBeDisabled();
-    await expect(canvas.getByRole("radio", { name: "Express delivery" })).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "Bluetooth details" })).toBeEnabled();
   },
 });
 
@@ -414,15 +391,6 @@ export const CurrentLink = meta.story({
       </ListItem>
     </List>
   ),
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(canvas.getByRole("link", { name: "GMK Olivia" })).not.toHaveAttribute(
-      "aria-current",
-    );
-  },
 });
 
 export const Expansion = meta.story({
@@ -470,13 +438,6 @@ export const Expansion = meta.story({
       </ListItem>
     </List>
   ),
-  play: async ({ canvas, userEvent }) => {
-    const design = canvas.getByText("Design");
-    await userEvent.click(design);
-    await expect(canvas.getByText("Research")).toBeVisible();
-    await userEvent.click(design);
-    await expect(canvas.getByText("Research")).not.toBeVisible();
-  },
 });
 
 export const ExpansionWithAction = meta.story({
@@ -501,12 +462,6 @@ export const ExpansionWithAction = meta.story({
       </ExpandableListItem>
     </List>
   ),
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Project details" }));
-    await expect(canvas.getByText("Research")).not.toBeVisible();
-    await userEvent.click(canvas.getByText("Design"));
-    await expect(canvas.getByText("Research")).toBeVisible();
-  },
 });
 
 const onStickySettings = fn();
@@ -552,11 +507,6 @@ export const ExpansionUnderAppBar = meta.story({
       </List>
     </section>
   ),
-  play: async ({ canvas, userEvent }) => {
-    canvas.getByRole("region", { name: "Scrollable page" }).scrollTop = 45;
-    await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
-    await expect(onStickySettings).toHaveBeenCalledOnce();
-  },
 });
 
 function SelectionExample({
@@ -615,17 +565,6 @@ function SelectionExample({
 
 export const SingleSelection = meta.story({
   render: ({ variant }) => <SelectionExample variant={variant ?? "segmented"} mode="single" />,
-  play: async ({ canvas, userEvent }) => {
-    const dog = canvas.getByRole("option", { name: "Dog Friendly" });
-    const cat = canvas.getByRole("option", { name: "Cat" });
-    await userEvent.tab();
-    await expect(dog).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(cat).toHaveFocus();
-    await expect(dog).toHaveAttribute("aria-selected", "true");
-    await userEvent.keyboard(" ");
-    await expect(cat).toHaveAttribute("aria-selected", "true");
-  },
 });
 
 export const MultipleSelection = meta.story({

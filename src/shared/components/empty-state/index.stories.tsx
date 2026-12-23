@@ -81,25 +81,8 @@ export const NoKeysetsFound = meta.story({
   },
 });
 
-export const Offline = meta.story({
-  args: {
-    icon: <MdSymbol>cloud_off</MdSymbol>,
-    title: "Offline",
-    supporting: "Your emails, chats, and drafts aren't available",
-    action: (
-      <Button color="outlined" onClick={fn()}>
-        Go to inbox
-      </Button>
-    ),
-  },
-});
-
 export const IconAndTitle = Wishlist.extend({
   args: { supporting: undefined, action: undefined },
-});
-
-export const WithoutAction = Wishlist.extend({
-  args: { action: undefined },
 });
 
 export const WithoutSupporting = Wishlist.extend({

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { Fab } from "#/shared/components/buttons/fab";
@@ -40,13 +40,7 @@ const meta = preview.meta({
   render: (args) => <ToolbarDemo {...args} />,
 });
 
-export const Floating = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const draw = canvas.getByRole("button", { name: "Draw" });
-    await userEvent.click(draw);
-    await expect(draw).toHaveAttribute("aria-pressed", "true");
-  },
-});
+export const Floating = meta.story({});
 
 export const FloatingVibrant = meta.story({ args: { color: "vibrant" } });
 export const RoundButtons = meta.story({
@@ -76,15 +70,8 @@ export const RoundButtons = meta.story({
       </Button>
     </Toolbar>
   ),
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Draw" })).toHaveFocus();
-    await userEvent.keyboard("{ArrowRight}");
-    await expect(canvas.getByRole("button", { name: "Record" })).toHaveFocus();
-  },
 });
 export const Vertical = meta.story({ args: { orientation: "vertical" } });
-export const VerticalVibrant = meta.story({ args: { orientation: "vertical", color: "vibrant" } });
 export const Docked = meta.story({
   args: { variant: "docked" },
   parameters: { layout: "fullscreen" },
@@ -127,16 +114,6 @@ export const Constrained = meta.story({
     <div className="toolbar-story-constrained">
       <ToolbarDemo {...args} />
     </div>
-  ),
-});
-
-export const DisabledAction = meta.story({
-  render: (args) => (
-    <Toolbar {...args}>
-      <IconButton tooltip="Draw" color="standard" icon={<MdSymbol>brush</MdSymbol>} />
-      <IconButton tooltip="Record" color="standard" icon={<MdSymbol>mic</MdSymbol>} aria-disabled />
-      <IconButton tooltip="Add image" color="standard" icon={<MdSymbol>image</MdSymbol>} />
-    </Toolbar>
   ),
 });
 

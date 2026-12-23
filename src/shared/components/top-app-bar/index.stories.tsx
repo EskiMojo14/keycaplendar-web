@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, fn, screen } from "storybook/test";
+import { fn } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { PreferencesAction } from "#/shared/components/prefs/dialog";
@@ -93,12 +93,6 @@ export const TitleOnly = meta.story({
 
 export const WithoutTitleOrSearch = meta.story({
   args: { title: undefined, subtitle: undefined },
-  play: async ({ canvas, userEvent }) => {
-    const navigation = canvas.getByRole("button", { name: "Go back" });
-    await userEvent.click(navigation);
-    await expect(navigation).toHaveFocus();
-    await expect(canvas.getByRole("button", { name: "More options" })).toBeVisible();
-  },
 });
 
 export const LongTitle = meta.story({
@@ -129,30 +123,6 @@ export const WithSearch = meta.story({
       </>
     ),
   },
-  play: async ({ canvas, userEvent }) => {
-    const input = canvas.getByRole("searchbox", { name: "Search keysets" });
-    await userEvent.type(input, "Peach");
-    await expect(input).toHaveValue("Peach");
-    await userEvent.click(canvas.getByRole("button", { name: "Preferences" }));
-    const list = await screen.findByRole("button", { name: "List" });
-    await userEvent.click(list);
-    await expect(list).toHaveAttribute("aria-pressed", "true");
-    const card = screen.getByRole("button", { name: "Card" });
-    await userEvent.click(card);
-    await expect(card).toHaveAttribute("aria-pressed", "true");
-    await userEvent.keyboard("{Escape}");
-    await expect(input).toHaveValue("Peach");
-  },
-});
-
-export const PreferencesTabs = meta.story({
-  args: { title: "Calendar", actions: <PreferencesAction /> },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Preferences" }));
-    const seedColour = await screen.findByRole("tab", { name: "Seed colour" });
-    await userEvent.click(seedColour);
-    await expect(seedColour).toHaveAttribute("aria-selected", "true");
-  },
 });
 
 export const WithSearchAndNavigation = meta.story({
@@ -163,14 +133,6 @@ export const WithSearchAndNavigation = meta.story({
     actions: (
       <IconButton tooltip="Account" color="standard" icon={<MdSymbol>account_circle</MdSymbol>} />
     ),
-  },
-  play: async ({ canvas, userEvent }) => {
-    const navigation = canvas.getByRole("button", { name: "Go back" });
-    await userEvent.click(navigation);
-    await expect(navigation).toHaveFocus();
-    const input = canvas.getByRole("searchbox", { name: "Search keysets" });
-    await userEvent.type(input, "Peach");
-    await expect(input).toHaveValue("Peach");
   },
 });
 

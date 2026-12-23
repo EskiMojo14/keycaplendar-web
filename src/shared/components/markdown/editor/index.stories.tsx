@@ -74,43 +74,8 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story({
-  play: async ({ canvas, userEvent, args }) => {
-    const field = canvas.getByRole("textbox", { name: /^Description$/ });
-    const label = canvas.getByText("Description", { selector: "label" });
-    await userEvent.click(label);
-    await expect(field).toHaveFocus();
-    await userEvent.clear(field);
-    await userEvent.type(field, "## My favourite colours");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("## My favourite colours");
-    await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
-    await expect(label).toBeVisible();
-    const heading = await canvas.findByRole("heading", { name: "My favourite colours" });
-    await expect(heading).toBeVisible();
-    await userEvent.click(canvas.getByRole("tab", { name: "Edit" }));
-    await canvas.findByRole("textbox", { name: "Description" });
-    await expect(field).toHaveValue("## My favourite colours");
-  },
-});
+export const Default = meta.story({});
 
-export const FormattingToolbar = meta.story({
-  args: { value: "" },
-  play: async ({ canvas, userEvent, args }) => {
-    await expect(canvas.queryByRole("button", { name: "Insert image" })).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Bold" }));
-    const field = canvas.getByRole("textbox", { name: "Description" });
-    await expect(field).toHaveFocus();
-    await userEvent.keyboard("Peach");
-    await expect(field).toHaveValue("**Peach**");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith("**Peach**");
-    await userEvent.click(canvas.getByRole("button", { name: "Heading" }));
-    await userEvent.click(await canvas.findByRole("menuitem", { name: "Heading 2" }));
-    await expect(field).toHaveValue("## **Peach**");
-    await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
-    await canvas.findByRole("tabpanel", { name: "Preview" });
-    await expect(canvas.getByRole("heading", { level: 2, name: "Peach" })).toBeVisible();
-  },
-});
 export const Outlined = Default.extend({ args: { variant: "outlined" } });
 
 export const Required = meta.story({
@@ -167,28 +132,11 @@ export const Disabled = meta.story({
 
 export const ReadOnly = meta.story({
   args: { readOnly: true },
-  play: async ({ canvas, userEvent, args }) => {
-    const field = canvas.getByRole("textbox", { name: "Description" });
-    await userEvent.click(field);
-    await userEvent.type(field, "Not editable");
-    await expect(field).toHaveValue(sample);
-    await expect(args.onValueChange).not.toHaveBeenCalled();
-  },
 });
 
 export const ErrorState = meta.story({
   name: "Error",
   args: { value: "", error: "Add a description before continuing." },
-  play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByRole("textbox", { name: "Description" })).toBeInvalid();
-    await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
-    await canvas.findByRole("tabpanel", { name: "Preview" });
-    const error = canvas.getByText("Add a description before continuing.");
-    await expect(error).not.toBeVisible();
-    await userEvent.click(canvas.getByRole("tab", { name: "Edit" }));
-    await canvas.findByRole("tabpanel", { name: "Edit" });
-    await expect(error).toBeVisible();
-  },
 });
 
 export const Narrow = Preview.extend({

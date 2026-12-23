@@ -71,11 +71,3 @@ export const InTabPanel = meta.story({
     </TabPanels>
   ),
 });
-
-export const NoResultsInTabPanel = meta.story({
-  render: () => (
-    <TabPanels>
-      <SearchEmptyState query="Peach" />
-    </TabPanels>
-  ),
-});

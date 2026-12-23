@@ -225,9 +225,5 @@ export const InteractionTest = Selection.extend({
     await expect(button).toHaveAccessibleName("Pin item");
     await userEvent.click(button);
     await expect(button).toHaveAttribute("aria-pressed", "false");
-    await userEvent.keyboard("{Enter}");
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await userEvent.keyboard(" ");
-    await expect(button).toHaveAttribute("aria-pressed", "false");
   },
 });

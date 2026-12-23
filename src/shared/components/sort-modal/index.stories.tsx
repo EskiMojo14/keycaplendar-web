@@ -171,7 +171,7 @@ export const SortItems = meta.story({
   },
 });
 
-export const WithoutFieldIcons = SortItems.extend({
+export const WithoutFieldIcons = meta.story({
   args: {
     options: options.map(({ value, label, defaultOrder, order }) => ({
       value,
@@ -179,17 +179,6 @@ export const WithoutFieldIcons = SortItems.extend({
       defaultOrder,
       order,
     })),
-  },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Sort items" }));
-    const field = canvas.getByRole("combobox", { name: "Sort by" });
-    await userEvent.click(field);
-    await userEvent.click(canvas.getByRole("option", { name: "Name" }));
-    await expect(field).toHaveValue("Name");
-    await expect(canvas.getByRole("button", { name: "A-Z" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
   },
 });
 

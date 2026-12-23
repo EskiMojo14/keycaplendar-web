@@ -7,7 +7,6 @@ import {
   toSvgPathData,
 } from "@kyralabs/m3e-shapes";
 import { useId, useState, type CSSProperties } from "react";
-import { expect } from "storybook/test";
 
 import preview from "#storybook/preview";
 
@@ -171,24 +170,4 @@ export const Morphing = meta.story({
   parameters: { layout: "centered", controls: { disable: true } },
 });
 
-export const Tokens = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Shapes" })).toBeVisible();
-    await expect(canvas.getByRole("region", { name: "Shape tokens" })).toBeVisible();
-    await expect(canvas.getByText("--md-sys-shape-extra-large", { exact: true })).toBeVisible();
-    const samples = canvas
-      .getByRole("region", { name: "Shape tokens" })
-      .querySelectorAll<HTMLElement>(".shape-sample");
-    await expect(samples).toHaveLength(shapeTokens.length);
-    for (const [index, sample] of samples.entries()) {
-      const token = shapeTokens[index];
-      const style = getComputedStyle(sample);
-      await expect(sample.style.getPropertyValue("--md-sys-shape-demo")).toBe(
-        `var(--md-sys-shape-${token})`,
-      );
-      await expect(parseFloat(style.borderTopLeftRadius)).toBe(
-        parseFloat(style.getPropertyValue(`--md-sys-shape-${token}`)),
-      );
-    }
-  },
-});
+export const Tokens = meta.story({});

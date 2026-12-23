@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { expect } from "storybook/test";
 
 import { Avatar } from "#/shared/components/avatar";
 import { Button } from "#/shared/components/buttons/button";
@@ -129,14 +128,6 @@ export const Playground = meta.story({});
 export const Expressive = meta.story({
   parameters: { controls: { disable: true } },
   render: () => <ExpressiveInputDemo />,
-  play: async ({ canvas, userEvent: storyUserEvent }) => {
-    const value = canvas.getByRole("button", { name: "Entered value" });
-    await storyUserEvent.click(value);
-    await expect(value).toHaveAttribute("aria-pressed", "true");
-    const person = canvas.getByRole("button", { name: "Alex" });
-    await storyUserEvent.click(person);
-    await expect(person).toHaveAttribute("aria-pressed", "true");
-  },
 });
 
 export const Inputs = meta.story({

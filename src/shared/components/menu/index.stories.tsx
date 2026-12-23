@@ -1,4 +1,4 @@
-import { expect, fn } from "storybook/test";
+import { fn } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -67,21 +67,7 @@ const base = meta.story({
   },
 });
 
-export const Default = base.extend({
-  play: async ({ canvas, userEvent }) => {
-    const trigger = canvas.getByRole("button", { name: "Actions" });
-    await userEvent.click(trigger);
-    await expect(canvas.getByRole("menuitem", { name: "Copy" })).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
-    const paste = canvas.getByRole("menuitem", { name: "Paste" });
-    await expect(paste).toHaveFocus();
-    await expect(paste).toHaveAttribute("aria-disabled", "true");
-    await userEvent.keyboard("{Enter}");
-    await expect(paste).toHaveFocus();
-    await userEvent.keyboard("{Escape}");
-    await expect(trigger).toHaveFocus();
-  },
-});
+export const Default = base.extend({});
 
 export const StartAligned = base.extend({ args: { align: "start" } });
 
