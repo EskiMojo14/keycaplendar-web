@@ -31,7 +31,8 @@ VALUES
   ('stats-canceled', 'Stats Vendor B', ARRAY['North America']);
 
 -- Shipping: 'stats-closed' shipped two months after its original ETA, and
--- 'stats-old' hasn't shipped and now expects to arrive three months late.
+-- 'stats-old' hasn't shipped and now expects to arrive three months late. Its
+-- ship date is left from being marked shipped by mistake.
 UPDATE public.keysets
 SET shipped = true,
   ship_date = '2026-07-01', ship_date_precision = 'month',
@@ -39,6 +40,7 @@ SET shipped = true,
 WHERE id = 'stats-closed';
 UPDATE public.keysets
 SET shipped = false,
+  ship_date = '2026-08-01', ship_date_precision = 'month',
   eta = '2026-09-01', eta_precision = 'month',
   original_eta = '2026-06-01', original_eta_precision = 'month'
 WHERE id = 'stats-old';
@@ -256,7 +258,7 @@ SELECT results_eq(
   $$SELECT keyset_id, duration FROM public.statistics_durations('ship', p_profiles => ARRAY['Statistics Test'])
     ORDER BY keyset_id$$,
   $$VALUES ('stats-canceled', NULL::integer), ('stats-closed', 5), ('stats-old', NULL)$$,
-  'time to ship counts calendar months from the GB end to the ship date'
+  'time to ship counts calendar months from the GB end to the ship date of shipped sets'
 );
 
 SELECT results_eq(

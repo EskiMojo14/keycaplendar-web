@@ -1,7 +1,7 @@
 -- Adds two measures to statistics_durations, both in calendar months, since
 -- ship dates and ETAs are rarely known to the day:
---   'ship':  from the GB end to the ship date. It needs a ship date known to
---            the month, no earlier than the GB end's month.
+--   'ship':  from the GB end to the ship date of a set marked shipped. It needs
+--            a ship date known to the month, no earlier than the GB end's month.
 --   'delay': from the original ETA to the ship date, or for an unshipped set to
 --            its current ETA. Both need to be known to the month. Negative when
 --            a set shipped, or is now expected, earlier than first planned.
@@ -74,6 +74,7 @@ BEGIN
     END AS duration
     FROM selected
     -- The two dates a month measure counts between, when the set can be measured.
+    -- A set that isn't marked shipped can still store a ship date, which is ignored.
     LEFT JOIN LATERAL (
       SELECT selected.ic_date, selected.gb_launch
       WHERE p_measure = 'ic'
@@ -82,18 +83,19 @@ BEGIN
       UNION ALL
       SELECT selected.gb_end, selected.ship_date
       WHERE p_measure = 'ship'
+        AND coalesce(selected.shipped, false)
         AND selected.ship_date_precision IN ('day', 'month')
         AND date_trunc('month', selected.ship_date) >= date_trunc('month', selected.gb_end)
       UNION ALL
       SELECT selected.original_eta, selected.ship_date
       WHERE p_measure = 'delay'
+        AND coalesce(selected.shipped, false)
         AND selected.original_eta_precision IN ('day', 'month')
         AND selected.ship_date_precision IN ('day', 'month')
       UNION ALL
       SELECT selected.original_eta, selected.eta
       WHERE p_measure = 'delay'
         AND selected.original_eta_precision IN ('day', 'month')
-        AND selected.ship_date IS NULL
         AND NOT coalesce(selected.shipped, false)
         AND selected.eta_precision IN ('day', 'month')
     ) AS span(start_date, end_date) ON true

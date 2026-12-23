@@ -42,6 +42,8 @@ small typed row set, so generated types stay precise:
   - `ship` and `delay` leave out cancelled sets too.
   - `ship`, time to ship, counts calendar months from the GB end to the ship
     date. It needs a ship date known to the month, no earlier than the GB end.
+    Only sets marked shipped count, since an unshipped set can keep an old ship
+    date.
   - `delay` counts calendar months from the original ETA to the ship date or,
     for a set that hasn't shipped, its current ETA. Both need to be known to
     the month. A delay can be negative, when a set shipped or is now expected
