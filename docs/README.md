@@ -153,6 +153,8 @@ verified project decisions.
   cancelable close requests, return values, accessible content, and animation fallback.
 - [Side sheets](side-sheets.md): Responsive standard and modal supplementary content,
   layout, dismissal and focus behaviour.
+- [Panes](panes.md): Rounded scrolling content panes from 905px, their scroll
+  restoration, and side sheets as panes beside them.
 - [Empty states](empty-states.md): Required icon/title slots, optional supporting
   content/actions, responsive layout, and heading semantics.
 - [Tabs](tabs.md): Primary/secondary local tabs and native route navigation,

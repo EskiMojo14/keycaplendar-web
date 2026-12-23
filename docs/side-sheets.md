@@ -43,9 +43,9 @@ edge instead. The parent's stylesheet chooses what moves: give elements a
 `view-transition-name` under `:active-view-transition-type(side-sheet-layout)`,
 and lift any `view-transition-scope` between them and the parent. Explore's
 filter sheet does not animate its layout: from 905px its results scroll inside
-a fixed-height pane, and Chrome draws a scoped transition's snapshots stretched
-to the scroller's content height for its first frames. The pane resizes with
-the sheet's width transition instead. Explore also renders
+a fixed-height [pane](panes.md), and Chrome draws a scoped transition's snapshots
+stretched to the scroller's content height for its first frames. The pane
+resizes with the sheet's width transition instead. Explore also renders
 the filter controls at low priority after the sheet opens, so rendering them
 doesn't delay the transition.
 
