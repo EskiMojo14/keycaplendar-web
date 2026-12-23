@@ -66,3 +66,36 @@ test("status statistics explain when no sets match", async ({ statusPage }) => {
   await statusPage.gotoFiltered({ profiles: [`Missing ${crypto.randomUUID()}`] });
   await expect(statusPage.empty).toBeVisible();
 });
+
+test("status breakdowns list every group of a large catalogue", async ({
+  statusPage,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const suffix = crypto.randomUUID();
+  const profile = `Statistics ${suffix}`;
+  const id = `stats-groups-${suffix}`;
+  // One more than the Data API returns for a request.
+  const designers = Array.from({ length: 1001 }, (_, index) => `${index} ${suffix}`);
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    await supabaseAdmin.from("designers").delete().like("username", `% ${suffix}`).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().eq("id", id).throwOnError();
+  });
+  await seedKeysets([
+    {
+      id,
+      profile,
+      colorway: "Example",
+      ic_date: daysAgo(30),
+      thumbnail: "",
+      details: "",
+      designers,
+    },
+  ]);
+
+  await statusPage.gotoFiltered({ profiles: [profile], groupBy: "designer" });
+  await expect(statusPage.getGroupRange(1, 10, 1001)).toBeVisible();
+});

@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { batchQuery } from "#/shared/lib/supabase-pagination";
 import type { AppSupabaseClient, Database } from "#types/supabase";
 
 import type { StatisticsGroupBy, StatisticsYearBounds } from "./-constants";
@@ -101,13 +102,13 @@ export function statusGroupsOptions({ supabase, selection, groupBy }: StatusGrou
   return queryOptions({
     queryKey: [statisticsQueryRoot, "status", "groups", groupBy, selection] as const,
     queryFn: async ({ signal }): Promise<Array<StatusGroup>> => {
-      const { data, error } = await supabase
-        .rpc("statistics_status", {
-          ...filterArgs(selection),
-          p_group_by: groupBy,
-        })
-        .abortSignal(signal);
-      if (error) throw error;
+      // Each group has a row per status, so a large catalogue passes the Data API's row limit.
+      const query = supabase
+        .rpc("statistics_status", { ...filterArgs(selection), p_group_by: groupBy })
+        .order("group_keysets", { ascending: false })
+        .order("group_value")
+        .order("status");
+      const data = await batchQuery(query, signal);
       const groups = Map.groupBy(data, (row) => row.group_value);
       return Array.from(groups, ([value, rows]) => ({
         value: value ?? "",
