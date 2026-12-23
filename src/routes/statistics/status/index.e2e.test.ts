@@ -99,3 +99,55 @@ test("status breakdowns list every group of a large catalogue", async ({
   await statusPage.gotoFiltered({ profiles: [profile], groupBy: "designer" });
   await expect(statusPage.getGroupRange(1, 10, 1001)).toBeVisible();
 });
+
+test("filter changes made while statistics load all apply", async ({
+  page,
+  statusPage,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const suffix = crypto.randomUUID();
+  const profiles = ["First", "Second", "Third"].map((name) => `${name} ${suffix}`);
+  const [first, second, third] = profiles;
+  const ids = profiles.map((_, index) => `stats-quick-${index}-${suffix}`);
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().in("name", profiles).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await seedKeysets(
+    profiles.map((profile, index) => ({
+      id: ids[index]!,
+      profile,
+      colorway: "Example",
+      ic_date: daysAgo(30),
+      thumbnail: "",
+      details: "",
+      designers: testDesigners,
+    })),
+  );
+  await statusPage.gotoFiltered({ profiles });
+  await expect(statusPage.getStatusCount("ic")).toHaveText("3");
+  await statusPage.openFilters();
+
+  const requestStarted = Promise.withResolvers<void>();
+  const response = Promise.withResolvers<void>();
+  testStack.defer(() => response.resolve());
+  await page.route("**/rest/v1/rpc/statistics_status*", async (route) => {
+    requestStarted.resolve();
+    await response.promise;
+    await route.continue();
+  });
+  await statusPage.filterSheet.profiles.choose(first!);
+  await requestStarted.promise;
+  await statusPage.filterSheet.profiles.choose(second!);
+  await expect(page).toHaveURL(
+    (url) => url.searchParams.get("profiles") === JSON.stringify([third]),
+  );
+  response.resolve();
+  // The open list hides the rest of the page from assistive technology.
+  await statusPage.filterSheet.profiles.combobox.press("Escape");
+  await expect(statusPage.getStatusCount("ic")).toHaveText("1");
+  await expect(statusPage.getGroupTotal("profile", third!)).toHaveText("1");
+});

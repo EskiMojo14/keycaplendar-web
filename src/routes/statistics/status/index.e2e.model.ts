@@ -1,9 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 
+import * as filterCopy from "#/routes/(keysets)/-components/catalogue-filter/copy";
 import type { StatisticsGroupBy } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 import type { KeysetStatus, StatisticsFilters } from "#/routes/statistics/-queries";
 import * as tableCopy from "#/shared/components/data-table/copy";
+import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import { pageTitle } from "#/shared/lib/metadata/copy";
 import { PageObjectModel } from "#e2e/fixtures/base";
 
@@ -12,12 +14,16 @@ class StatisticsFilterSheet {
   readonly reset;
   readonly firstYear;
   readonly lastYear;
+  readonly profiles;
 
   constructor(page: Page) {
     this.root = page.getByRole("dialog", { name: copy.filters.label });
     this.reset = this.root.getByRole("button", { name: copy.filters.reset });
     this.firstYear = this.root.getByRole("slider", { name: copy.filters.years.first });
     this.lastYear = this.root.getByRole("slider", { name: copy.filters.years.last });
+    this.profiles = new AutocompleteField(
+      this.root.getByRole("combobox", { name: filterCopy.kind.profiles }),
+    );
   }
 
   /** Moves the first year's thumb with the keyboard until it reaches `year`. */
