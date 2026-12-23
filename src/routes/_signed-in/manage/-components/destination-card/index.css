@@ -12,7 +12,8 @@
   &--no-description {
     grid-template-areas: "icon title arrow";
 
-    & > .destination-card__title {
+    /* Outranks the title's own bottom alignment, which sits it on the description. */
+    .destination-card& > .destination-card__title {
       align-self: center;
     }
   }
