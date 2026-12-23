@@ -7,8 +7,6 @@ export type Tab = (typeof tabs)[number];
 export const panelId = "statistics-tab-content";
 
 /** Tabs whose statistics are built; the rest show a placeholder without filters. */
-export const builtTabs = new Set<Tab>(["status", "timelines", "duration", "shipping", "vendors"]);
-
 /** The years statistics can cover, from the catalogue's earliest dated set to its latest. */
 export interface StatisticsYearBounds {
   min: number;

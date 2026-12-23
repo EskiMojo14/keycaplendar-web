@@ -64,7 +64,7 @@ export const Route = createFileRoute("/statistics/duration/")({
       ...metadata,
       links: [
         ...metadata.links,
-        // The layout shows the filter sheet on built views.
+        // The layout shows the filter sheet beside every view.
         { rel: "stylesheet", href: filterSheetCss },
         { rel: "stylesheet", href: catalogueFilterCss },
         { rel: "stylesheet", href: filterControlsCss },

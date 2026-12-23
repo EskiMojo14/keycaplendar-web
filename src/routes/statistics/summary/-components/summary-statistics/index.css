@@ -1,0 +1,108 @@
+.summary-statistics {
+  display: grid;
+  gap: 16px;
+
+  &__card {
+    gap: 12px;
+
+    h2 {
+      margin: 0;
+      font: var(--md-sys-typescale-title-large);
+      letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+    }
+
+    > p {
+      margin: 0;
+      color: var(--card-supporting-color);
+    }
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+    margin: 0;
+  }
+
+  &__figure {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-inline-size: 0;
+    padding: 12px 16px;
+    border-radius: var(--md-sys-shape-medium);
+    background-color: var(--md-sys-color-surface-container-high);
+
+    > dd {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__figure-label {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+  }
+
+  &__figure-value {
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-headline-small);
+    letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
+
+    &--none {
+      color: var(--md-sys-color-on-surface-variant);
+      font: var(--md-sys-typescale-body-large);
+      letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    }
+  }
+
+  &__figure-note {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-small);
+    letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-body-small);
+    letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
+  }
+
+  &__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__legend-count {
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__swatch {
+    inline-size: 12px;
+    block-size: 12px;
+    border-radius: 3px;
+  }
+
+  &__loading {
+    display: grid;
+    place-items: center;
+    padding: 48px;
+  }
+}
