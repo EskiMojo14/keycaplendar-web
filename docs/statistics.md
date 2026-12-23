@@ -28,6 +28,10 @@ small typed row set, so generated types stay precise:
   current year when no set is dated later. The year slider spans these, so
   older sets added later widen it without a code change.
 
+A breakdown has a row for each group and status, which can pass the Data API's
+row limit, so [`-queries.ts`](../src/routes/statistics/-queries.ts) pages
+through it with [`batchQuery`](supabase-pagination.md).
+
 The functions are security invoker and grant execute to `anon` and
 `authenticated`, so row-level security on keysets still applies.
 [`supabase/tests/statistics_test.sql`](../supabase/tests/statistics_test.sql)
