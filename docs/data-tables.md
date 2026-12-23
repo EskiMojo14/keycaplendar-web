@@ -68,7 +68,9 @@ const columns = helper.columns([
   above related columns. The group's label centres over its columns, with a
   rule beneath it spanning them, and its header has `scope="colgroup"` so
   screen readers announce it with each column. Columns outside a group leave
-  the space above their header empty.
+  the space above their header empty. When a group is wider than the table,
+  its label stays in view while any of its columns are, stopping beside any
+  pinned columns.
 - **Pinned columns:** set `meta: { pin: "start" }` on the first column or
   `meta: { pin: "end" }` on the last to keep it in view while the columns
   between scroll sideways, such as a row's name and its total. A rule
