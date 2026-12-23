@@ -51,7 +51,6 @@ import { ImpreciseDatePicker } from "#/shared/components/date-time-pickers/impre
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
-import { useUtcToday } from "#/shared/lib/utc-today";
 
 const bem = BEMHelper("timeline-statistics");
 const rootRouteApi = getRouteApi("__root__");
@@ -424,10 +423,9 @@ function BreakdownTable({ category, groupBy, selection, chosen }: BreakdownTable
     retryLabel: copy.timelines.retry,
     retry: () => groups.refetch(),
   });
-  const today = useUtcToday();
   const [picked, setPicked] = useState<string>();
-  // Opens on this month, or the latest with sets, until the reader picks another.
-  const month = picked ?? defaultMonth(groups.data, today.slice(0, 7)) ?? "";
+  // Opens on the busiest month, until the reader picks another.
+  const month = picked ?? defaultMonth(groups.data) ?? "";
   const monthLabel = month ? monthName.format(new Date(`${month}-01T00:00:00Z`)) : "";
   const { groups: rows, total } = monthBreakdown({ rows: groups.data, chosen, month });
   return (

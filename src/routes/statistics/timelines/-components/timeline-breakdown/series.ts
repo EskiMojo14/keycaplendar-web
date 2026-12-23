@@ -135,16 +135,21 @@ export function monthBreakdown({ rows, chosen, month }: MonthBreakdownOptions) {
 }
 
 /**
- * The month a breakdown opens on, as `YYYY-MM`: the current month if it has sets, otherwise the
- * latest month that does. Undefined when no month has sets.
+ * The month a breakdown opens on, as `YYYY-MM`: the one with the most sets, the latest of any tie.
+ * Undefined when no month has sets.
  */
-export function defaultMonth(rows: ReadonlyArray<TimelineGroupMonth>, current: string) {
-  let latest: string | undefined;
+export function defaultMonth(rows: ReadonlyArray<TimelineGroupMonth>) {
+  const totals = new Map<string, number>();
   for (const { month, keysets } of rows) {
-    if (keysets === 0) continue;
     const key = month.slice(0, 7);
-    if (key === current) return current;
-    if (latest === undefined || key > latest) latest = key;
+    totals.set(key, (totals.get(key) ?? 0) + keysets);
   }
-  return latest;
+  let busiest: [string, number] | undefined;
+  for (const [month, keysets] of totals) {
+    if (keysets === 0) continue;
+    if (!busiest || keysets > busiest[1] || (keysets === busiest[1] && month > busiest[0])) {
+      busiest = [month, keysets];
+    }
+  }
+  return busiest?.[0];
 }
