@@ -110,7 +110,7 @@ function StatisticsLayout() {
         filterable ? (
           <StatisticsFilterSheet
             years={{ from: search.from, to: search.to }}
-            onYearsChange={([from, to]) => updateSearch({ from, to }, "years")}
+            onYearsChange={(years) => updateSearch(years, "years")}
             groupBy={search.groupBy}
             onGroupByChange={(groupBy) => updateSearch({ groupBy }, "grouping")}
             filters={filtersFromSearch(search)}

@@ -57,11 +57,10 @@ export function filtersFromSearch(search: StatisticsSearch): StatisticsFilters {
 export function selectionFromSearch(
   search: StatisticsSearch,
   bounds: StatisticsYearBounds,
-  today: string,
 ): StatisticsSelection {
   return {
     ...filtersFromSearch(search),
-    ...statisticsDateRange(statisticsYears(search, bounds, today), bounds),
+    ...statisticsDateRange(statisticsYears(search, bounds), bounds),
   };
 }
 

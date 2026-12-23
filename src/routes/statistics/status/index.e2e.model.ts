@@ -19,12 +19,15 @@ class StatisticsFilterSheet {
     this.lastYear = this.root.getByRole("slider", { name: copy.filters.years.last });
   }
 
-  /** Moves both thumbs to the ends of the slider. */
-  async includeEveryYear() {
+  /** Moves the first year's thumb with the keyboard until it reaches `year`. */
+  async startFrom(year: number) {
     await this.firstYear.focus();
-    await this.firstYear.press("Home");
-    await this.lastYear.focus();
-    await this.lastYear.press("End");
+    const current = Number(await this.firstYear.inputValue());
+    const key = year > current ? "ArrowRight" : "ArrowLeft";
+    for (let step = 0; step < Math.abs(year - current); step++) {
+      await this.firstYear.press(key);
+    }
+    await expect(this.firstYear).toHaveValue(String(year));
   }
 }
 
