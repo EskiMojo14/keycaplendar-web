@@ -23,9 +23,14 @@ export class TimelineStatisticsPage extends PageObjectModel {
   filtersButton = this.page.getByRole("button", { name: copy.filters.action });
   filterSheet = new StatisticsFilterSheet(this.page);
 
+  async openFilters() {
+    await this.filtersButton.click();
+    await this.filterSheet.root.waitFor();
+  }
+
   /** Counts group buys or interest checks, from the filter sheet. */
   async chooseTimeline(category: TimelineCategory) {
-    await this.filtersButton.click();
+    await this.openFilters();
     await this.filterSheet.getTimeline(category).click();
   }
 

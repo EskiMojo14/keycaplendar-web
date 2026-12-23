@@ -47,3 +47,55 @@ test("timelines count the filtered sets in the month they launched", async ({
     "2",
   );
 });
+
+test("filter changes made while timelines load all apply", async ({
+  page,
+  supabaseAdmin,
+  testStack,
+  timelinesPage,
+}) => {
+  const suffix = crypto.randomUUID();
+  const profiles = ["First", "Second", "Third"].map((name) => `${name} ${suffix}`);
+  const [first, second, third] = profiles;
+  const ids = profiles.map((_, index) => `timelines-quick-${index}-${suffix}`);
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().in("name", profiles).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await seedKeysets(
+    profiles.map((profile, index) => ({
+      id: ids[index]!,
+      profile,
+      colorway: "Example",
+      ic_date: "2023-01-10",
+      gb_launch: "2023-03-06",
+      thumbnail: "",
+      details: "",
+      designers: testDesigners,
+    })),
+  );
+  await timelinesPage.gotoFiltered({ profiles });
+  await expect(timelinesPage.getMonthsTotal("gb")).toHaveText("3 sets");
+  await timelinesPage.openFilters();
+
+  const requestStarted = Promise.withResolvers<void>();
+  const response = Promise.withResolvers<void>();
+  testStack.defer(() => response.resolve());
+  await page.route("**/rest/v1/rpc/statistics_timeline*", async (route) => {
+    requestStarted.resolve();
+    await response.promise;
+    await route.continue();
+  });
+  await timelinesPage.filterSheet.profiles.choose(first!);
+  await requestStarted.promise;
+  await timelinesPage.filterSheet.profiles.choose(second!);
+  await expect(page).toHaveURL(
+    (url) => url.searchParams.get("profiles") === JSON.stringify([third]),
+  );
+  response.resolve();
+  // The open list hides the rest of the page from assistive technology.
+  await timelinesPage.filterSheet.profiles.combobox.press("Escape");
+  await expect(timelinesPage.getMonthsTotal("gb")).toHaveText("1 set");
+});
