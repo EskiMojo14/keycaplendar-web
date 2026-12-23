@@ -204,6 +204,16 @@ export const StickyHeader = meta.story({
   args: { data: manyRows, stickyHeader: true, style: { "--data-table-max-block-size": "360px" } },
 });
 
+/** Grouped header rows stack while the body scrolls beneath them. */
+export const StickyGroupedHeader = meta.story({
+  args: {
+    columns: groupedColumns,
+    data: manyRows,
+    stickyHeader: true,
+    style: { "--data-table-max-block-size": "360px" },
+  },
+});
+
 export const Narrow = meta.story({
   decorators: [(Story) => <div style={{ inlineSize: "320px" }}>{Story()}</div>],
 });

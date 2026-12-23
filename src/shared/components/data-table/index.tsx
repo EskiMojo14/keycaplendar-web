@@ -148,7 +148,12 @@ export function DataTable<TData extends RowData>({
           </caption>
           <thead>
             {table.getHeaderGroups().map((group) => (
-              <tr key={group.id} {...bem("header-row")}>
+              <tr
+                key={group.id}
+                {...bem("header-row")}
+                // A sticky header stacks its rows, so grouped headers stay above their columns.
+                style={{ "--data-table-header-depth": group.depth }}
+              >
                 {group.headers.map((header) => (
                   <HeaderCell
                     key={header.id}
