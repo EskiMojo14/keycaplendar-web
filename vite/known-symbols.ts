@@ -3,7 +3,7 @@ import { statusLabels } from "#/routes/(keysets)/keysets/-components/keyset-deta
 import { adminList } from "#/routes/_signed-in/manage/-copy";
 import { roleFilters, sortOptions } from "#/routes/_signed-in/manage/_admin/users/-copy";
 import { tabs as mySetsTabs } from "#/routes/_signed-in/my-sets/-copy";
-import { tabs as statisticsTabs } from "#/routes/statistics/-copy";
+import { tabs as statisticsTabs, timelines } from "#/routes/statistics/-copy";
 import { headingLevels } from "#/shared/components/markdown/editor/formatting";
 import { contrast, density, theme, view } from "#/shared/components/prefs/copy";
 import { currencySymbols } from "#/shared/constants/currencies";
@@ -19,6 +19,9 @@ const knownSymbols = [
   roleFilters.roles,
   adminList.destinations,
   statusLabels,
+  timelines.categories.options,
+  timelines.months.views.options,
+  timelines.breakdown.views.options,
 ].flatMap((items) => Object.values<{ icon: string }>(items).map(({ icon }) => icon));
 
 const sortSymbols = Object.values(sortOptions.options).flatMap(({ icon, order }) => [

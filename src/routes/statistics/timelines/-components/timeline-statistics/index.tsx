@@ -93,8 +93,9 @@ export function TimelineStatistics({ category, ...props }: TimelineStatisticsPro
             replace
             resetScroll={false}
             color="tonal"
+            icon={<MdSymbol registered>{copy.timelines.categories.options[option].icon}</MdSymbol>}
           >
-            {copy.timelines.categories.options[option]}
+            {copy.timelines.categories.options[option].label}
           </InternalLinkButton>
         ))}
       </ButtonGroup>
@@ -235,8 +236,11 @@ function MonthsCard({ category, months, undated, total, years }: MonthsCardProps
               color="outlined"
               selected={option === view}
               onClick={() => setView(option)}
+              icon={
+                <MdSymbol registered>{copy.timelines.months.views.options[option].icon}</MdSymbol>
+              }
             >
-              {copy.timelines.months.views[option]}
+              {copy.timelines.months.views.options[option].label}
             </Button>
           ))}
         </ButtonGroup>
@@ -347,8 +351,13 @@ function BreakdownCard({
               color="outlined"
               selected={option === view}
               onClick={() => setView(option)}
+              icon={
+                <MdSymbol registered>
+                  {copy.timelines.breakdown.views.options[option].icon}
+                </MdSymbol>
+              }
             >
-              {copy.timelines.breakdown.views[option]}
+              {copy.timelines.breakdown.views.options[option].label}
             </Button>
           ))}
         </ButtonGroup>

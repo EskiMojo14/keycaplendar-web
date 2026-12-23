@@ -50,10 +50,12 @@
   }
 
   &__views {
-    inline-size: 192px;
+    flex: none;
+    inline-size: max-content;
 
-    &--breakdown {
-      inline-size: 240px;
+    /* Connected groups share their width evenly, which would squeeze the longer labels. */
+    > .button {
+      flex: none;
     }
   }
 
