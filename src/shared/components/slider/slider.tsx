@@ -112,8 +112,9 @@ interface SliderVisualProps {
 
 interface SliderThumbProps {
   inputRef?: RefObject<HTMLInputElement | null>;
-  ariaLabel?: string;
   index: number;
+  /** IDs of the elements naming the slider, when it has no name of its own. */
+  labelledBy?: string;
   state: SliderState;
   thumbLabel?: string;
   trackRef: RefObject<HTMLDivElement | null>;
@@ -211,9 +212,9 @@ function getRailPosition(percent: number) {
 }
 
 function SliderThumb({
-  ariaLabel,
   index,
   inputRef: suppliedRef,
+  labelledBy,
   state,
   thumbLabel,
   trackRef,
@@ -223,7 +224,7 @@ function SliderThumb({
   const { focusProps, isFocusVisible } = useFocusRing();
   const { inputProps, isDisabled, isDragging, thumbProps } = useSliderThumb(
     {
-      "aria-label": thumbLabel ?? ariaLabel,
+      "aria-label": thumbLabel,
       index,
       isDisabled: state.isDisabled,
       inputRef,
@@ -231,6 +232,9 @@ function SliderThumb({
     },
     state,
   );
+  // React Aria names thumbs after the group, but name computation doesn't follow the group's own
+  // aria-labelledby and falls back to its contents, so reference the naming elements directly.
+  const inputLabelledBy = labelledBy && thumbLabel ? `${inputProps.id} ${labelledBy}` : labelledBy;
   const percent = state.getThumbPercent(index);
   const thumbStyle: SliderThumbStyle = {
     "--slider-thumb-position": `${percent * 100}%`,
@@ -260,6 +264,7 @@ function SliderThumb({
       </span>
       <input
         {...mergeProps(inputProps, focusProps)}
+        aria-labelledby={inputLabelledBy ?? inputProps["aria-labelledby"]}
         {...sliderBem({ element: "input" })}
         ref={inputRef}
       />
@@ -291,6 +296,7 @@ function SliderVisual({
   const [isPointerMoving, setIsPointerMoving] = useState(false);
   const [trackWidth, setTrackWidth] = useState(0);
   const slider = useSlider(ariaProps, state, trackRef);
+  const labelledBy = label || ariaProps["aria-label"] ? undefined : ariaProps["aria-labelledby"];
   const iconToRender =
     state.getThumbValue(0) === minValue && minValueIcon !== undefined ? minValueIcon : icon;
   const hasInsetIcon =
@@ -473,14 +479,20 @@ function SliderVisual({
         <div {...sliderBem({ element: "rail" })} ref={trackRef}>
           <SliderThumb
             inputRef={inputRef}
-            ariaLabel={undefined}
             index={0}
+            labelledBy={labelledBy}
             state={state}
             thumbLabel={range ? thumbLabels[0] : undefined}
             trackRef={trackRef}
           />
           {range && (
-            <SliderThumb index={1} state={state} thumbLabel={thumbLabels[1]} trackRef={trackRef} />
+            <SliderThumb
+              index={1}
+              labelledBy={labelledBy}
+              state={state}
+              thumbLabel={thumbLabels[1]}
+              trackRef={trackRef}
+            />
           )}
         </div>
       </div>
