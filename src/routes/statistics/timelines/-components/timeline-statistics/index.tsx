@@ -21,6 +21,7 @@ import {
   timelineGroupsOptions,
   timelineOptions,
   type StatisticsFilters,
+  type StatisticsSelection,
 } from "#/routes/statistics/-queries";
 import { groupFilterValues } from "#/routes/statistics/-search";
 import {
@@ -30,7 +31,8 @@ import {
 import {
   breakdown,
   breakdownLimit,
-  seriesLabel,
+  breakdownTable,
+  type BreakdownTableRow,
   type BreakdownPoint,
   type BreakdownSeries,
 } from "#/routes/statistics/timelines/-components/timeline-breakdown/series";
@@ -195,7 +197,8 @@ function TimelineData({ filters, years, groupBy, category }: TimelineStatisticsP
       <BreakdownCard
         category={category}
         groupBy={groupBy}
-        chosen={chosen.length > 0}
+        selection={selection}
+        chosen={chosen}
         years={shownYears}
         {...breakdown({ rows: groups.data, chosen, years: shownYears })}
       />
@@ -302,8 +305,9 @@ const yearColumns = yearHelper.columns([
 interface BreakdownCardProps {
   category: TimelineCategory;
   groupBy: StatisticsGroupBy;
-  /** Whether the reader chose the groups, rather than seeing the largest. */
-  chosen: boolean;
+  selection: StatisticsSelection;
+  /** Groups the reader chose in the filters, in their order. */
+  chosen: ReadonlyArray<string>;
   years: [number, number];
   series: ReadonlyArray<BreakdownSeries>;
   months: ReadonlyArray<Date>;
@@ -315,6 +319,7 @@ const breakdownViews = ["bars", "lines", "table"] as const;
 function BreakdownCard({
   category,
   groupBy,
+  selection,
   chosen,
   years,
   series,
@@ -323,7 +328,8 @@ function BreakdownCard({
 }: BreakdownCardProps) {
   const [view, setView] = useState<BreakdownView | "table">("bars");
   const named = series.filter(({ group }) => group !== undefined).length;
-  const folded = chosen && series.length > named;
+  const isChosen = chosen.length > 0;
+  const folded = isChosen && series.length > named;
   return (
     <Card variant="outlined" {...bem({ element: "card", modifier: view })}>
       <div {...bem({ element: "header" })}>
@@ -331,8 +337,10 @@ function BreakdownCard({
           <h2>{copy.timelines.breakdown.heading(groupBy)}</h2>
           <p>
             {[
-              copy.timelines.breakdown.help(groupBy, named, chosen),
-              folded && copy.timelines.breakdown.folded(named),
+              view === "table"
+                ? copy.timelines.breakdown.tableHelp(groupBy, isChosen)
+                : copy.timelines.breakdown.help(groupBy, named, isChosen),
+              view !== "table" && folded && copy.timelines.breakdown.folded(named),
               copy.timelines.breakdown.note(groupBy),
             ]
               .filter(Boolean)
@@ -363,15 +371,20 @@ function BreakdownCard({
         </ButtonGroup>
       </div>
       {view === "table" ? (
-        <DataTable
-          caption={copy.timelines.breakdown.caption(category, groupBy)}
-          hideCaption
-          data={breakdownRows(series, points)}
-          columns={breakdownColumns(groupBy, series)}
-          options={breakdownTableOptions}
-          pageSize={25}
-          stickyHeader
-        />
+        <Suspense
+          fallback={
+            <div {...bem({ element: "loading" })}>
+              <LoadingIndicator label={copy.timelines.loading} />
+            </div>
+          }
+        >
+          <BreakdownTable
+            category={category}
+            groupBy={groupBy}
+            selection={selection}
+            chosen={chosen}
+          />
+        </Suspense>
       ) : (
         <TimelineBreakdown
           category={category}
@@ -387,40 +400,46 @@ function BreakdownCard({
   );
 }
 
-interface BreakdownRow {
-  month: Date;
-  /** Sets for each series, in series order. */
-  counts: Array<number>;
-  total: number;
+interface BreakdownTableProps {
+  category: TimelineCategory;
+  groupBy: StatisticsGroupBy;
+  selection: StatisticsSelection;
+  chosen: ReadonlyArray<string>;
 }
 
-/** A row for each month with any sets. */
-function breakdownRows(
-  series: ReadonlyArray<BreakdownSeries>,
-  points: ReadonlyArray<BreakdownPoint>,
-): Array<BreakdownRow> {
-  const order = new Map(series.map(({ key }, index) => [key, index]));
-  const rows = new Map<number, BreakdownRow>();
-  for (const point of points) {
-    const time = point.month.getTime();
-    const row = rows.get(time) ?? {
-      month: point.month,
-      counts: series.map(() => 0),
-      total: 0,
-    };
-    row.counts[order.get(point.series) ?? 0] = point.keysets;
-    row.total += point.keysets;
-    rows.set(time, row);
-  }
-  return [...rows.values()].filter((row) => row.total > 0);
+/** Sets per month with a column for every group, rather than only those the chart can colour. */
+function BreakdownTable({ category, groupBy, selection, chosen }: BreakdownTableProps) {
+  const { supabase } = rootRouteApi.useRouteContext();
+  const groups = useSuspenseQuery(
+    timelineGroupsOptions({ supabase, selection, category, groupBy }),
+  );
+  useFetchErrorSnackbar({
+    failed: groups.isRefetchError,
+    errorUpdatedAt: groups.errorUpdatedAt,
+    message: copy.timelines.refreshError,
+    retryLabel: copy.timelines.retry,
+    retry: () => groups.refetch(),
+  });
+  const table = breakdownTable({ rows: groups.data, chosen });
+  return (
+    <DataTable
+      caption={copy.timelines.breakdown.caption(category, groupBy)}
+      hideCaption
+      data={table.rows}
+      columns={breakdownColumns(groupBy, table.groups)}
+      options={breakdownTableOptions}
+      pageSize={25}
+      stickyHeader
+    />
+  );
 }
 
-const breakdownHelper = createDataTableColumnHelper<BreakdownRow>();
+const breakdownHelper = createDataTableColumnHelper<BreakdownTableRow>();
 const breakdownTableOptions = {
   initialState: { sorting: [{ id: "month", desc: true }] },
 };
 
-function breakdownColumns(groupBy: StatisticsGroupBy, series: ReadonlyArray<BreakdownSeries>) {
+function breakdownColumns(groupBy: StatisticsGroupBy, groups: ReadonlyArray<string>) {
   return breakdownHelper.columns([
     breakdownHelper.accessor((row) => row.month.getTime(), {
       id: "month",
@@ -433,10 +452,10 @@ function breakdownColumns(groupBy: StatisticsGroupBy, series: ReadonlyArray<Brea
       id: "groups",
       header: copy.filters.groupBy.options[groupBy],
       columns: breakdownHelper.columns(
-        series.map((entry, index) =>
+        groups.map((group, index) =>
           breakdownHelper.accessor((row) => row.counts[index] ?? 0, {
-            id: `series-${index}`,
-            header: seriesLabel(entry),
+            id: `group-${index}`,
+            header: group,
             sortFn: "basic",
             sortDescFirst: true,
             meta: { numeric: true },
