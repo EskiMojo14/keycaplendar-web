@@ -152,6 +152,7 @@ function StatusData({ filters, years, groupBy }: StatusStatisticsProps) {
           columns={groupColumns(groupBy)}
           options={groupTableOptions}
           pageSize={10}
+          stickyHeader
         />
       </Card>
     </div>

@@ -9,6 +9,11 @@
 
     &--wide {
       grid-column: 1 / -1;
+
+      /* Rows scroll beneath the sticky header within roughly the window's visible content. */
+      > .data-table {
+        --data-table-max-block-size: max(320px, 100dvh - 20rem);
+      }
     }
 
     > h2 {
@@ -25,7 +30,7 @@
     /* Tables run to the card's edges, so the card is their only container. Cells keep their own
        16px inset, which lines them up with the card's text. */
     > .data-table {
-      --data-table-container-color: transparent;
+      --data-table-container-color: var(--card-container-color);
 
       margin: 0 -16px -16px;
       max-inline-size: none;
