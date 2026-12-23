@@ -5,6 +5,7 @@ export const keysetQueryRoots = {
   search: "keyset-search",
   savedSets: "saved-sets",
   detail: "keyset-detail",
+  statistics: "statistics",
 } as const;
 
 const keysetRoots = Object.values(keysetQueryRoots);

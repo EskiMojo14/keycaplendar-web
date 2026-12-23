@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
 import { batchQuery } from "#/shared/lib/supabase-pagination";
 import type { AppSupabaseClient, Database } from "#types/supabase";
 
@@ -28,7 +29,7 @@ export interface StatisticsSelection extends StatisticsFilters {
 
 export type KeysetStatus = Database["public"]["Enums"]["keyset_status"];
 
-export const statisticsQueryRoot = "statistics";
+export const statisticsQueryRoot = keysetQueryRoots.statistics;
 
 function filterArgs({ from, to, ...filters }: StatisticsSelection) {
   return {

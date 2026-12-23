@@ -30,7 +30,10 @@ small typed row set, so generated types stay precise:
 
 A breakdown has a row for each group and status, which can pass the Data API's
 row limit, so [`-queries.ts`](../src/routes/statistics/-queries.ts) pages
-through it with [`batchQuery`](supabase-pagination.md).
+through it with [`batchQuery`](supabase-pagination.md). Statistics queries are
+part of the keyset query family in
+[`keyset-query-keys.ts`](../src/shared/lib/keyset-query-keys.ts), so catalogue
+edits mark them stale.
 
 The functions are security invoker and grant execute to `anon` and
 `authenticated`, so row-level security on keysets still applies.
