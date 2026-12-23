@@ -1,5 +1,5 @@
 .summary-months {
-  --summary-months-bar: var(--md-sys-color-primary);
+  --summary-months-line: var(--md-sys-color-primary);
 
   color: var(--md-sys-color-on-surface-variant);
   font: var(--md-sys-typescale-body-small);
