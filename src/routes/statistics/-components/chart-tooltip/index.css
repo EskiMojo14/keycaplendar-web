@@ -1,0 +1,64 @@
+/* A custom body replaces the chart's own tooltip surface, so the body draws the rich tooltip's. */
+.chart-tooltip {
+  max-inline-size: min(20rem, calc(100vw - 1rem));
+  padding: 12px 16px;
+  border-radius: var(--md-sys-shape-medium);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  box-shadow: var(--md-sys-elevation-shadow-level2);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+  }
+
+  &__title,
+  &__text {
+    margin: 0;
+  }
+
+  &__title {
+    margin-block-end: 4px;
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+  }
+
+  &__rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 16px;
+    margin: 0;
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+
+  &__row {
+    display: contents;
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+
+  &__swatch {
+    flex: none;
+    inline-size: 12px;
+    block-size: 12px;
+    border-radius: 3px;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+    }
+  }
+
+  &__value {
+    margin: 0;
+    color: var(--md-sys-color-on-surface);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+}

@@ -188,8 +188,8 @@ export const timelines = {
       range: (first: number, last: number) =>
         first === last ? integer.format(first) : `${integer.format(first)}–${integer.format(last)}`,
     },
-    tooltip: (month: string, keysets: number) =>
-      pluralise`${month}: ${integer.format(keysets)} ${[keysets, "set"]}`,
+    /** The tooltip's label for a month's count. */
+    sets: "Sets",
     caption: (category: TimelineCategory) => `${timelineHeadings[category]}, by year`,
     year: "Year",
     yearTotal: "Total",
@@ -213,7 +213,6 @@ export const timelines = {
       },
     },
     other: "Other",
-    tooltipRow: (label: string, keysets: number) => `${label}: ${integer.format(keysets)}`,
     chartLabel: (category: TimelineCategory, groupBy: StatisticsGroupBy, years: string) =>
       `${timelineHeadings[category]} by ${groupSingulars[groupBy]}, ${years}`,
     chartDescription: (view: "bars" | "lines") =>

@@ -1,5 +1,5 @@
 import { barY, d3Curve, defineChart, lineY, stack } from "@tanstack/charts";
-import { Chart } from "@tanstack/charts/react";
+import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scaleOrdinal } from "@tanstack/charts/scales/ordinal";
@@ -8,6 +8,7 @@ import { tooltip } from "@tanstack/charts/tooltip";
 import { curveMonotoneX } from "d3-shape";
 import BEMHelper from "react-bem-helper";
 
+import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import type { StatisticsGroupBy, TimelineCategory } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 
@@ -34,6 +35,8 @@ export interface TimelineBreakdownProps {
   yearRange: string;
 }
 
+const integer = new Intl.NumberFormat("en-GB");
+
 /** The colour of each series, by its place among the named groups. */
 function seriesColor(series: ReadonlyArray<BreakdownSeries>) {
   return scaleOrdinal<string, string>()
@@ -59,6 +62,7 @@ export function TimelineBreakdown({
 }: TimelineBreakdownProps) {
   const labels = new Map(series.map((entry) => [entry.key, seriesLabel(entry)]));
   const keys = series.map(({ key }) => key);
+  const colors = seriesColor(series);
   const januaries = months.filter((month) => month.getUTCMonth() === 0);
   const xAxis = {
     ticks: { values: januaries, format: (month: Date) => String(month.getUTCFullYear()) },
@@ -91,20 +95,26 @@ export function TimelineBreakdown({
           : { scale: () => scalePoint<Date>().domain(months).padding(0.5), axis: xAxis },
       y: { scale: scaleLinear, nice: true, grid: true },
     },
-    color: { scale: seriesColor(series) },
+    color: { scale: colors },
     focus: "group-x",
     tooltip: {
       use: tooltip,
-      formatGroup: (focused) => {
+      content: (focused) => {
+        const shown = focused.filter(({ datum }) => datum.keysets > 0);
         const month = focused[0]?.datum.month;
-        return [
-          month ? monthYear.format(month) : "",
-          ...focused
-            .filter(({ datum }) => datum.keysets > 0)
-            .map(({ datum }) =>
-              copy.timelines.breakdown.tooltipRow(labels.get(datum.series) ?? "", datum.keysets),
-            ),
-        ].join("\n");
+        const rows = shown.map(({ datum }) => ({
+          label: labels.get(datum.series) ?? "",
+          value: integer.format(datum.keysets),
+          color: colors(datum.series),
+        }));
+        const total = shown.reduce((sum, { datum }) => sum + datum.keysets, 0);
+        return {
+          title: month ? monthYear.format(month) : "",
+          rows:
+            rows.length > 1
+              ? [...rows, { label: copy.timelines.breakdown.total, value: integer.format(total) }]
+              : rows,
+        };
       },
     },
   });
@@ -114,6 +124,7 @@ export function TimelineBreakdown({
       <Chart
         {...bem({ element: "chart" })}
         definition={definition}
+        renderTooltipBody={({ content }) => <ChartTooltipBody content={content} />}
         ariaLabel={copy.timelines.breakdown.chartLabel(category, groupBy, yearRange)}
         ariaDescription={copy.timelines.breakdown.chartDescription(view)}
         height={320}
