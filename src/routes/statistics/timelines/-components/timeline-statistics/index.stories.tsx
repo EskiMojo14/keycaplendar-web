@@ -183,10 +183,22 @@ export const TableLoadError = meta.story({
   },
 });
 
-/** More profiles chosen than the chart has colours for, so the last ones count as Other. */
+/** Chosen profiles keep the order they were chosen in. */
 export const ChosenGroups = meta.story({
   name: "Chosen groups",
-  args: { filters: { profiles: profiles.slice(0, 9) } },
+  args: { filters: { profiles: ["KAT", "GMK", "MT3"] } },
+});
+
+/** More profiles chosen than the chart has colours for, so it names the largest, not the first. */
+export const ManyChosenGroups = meta.story({
+  name: "Many chosen groups",
+  args: { filters: { profiles: profiles.toReversed() } },
+  play: async ({ canvas }) => {
+    const key = await canvas.findByRole("list", { name: "Key" });
+    await expect(key).toHaveTextContent("GMK");
+    await expect(key).toHaveTextContent("Other");
+    await expect(key).not.toHaveTextContent("MT3");
+  },
 });
 
 /** Answers with one month's sets in all, and the given rows when grouped. */

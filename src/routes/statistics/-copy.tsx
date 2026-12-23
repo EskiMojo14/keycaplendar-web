@@ -194,7 +194,7 @@ export const timelines = {
     heading: (groupBy: StatisticsGroupBy) => `Sets per month by ${groupSingulars[groupBy]}`,
     /** Shown when more groups are chosen than the chart has colours for. */
     folded: (groupBy: StatisticsGroupBy, named: number) =>
-      `Chosen ${groupPlurals[groupBy]} past the first ${named} count as Other.`,
+      `The chart names the ${named} chosen ${groupPlurals[groupBy]} with the most sets; the rest count as Other.`,
     note: (groupBy: StatisticsGroupBy) => groupNotes[groupBy],
     views: {
       label: "View",

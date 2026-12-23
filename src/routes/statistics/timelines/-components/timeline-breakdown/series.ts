@@ -4,9 +4,16 @@ import type { TimelineGroupMonth, TimelineMonth } from "#/routes/statistics/-que
 /** The most groups a breakdown names; the chart has one colour for each. */
 export const seriesLimit = 8;
 
-/** How many groups to fetch: all the chosen ones, to keep their order, or only the largest. */
+/**
+ * Whether the breakdown can name every chosen group. More can be chosen than fit, such as when a
+ * reader removes one group from a filter that starts with them all.
+ */
+const namesChosen = (chosen: ReadonlyArray<string>) =>
+  chosen.length > 0 && chosen.length <= seriesLimit;
+
+/** How many groups to fetch: all the chosen ones, if they fit, or only the largest. */
 export function breakdownLimit(chosen: ReadonlyArray<string>) {
-  return chosen.length > 0 ? undefined : seriesLimit;
+  return namesChosen(chosen) ? undefined : seriesLimit;
 }
 
 /** The series key for groups that aren't named. */
@@ -35,23 +42,17 @@ interface BreakdownOptions {
 
 /**
  * The series to draw and a point for every series in every month. Chosen groups keep their order,
- * so choosing another doesn't recolour those already shown. Without a choice, the largest groups
- * come first and the rest gather as Other. Months run from the first year to the last month with
- * sets.
+ * so choosing another doesn't recolour those already shown. Without a choice, or with more chosen
+ * than fit, the largest groups come first and the rest gather as Other. Months run from the first
+ * year to the last month with sets.
  */
 export function breakdown({ rows, chosen, years: [first, last] }: BreakdownOptions) {
   let named: Array<string>;
   let seriesOf: (group: string | null) => string | undefined;
-  if (chosen.length > 0) {
-    named = chosen.slice(0, seriesLimit);
+  if (namesChosen(chosen)) {
+    named = [...chosen];
     const shown = new Set(named);
-    const rest = new Set(chosen.slice(seriesLimit));
-    seriesOf = (group) =>
-      group !== null && shown.has(group)
-        ? group
-        : group !== null && rest.has(group)
-          ? otherKey
-          : undefined;
+    seriesOf = (group) => (group !== null && shown.has(group) ? group : undefined);
   } else {
     const totals = new Map<string, number>();
     for (const { group, keysets } of rows) {
