@@ -135,6 +135,8 @@ declare module "@tanstack/react-router" {
     fab?: ReactElement | null;
     hideMobileNavigation?: boolean;
     contentWidth?: "default" | "wide";
+    /** Counts this route's children as one page, so moving between them keeps modals open. */
+    singlePage?: boolean;
   }
 }
 

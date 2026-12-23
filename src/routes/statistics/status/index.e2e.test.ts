@@ -159,6 +159,20 @@ test("filter changes made while statistics load all apply", async ({
   await expect(statusPage.getGroupTotal("profile", third!)).toHaveText("1");
 });
 
+test("the filter sheet stays open between statistics views", async ({
+  page,
+  statisticsPage,
+  statusPage,
+}) => {
+  await statusPage.goto();
+  await statusPage.openFilters();
+  await statisticsPage.getTab("vendors").click();
+  await expect(page).toHaveURL("/statistics/vendors");
+  await statisticsPage.getTab("status").click();
+  await expect(page).toHaveURL(statusPage.url);
+  await expect(statusPage.filterSheet.root).toBeVisible();
+});
+
 test("the filter sheet stays until the next page is ready", async ({
   navigationBar,
   page,

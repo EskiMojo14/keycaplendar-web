@@ -49,7 +49,9 @@ export function setupReduxIntegration<TRouter extends AnyRouter>({
 
   const pageRouteId = (pathname: string) => {
     const [matchedRoutes] = router.getMatchedRoutes(pathname);
-    return matchedRoutes.at(-1)?.id;
+    const page =
+      matchedRoutes.find((route) => route.options.staticData?.singlePage) ?? matchedRoutes.at(-1);
+    return page?.id;
   };
   // Commits run just before the new matches render, and only for the navigation that wins,
   // so dialogs opened while it loads close, and a redirect back to the same page keeps them.

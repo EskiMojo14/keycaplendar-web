@@ -185,6 +185,38 @@ test("closes modals when navigation leaves the page, but not when it changes par
   expect(selectModalOpen(store.getState(), "exploreFilters")).toBe(false);
 });
 
+test("keeps modals open between the children of a single-page route, but not on leaving it", async () => {
+  const store = makeStore();
+  const rootRoute = createRootRoute();
+  const statisticsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/statistics",
+    staticData: { singlePage: true },
+  });
+  const statusRoute = createRoute({ getParentRoute: () => statisticsRoute, path: "/status" });
+  const vendorsRoute = createRoute({ getParentRoute: () => statisticsRoute, path: "/vendors" });
+  const manageRoute = createRoute({ getParentRoute: () => rootRoute, path: "/manage" });
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: ["/statistics/status"] }),
+    routeTree: rootRoute.addChildren([
+      statisticsRoute.addChildren([statusRoute, vendorsRoute]),
+      manageRoute,
+    ]),
+  });
+
+  if (router.isServer) throw new Error("Expected a browser router.");
+
+  setupReduxIntegration({ router, store });
+  await router.load();
+  store.dispatch(modalOpened("statisticsFilters"));
+
+  await router.navigate({ to: "/statistics/vendors" });
+  expect(selectModalOpen(store.getState(), "statisticsFilters")).toBe(true);
+
+  await router.navigate({ to: "/manage" });
+  expect(selectModalOpen(store.getState(), "statisticsFilters")).toBe(false);
+});
+
 test("closes modals opened while a navigation to another page loads", async () => {
   const store = makeStore();
   const { promise: loaderGate, resolve: openLoaderGate } = Promise.withResolvers<void>();

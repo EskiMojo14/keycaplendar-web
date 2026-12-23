@@ -59,6 +59,9 @@ from the layout's static data, which every page loads. The sheet is only part
 of the layout's code-split component. See
 [Initial load and hydration](initial-load.md).
 
+An open sheet stays open between views, because the layout sets `singlePage` in
+its static data. See [State management](state-management.md).
+
 A view's route preloads its queries in its loader, which waits for them only on
 the server. In the browser, waiting would hold back a filter change until its
 statistics load, so the view's Suspense boundary shows the loading indicator
