@@ -207,18 +207,17 @@ function SummaryData({ filters, years }: SummaryStatisticsProps) {
 
 interface FigureProps {
   label: string;
-  /** The figure, or `undefined` when no sets give one. */
-  value?: string;
+  /** The figure, or `undefined` when no sets give one, which leaves the figure out. */
+  value: string | undefined;
   note?: string;
 }
 
 function Figure({ label, value, note }: FigureProps) {
+  if (value === undefined) return null;
   return (
     <div {...bem({ element: "figure" })}>
       <dt {...bem({ element: "figure-label" })}>{label}</dt>
-      <dd {...bem({ element: "figure-value", modifier: { none: value === undefined } })}>
-        {value ?? copy.summary.figures.none}
-      </dd>
+      <dd {...bem({ element: "figure-value" })}>{value}</dd>
       {note && <dd {...bem({ element: "figure-note" })}>{note}</dd>}
     </div>
   );

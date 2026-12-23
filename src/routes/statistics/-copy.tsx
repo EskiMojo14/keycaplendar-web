@@ -478,7 +478,6 @@ export const summary = {
       pluralise`Of ${integer.format(keysets)} ${[keysets, "set"]} with a GB end`,
     measuredFrom: (keysets: number) =>
       pluralise`From ${integer.format(keysets)} ${[keysets, "set"]}`,
-    none: "None recorded",
   },
   months: {
     empty: "No group buys with a known launch month",
