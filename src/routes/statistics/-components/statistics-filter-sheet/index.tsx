@@ -19,22 +19,13 @@ import {
 } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 import { statisticsYearBoundsOptions, type StatisticsFilters } from "#/routes/statistics/-queries";
-import { Badge, BadgedBox } from "#/shared/components/badge";
 import { Button } from "#/shared/components/buttons/button";
-import { IconButton } from "#/shared/components/buttons/icon-button";
 import { SideSheet } from "#/shared/components/side-sheet";
 import { RangeSlider } from "#/shared/components/slider";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import {
-  modalClosed,
-  modalOpened,
-  modalPrepared,
-  modalToggled,
-  selectModalOpen,
-  selectModalPrepared,
-} from "#/shared/store/ui";
+import { modalClosed, modalOpened, selectModalOpen, selectModalPrepared } from "#/shared/store/ui";
 
 const bem = BEMHelper("statistics-filter-sheet");
 const rootRouteApi = getRouteApi("__root__");
@@ -43,37 +34,6 @@ const groupByOptions = statisticsGroupBySchema.options.map((value) => ({
   value,
   label: copy.filters.groupBy.options[value],
 }));
-
-export interface StatisticsFiltersActionProps {
-  modified: boolean;
-}
-
-/** Opens the statistics filter sheet, with a badge while anything differs from the defaults. */
-export function StatisticsFiltersAction({ modified }: StatisticsFiltersActionProps) {
-  const open = useAppSelector((state) => selectModalOpen(state, "statisticsFilters"));
-  const dispatch = useAppDispatch();
-  const prepare = () => dispatch(modalPrepared("statisticsFilters"));
-  return (
-    <IconButton
-      type="button"
-      color="standard"
-      aria-description={modified ? copy.filters.modified : undefined}
-      aria-haspopup="dialog"
-      aria-expanded={open}
-      tooltip={copy.filters.action}
-      tooltipOpts={{ placement: "bottom" }}
-      icon={
-        <BadgedBox badge={modified && <Badge />}>
-          <MdSymbol>filter_list</MdSymbol>
-        </BadgedBox>
-      }
-      onPointerEnter={prepare}
-      onFocus={prepare}
-      onPointerDown={prepare}
-      onClick={() => dispatch(modalToggled("statisticsFilters"))}
-    />
-  );
-}
 
 /** The chosen years. A year at the catalogue's bounds is `undefined`, so every year is the default. */
 export interface ChosenYears {
