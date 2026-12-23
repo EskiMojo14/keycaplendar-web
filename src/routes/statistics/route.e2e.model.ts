@@ -50,6 +50,11 @@ export class StatisticsFilterSheet {
       .getByRole("button", { name: copy.timelines.categories.options[category].label });
   }
 
+  /** An option of the current view's own choice, such as Duration's measure. */
+  getChoice(label: string) {
+    return this.root.getByRole("button", { name: label, exact: true });
+  }
+
   /** Moves the first year's thumb with the keyboard until it reaches `year`. */
   async startFrom(year: number) {
     await this.firstYear.focus();

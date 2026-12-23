@@ -30,6 +30,15 @@ small typed row set, so generated types stay precise:
   the page says how many it leaves out. With `p_limit`, groups past the largest
   `p_limit` come back with a `NULL` group, shown as Other. Only sets with a month
   count towards a group's size here.
+- `statistics_durations`: each set's duration, anchored on `gb`, overall or
+  for each group of a chosen dimension. `p_measure` picks `gb`, the GB's length
+  in days, or `ic`, the calendar months from its IC to its launch. A set that
+  can't be measured comes back with a `NULL` duration, so the page says how
+  many it leaves out:
+  - GB length needs a launch known to the day and an end on or after it.
+    Cancelled sets are left out, since their planned end isn't how long they
+    ran.
+  - IC to GB needs a launch known to the month, no earlier than the IC.
 - `statistics_year_bounds`: the first and last years with dated sets, or the
   current year when no set is dated later. The year slider spans these, so
   older sets added later widen it without a code change. When both are the same
@@ -63,7 +72,10 @@ Each view is its own route under `/statistics`. The
 - the app bar's filter button and the filter sheet beside the pane. Both show
   only on views listed in `builtTabs`, in
   [`-constants.tsx`](../src/routes/statistics/-constants.tsx); add a view
-  there once it uses the filters.
+  there once it uses the filters;
+- each view's own choice in the sheet, such as which date Timelines count by.
+  `viewChoice` in the layout route lists them. They live in the URL but aren't
+  filters, so they don't badge the filter button and Reset keeps them.
 
 The filter button lives in a module of its own, because the app bar renders it
 from the layout's static data, which every page loads. The sheet is only part
@@ -131,3 +143,20 @@ timeline rather than from adding up its groups. A set counts once for each of it
 designers or vendors, so their shares can add up to more than 100%, and sets
 without a known manufacturer or material belong to no group. When no set has
 both a month and a group, the breakdown shows an empty state.
+
+## Duration
+
+[Duration](../src/routes/statistics/duration) measures GB length or the time
+from IC to GB, chosen by the `duration` search param. The database returns each
+set's duration, and the page works out the statistics, because the box plot
+needs every value anyway. Duration fetches its rows in pages, since a row per
+set passes the Data API's row limit.
+
+- A histogram shows how many sets took each length, with the mean, median, mode,
+  range and sample standard deviation beside it. A tied mode shows the shorter
+  duration. Durations past the 99th percentile gather into a final bar, so a
+  few extreme sets don't squash the rest.
+- A box plot compares the ten largest groups, or the chosen ones in the order
+  they were chosen. Its axis ends where the histogram's final bar starts, and
+  longer sets sit at its edge; the boxes still use every set.
+- Its table view lists every group's averages, sortable by any of them.
