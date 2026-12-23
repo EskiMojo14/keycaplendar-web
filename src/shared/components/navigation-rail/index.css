@@ -14,6 +14,11 @@
   min-inline-size: 0;
   min-block-size: 0;
   block-size: 100dvh;
+  /*
+   * The mobile rail's fill and its hidden, translated state extend below the
+   * viewport; clip them so they cannot make the document itself scroll.
+   */
+  overflow: clip;
 
   > .navigation-rail {
     grid-column: 1;

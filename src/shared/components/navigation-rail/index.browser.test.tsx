@@ -27,6 +27,11 @@ import {
   NavigationRailLayout,
 } from ".";
 
+function pageOverflow() {
+  const root = document.scrollingElement ?? document.documentElement;
+  return root.scrollHeight - root.clientHeight;
+}
+
 beforeEach(async () => {
   await page.viewport(1024, 768);
 });
@@ -257,6 +262,33 @@ test("resizing preserves the focused link and keeps the final page action reacha
   expect(activate).toHaveBeenCalledOnce();
   await page.viewport(1024, 768);
   await expect.element(saved).toHaveAttribute("href", "#saved");
+});
+
+function HideableNavigationLayout({ hideOnMobile }: { hideOnMobile: boolean }) {
+  return (
+    <NavigationRailLayout
+      navigation={
+        <NavigationRail aria-label="Primary" hideOnMobile={hideOnMobile}>
+          <ExternalLinkNavigationItem href="#calendar" icon={<MdSymbol>calendar_month</MdSymbol>}>
+            Calendar
+          </ExternalLinkNavigationItem>
+        </NavigationRail>
+      }
+    >
+      <div style={{ minHeight: "1800px" }}>Plans for the year</div>
+    </NavigationRailLayout>
+  );
+}
+
+test("bottom navigation never makes the page itself scroll", async () => {
+  await page.viewport(390, 800);
+  const { rerender } = await page.render(<HideableNavigationLayout hideOnMobile={false} />);
+  await expect.element(page.getByRole("link", { name: "Calendar" })).toBeVisible();
+  expect(pageOverflow()).toBe(0);
+  await rerender(<HideableNavigationLayout hideOnMobile />);
+  await expect.element(page.getByRole("link", { name: "Calendar" })).not.toBeInTheDocument();
+  await Promise.all(document.getAnimations().map((animation) => animation.finished));
+  expect(pageOverflow()).toBe(0);
 });
 
 test("the same FAB stays usable in the rail and above bottom navigation", async () => {
