@@ -1,0 +1,34 @@
+/* A thin segmented bar: 8px, fully rounded ends, and a 2px gap of the container colour between
+   parts, so neighbouring statuses stay apart whatever the seed colour does to their hues. */
+.status-bar {
+  --status-bar-gap: 2px;
+  --status-bar-transition-duration: var(--md-sys-motion-spring-default-spatial-duration);
+  --status-bar-transition-easing: var(--md-sys-motion-spring-default-spatial);
+
+  block-size: 8px;
+  overflow: clip;
+  border-radius: var(--md-sys-shape-full);
+
+  /* Every part leads with its gap, and the track starts one gap early, so the first visible part
+     meets the bar's edge even when the parts before it are empty. */
+  &__track {
+    display: flex;
+    block-size: 100%;
+    margin-inline-start: calc(-1 * var(--status-bar-gap));
+  }
+
+  &__part {
+    flex-basis: 0;
+    min-inline-size: 2px;
+    margin-inline-start: var(--status-bar-gap);
+    background-color: var(--status-bar-part-color);
+    transition-property: flex-grow, min-inline-size, margin-inline-start;
+    transition-duration: var(--status-bar-transition-duration);
+    transition-timing-function: var(--status-bar-transition-easing);
+
+    &--empty {
+      min-inline-size: 0;
+      margin-inline-start: 0;
+    }
+  }
+}

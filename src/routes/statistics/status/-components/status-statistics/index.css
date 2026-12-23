@@ -2,14 +2,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
   gap: 16px;
-  padding: 16px;
 
   &__card {
+    grid-column: 1 / -1;
     gap: 12px;
 
     &--wide {
-      grid-column: 1 / -1;
-
       /* Rows scroll beneath the sticky header within roughly the window's visible content. */
       > .data-table {
         --data-table-max-block-size: max(320px, 100dvh - 20rem);
@@ -37,6 +35,46 @@
       border: 0;
       border-radius: 0;
     }
+  }
+
+  &__figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 8px;
+    margin: 4px 0 0;
+  }
+
+  &__figure {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-inline-size: 0;
+    padding: 12px 16px;
+    border-radius: var(--md-sys-shape-medium);
+    background-color: var(--status-figure-container);
+    color: var(--status-figure-foreground);
+
+    > dd {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__status {
+    color: var(--status-figure-foreground);
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+  }
+
+  &__count {
+    font: var(--md-sys-typescale-title-large);
+    letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+  }
+
+  &__share {
+    color: var(--status-figure-foreground);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
   }
 
   &__loading {

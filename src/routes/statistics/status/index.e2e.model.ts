@@ -33,7 +33,6 @@ export class StatusStatisticsPage extends PageObjectModel {
   title = pageTitle(copy.metadata.status.title);
   filtersButton = this.page.getByRole("button", { name: copy.filters.action });
   filterSheet = new StatisticsFilterSheet(this.page);
-  totals = this.page.getByRole("table", { name: copy.status.totals.caption });
   empty = this.page.getByRole("heading", { name: copy.status.empty });
 
   /** Opens the page with only the given filters applied. */
@@ -50,15 +49,12 @@ export class StatusStatisticsPage extends PageObjectModel {
     await this.filterSheet.root.waitFor();
   }
 
-  /** The number of sets the totals table gives for a status. */
+  /** The number of sets the status totals give for a status. */
   getStatusCount(status: KeysetStatus) {
-    return this.totals
-      .getByRole("row")
-      .filter({
-        has: this.page.getByRole("cell", { name: copy.statusLabels[status], exact: true }),
-      })
-      .getByRole("cell")
-      .nth(1);
+    return this.page
+      .getByRole("term")
+      .filter({ hasText: copy.statusLabels[status] })
+      .locator("xpath=following-sibling::dd[1]");
   }
 
   getGroups(groupBy: StatisticsGroupBy) {
