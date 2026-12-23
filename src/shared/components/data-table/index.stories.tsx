@@ -263,3 +263,39 @@ export const PaginatedFewRows = meta.story({
     await expect(canvas.queryByRole("navigation")).not.toBeInTheDocument();
   },
 });
+
+export const Selectable = meta.story({
+  args: { options: { getRowId: (row) => row.profile } },
+  parameters: { controls: { disable: true } },
+  render: function Render(args) {
+    const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["KAT"]));
+    return (
+      <DataTable
+        {...args}
+        selection={{
+          selected,
+          onSelectedChange: setSelected,
+          label: (row) => `Select ${row.profile}`,
+          allLabel: "Select every profile",
+        }}
+      />
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const all = canvas.getByRole<HTMLInputElement>("checkbox", { name: "Select every profile" });
+    await expect(canvas.getByRole("checkbox", { name: "Select KAT" })).toBeChecked();
+    await expect(all.indeterminate).toBe(true);
+
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select GMK" }));
+    await expect(canvas.getByRole("checkbox", { name: "Select GMK" })).toBeChecked();
+
+    // With some rows chosen, the header checkbox clears the choice.
+    await userEvent.click(all);
+    await expect(canvas.queryAllByRole("checkbox", { checked: true })).toHaveLength(0);
+
+    // With none chosen, it chooses every row.
+    await userEvent.click(all);
+    await expect(canvas.queryAllByRole("checkbox", { checked: false })).toHaveLength(0);
+    await expect(all.indeterminate).toBe(false);
+  },
+});

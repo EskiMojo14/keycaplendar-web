@@ -82,6 +82,12 @@
     &--numeric {
       text-align: end;
     }
+
+    /* The checkbox's 48px target leaves its box 16px from the edge, like other cells' text. */
+    &--checkbox {
+      inline-size: 1px;
+      padding-inline: 2px 0;
+    }
   }
 
   &__header-cell {
@@ -177,6 +183,14 @@
     caption {
       visibility: hidden;
     }
+  }
+
+  &__row--selected &__cell {
+    background-color: color-mix(
+      in srgb,
+      var(--md-sys-color-primary) 8%,
+      var(--data-table-container-color)
+    );
   }
 
   &__row:last-child &__cell {

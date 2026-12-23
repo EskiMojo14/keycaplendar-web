@@ -68,6 +68,13 @@ const columns = helper.columns([
   rule beneath it spanning them, and its header has `scope="colgroup"` so
   screen readers announce it with each column. Columns outside a group leave
   the space above their header empty.
+- **Row selection:** pass `selection` with the chosen row IDs, a change
+  handler and a label for each row's checkbox. Each row starts with a
+  checkbox, and selected rows take an 8% `primary` tint. The header checkbox
+  chooses every row, across all pages, when none are chosen, and otherwise
+  clears the choice; it shows a mixed state while only some are chosen. Pass
+  `options.getRowId` so IDs stay stable as the data changes. The caller owns
+  what a choice means, such as filtering other content.
 - **Container colour:** the table fills with `surface`. Set
   `--data-table-container-color` in its `style` or class to match a different
   surface, such as a card's.
@@ -98,6 +105,10 @@ they stay in view when a wide table scrolls sideways. The visible range is an
 further use `aria-disabled`, so a button keeps focus when it reaches the first
 or last page.
 
+Row checkboxes are named by the caller's `label`, such as "Select GMK", and
+the header checkbox by `allLabel`. The rows don't take `aria-selected`, which
+only applies to grids; the checkboxes carry the state.
+
 ## React Compiler
 
 `DataTable` owns its TanStack Table instance and its sorting and pagination
@@ -121,7 +132,8 @@ labels and before numeric ones. The rest follows MD3:
   [`WillEmphasize`](selection-typography.md).
 - **Shape:** the table uses the medium corner. Sort buttons are pill-shaped,
   with MD3 hover, focus and pressed state layers.
-- **Rows:** rows aren't interactive, so they have no hover state.
+- **Rows:** rows aren't interactive, so they have no hover state. Selection
+  uses the row's checkbox rather than clicking the row.
 - **Sort icon:** it fades in on hover or focus, stays visible while sorted, and
   turns on the default spatial spring when the direction changes.
 - **Row changes:** the rows crossfade on the default effects spring when the
@@ -132,4 +144,4 @@ labels and before numeric ones. The rest follows MD3:
   rows-per-page menu and standard icon buttons.
 - **Density:** row heights follow the [density](density.md) preference.
 
-Row selection and fixed column widths from MD2 aren't implemented yet.
+Fixed column widths from MD2 aren't implemented yet.
