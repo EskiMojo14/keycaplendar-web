@@ -65,3 +65,56 @@ test("duration measures the filtered sets' GB lengths and time from IC to GB", a
   await expect(durationPage.getFigure("median")).toHaveText("4 months");
   await expect(durationPage.getFigure("range")).toHaveText("2–6 months");
 });
+
+test("filter changes made while duration statistics load all apply", async ({
+  page,
+  supabaseAdmin,
+  testStack,
+  durationPage,
+}) => {
+  const suffix = crypto.randomUUID();
+  const profiles = ["First", "Second", "Third"].map((name) => `${name} ${suffix}`);
+  const [first, second, third] = profiles;
+  const ids = profiles.map((_, index) => `duration-quick-${index}-${suffix}`);
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().in("name", profiles).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await seedKeysets(
+    profiles.map((profile, index) => ({
+      id: ids[index]!,
+      profile,
+      colorway: "Example",
+      ic_date: "2023-01-10",
+      gb_launch: "2023-03-01",
+      gb_end: "2023-03-29",
+      thumbnail: "",
+      details: "",
+      designers: testDesigners,
+    })),
+  );
+  await durationPage.gotoFiltered({ profiles });
+  await expect(durationPage.getSummaryTotal("gb")).toHaveText("3 sets");
+  await durationPage.openFilters();
+
+  const requestStarted = Promise.withResolvers<void>();
+  const response = Promise.withResolvers<void>();
+  testStack.defer(() => response.resolve());
+  await page.route("**/rest/v1/rpc/statistics_durations*", async (route) => {
+    requestStarted.resolve();
+    await response.promise;
+    await route.continue();
+  });
+  await durationPage.filterSheet.profiles.choose(first!);
+  await requestStarted.promise;
+  await durationPage.filterSheet.profiles.choose(second!);
+  await expect(page).toHaveURL(
+    (url) => url.searchParams.get("profiles") === JSON.stringify([third]),
+  );
+  response.resolve();
+  // The open list hides the rest of the page from assistive technology.
+  await durationPage.filterSheet.profiles.combobox.press("Escape");
+  await expect(durationPage.getSummaryTotal("gb")).toHaveText("1 set");
+});
