@@ -226,9 +226,7 @@ function MonthsCard({ category, months, undated, total, years }: MonthsCardProps
       <div {...bem({ element: "header" })}>
         <div {...bem({ element: "heading" })}>
           <h2>{copy.timelines.months.heading(category)}</h2>
-          <p>
-            {copy.timelines.months.anchor[category]} {copy.timelines.months.total(total)}
-          </p>
+          <p>{copy.timelines.months.total(total)}</p>
         </div>
         <ButtonGroup
           variant="connected"
@@ -331,24 +329,19 @@ function BreakdownCard({
 }: BreakdownCardProps) {
   const [view, setView] = useState<BreakdownView | "table">("bars");
   const named = series.filter(({ group }) => group !== undefined).length;
-  const isChosen = chosen.length > 0;
-  const folded = isChosen && series.length > named;
+  const folded = chosen.length > 0 && series.length > named;
+  const help = [
+    view !== "table" && folded && copy.timelines.breakdown.folded(groupBy, named),
+    copy.timelines.breakdown.note(groupBy),
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <Card variant="outlined" {...bem({ element: "card", modifier: view })}>
       <div {...bem({ element: "header" })}>
         <div {...bem({ element: "heading" })}>
           <h2>{copy.timelines.breakdown.heading(groupBy)}</h2>
-          <p>
-            {[
-              view === "table"
-                ? copy.timelines.breakdown.tableHelp(groupBy, isChosen)
-                : copy.timelines.breakdown.help(groupBy, named, isChosen),
-              view !== "table" && folded && copy.timelines.breakdown.folded(named),
-              copy.timelines.breakdown.note(groupBy),
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          </p>
+          {help && <p>{help}</p>}
         </div>
         <ButtonGroup
           variant="connected"
