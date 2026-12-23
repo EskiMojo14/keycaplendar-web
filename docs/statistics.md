@@ -162,3 +162,4 @@ set passes the Data API's row limit.
   they were chosen. Its axis ends where the histogram's final bar starts, and
   longer sets sit at its edge; the boxes still use every set.
 - Its table view lists every group's averages, sortable by any of them.
+- When no measured set has a known group, the breakdown shows an empty state.
