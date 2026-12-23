@@ -226,9 +226,9 @@ function Pagination({
         color="text"
         size="small"
         aria-labelledby={`${sizeLabelId} ${props.id}`}
+        icon={<MdSymbol>arrow_drop_down</MdSymbol>}
       >
         {pageSize}
-        <MdSymbol>arrow_drop_down</MdSymbol>
       </Button>
     );
   }
