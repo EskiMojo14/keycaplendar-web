@@ -42,7 +42,7 @@ import {
   heatmapCells,
   type HeatmapCell,
 } from "#/routes/statistics/timelines/-components/timeline-heatmap/cells";
-import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
+import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { Card } from "#/shared/components/card";
 import { DataTable } from "#/shared/components/data-table";
@@ -69,7 +69,6 @@ const monthName = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 });
-const categories = ["gb", "ic"] as const satisfies ReadonlyArray<TimelineCategory>;
 
 export interface TimelineStatisticsProps {
   filters: StatisticsFilters;
@@ -83,27 +82,6 @@ export interface TimelineStatisticsProps {
 export function TimelineStatistics({ category, ...props }: TimelineStatisticsProps) {
   return (
     <div {...bem()}>
-      <ButtonGroup
-        variant="connected"
-        aria-label={copy.timelines.categories.label}
-        {...bem({ element: "categories" })}
-      >
-        {categories.map((option) => (
-          <InternalLinkButton
-            key={option}
-            to="/statistics/timelines"
-            search={(previous) => ({ ...previous, timeline: option })}
-            // The default is left out of the URL, so a partial match would mark it current everywhere.
-            activeOptions={{ exact: true }}
-            replace
-            resetScroll={false}
-            color="tonal"
-            icon={<MdSymbol registered>{copy.timelines.categories.options[option].icon}</MdSymbol>}
-          >
-            {copy.timelines.categories.options[option].label}
-          </InternalLinkButton>
-        ))}
-      </ButtonGroup>
       <QueryErrorResetBoundary>
         {() => (
           <CatchBoundary

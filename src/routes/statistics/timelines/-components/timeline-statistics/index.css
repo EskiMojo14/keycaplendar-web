@@ -3,11 +3,6 @@
   flex-direction: column;
   gap: 16px;
 
-  &__categories {
-    align-self: start;
-    inline-size: min(100%, 360px);
-  }
-
   &__card {
     gap: 12px;
 

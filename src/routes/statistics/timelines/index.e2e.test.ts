@@ -39,7 +39,7 @@ test("timelines count the filtered sets in the month they launched", async ({
   await timelinesPage.showBreakdownTable("profile");
   await expect(timelinesPage.getMonthSets("gb", "profile", "March 2023", profile)).toHaveText("2");
 
-  await timelinesPage.getCategory("ic").click();
+  await timelinesPage.chooseTimeline("ic");
   await expect(page).toHaveURL(/timeline=ic/);
   await expect(timelinesPage.getMonthsTotal("ic")).toHaveText("4 sets");
   await timelinesPage.showBreakdownTable("profile");

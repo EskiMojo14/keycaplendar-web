@@ -31,6 +31,7 @@ type SheetProps = ComponentProps<typeof StatisticsFilterSheet>;
 /** Keeps the sheet's choices in state, as the statistics route keeps them in the URL. */
 function FilterSheetStory(args: SheetProps) {
   const [years, setYears] = useState(args.years);
+  const [timeline, setTimeline] = useState(args.timeline);
   const [groupBy, setGroupBy] = useState(args.groupBy);
   const [filters, setFilters] = useState(args.filters);
   const modified =
@@ -49,6 +50,11 @@ function FilterSheetStory(args: SheetProps) {
           onYearsChange={(next) => {
             setYears(next);
             args.onYearsChange(next);
+          }}
+          timeline={timeline}
+          onTimelineChange={(next) => {
+            setTimeline(next);
+            args.onTimelineChange(next);
           }}
           groupBy={groupBy}
           onGroupByChange={(next) => {
@@ -83,6 +89,7 @@ const meta = preview.meta({
     filters: {},
     modified: false,
     onYearsChange: fn(),
+    onTimelineChange: fn(),
     onGroupByChange: fn(),
     onFiltersChange: fn(),
     onReset: fn(),
@@ -199,6 +206,21 @@ export const Modified = meta.story({
       expect(canvas.getByRole("slider", { name: /^First year/ })).toHaveValue("2014"),
     );
     await expect(canvas.getByRole("button", { name: "Reset" })).toBeDisabled();
+  },
+});
+
+/**
+ * On Timelines, the sheet also chooses whether to count group buys or interest checks. It's a
+ * view setting rather than a filter, so it shows no badge.
+ */
+export const Timelines = meta.story({
+  args: { timeline: "gb" },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Filter statistics" }));
+    const interestChecks = await canvas.findByRole("button", { name: "Interest checks" });
+    await userEvent.click(interestChecks);
+    await expect(args.onTimelineChange).toHaveBeenCalledExactlyOnceWith("ic");
+    await expect(interestChecks).toHaveAttribute("aria-pressed", "true");
   },
 });
 
