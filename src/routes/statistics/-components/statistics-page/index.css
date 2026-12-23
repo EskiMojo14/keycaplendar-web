@@ -12,13 +12,6 @@
   min-inline-size: 0;
   min-block-size: 0;
 
-  > .side-sheet:not(:modal) {
-    position: sticky;
-    inset-block-start: var(--app-bar-block-size, 0px);
-    align-self: flex-start;
-    block-size: max(0px, 100dvh - var(--app-bar-block-size, 0px));
-  }
-
   &__content {
     flex: 1;
     min-inline-size: 0;
