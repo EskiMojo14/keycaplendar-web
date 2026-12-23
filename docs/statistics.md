@@ -74,6 +74,15 @@ instead. The route also links its stylesheets, including the filter sheet's, in
 its `head`. Components and stylesheets used by one view live in its `-components` folder, such as
 [`status/-components`](../src/routes/statistics/status/-components).
 
+Charts pass [`chartAnimation`](../src/routes/statistics/-chart-animation.ts) as
+their `svgAnimation`, so a filter or view change tweens bars, lines and boxes to
+the new data rather than crossfading the pane. It uses the page's default
+spatial spring, solved in
+[`src/shared/lib/springs.ts`](../src/shared/lib/springs.ts), the same module
+that generates the CSS spring tokens. The library doesn't tween colours, so the
+heatmap's cells fade between levels with a CSS transition instead. Both are
+skipped for reduced motion.
+
 ## Years
 
 Without a choice, statistics cover every year. `from` and `to` in the URL are

@@ -120,12 +120,13 @@ function StatisticsLayout() {
             onYearsChange={(years) => updateSearch(years, "years")}
             timeline={tab === "timelines" ? search.timeline : undefined}
             onTimelineChange={(timeline) => {
-              // A view change, so the pane crossfades to it.
+              // The charts animate to the new data, so the pane doesn't crossfade too.
               void navigate({
                 to: viewPath,
                 search: (previous) => ({ ...previous, timeline }),
                 replace: true,
                 resetScroll: false,
+                viewTransition: false,
               }).catch((error: unknown) => console.error("Could not change timeline.", error));
             }}
             groupBy={search.groupBy}
