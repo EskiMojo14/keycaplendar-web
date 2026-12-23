@@ -231,6 +231,14 @@
     border-block-end: 0;
   }
 
+  /* Stays in view while any of a wide group's columns are, instead of centring off-screen. */
+  &__group-label {
+    position: sticky;
+    inset-inline-start: calc(var(--data-table-pinned-start-size, 0px) + 16px);
+    inset-inline-end: calc(var(--data-table-pinned-end-size, 0px) + 16px);
+    display: inline-block;
+  }
+
   &__sort-button {
     position: relative;
     display: inline-flex;

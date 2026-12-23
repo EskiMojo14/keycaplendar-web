@@ -24,6 +24,7 @@ import { WillEmphasize } from "#/shared/components/will-emphasize";
 
 import * as copy from "./copy";
 import { crossfadeRows } from "./crossfade";
+import { usePinnedSizes } from "./pinned-sizes";
 import {
   dataTableFeatures,
   dataTablePageSizes,
@@ -104,6 +105,7 @@ export function DataTable<TData extends RowData>({
 }: DataTableProps<TData>) {
   const captionId = useId();
   const tableRef = useRef<HTMLTableElement>(null);
+  usePinnedSizes(tableRef);
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const outgoingRef = useRef<HTMLDivElement>(null);
   const [sorting, setSorting] = useState<SortingState>(() => options?.initialState?.sorting ?? []);
@@ -409,6 +411,8 @@ function HeaderCell<TData extends RowData>({ header, sorted, canSort }: HeaderCe
             arrow_upward
           </MdSymbol>
         </button>
+      ) : group ? (
+        <span {...bem("group-label")}>{label}</span>
       ) : (
         label
       )}
