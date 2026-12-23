@@ -25,7 +25,9 @@ the new page renders, meaning its deepest matched route changes; the `ui` slice
 then closes every modal. Modals opened while that navigation loads close too,
 and a navigation redirected back to the page it started on keeps them open.
 Changing only params or search stays on the page, so the Explore filter sheet
-stays open across Explore tabs but closes when leaving Explore. Routes do not
+stays open across Explore tabs but closes when leaving Explore. A layout route
+whose children are views of one page, such as Statistics, sets
+`staticData.singlePage`, so moving between them keeps modals open too. Routes do not
 close their own modals in `onLeave`.
 The profile, designer, vendor, material, and manufacturer dialogs each have one
 modal state: without a name (or designer

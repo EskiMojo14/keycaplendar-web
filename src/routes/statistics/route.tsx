@@ -27,6 +27,8 @@ export const Route = createFileRoute("/statistics")({
   head: () => ({ links: [{ rel: "stylesheet", href: statisticsPageCss }] }),
   staticData: {
     contentWidth: "wide",
+    // The views share the filter sheet, so it stays open between them.
+    singlePage: true,
     appBar: { title: copy.title, actions: <StatisticsFilters />, tabs: <StatisticsTabs /> },
   },
   component: StatisticsLayout,
