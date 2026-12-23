@@ -22,11 +22,11 @@ const running = new WeakMap<HTMLElement, Array<Animation>>();
  */
 export function crossfadeRows({ table, body, overlay, update }: CrossfadeRowsOptions) {
   for (const animation of running.get(overlay) ?? []) animation.cancel();
+  overlay.replaceChildren();
   // A cancelled fade restores full opacity, so the clone shows the rows as they now appear.
   const outgoing = table.cloneNode(true);
   if (!(outgoing instanceof HTMLTableElement)) throw new TypeError("Expected a table clone.");
   for (const element of outgoing.querySelectorAll("[id]")) element.removeAttribute("id");
-  overlay.replaceChildren(outgoing);
 
   update();
 
@@ -35,6 +35,10 @@ export function crossfadeRows({ table, body, overlay, update }: CrossfadeRowsOpt
     duration: durationInMilliseconds(style, "--md-sys-motion-spring-default-effects-duration"),
     easing: style.getPropertyValue("--md-sys-motion-spring-default-effects").trim(),
   };
+  // `animate` throws for easing the browser can't parse, such as `linear()` in older ones.
+  if (!CSS.supports("animation-timing-function", String(timing.easing))) return;
+  // Added only once the fade can start, as nothing else removes the clone.
+  overlay.replaceChildren(outgoing);
   const fadeOut = outgoing.animate({ opacity: [1, 0] }, timing);
   const fadeIn = body.animate({ opacity: [0, 1] }, timing);
   running.set(overlay, [fadeOut, fadeIn]);
@@ -42,7 +46,7 @@ export function crossfadeRows({ table, body, overlay, update }: CrossfadeRowsOpt
     () => {
       if (outgoing.parentNode === overlay) overlay.replaceChildren();
     },
-    // A newer change cancelled this fade and already replaced the clone.
+    // A newer change cancelled this fade and already removed the clone.
     () => undefined,
   );
 }
