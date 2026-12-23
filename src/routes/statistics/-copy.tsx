@@ -43,7 +43,7 @@ export const panel: Record<Tab, string> = {
 const tab: Record<Tab, { label: string; icon: string; canFill: boolean }> = {
   summary: { label: "Summary", icon: "dashboard", canFill: true },
   timelines: { label: "Timelines", icon: "timeline", canFill: false },
-  status: { label: "Status", icon: "donut_large", canFill: false },
+  status: { label: "Status", icon: "traffic", canFill: true },
   shipped: { label: "Shipped", icon: "local_shipping", canFill: true },
   duration: { label: "Duration", icon: "date_range", canFill: true },
   vendors: { label: "Vendors", icon: "store", canFill: true },
