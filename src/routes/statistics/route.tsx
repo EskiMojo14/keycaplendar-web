@@ -3,10 +3,8 @@ import { createFileRoute, Outlet, stripSearchParams, useLocation } from "@tansta
 import { MdSymbol } from "#/shared/components/symbol";
 import { TabNav, TabPanels, InternalLinkTab } from "#/shared/components/tabs";
 
-import {
-  StatisticsFilterSheet,
-  StatisticsFiltersAction,
-} from "./-components/statistics-filter-sheet";
+import { StatisticsFilterSheet } from "./-components/statistics-filter-sheet";
+import { StatisticsFiltersAction } from "./-components/statistics-filters-action";
 import { StatisticsPage } from "./-components/statistics-page";
 import { builtTabs, panelId, tabs, type Tab } from "./-constants";
 import * as copy from "./-copy";
