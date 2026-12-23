@@ -147,6 +147,18 @@ export const NoDelays = meta.story({
   },
 });
 
+/** Every set launched in the same month, which the monthly chart leads up to from January. */
+export const OneMonth = meta.story({
+  name: "One month",
+  beforeEach({ msw }) {
+    msw.use(
+      http.post(rpc("statistics_timeline"), () =>
+        HttpResponse.json([{ month: "2023-03-01", group_value: null, keysets: 1 }]),
+      ),
+    );
+  },
+});
+
 /** No sets match the filters. */
 export const Empty = meta.story({
   beforeEach({ msw }) {
