@@ -7,6 +7,7 @@ import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
 import { SignInPage } from "#/routes/sign-in.e2e.model";
+import * as statisticsCopy from "#/routes/statistics/-copy";
 import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
@@ -116,6 +117,7 @@ authenticatedTest(
   "navigation keeps each page's app bar, tabs and content in sync",
   async ({ explorePage, statisticsPage, mySetsPage, navigationBar, appBar, page }) => {
     await page.route("**/rest/v1/rpc/keyset_results*", (route) => route.fulfill({ json: [] }));
+    await page.route("**/rest/v1/rpc/statistics_status*", (route) => route.fulfill({ json: [] }));
     await page.goto("/search");
     await navigationBar.getLink("Explore").click();
     await page.waitForLoadState("networkidle");
@@ -143,7 +145,7 @@ authenticatedTest(
       "page",
     );
     await expect(
-      statisticsPage.main.getByRole("heading", { name: "Statistics summary is coming soon" }),
+      statisticsPage.main.getByRole("heading", { name: statisticsCopy.summary.empty }),
     ).toBeVisible({ timeout: 15_000 });
 
     await page.unroute("**/rest/v1/rpc/keyset_results*");
