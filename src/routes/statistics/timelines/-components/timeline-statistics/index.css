@@ -66,12 +66,6 @@
     letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
   }
 
-  /* Text buttons keep their padding for the focus ring and hit area; this lines their labels up
-     with the column's header. */
-  &__group-link {
-    margin-inline-start: -12px;
-  }
-
   &__loading {
     display: grid;
     place-items: center;

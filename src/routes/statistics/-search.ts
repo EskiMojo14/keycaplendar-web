@@ -82,15 +82,44 @@ export function isModified(search: StatisticsSearch) {
   );
 }
 
-const groupFilters: Record<StatisticsGroupBy, (value: string) => Partial<StatisticsSearch>> = {
-  profile: (value) => ({ profiles: [value], cherry: undefined }),
-  designer: (value) => ({ designers: [value], excludeDesigners: undefined }),
-  vendor: (value) => ({ vendors: [value], excludeVendors: undefined }),
-  manufacturer: (value) => ({ manufacturers: [value] }),
-  material: (value) => ({ materials: [value] }),
+interface GroupFilterKeys {
+  values: "profiles" | "designers" | "vendors" | "manufacturers" | "materials";
+  exclude?: "excludeDesigners" | "excludeVendors";
+}
+
+const groupFilterKeys: Record<StatisticsGroupBy, GroupFilterKeys> = {
+  profile: { values: "profiles" },
+  designer: { values: "designers", exclude: "excludeDesigners" },
+  vendor: { values: "vendors", exclude: "excludeVendors" },
+  manufacturer: { values: "manufacturers" },
+  material: { values: "materials" },
 };
 
-/** Search params that narrow the statistics to one group, replacing any choice for its kind. */
-export function groupFilter(groupBy: StatisticsGroupBy, value: string) {
-  return groupFilters[groupBy](value);
+/** The groups the filters include for a grouping. Excluding groups includes none by name. */
+export function groupFilterValues(groupBy: StatisticsGroupBy, filters: StatisticsFilters) {
+  const { values, exclude } = groupFilterKeys[groupBy];
+  return exclude && filters[exclude] ? [] : (filters[values] ?? []);
+}
+
+/** Search params that include only these groups, or every group when there are none. */
+export function groupFilterSearch(
+  groupBy: StatisticsGroupBy,
+  values: ReadonlyArray<string>,
+): Partial<StatisticsSearch> {
+  const { values: key, exclude } = groupFilterKeys[groupBy];
+  return {
+    [key]: values.length > 0 ? [...values] : undefined,
+    ...(exclude && { [exclude]: undefined }),
+  };
+}
+
+/** The filters without the grouping's own, so a breakdown can list every group to choose from. */
+export function withoutGroupFilter(
+  groupBy: StatisticsGroupBy,
+  filters: StatisticsFilters,
+): StatisticsFilters {
+  const { values, exclude } = groupFilterKeys[groupBy];
+  const { [values]: _values, ...rest } = filters;
+  if (exclude) delete rest[exclude];
+  return rest;
 }

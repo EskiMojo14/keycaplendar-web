@@ -5,7 +5,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useState } from "react";
+import { startTransition, Suspense, useOptimistic, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
@@ -23,7 +23,11 @@ import {
   type RankedGroup,
   type StatisticsFilters,
 } from "#/routes/statistics/-queries";
-import { groupFilter } from "#/routes/statistics/-search";
+import {
+  groupFilterSearch,
+  groupFilterValues,
+  withoutGroupFilter,
+} from "#/routes/statistics/-search";
 import { TimelineHeatmap } from "#/routes/statistics/timelines/-components/timeline-heatmap";
 import {
   heatmapCells,
@@ -40,11 +44,11 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 const bem = BEMHelper("timeline-statistics");
 const rootRouteApi = getRouteApi("__root__");
+const routeApi = getRouteApi("/statistics/timelines/");
 const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
 
 const integer = new Intl.NumberFormat("en-GB");
-const percent = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 1 });
 const monthNames = Array.from({ length: 12 }, (_, month) =>
   new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(
     Date.UTC(2000, month, 1),
@@ -74,6 +78,8 @@ export function TimelineStatistics({ category, ...props }: TimelineStatisticsPro
             key={option}
             to="/statistics/timelines"
             search={(previous) => ({ ...previous, timeline: option })}
+            // The default is left out of the URL, so a partial match would mark it current everywhere.
+            activeOptions={{ exact: true }}
             replace
             resetScroll={false}
             color="tonal"
@@ -134,8 +140,18 @@ function TimelineData({ filters, years, groupBy, category }: TimelineStatisticsP
   const shownYears = statisticsYears(years, bounds);
   const selection = { ...filters, ...statisticsDateRange(shownYears, bounds) };
   const timeline = useSuspenseQuery(timelineOptions({ supabase, selection, category }));
+  // Every group stays listed, so readers can choose more.
+  const rankedSelection = {
+    ...withoutGroupFilter(groupBy, filters),
+    ...statisticsDateRange(shownYears, bounds),
+  };
   const ranked = useSuspenseQuery(
-    rankedOptions({ supabase, selection, groupBy, anchor: category }),
+    rankedOptions({ supabase, selection: rankedSelection, groupBy, anchor: category }),
+  );
+  const navigate = routeApi.useNavigate();
+  // Ticks show at once, while the chart waits for the new counts.
+  const [chosen, setChosen] = useOptimistic<ReadonlySet<string>>(
+    new Set(groupFilterValues(groupBy, filters)),
   );
   useFetchErrorSnackbar({
     failed: timeline.isRefetchError || ranked.isRefetchError,
@@ -170,15 +186,38 @@ function TimelineData({ filters, years, groupBy, category }: TimelineStatisticsP
       />
       <Card variant="outlined" {...bem({ element: "card", modifier: "table" })}>
         <h2>{copy.timelines.ranked.heading(groupBy)}</h2>
-        {copy.timelines.ranked.note(groupBy) && <p>{copy.timelines.ranked.note(groupBy)}</p>}
+        <p>
+          {copy.timelines.ranked.help(groupBy)} {copy.timelines.ranked.note(groupBy)}
+        </p>
         <DataTable
           caption={copy.timelines.ranked.caption(groupBy)}
           hideCaption
           data={ranked.data}
-          columns={rankedColumns(groupBy, total)}
+          columns={rankedColumns(groupBy)}
           options={rankedTableOptions}
           pageSize={10}
           stickyHeader
+          selection={{
+            selected: chosen,
+            onSelectedChange: (next) => {
+              startTransition(async () => {
+                setChosen(next);
+                await navigate({
+                  to: "/statistics/timelines",
+                  search: (previous) => ({
+                    ...previous,
+                    ...groupFilterSearch(groupBy, [...next]),
+                  }),
+                  replace: true,
+                  resetScroll: false,
+                }).catch((error: unknown) =>
+                  console.error("Could not filter timeline statistics.", error),
+                );
+              });
+            },
+            label: (group) => copy.timelines.ranked.choose(group.value),
+            allLabel: copy.timelines.ranked.chooseAll(groupBy),
+          }}
         />
       </Card>
     </>
@@ -279,26 +318,16 @@ const yearColumns = yearHelper.columns([
 ]);
 
 const rankedHelper = createDataTableColumnHelper<RankedGroup>();
-const rankedTableOptions = { initialState: { sorting: [{ id: "keysets", desc: true }] } };
+const rankedTableOptions = {
+  initialState: { sorting: [{ id: "keysets", desc: true }] },
+  getRowId: (group: RankedGroup) => group.value,
+};
 
-function rankedColumns(groupBy: StatisticsGroupBy, total: number) {
+function rankedColumns(groupBy: StatisticsGroupBy) {
   return rankedHelper.columns([
     rankedHelper.accessor("value", {
       header: copy.filters.groupBy.options[groupBy],
       sortFn: "collated",
-      cell: (info) => (
-        <InternalLinkButton
-          to="/statistics/timelines"
-          search={(previous) => ({ ...previous, ...groupFilter(groupBy, info.getValue()) })}
-          resetScroll={false}
-          color="text"
-          size="extra-small"
-          tooltip={copy.timelines.ranked.filter(info.getValue())}
-          {...bem({ element: "group-link" })}
-        >
-          {info.getValue()}
-        </InternalLinkButton>
-      ),
     }),
     rankedHelper.accessor("keysets", {
       header: copy.timelines.ranked.sets,
@@ -306,14 +335,6 @@ function rankedColumns(groupBy: StatisticsGroupBy, total: number) {
       sortDescFirst: true,
       meta: { numeric: true },
       cell: (info) => integer.format(info.getValue()),
-    }),
-    rankedHelper.accessor((group) => group.keysets / total, {
-      id: "share",
-      header: copy.timelines.ranked.share,
-      sortFn: "basic",
-      sortDescFirst: true,
-      meta: { numeric: true },
-      cell: (info) => percent.format(info.getValue()),
     }),
   ]);
 }
