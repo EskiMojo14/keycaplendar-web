@@ -164,6 +164,69 @@ export const ChosenGroups = meta.story({
   args: { filters: { profiles: profiles.slice(0, 9) } },
 });
 
+/** Answers with one month's sets in all, and the given rows when grouped. */
+function monthHandler(
+  month: string | null,
+  keysets: number,
+  groups: Array<{ group_value: string; keysets: number }>,
+) {
+  return http.post<never, TimelineArgs>(endpoint, async ({ request }) => {
+    const { p_group_by: groupBy } = await request.json();
+    return HttpResponse.json(
+      groupBy === undefined
+        ? [{ month, group_value: null, keysets }]
+        : groups.map((group) => ({ month, ...group })),
+    );
+  });
+}
+
+/** A set by two designers counts for each of them, but only once in the month's total. */
+export const SharedSets = meta.story({
+  name: "Shared sets",
+  args: { groupBy: "designer" },
+  beforeEach({ msw }) {
+    msw.use(
+      monthHandler("2021-03-01", 1, [
+        { group_value: "Biip", keysets: 1 },
+        { group_value: "Oblotzky", keysets: 1 },
+      ]),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const [, breakdownTable] = await canvas.findAllByRole("button", { name: "Table" });
+    await userEvent.click(breakdownTable!);
+    await expect(canvas.findByText("1 set in March 2021.")).resolves.toBeVisible();
+    await expect(canvas.getAllByRole("cell", { name: "100%" })).toHaveLength(2);
+  },
+});
+
+/** Every launch is only known to the quarter or year, so there are no months to break down. */
+export const NoKnownMonths = meta.story({
+  name: "No known months",
+  beforeEach({ msw }) {
+    msw.use(monthHandler(null, 3, [{ group_value: "GMK", keysets: 3 }]));
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "No sets with a known month" }),
+    ).resolves.toBeVisible();
+  },
+});
+
+/** Sets have months, but none has a known manufacturer to group by. */
+export const NoKnownGroups = meta.story({
+  name: "No known groups",
+  args: { groupBy: "manufacturer" },
+  beforeEach({ msw }) {
+    msw.use(monthHandler("2021-03-01", 3, []));
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("heading", { name: "No sets with a known manufacturer" }),
+    ).resolves.toBeVisible();
+  },
+});
+
 /** No sets match the filters. */
 export const Empty = meta.story({
   beforeEach({ msw }) {

@@ -1,5 +1,5 @@
 import * as copy from "#/routes/statistics/-copy";
-import type { TimelineGroupMonth } from "#/routes/statistics/-queries";
+import type { TimelineGroupMonth, TimelineMonth } from "#/routes/statistics/-queries";
 
 /** The most groups a breakdown names; the chart has one colour for each. */
 export const seriesLimit = 8;
@@ -103,10 +103,18 @@ export function seriesLabel(series: BreakdownSeries) {
   return series.group ?? copy.timelines.breakdown.other;
 }
 
+/**
+ * The sets in each month, by `YYYY-MM`. Group counts can't be added up for this: a set counts once
+ * for each of its designers or vendors, and not at all without a known group.
+ */
+export function monthTotals(months: ReadonlyArray<TimelineMonth>): ReadonlyMap<string, number> {
+  return new Map(months.map(({ month, keysets }) => [month.slice(0, 7), keysets]));
+}
+
 export interface MonthGroup {
   group: string;
   keysets: number;
-  /** The group's part of the month's sets, from 0 to 1. */
+  /** The part of the month's sets that are in the group, from 0 to 1. */
   share: number;
 }
 
@@ -117,36 +125,39 @@ interface MonthBreakdownOptions {
   chosen: ReadonlyArray<string>;
   /** The month to break down, as `YYYY-MM`. */
   month: string;
+  /** The month's sets, counting each once. */
+  total: number;
 }
 
-/** Each group's sets in one month, largest first, with the month's total. */
-export function monthBreakdown({ rows, chosen, month }: MonthBreakdownOptions) {
+/** Each group's sets in one month, largest first. */
+export function monthBreakdown({
+  rows,
+  chosen,
+  month,
+  total,
+}: MonthBreakdownOptions): Array<MonthGroup> {
   const counts = new Map<string, number>(chosen.map((group) => [group, 0]));
   for (const row of rows) {
     if (row.group === null || !row.month.startsWith(month)) continue;
     if (chosen.length > 0 && !counts.has(row.group)) continue;
     counts.set(row.group, (counts.get(row.group) ?? 0) + row.keysets);
   }
-  const total = [...counts.values()].reduce((sum, keysets) => sum + keysets, 0);
-  const groups: Array<MonthGroup> = [...counts]
+  return [...counts]
     .toSorted(([a, x], [b, y]) => y - x || a.localeCompare(b, "en-GB"))
     .map(([group, keysets]) => ({ group, keysets, share: total > 0 ? keysets / total : 0 }));
-  return { groups, total };
 }
 
 /**
- * The month a breakdown opens on, as `YYYY-MM`: the one with the most sets, the latest of any tie.
- * Undefined when no month has sets.
+ * The month a breakdown opens on, as `YYYY-MM`: of those with groups to list, the one with the
+ * most sets, the latest of any tie. Undefined when no month has groups.
  */
-export function defaultMonth(rows: ReadonlyArray<TimelineGroupMonth>) {
-  const totals = new Map<string, number>();
-  for (const { month, keysets } of rows) {
-    const key = month.slice(0, 7);
-    totals.set(key, (totals.get(key) ?? 0) + keysets);
-  }
+export function defaultMonth(
+  rows: ReadonlyArray<TimelineGroupMonth>,
+  totals: ReadonlyMap<string, number>,
+) {
   let busiest: [string, number] | undefined;
-  for (const [month, keysets] of totals) {
-    if (keysets === 0) continue;
+  for (const month of new Set(rows.map((row) => row.month.slice(0, 7)))) {
+    const keysets = totals.get(month) ?? 0;
     if (!busiest || keysets > busiest[1] || (keysets === busiest[1] && month > busiest[0])) {
       busiest = [month, keysets];
     }

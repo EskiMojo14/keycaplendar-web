@@ -217,6 +217,13 @@ export const timelines = {
     monthTotal: (month: string, keysets: number) =>
       pluralise`${integer.format(keysets)} ${[keysets, "set"]} in ${month}.`,
     emptyMonth: (month: string) => `No sets in ${month}`,
+    /** The month has sets, but none belong to a group. */
+    emptyMonthGroups: (groupBy: StatisticsGroupBy, month: string) =>
+      `No sets with a known ${groupSingulars[groupBy]} in ${month}`,
+    /** No set has a month to chart. */
+    emptyDates: "No sets with a known month",
+    /** Sets have months, but none belong to a group. */
+    emptyGroups: (groupBy: StatisticsGroupBy) => `No sets with a known ${groupSingulars[groupBy]}`,
     sets: "Sets",
     share: "Share",
     month: "Month",
