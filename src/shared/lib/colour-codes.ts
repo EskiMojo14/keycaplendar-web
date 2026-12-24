@@ -61,6 +61,8 @@ const ralClassicCode = /^\d{4}$/;
 const ralDesignCode = /^(\d{3})[\s.]*(\d{2})[\s.]*(\d{2})$/;
 
 const manufacturerCode = /^[A-Z0-9]{1,4}$/;
+const gmkPrefix = /^GMK\s+/i;
+const signaturePlasticsPrefix = /^(?:SP|Signature Plastics)\s+/i;
 
 /**
  * Manufacturer codes of one to four letters or digits, such as `WS1`, without
@@ -78,8 +80,10 @@ function manufacturerFormat(example: string, prefix: RegExp): ColourCodeFormat {
 }
 
 const formats: Record<string, ColourCodeFormat> = {
-  GMK: manufacturerFormat("WS1", /^GMK\s+/i),
-  "Signature Plastics ABS": manufacturerFormat("BFK", /^(?:SP|Signature Plastics)\s+/i),
+  "GMK ABS": manufacturerFormat("WS1", gmkPrefix),
+  "GMK PBT": manufacturerFormat("XW1", gmkPrefix),
+  "Signature Plastics ABS": manufacturerFormat("BFK", signaturePlasticsPrefix),
+  "Signature Plastics PBT": manufacturerFormat("WAN", signaturePlasticsPrefix),
   Pantone: {
     example: "100 C",
     normalize: (code) => {

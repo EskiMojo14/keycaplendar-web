@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { findColourHex, indexColourHexLookup } from "./colour-hex-lookup.server";
 
 const index = indexColourHexLookup({
-  GMK: { WS1: "#f6f1e7" },
+  "GMK ABS": { WS1: "#f6f1e7" },
   Pantone: { "100 C": "#f6eb61" },
   "RAL Classic": { "1000": "#cdba88" },
   "RAL Design": { "010 40 53": "#a46a3a" },
@@ -11,8 +11,8 @@ const index = indexColourHexLookup({
 
 describe("findColourHex", () => {
   it.each([
-    ["GMK", "WS1", "#f6f1e7"],
-    ["GMK", " ws1 ", "#f6f1e7"],
+    ["GMK ABS", "WS1", "#f6f1e7"],
+    ["GMK ABS", " ws1 ", "#f6f1e7"],
     ["Pantone", "100 C", "#f6eb61"],
     ["Pantone", "PMS 100c", "#f6eb61"],
     ["Pantone", "pantone 100 C", "#f6eb61"],

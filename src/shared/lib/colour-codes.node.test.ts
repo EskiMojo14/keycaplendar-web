@@ -4,10 +4,12 @@ import { colourCodeExample, normalizeColourCode } from "./colour-codes";
 
 describe("normalizeColourCode", () => {
   it.each([
-    ["GMK", " ws1 ", "WS1"],
-    ["GMK", "GMK cr", "CR"],
-    ["GMK", "GMK", "GMK"],
+    ["GMK ABS", " ws1 ", "WS1"],
+    ["GMK ABS", "GMK cr", "CR"],
+    ["GMK ABS", "GMK", "GMK"],
+    ["GMK PBT", "GMK xw1", "XW1"],
     ["Signature Plastics ABS", "SP bfk", "BFK"],
+    ["Signature Plastics PBT", "SP wan", "WAN"],
     ["Signature Plastics ABS", "Signature Plastics GD", "GD"],
     ["Pantone", "100 C", "100 C"],
     ["Pantone", "100c", "100 C"],
@@ -43,9 +45,9 @@ describe("normalizeColourCode", () => {
     ["RAL Classic", "801", "8019"],
     ["RAL Classic", "RAL", "8019"],
     ["RAL Design", "010 80", "010 80 20"],
-    ["GMK", "  ", "WS1"],
-    ["GMK", "light blue", "WS1"],
-    ["GMK", "CR N9", "WS1"],
+    ["GMK ABS", "  ", "WS1"],
+    ["GMK ABS", "light blue", "WS1"],
+    ["GMK ABS", "CR N9", "WS1"],
     ["Signature Plastics ABS", "SP BFKXY", "BFK"],
     ["Pantone", "6C", "100 C"],
     ["Pantone", "alphas PQ-9064c", "100 C"],

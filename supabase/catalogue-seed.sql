@@ -1396,8 +1396,8 @@ ON CONFLICT (system_name, code) DO NOTHING;
 -- lookup, which is not committed.
 INSERT INTO public.colors (system_name, code, hex)
 VALUES
-  ('GMK', 'WS1', NULL),
-  ('GMK', 'CR', NULL),
+  ('GMK ABS', 'WS1', NULL),
+  ('GMK ABS', 'CR', NULL),
   ('Signature Plastics ABS', 'WA', NULL),
   ('Signature Plastics ABS', 'GTL', NULL),
   ('Signature Plastics ABS', 'RA', NULL),
@@ -1418,8 +1418,8 @@ FROM (VALUES
   ('4RISZuuZy4k9O6467FHm', 'Pantone', '4119 C'),
   ('4RISZuuZy4k9O6467FHm', 'Generic', 'Purple'),
   ('4RISZuuZy4k9O6467FHm', 'Generic', 'Yellow'),
-  ('0207tialbFK21qYCkra3', 'GMK', 'WS1'),
-  ('0207tialbFK21qYCkra3', 'GMK', 'CR'),
+  ('0207tialbFK21qYCkra3', 'GMK ABS', 'WS1'),
+  ('0207tialbFK21qYCkra3', 'GMK ABS', 'CR'),
   ('0DUMr7B0I7PmPddsM3w8', 'Signature Plastics ABS', 'WA'),
   ('0DUMr7B0I7PmPddsM3w8', 'Signature Plastics ABS', 'GTL'),
   ('0DUMr7B0I7PmPddsM3w8', 'Signature Plastics ABS', 'RA'),

@@ -426,8 +426,8 @@ describe("planKeysetWrites", () => {
   it("adds colours the keyset does not have yet, keeping its others", () => {
     const keyset = imported({
       colours: [
-        { system_name: "GMK", color_code: "CR" },
-        { system_name: "GMK", color_code: "WS1" },
+        { system_name: "GMK ABS", color_code: "CR" },
+        { system_name: "GMK ABS", color_code: "WS1" },
       ],
     });
     const plan = planKeysetWrites({
@@ -437,7 +437,7 @@ describe("planKeysetWrites", () => {
           "legacy-one",
           current(keyset, {
             colours: [
-              { system_name: "GMK", color_code: "CR" },
+              { system_name: "GMK ABS", color_code: "CR" },
               { system_name: "Generic", color_code: "Red" },
             ],
           }),
@@ -446,7 +446,7 @@ describe("planKeysetWrites", () => {
       importedIds: new Set(["legacy-one"]),
       isStoredCopy,
     });
-    expect(plan.writes[0]?.colours).toEqual([{ system_name: "GMK", color_code: "WS1" }]);
+    expect(plan.writes[0]?.colours).toEqual([{ system_name: "GMK ABS", color_code: "WS1" }]);
   });
 
   it("writes when only designers change", () => {
