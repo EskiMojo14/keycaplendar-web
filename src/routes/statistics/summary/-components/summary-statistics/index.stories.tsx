@@ -147,13 +147,20 @@ export const NoDelays = meta.story({
   },
 });
 
-/** Every set launched in the same month, though the monthly chart still covers every year. */
+/** The filtered sets all launched in one month, while the monthly chart keeps the catalogue's range. */
 export const OneMonth = meta.story({
   name: "One month",
+  args: { filters: { profiles: ["Cherry"] } },
   beforeEach({ msw }) {
     msw.use(
-      http.post(rpc("statistics_timeline"), () =>
-        HttpResponse.json([{ month: "2023-03-01", group_value: null, keysets: 1 }]),
+      http.post<never, { p_profiles?: Array<string> }>(
+        rpc("statistics_timeline"),
+        async ({ request }) => {
+          const { p_profiles: profiles } = await request.json();
+          return HttpResponse.json(
+            profiles ? [{ month: "2023-03-01", group_value: null, keysets: 1 }] : months,
+          );
+        },
       ),
     );
   },

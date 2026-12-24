@@ -102,14 +102,28 @@ function SummaryData({ filters, years }: SummaryStatisticsProps) {
   const { supabase } = rootRouteApi.useRouteContext();
   const bounds = useSuspenseQuery(statisticsYearBoundsOptions(supabase)).data;
   const shownYears = statisticsYears(years, bounds);
-  const selection = { ...filters, ...statisticsDateRange(shownYears, bounds) };
+  const dateRange = statisticsDateRange(shownYears, bounds);
+  const selection = { ...filters, ...dateRange };
   const totalsQuery = useSuspenseQuery(statusTotalsOptions({ supabase, selection }));
   const shippedQuery = useSuspenseQuery(shippedOptions({ supabase, selection }));
   const timelineQuery = useSuspenseQuery(timelineOptions({ supabase, selection, category: "gb" }));
+  // Every set in the same years, so the monthly chart's range doesn't depend on the filters. Without
+  // filters, this is the same query as above.
+  const catalogueTimelineQuery = useSuspenseQuery(
+    timelineOptions({ supabase, selection: dateRange, category: "gb" }),
+  );
   const gbQuery = useSuspenseQuery(durationOptions({ supabase, selection, measure: "gb" }));
   const delayQuery = useSuspenseQuery(durationOptions({ supabase, selection, measure: "delay" }));
   const shipQuery = useSuspenseQuery(durationOptions({ supabase, selection, measure: "ship" }));
-  const queries = [totalsQuery, shippedQuery, timelineQuery, gbQuery, delayQuery, shipQuery];
+  const queries = [
+    totalsQuery,
+    shippedQuery,
+    timelineQuery,
+    catalogueTimelineQuery,
+    gbQuery,
+    delayQuery,
+    shipQuery,
+  ];
   useFetchErrorSnackbar({
     failed: queries.some((query) => query.isRefetchError),
     errorUpdatedAt: Math.max(...queries.map((query) => query.errorUpdatedAt)),
@@ -187,7 +201,10 @@ function SummaryData({ filters, years }: SummaryStatisticsProps) {
       </SummaryCard>
       <SummaryCard tab="timelines" heading={copy.timelines.months.heading("gb")}>
         {months.length ? (
-          <SummaryMonths months={monthCounts(months, shownYears)} yearRange={yearRange} />
+          <SummaryMonths
+            months={monthCounts(months, catalogueTimelineQuery.data.months)}
+            yearRange={yearRange}
+          />
         ) : (
           <p>{copy.summary.months.empty}</p>
         )}
