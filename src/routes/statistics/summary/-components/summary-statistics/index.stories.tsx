@@ -147,7 +147,7 @@ export const NoDelays = meta.story({
   },
 });
 
-/** Every set launched in the same month, which the monthly chart leads up to from January. */
+/** Every set launched in the same month, though the monthly chart still covers every year. */
 export const OneMonth = meta.story({
   name: "One month",
   beforeEach({ msw }) {

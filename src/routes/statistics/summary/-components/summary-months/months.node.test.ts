@@ -2,26 +2,19 @@ import { expect, it } from "vite-plus/test";
 
 import { monthCounts } from "./months";
 
-const counted = (months: Parameters<typeof monthCounts>[0]) =>
-  monthCounts(months).map(({ month, keysets }) => [month.toISOString().slice(0, 7), keysets]);
-
-it("starts in January, so the chart always has a year to label", () => {
-  expect(
-    counted([
-      { month: "2023-02-01", keysets: 2 },
-      { month: "2023-04-01", keysets: 1 },
-    ]),
-  ).toEqual([
-    ["2023-01", 0],
-    ["2023-02", 2],
-    ["2023-03", 0],
-    ["2023-04", 1],
-  ]);
-});
-
-it("adds a month after a lone January, so the chart has a line to draw", () => {
-  expect(counted([{ month: "2023-01-01", keysets: 3 }])).toEqual([
-    ["2023-01", 3],
-    ["2023-02", 0],
+it("covers every month of the chosen years, so the chart can animate between filters", () => {
+  const months = monthCounts(
+    [
+      { month: "2022-11-01", keysets: 2 },
+      { month: "2023-02-01", keysets: 1 },
+    ],
+    [2022, 2024],
+  );
+  expect(months).toHaveLength(36);
+  expect(months[0]?.month).toEqual(new Date("2022-01-01"));
+  expect(months.at(-1)?.month).toEqual(new Date("2024-12-01"));
+  expect(months.filter(({ keysets }) => keysets > 0)).toEqual([
+    { month: new Date("2022-11-01"), keysets: 2 },
+    { month: new Date("2023-02-01"), keysets: 1 },
   ]);
 });

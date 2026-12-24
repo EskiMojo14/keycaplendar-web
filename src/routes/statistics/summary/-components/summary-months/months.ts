@@ -6,23 +6,17 @@ export interface MonthCount {
 }
 
 /**
- * Every month from the January before the first with sets to the last, so empty months keep their
- * place and the axis always has a year to label. There are at least two, since a single point
- * wouldn't draw a line.
+ * Every month of the chosen years, both inclusive. The number of months depends only on the years,
+ * not on which months have sets, since the chart can only animate its line and area between updates
+ * with the same number of points.
  */
-export function monthCounts(months: ReadonlyArray<TimelineMonth>): Array<MonthCount> {
-  const first = months[0];
-  const last = months.at(-1);
-  if (!first || !last) return [];
+export function monthCounts(
+  months: ReadonlyArray<TimelineMonth>,
+  [first, last]: readonly [number, number],
+): Array<MonthCount> {
   const counts = new Map(months.map(({ month, keysets }) => [month.slice(0, 7), keysets]));
-  const start = new Date(first.month);
-  const end = new Date(last.month);
-  const length = Math.max(
-    2,
-    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() + 1,
-  );
-  return Array.from({ length }, (_, index) => {
-    const month = new Date(Date.UTC(start.getUTCFullYear(), index, 1));
+  return Array.from({ length: (last - first + 1) * 12 }, (_, index) => {
+    const month = new Date(Date.UTC(first, index, 1));
     return { month, keysets: counts.get(month.toISOString().slice(0, 7)) ?? 0 };
   });
 }

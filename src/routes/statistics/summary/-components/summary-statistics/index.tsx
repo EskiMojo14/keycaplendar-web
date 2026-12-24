@@ -139,7 +139,7 @@ function SummaryData({ filters, years }: SummaryStatisticsProps) {
   const ended = shipped.months.reduce((sum, month) => sum + month.unshipped, endedShipped);
   const gbSummary = summarise(gbQuery.data.durations);
   const delaySummary = summarise(delayQuery.data.durations);
-  const months = monthCounts(timelineQuery.data.months);
+  const { months } = timelineQuery.data;
   const yearRange = copy.filters.years.range(...shownYears);
   const statusRows = statuses.map((status) => ({ status, keysets: counts.get(status) ?? 0 }));
 
@@ -187,7 +187,7 @@ function SummaryData({ filters, years }: SummaryStatisticsProps) {
       </SummaryCard>
       <SummaryCard tab="timelines" heading={copy.timelines.months.heading("gb")}>
         {months.length ? (
-          <SummaryMonths months={months} yearRange={yearRange} />
+          <SummaryMonths months={monthCounts(months, shownYears)} yearRange={yearRange} />
         ) : (
           <p>{copy.summary.months.empty}</p>
         )}
