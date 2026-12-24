@@ -15,7 +15,9 @@ import {
   CatalogueFilter,
   CatalogueFilterList,
   FilterError,
+  ProfileFilter,
   ShippingFilter,
+  type ProfileSelection,
 } from "#/routes/(keysets)/-components/catalogue-filter";
 import * as filterCopy from "#/routes/(keysets)/-components/catalogue-filter/copy";
 import {
@@ -54,10 +56,10 @@ export interface ExploreFilterDrawerProps extends SortSelection<KeysetSortBy> {
   onSortChange: (selection: SortSelection<KeysetSortBy>) => void;
   onGroupByChange: (groupBy: KeysetGrouping) => void;
   onResetSort: () => void;
-  profiles?: ReadonlyArray<string>;
-  onProfilesChange: (profiles: ReadonlyArray<string> | undefined) => void;
+  profiles?: Array<string>;
+  excludeProfiles?: true;
   cherry?: boolean;
-  onCherryChange: (cherry: boolean) => void;
+  onProfilesChange: (selection: ProfileSelection) => void;
   materials?: ReadonlyArray<string>;
   onMaterialsChange: (materials: ReadonlyArray<string> | undefined) => void;
   regions?: ReadonlyArray<string>;
@@ -135,9 +137,9 @@ export function ExploreFilterDrawer({
   onGroupByChange,
   onResetSort,
   profiles,
-  onProfilesChange,
+  excludeProfiles,
   cherry,
-  onCherryChange,
+  onProfilesChange,
   materials,
   onMaterialsChange,
   regions,
@@ -239,13 +241,11 @@ export function ExploreFilterDrawer({
               <hr aria-hidden="true" />
             </>
           )}
-          <CatalogueFilter
-            kind="profiles"
-            value={profiles}
-            onChange={onProfilesChange}
+          <ProfileFilter
+            profiles={profiles}
+            excludeProfiles={excludeProfiles}
             cherry={cherry}
-            onCherryChange={onCherryChange}
-            icon={<MdSymbol>keyboard_keys</MdSymbol>}
+            onChange={onProfilesChange}
           />
           <hr aria-hidden="true" />
           <CatalogueFilter

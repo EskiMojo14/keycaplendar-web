@@ -46,6 +46,7 @@ interface ResultRequest {
   p_group_by: string;
   p_sort_dir?: "asc" | "desc";
   p_profiles?: Array<string>;
+  p_exclude_profiles?: boolean;
   p_materials?: Array<string>;
   p_regions?: Array<string>;
   p_exclude_regions?: boolean;
@@ -55,6 +56,7 @@ interface ResultRequest {
   p_exclude_designers?: boolean;
   p_shipped?: boolean;
   p_cherry?: boolean;
+  p_exclude_cherry?: boolean;
   p_saved_categories?: Array<"favorites" | "bought">;
   p_colours?: Array<[string, string]>;
   p_every_colour?: boolean;
@@ -81,6 +83,7 @@ function ExploreStory(args: ExploreStoryProps) {
     sortDir: args.sortDir,
     groupBy: args.groupBy,
     profiles: args.profiles,
+    excludeProfiles: args.excludeProfiles,
     cherry: args.cherry,
     materials: args.materials,
     regions: args.regions,
@@ -108,7 +111,8 @@ function ExploreStory(args: ExploreStoryProps) {
             modified={modified}
             filtersModified={
               selection.profiles !== undefined ||
-              Boolean(selection.cherry) ||
+              Boolean(selection.excludeProfiles) ||
+              selection.cherry !== undefined ||
               selection.materials !== undefined ||
               selection.regions !== undefined ||
               Boolean(selection.excludeRegions) ||
@@ -151,17 +155,13 @@ function ExploreStory(args: ExploreStoryProps) {
           }));
           args.onResetSort();
         }}
-        onProfilesChange={(profiles) => {
-          setSelection((previous) => ({ ...previous, profiles, cherry: false }));
-          args.onProfilesChange(profiles);
+        onProfilesChange={(next) => {
+          setSelection((previous) => ({ ...previous, ...next }));
+          args.onProfilesChange(next);
         }}
         onMaterialsChange={(materials) => {
           setSelection((previous) => ({ ...previous, materials }));
           args.onMaterialsChange(materials);
-        }}
-        onCherryChange={(cherry) => {
-          setSelection((previous) => ({ ...previous, profiles: undefined, cherry }));
-          args.onCherryChange(cherry);
         }}
         onRegionsChange={(regions) => {
           setSelection((previous) => ({ ...previous, regions }));
@@ -227,7 +227,6 @@ const meta = preview.meta({
     onGroupByChange: fn(),
     onResetSort: fn(),
     onProfilesChange: fn(),
-    onCherryChange: fn(),
     onMaterialsChange: fn(),
     onRegionsChange: fn(),
     onExcludeRegionsChange: fn(),
@@ -268,6 +267,7 @@ const meta = preview.meta({
         const {
           p_group_by: groupBy,
           p_profiles: profiles,
+          p_exclude_profiles: excludeProfiles,
           p_materials: materials,
           p_regions: regions,
           p_exclude_regions: excludeRegions,
@@ -277,6 +277,7 @@ const meta = preview.meta({
           p_exclude_designers: excludeDesigners,
           p_shipped: shipped,
           p_cherry: cherry,
+          p_exclude_cherry: excludeCherry,
           p_saved_categories: savedCategories,
           p_colours: colours,
           p_every_colour: everyColour,
@@ -292,11 +293,12 @@ const meta = preview.meta({
                   (item.id === wsMizu.id && system === "Generic" && code === "Blue"),
               )) &&
             (!cherry || item.profile === "WS") &&
+            (!excludeCherry || item.profile !== "WS") &&
             (savedCategories === undefined ||
               (savedCategories.includes("favorites") && item.id === katLich.id) ||
               (savedCategories.includes("bought") && item.id === wsMizu.id)) &&
             (shipped === undefined || (item.shipped ?? false) === shipped) &&
-            (profiles === undefined || profiles.includes(item.profile)) &&
+            matchesSelection([item.profile], profiles, excludeProfiles) &&
             (materials === undefined || materials.includes(item.material)) &&
             ((regions === undefined && vendors === undefined) ||
               listings.some(
@@ -435,6 +437,58 @@ export const SavedFiltering = meta.story({
     await expect(bought).toHaveAttribute("aria-pressed", "false");
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
     await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
+  },
+});
+
+/** Profiles can be left out by name, or all Cherry profiles at once. */
+export const ProfileExclusion = meta.story({
+  name: "Profile exclusion",
+  beforeEach({ msw }) {
+    // A third profile, so leaving out two names them rather than excluding every profile.
+    msw.use(
+      http.get("https://explore.storybook.test/rest/v1/profiles", () =>
+        HttpResponse.json([
+          { name: "KAT", cherry: false },
+          { name: "SA", cherry: false },
+          { name: "WS", cherry: true },
+        ]),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Exclude Profiles" }));
+    // Nothing is excluded yet, so every set stays.
+    await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
+
+    const anyCherry = canvas.getByRole("button", { name: "Any Cherry" });
+    await userEvent.click(anyCherry);
+    await waitFor(() =>
+      expect(canvas.queryByRole("article", { name: "WS Mizu" })).not.toBeInTheDocument(),
+    );
+    await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
+    await expect(canvas.getByRole("combobox", { name: "Profiles" })).toHaveValue("WS");
+
+    // Changing mode keeps Cherry chosen, and shows only those sets instead.
+    await userEvent.click(canvas.getByRole("button", { name: "Include Profiles" }));
+    await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("article", { name: "KAT Lich" })).not.toBeInTheDocument(),
+    );
+    await expect(anyCherry).toHaveAttribute("aria-pressed", "true");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Exclude Profiles" }));
+    await userEvent.click(canvas.getByRole("combobox", { name: "Profiles" }));
+    await userEvent.click(canvas.getByRole("option", { name: "KAT" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
+    await expect(args.onProfilesChange).toHaveBeenLastCalledWith({
+      profiles: ["WS", "KAT"],
+      excludeProfiles: true,
+      cherry: undefined,
+    });
+    await expect(anyCherry).toHaveAttribute("aria-pressed", "false");
   },
 });
 

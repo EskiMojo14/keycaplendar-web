@@ -6,8 +6,8 @@ view. Filtering, grouping and sorting happen before the Data API applies the
 requested page range.
 
 Explore's designer, profile, listing region and vendor filters are applied
-inside the RPC before group totals and pagination. Designer, region and vendor
-filters have Include and Exclude modes, stored in the URL and retained across
+inside the RPC before group totals and pagination. All four have Include and
+Exclude modes, stored in the URL and retained across
 Explore tabs. In Include mode, an omitted selection includes all values,
 including values added later; an empty selection matches no sets. In Exclude
 mode, an omitted selection excludes nothing and an empty selection excludes
@@ -31,11 +31,17 @@ avoid Data API row limits, and regions are read through an invoker-security RPC.
 When grouping by designer, the designer filter retains only the selected
 designer occurrences.
 The profile filter's Any Cherry action uses the live `profiles.cherry` tag
-inside the results RPC, rather than saving a snapshot of profile names. It
-survives tab changes and reloads; editing the profile selection replaces the
-dynamic mode with an explicit selection. Selecting it again returns to all
-profiles. When a shared URL supplies both Cherry mode and explicit profiles,
-the control shows those profiles and the results must satisfy both filters.
+inside the results RPC, rather than saving a snapshot of profile names. In
+Include mode it stores `cherry=true` in the URL and keeps only sets with a
+Cherry profile; in Exclude mode it stores `cherry=false` and leaves them out.
+Changing mode switches between the two. The choice
+survives tab changes and reloads; editing the profile selection replaces it
+with an explicit selection in the same mode. Selecting it again clears it.
+When a shared URL supplies both `cherry` and explicit profiles, the control
+shows those profiles and the results must satisfy both filters. `ProfileFilter`
+owns these rules for Explore and Statistics. The RPC takes
+`p_exclude_cherry` for `cherry=false`, since `p_cherry => false` means no
+Cherry filter.
 Profiles can supply default manufacturer, material and sculpt values. A keyset's
 non-null value overrides its profile's default independently for each field;
 null inherits the default, or remains unknown if the default is also null.

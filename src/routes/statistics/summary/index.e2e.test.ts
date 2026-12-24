@@ -76,6 +76,63 @@ test("the summary totals the filtered sets and links to each view with the filte
   expect(new URL(page.url()).searchParams.get("profiles")).toBe(JSON.stringify([profile]));
 });
 
+test("the summary can leave out Cherry profiles or a named one", async ({
+  page,
+  supabaseAdmin,
+  testStack,
+  summaryPage,
+}) => {
+  const suffix = crypto.randomUUID();
+  const designer = `Summary exclusion ${suffix}`;
+  const cherry = `Cherry ${suffix}`;
+  const other = `Other ${suffix}`;
+  const profiles = [cherry, other, other];
+  const ids = profiles.map((_, index) => `summary-exclusion-${suffix}-${index}`);
+  testStack.defer(async () => {
+    await supabaseAdmin.from("designers").delete().eq("username", designer).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().in("name", profiles).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await supabaseAdmin
+    .from("profiles")
+    .insert([
+      { name: cherry, cherry: true },
+      { name: other, cherry: false },
+    ])
+    .throwOnError();
+  await seedKeysets(
+    profiles.map((profile, index) => ({
+      id: ids[index]!,
+      profile,
+      colorway: `Example ${index}`,
+      ic_date: "2022-12-01",
+      thumbnail: "",
+      details: "",
+      designers: [designer],
+    })),
+  );
+
+  await summaryPage.gotoFiltered({ designers: [designer] });
+  await expect(summaryPage.getFigureValues("sets")).toHaveText(["3"]);
+
+  await summaryPage.openFilters();
+  await summaryPage.filterSheet.excludeProfiles.click();
+  await summaryPage.filterSheet.anyCherry.click();
+  await expect(page).toHaveURL(({ searchParams }) => searchParams.get("cherry") === "false");
+  await expect(summaryPage.getFigureValues("sets")).toHaveText(["2"]);
+
+  await summaryPage.gotoFiltered({
+    designers: [designer],
+    profiles: [other],
+    excludeProfiles: true,
+  });
+  await expect(summaryPage.getFigureValues("sets")).toHaveText(["1"]);
+});
+
 test("the summary neither counts nor resets a grouping it doesn't offer", async ({
   page,
   summaryPage,

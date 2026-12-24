@@ -129,6 +129,7 @@ interface ExploreKeysetsOptions {
   shipped?: boolean;
   cherry?: boolean;
   savedCategories?: ReadonlyArray<ExploreSavedCategory>;
+  excludeProfiles?: boolean;
   excludeDesigners?: boolean;
   excludeRegions?: boolean;
   excludeVendors?: boolean;

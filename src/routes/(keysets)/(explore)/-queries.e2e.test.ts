@@ -729,6 +729,70 @@ test("Any Cherry follows profile tags before grouping and pagination", async ({
   ]);
   expect(updated.pages[0]?.next).toBe(1);
   expect(updated.pages.at(-1)?.next).toBeUndefined();
+
+  const others = await client.infiniteQuery(
+    keysetResultsOptions(supabase, ["cherry-test", null], { ...selection, cherry: false }),
+  );
+  expect(
+    others.pages
+      .flatMap((page) => page.entries)
+      .map(({ keyset, groupCount }) => ({ id: keyset.id, groupCount })),
+  ).toEqual([{ id: ids[2], groupCount: 1 }]);
+});
+
+test("excluded profiles are left out before counts", async ({
+  supabase,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const suffix = crypto.randomUUID();
+  const designer = `Profile exclusion ${suffix}`;
+  const profiles = [`Excluded ${suffix}`, `Kept ${suffix}`];
+  const ids = profiles.map((_, index) => `profile-exclusion-${suffix}-${index}`);
+  testStack.defer(async () => {
+    await supabaseAdmin.from("designers").delete().eq("username", designer).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("profiles").delete().in("name", profiles).throwOnError();
+  });
+  testStack.defer(async () => {
+    await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+  });
+  await seedKeysets(
+    profiles.map((profile, index) => ({
+      id: ids[index]!,
+      profile,
+      colorway: "Example",
+      ic_date: "2020-01-01",
+      thumbnail: "",
+      details: "",
+      designers: [designer],
+    })),
+  );
+  const client = new QueryClient();
+  testStack.defer(() => client.clear());
+  const loadExcluding = async (excluded: ReadonlyArray<string> | undefined) => {
+    const { pages } = await client.infiniteQuery(
+      keysetResultsOptions(supabase, ["profile-exclusion", null], {
+        tab: "archive",
+        sort: { sortBy: "name", sortDir: "asc" },
+        groupBy: "designer",
+        designers: [designer],
+        profiles: excluded,
+        excludeProfiles: true,
+      }),
+    );
+    return pages
+      .flatMap((page) => page.entries)
+      .map(({ keyset, groupCount }) => ({ id: keyset.id, groupCount }));
+  };
+
+  expect(await loadExcluding(undefined)).toEqual([
+    { id: ids[0], groupCount: 2 },
+    { id: ids[1], groupCount: 2 },
+  ]);
+  expect(await loadExcluding(profiles.slice(0, 1))).toEqual([{ id: ids[1], groupCount: 1 }]);
+  expect(await loadExcluding([])).toEqual([]);
 });
 
 test("shipping filters include unknown status as unshipped before counts and pagination", async ({

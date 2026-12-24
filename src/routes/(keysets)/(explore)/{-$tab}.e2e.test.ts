@@ -803,7 +803,7 @@ test("stale and malformed filter selections remain editable", async ({ page }) =
   );
 });
 
-test("designer, region, and vendor exclusion modes persist across tabs and reloads", async ({
+test("profile, designer, region, and vendor exclusion modes persist across tabs and reloads", async ({
   explorePage,
   page,
 }) => {
@@ -813,6 +813,10 @@ test("designer, region, and vendor exclusion modes persist across tabs and reloa
   const sheet = page.getByRole("dialog", { name: "Sort and filter" });
 
   await sheet
+    .getByRole("group", { name: "Profiles selection mode" })
+    .getByRole("button", { name: "Exclude" })
+    .click();
+  await sheet
     .getByRole("group", { name: "Designers selection mode" })
     .getByRole("button", { name: "Exclude" })
     .click();
@@ -826,7 +830,7 @@ test("designer, region, and vendor exclusion modes persist across tabs and reloa
     .click();
 
   await expect(page).toHaveURL((url) =>
-    ["excludeDesigners", "excludeRegions", "excludeVendors"].every(
+    ["excludeProfiles", "excludeDesigners", "excludeRegions", "excludeVendors"].every(
       (key) => url.searchParams.get(key) === "true",
     ),
   );
@@ -836,7 +840,7 @@ test("designer, region, and vendor exclusion modes persist across tabs and reloa
   await page.getByRole("button", { name: "Sort and filter" }).click();
 
   const reloadedSheet = page.getByRole("dialog", { name: "Sort and filter" });
-  for (const label of ["Designers", "Regions", "Vendors"]) {
+  for (const label of ["Profiles", "Designers", "Regions", "Vendors"]) {
     await expect(
       reloadedSheet
         .getByRole("group", { name: `${label} selection mode` })
@@ -844,6 +848,10 @@ test("designer, region, and vendor exclusion modes persist across tabs and reloa
     ).toBePressed();
   }
 
+  await reloadedSheet
+    .getByRole("group", { name: "Profiles selection mode" })
+    .getByRole("button", { name: "Include" })
+    .click();
   await reloadedSheet
     .getByRole("group", { name: "Designers selection mode" })
     .getByRole("button", { name: "Include" })
@@ -857,7 +865,7 @@ test("designer, region, and vendor exclusion modes persist across tabs and reloa
     .getByRole("button", { name: "Include" })
     .click();
   await expect(page).toHaveURL((url) =>
-    ["excludeDesigners", "excludeRegions", "excludeVendors"].every(
+    ["excludeProfiles", "excludeDesigners", "excludeRegions", "excludeVendors"].every(
       (key) => !url.searchParams.has(key),
     ),
   );
@@ -886,6 +894,61 @@ test("Any Cherry persists across tabs and reloads and can be replaced by a profi
   );
   await expect(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();
 });
+
+catalogueTest(
+  "a link excluding Cherry profiles leaves them out until the mode changes",
+  async ({ page, supabaseAdmin, testStack }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const suffix = crypto.randomUUID();
+    const designer = `Cherry exclusion ${suffix}`;
+    const cherry = `Cherry ${suffix}`;
+    const other = `Other ${suffix}`;
+    const ids = [`cherry-exclusion-${suffix}-0`, `cherry-exclusion-${suffix}-1`];
+    testStack.defer(async () => {
+      await supabaseAdmin.from("designers").delete().eq("username", designer).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().in("name", [cherry, other]).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
+    });
+    await supabaseAdmin
+      .from("profiles")
+      .insert([
+        { name: cherry, cherry: true },
+        { name: other, cherry: false },
+      ])
+      .throwOnError();
+    await seedKeysets(
+      [cherry, other].map((profile, index) => ({
+        id: ids[index]!,
+        profile,
+        colorway: "Example",
+        ic_date: "2020-01-01",
+        thumbnail: "",
+        details: "",
+        designers: [designer],
+      })),
+    );
+
+    const search = new URLSearchParams({ cherry: "false", designers: JSON.stringify([designer]) });
+    await page.goto(`/archive?${search}`);
+    await expect(page.getByRole("heading", { name: `${other} Example` })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `${cherry} Example` })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+    const mode = sheet.getByRole("group", { name: "Profiles selection mode" });
+    await expect(mode.getByRole("button", { name: "Exclude" })).toBePressed();
+    await expect(sheet.getByRole("button", { name: "Any Cherry" })).toBePressed();
+
+    await mode.getByRole("button", { name: "Include" }).click();
+    await expect(page).toHaveURL((url) => url.searchParams.get("cherry") === "true");
+    await expect(page.getByRole("heading", { name: `${cherry} Example` })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `${other} Example` })).toHaveCount(0);
+  },
+);
 
 signedInTest(
   "saved chips combine and refresh when a favourite is removed",

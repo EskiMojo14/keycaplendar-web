@@ -47,7 +47,8 @@ export const statisticsSearchSchema = v.looseObject({
     defaultShippingMeasure,
   ),
   profiles: v.fallback(v.optional(filterSelectionSchema), undefined),
-  cherry: v.fallback(v.optional(v.literal(true)), undefined),
+  excludeProfiles: v.fallback(v.optional(v.literal(true)), undefined),
+  cherry: v.fallback(v.optional(v.boolean()), undefined),
   materials: v.fallback(v.optional(filterSelectionSchema), undefined),
   manufacturers: v.fallback(v.optional(filterSelectionSchema), undefined),
   regions: v.fallback(v.optional(filterSelectionSchema), undefined),
@@ -64,6 +65,7 @@ export const statisticsSearchDefaults = v.getDefaults(statisticsSearchSchema);
 export function filtersFromSearch(search: StatisticsSearch): StatisticsFilters {
   return {
     profiles: search.profiles,
+    excludeProfiles: search.excludeProfiles,
     cherry: search.cherry,
     materials: search.materials,
     manufacturers: search.manufacturers,
@@ -105,11 +107,11 @@ export function isModified(search: StatisticsSearch, tab: Tab | undefined) {
 
 interface GroupFilterKeys {
   values: "profiles" | "designers" | "vendors" | "manufacturers" | "materials";
-  exclude?: "excludeDesigners" | "excludeVendors";
+  exclude?: "excludeProfiles" | "excludeDesigners" | "excludeVendors";
 }
 
 const groupFilterKeys: Record<StatisticsGroupBy, GroupFilterKeys> = {
-  profile: { values: "profiles" },
+  profile: { values: "profiles", exclude: "excludeProfiles" },
   designer: { values: "designers", exclude: "excludeDesigners" },
   vendor: { values: "vendors", exclude: "excludeVendors" },
   manufacturer: { values: "manufacturers" },

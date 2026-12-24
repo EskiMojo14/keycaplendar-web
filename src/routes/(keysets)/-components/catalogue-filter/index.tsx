@@ -71,6 +71,7 @@ export interface CatalogueFilterProps {
   kind: FilterKind;
   value?: ReadonlyArray<string>;
   onChange: (value: ReadonlyArray<string> | undefined) => void;
+  /** Whether every Cherry profile is selected, rather than `value`. */
   cherry?: boolean;
   onCherryChange?: (cherry: boolean) => void;
   exclude?: boolean;
@@ -98,6 +99,57 @@ export function CatalogueFilter(props: CatalogueFilterProps) {
         </CatchBoundary>
       )}
     </QueryErrorResetBoundary>
+  );
+}
+
+/**
+ * A choice of profiles. `cherry` follows the Cherry tag instead of naming profiles: `true` keeps
+ * only Cherry profiles, and `false` leaves them out.
+ */
+export interface ProfileSelection {
+  profiles?: Array<string>;
+  excludeProfiles?: true;
+  cherry?: boolean;
+}
+
+export interface ProfileFilterProps extends ProfileSelection {
+  onChange: (selection: ProfileSelection) => void;
+}
+
+/** Includes or excludes profiles, by name or as every Cherry profile. */
+export function ProfileFilter({ profiles, excludeProfiles, cherry, onChange }: ProfileFilterProps) {
+  // A shared link can set only `cherry`, so it decides the mode unless profiles are named.
+  const exclude =
+    cherry !== undefined && profiles === undefined ? !cherry : Boolean(excludeProfiles);
+  return (
+    <CatalogueFilter
+      kind="profiles"
+      value={profiles}
+      onChange={(next) =>
+        onChange({
+          profiles: next && [...next],
+          excludeProfiles: exclude || undefined,
+          cherry: undefined,
+        })
+      }
+      cherry={cherry !== undefined}
+      onCherryChange={(next) =>
+        onChange({
+          profiles: undefined,
+          excludeProfiles: exclude || undefined,
+          cherry: next ? !exclude : undefined,
+        })
+      }
+      exclude={exclude}
+      onExcludeChange={(next) =>
+        onChange({
+          profiles,
+          excludeProfiles: next || undefined,
+          cherry: cherry === undefined ? undefined : !next,
+        })
+      }
+      icon={<MdSymbol>keyboard_keys</MdSymbol>}
+    />
   );
 }
 

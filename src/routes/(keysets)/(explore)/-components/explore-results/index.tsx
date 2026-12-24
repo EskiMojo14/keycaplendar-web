@@ -33,6 +33,7 @@ export interface ExploreResultsProps {
   sort: SortSelection<KeysetSortBy>;
   groupBy: KeysetGrouping;
   profiles?: ReadonlyArray<string>;
+  excludeProfiles?: boolean;
   cherry?: boolean;
   materials?: ReadonlyArray<string>;
   regions?: ReadonlyArray<string>;
@@ -60,6 +61,7 @@ export function ExploreResults(props: ExploreResultsProps) {
               props.sort,
               props.groupBy,
               props.profiles,
+              props.excludeProfiles,
               props.cherry,
               props.materials,
               props.regions,
@@ -120,6 +122,7 @@ function ResultsData({
   sort,
   groupBy,
   profiles,
+  excludeProfiles,
   cherry,
   materials,
   regions,
@@ -150,6 +153,7 @@ function ResultsData({
       shipped,
       cherry,
       savedCategories,
+      excludeProfiles,
       excludeDesigners,
       excludeRegions,
       excludeVendors,
@@ -180,7 +184,7 @@ function ResultsData({
         icon={<MdSymbol registered>{copy.tabs.tab[tab].icon}</MdSymbol>}
         title={
           profiles === undefined &&
-          !cherry &&
+          cherry === undefined &&
           materials === undefined &&
           regions === undefined &&
           vendors === undefined &&

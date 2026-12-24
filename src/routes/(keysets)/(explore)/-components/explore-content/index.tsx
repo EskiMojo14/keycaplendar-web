@@ -46,6 +46,7 @@ export function ExploreContent({ tab, ...filters }: ExploreFilterDrawerProps) {
                 sort={{ sortBy: displayedSort.sortBy, sortDir: displayedSort.sortDir }}
                 groupBy={displayedSort.groupBy}
                 profiles={filters.profiles}
+                excludeProfiles={filters.excludeProfiles}
                 cherry={filters.cherry}
                 materials={filters.materials}
                 regions={filters.regions}

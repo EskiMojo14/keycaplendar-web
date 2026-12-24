@@ -27,6 +27,7 @@ interface KeysetResultSelection {
   query?: string;
   category?: UserKeysetCategory;
   profiles?: ReadonlyArray<string>;
+  excludeProfiles?: boolean;
   materials?: ReadonlyArray<string>;
   regions?: ReadonlyArray<string>;
   excludeRegions?: boolean;
@@ -35,6 +36,7 @@ interface KeysetResultSelection {
   designers?: ReadonlyArray<string>;
   excludeDesigners?: boolean;
   shipped?: boolean;
+  /** Keeps only Cherry profiles when `true`, and leaves them out when `false`. */
   cherry?: boolean;
   savedCategories?: ReadonlyArray<UserKeysetCategory>;
   colours?: ReadonlyArray<string>;
@@ -59,6 +61,7 @@ export function keysetResultsOptions(
         query,
         category,
         profiles,
+        excludeProfiles,
         materials,
         regions,
         excludeRegions,
@@ -81,6 +84,7 @@ export function keysetResultsOptions(
           p_query: query,
           p_category: category,
           p_profiles: profiles ? [...profiles] : undefined,
+          p_exclude_profiles: excludeProfiles,
           p_materials: materials ? [...materials] : undefined,
           p_regions: regions ? [...regions] : undefined,
           p_exclude_regions: excludeRegions,
@@ -89,7 +93,8 @@ export function keysetResultsOptions(
           p_designers: designers ? [...designers] : undefined,
           p_exclude_designers: excludeDesigners,
           p_shipped: shipped,
-          p_cherry: cherry,
+          p_cherry: cherry || undefined,
+          p_exclude_cherry: cherry === false || undefined,
           p_saved_categories: savedCategories ? [...savedCategories] : undefined,
           p_colours: colours?.map((colour) => v.parse(colourValueSchema, colour)),
           p_every_colour: everyColour,
