@@ -371,8 +371,9 @@ function AccountAction({ account, accountLoading }: AccountActionProps) {
   const router = useRouter();
   const { supabase, queryClient } = router.options.context;
   const dispatch = useAppDispatch();
-  // Tied to the account it was opened for, so it cannot reappear for the next one.
   const [openDialog, setOpenDialog] = useState<OpenAccountDialog | null>(null);
+  // Forget the dialog once its account leaves, so it cannot reopen if that account signs back in.
+  if (openDialog && openDialog.accountId !== account?.id) setOpenDialog(null);
   useProfileResetNotice({ account, onEdit: () => showDialog("profile") });
 
   function showDialog(name: OpenAccountDialog["name"]) {

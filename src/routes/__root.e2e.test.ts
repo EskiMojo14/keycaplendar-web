@@ -8,6 +8,7 @@ import {
   seedOwnKeyset,
   supabaseFixtures,
 } from "#e2e/fixtures";
+import { signInWithLocalEmail } from "#e2e/fixtures/local-sign-in";
 
 import { NotFoundPage } from "./__root.e2e.model";
 
@@ -146,6 +147,28 @@ for (const role of ["editor", "admin"] as const) {
     },
   );
 }
+
+authenticatedTest(
+  "an account dialog closed by signing out in another tab stays closed after signing back in",
+  async ({ page, context, appBar, testUser }) => {
+    await page.goto("/");
+    await appBar.accountButton.click();
+    await appBar.deleteAccount.click();
+    await expect(appBar.deleteAccountDialog).toBeVisible();
+
+    const otherPage = await context.newPage();
+    const otherAppBar = new AppBar(otherPage);
+    await otherPage.goto("/");
+    await otherAppBar.accountButton.click();
+    await otherAppBar.signOut.click();
+    await expect(appBar.signIn).toBeAttached();
+    await expect(appBar.deleteAccountDialog).toBeHidden();
+
+    await signInWithLocalEmail(otherPage, testUser.email);
+    await expect(appBar.signOut).toBeAttached();
+    await expect(appBar.deleteAccountDialog).toBeHidden();
+  },
+);
 
 test("an unknown page hides the app bar and offers a way home", async ({
   notFoundPage,
