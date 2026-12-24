@@ -1,6 +1,6 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import {
@@ -96,6 +96,7 @@ import { UpdatesLink } from "./-components/updates-link";
 import * as copy from "./-copy";
 import { tabsSchema as mySetsTabsSchema } from "./_signed-in/my-sets/-constants";
 import { tabs as statisticsTabs } from "./statistics/-constants";
+import { getHasUnseenUpdates } from "./updates/-seen";
 
 import appCss from "#/shared/styles/index.css?url";
 
@@ -164,14 +165,20 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: async ({ context: { queryClient } }) => ({
     account: await queryWithBackgroundRefresh(queryClient, getCurrentAccount()),
   }),
-  loader: async ({ context }) => ({
-    preferences: await queryWithBackgroundRefresh(
-      context.queryClient,
-      getPreferences(context.account?.id ?? null),
-    ),
-    // Hydration reuses the server's date, which can differ from the browser's after caching.
-    utcDate: currentUtcDate(),
-  }),
+  loader: async ({ context }) => {
+    const { preferences } = await promiseAllKeyed({
+      preferences: queryWithBackgroundRefresh(
+        context.queryClient,
+        getPreferences(context.account?.id ?? null),
+      ),
+      hasUnseenUpdates: context.queryClient.query(getHasUnseenUpdates()),
+    });
+    return {
+      preferences,
+      // Hydration reuses the server's date, which can differ from the browser's after caching.
+      utcDate: currentUtcDate(),
+    };
+  },
   head: ({ loaderData }) => {
     const metadata = pageMetadata({ description: copy.pageDescription });
     const theme = loaderData?.preferences?.theme ?? themePreference.defaultValue;
@@ -352,13 +359,18 @@ function RouteAppBar({ appBar, account, accountLoading, palette }: RouteAppBarPr
       actions={
         <>
           {appBar.actions}
-          {appBar.updatesLink && <UpdatesLink />}
+          {appBar.updatesLink && <UpdatesAction />}
           <AccountAction account={account} accountLoading={accountLoading} />
         </>
       }
       tabs={appBar.tabs}
     />
   );
+}
+
+function UpdatesAction() {
+  const { data: hasUnseen } = useSuspenseQuery(getHasUnseenUpdates());
+  return <UpdatesLink hasUnseen={hasUnseen} />;
 }
 
 interface AccountActionProps {

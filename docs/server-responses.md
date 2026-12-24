@@ -34,7 +34,8 @@ snackbar flash. Shared documents use:
   stale-while-revalidate=30`, so catalogue edits reach signed-out visitors
   within about a minute.
 - `Netlify-Vary` on the query string and every cookie the document reads:
-  preferences, the snackbar flash and the session cookie and its first chunk.
+  preferences, the last seen [update](updates.md#unseen-posts), the snackbar
+  flash and the session cookie and its first chunk.
 
 Every other document is `private, no-store`. `withCurrentUser` marks responses
 for signed-in users, or requests with a session cookie, as `private, no-store`

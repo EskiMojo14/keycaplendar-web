@@ -1,6 +1,7 @@
 import { createIsomorphicFn, createMiddleware } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 
+import { seenUpdatesCookieName } from "#/shared/constants/updates";
 import { authCookieName, isAuthCookie } from "#/shared/lib/auth/current-user";
 import { preferenceCookieNames } from "#/shared/lib/preferences";
 import { flashCookieName } from "#/shared/lib/snackbar/flash";
@@ -17,7 +18,13 @@ function requestCookieNames(request: Request) {
 // Every request cookie that can change a shared document must key the CDN cache.
 function sharedHtmlVary() {
   const auth = authCookieName();
-  const cookies = [...preferenceCookieNames, flashCookieName, auth, `${auth}.0`];
+  const cookies = [
+    ...preferenceCookieNames,
+    seenUpdatesCookieName,
+    flashCookieName,
+    auth,
+    `${auth}.0`,
+  ];
   return `query, cookie=${cookies.join("|")}`;
 }
 

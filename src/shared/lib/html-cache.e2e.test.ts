@@ -15,7 +15,7 @@ test("signed-out documents can be shared briefly at the CDN, keyed by the cookie
   const vary = headers["netlify-vary"]!;
   expect(vary).toMatch(/^query, cookie=/);
   expect(vary.split("=")[1]!.split("|")).toEqual(
-    expect.arrayContaining(["keycaplendar-theme", "snackbar-flash"]),
+    expect.arrayContaining(["keycaplendar-theme", "keycaplendar-seen-updates", "snackbar-flash"]),
   );
   expect(vary).toMatch(/sb-[^|]+-auth-token\|sb-[^|]+-auth-token\.0/);
   expect(headers["server-timing"]).toContain('app;desc="Until response headers"');

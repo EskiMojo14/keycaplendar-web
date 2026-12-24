@@ -11,7 +11,7 @@ export type { Update } from "content-collections";
  * The collection holds every post's metadata, so only server functions read it. That keeps it out
  * of the browser's bundles, whose size would otherwise grow with each post.
  */
-const newestFirst = createServerOnlyFn((): Array<Update> =>
+export const newestFirst = createServerOnlyFn((): Array<Update> =>
   allUpdates.toSorted((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug)),
 );
 
