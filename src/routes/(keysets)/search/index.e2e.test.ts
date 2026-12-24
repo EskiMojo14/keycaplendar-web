@@ -1790,6 +1790,8 @@ test("the search page shows an editable search bar in place of its app bar title
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Sort", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(appBar.updates).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(appBar.accountButton).toBeFocused();
 
   await navigationBar.getLink("Statistics").click();

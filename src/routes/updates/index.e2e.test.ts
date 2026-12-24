@@ -3,6 +3,7 @@ import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { createTest, expect, seedOwnKeyset, supabaseFixtures } from "#e2e/fixtures";
 
 import { UpdatePage } from "./$slug.e2e.model";
+import * as copy from "./-copy";
 import { UpdatesPage } from "./index.e2e.model";
 
 const test = createTest({
@@ -22,6 +23,8 @@ test("a post opens from the app bar's Updates link, and on its own", async ({
   await page.goto("/");
   await appBar.updates.click();
   await expect(page).toHaveURL((url) => updatesPage.matchesUrl(url));
+  // The URL changes before the page does, while Explore's cards are still showing.
+  await expect(appBar.title).toHaveText(copy.title);
 
   const post = updatesPage.posts.first();
   const title = await post.innerText();
