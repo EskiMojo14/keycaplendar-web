@@ -2,9 +2,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  inline-size: 100%;
-  max-inline-size: 45rem;
-  margin-inline: auto;
 
   &__title,
   &__date {

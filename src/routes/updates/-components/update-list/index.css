@@ -1,8 +1,4 @@
 .update-list {
-  inline-size: 100%;
-  max-inline-size: 45rem;
-  margin-inline: auto;
-
   /* Hugging the text lets it scale evenly into the post's own title and date. */
   &__title,
   &__date {
