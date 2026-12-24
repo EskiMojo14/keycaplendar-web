@@ -27,7 +27,8 @@ Every field is required:
 
 - `title` is the page's `h1` and document title. Start the body's own headings
   at `h2`.
-- `summary` appears in the list and as the page description when shared.
+- `summary` appears in the list and as the page description when shared. Keep it
+  to one concise sentence, of 80 characters or fewer.
 - `date` is an ISO date. Posts sort by it, then by slug.
 
 An invalid field or file name fails the build. Follow

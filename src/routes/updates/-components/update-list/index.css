@@ -1,16 +1,22 @@
 .update-list {
-  display: grid;
-  gap: 16px;
   inline-size: 100%;
   max-inline-size: 45rem;
-  margin: 0;
   margin-inline: auto;
-  padding: 0;
-  list-style: none;
 
-  &__summary {
-    font: var(--md-sys-typescale-body-large);
-    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+  /* Titles and summaries are the content here, so they wrap instead of being cut short. */
+  &__item :is(.list-item__headline, .list-item__text, .list-item__supporting) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* Hugging the text lets it scale evenly into the post's own title and date. */
+  &__title,
+  &__date {
+    display: block;
+    inline-size: fit-content;
+  }
+
+  &__item .list-item__supporting {
     text-wrap: pretty;
   }
 }

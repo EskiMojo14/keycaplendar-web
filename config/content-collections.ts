@@ -14,7 +14,11 @@ const updates = defineCollection({
   parser: "frontmatter-only",
   schema: v.object({
     title: v.pipe(v.string(), v.nonEmpty()),
-    summary: v.pipe(v.string(), v.nonEmpty()),
+    summary: v.pipe(
+      v.string(),
+      v.nonEmpty(),
+      v.maxLength(80, "Keep summaries to 80 characters or fewer"),
+    ),
     date: v.pipe(v.string(), v.isoDate()),
   }),
   transform: ({ _meta: meta, title, summary, date }) => ({

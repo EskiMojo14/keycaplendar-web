@@ -8,7 +8,7 @@ const meta = preview.meta({
   title: "Features/Updates/Post",
   component: UpdatePost,
   args: {
-    update: { title: "Sort and group your sets", date: "2026-09-18" },
+    update: { slug: "sorting-and-grouping", title: "Sort and group your sets", date: "2026-09-18" },
     children: (
       <>
         <p>

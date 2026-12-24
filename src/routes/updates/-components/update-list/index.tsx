@@ -4,8 +4,9 @@ import BEMHelper from "react-bem-helper";
 import { UpdateDate } from "#/routes/updates/-components/update-date";
 import * as copy from "#/routes/updates/-copy";
 import type { Update } from "#/routes/updates/-query";
-import { Card, InternalLinkCardAction } from "#/shared/components/card";
+import { updateTransitionStyle } from "#/routes/updates/-transitions";
 import { EmptyState } from "#/shared/components/empty-state";
+import { InternalLinkListItemAction, List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 
 const updateListBem = BEMHelper("update-list");
@@ -26,24 +27,31 @@ export function UpdateList({ updates }: UpdateListProps) {
     );
   }
   return (
-    <ul {...updateListBem()}>
+    <List {...updateListBem()} keyboardNavigation>
       {updates.map(({ slug, title, summary, date }) => (
-        <li key={slug}>
-          <Card>
-            <header>
-              <h2>
-                <InternalLinkCardAction to="/updates/$slug" params={{ slug }}>
-                  {title}
-                </InternalLinkCardAction>
-              </h2>
-              <p>
-                <UpdateDate date={date} />
-              </p>
-            </header>
-            <p {...updateListBem({ element: "summary" })}>{summary}</p>
-          </Card>
-        </li>
+        <ListItem
+          {...updateListBem({ element: "item" })}
+          key={slug}
+          overline={
+            <span
+              {...updateListBem({ element: "date" })}
+              style={updateTransitionStyle(slug, "date")}
+            >
+              <UpdateDate date={date} />
+            </span>
+          }
+          supporting={summary}
+        >
+          <InternalLinkListItemAction to="/updates/$slug" params={{ slug }}>
+            <span
+              {...updateListBem({ element: "title" })}
+              style={updateTransitionStyle(slug, "title")}
+            >
+              {title}
+            </span>
+          </InternalLinkListItemAction>
+        </ListItem>
       ))}
-    </ul>
+    </List>
   );
 }

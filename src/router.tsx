@@ -7,6 +7,7 @@ import { setupKeysetDetailTransitions } from "#/routes/(keysets)/-detail-transit
 import { setupRootRefresh } from "#/routes/-root-refresh";
 import { manageTransitionType } from "#/routes/_signed-in/manage/-transitions";
 import { reviewTransitionTypes } from "#/routes/_signed-in/manage/review/-transitions";
+import { updateTransitionType } from "#/routes/updates/-transitions";
 import { paneSelector } from "#/shared/components/pane";
 import { setupTabNavigationTransitions } from "#/shared/components/tabs/transitions";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -90,6 +91,7 @@ export function getRouter({
         const to = router.latestLocation.pathname;
         const types = [
           manageTransitionType(from.pathname, to),
+          updateTransitionType(from.pathname, to),
           ...reviewTransitionTypes(from.pathname, to),
         ].filter((type) => type !== undefined);
         if (types.length) router.shouldViewTransition = { types };

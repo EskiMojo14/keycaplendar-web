@@ -6,6 +6,11 @@
   max-inline-size: 45rem;
   margin-inline: auto;
 
+  &__title,
+  &__date {
+    inline-size: fit-content;
+  }
+
   &__title {
     margin: 0;
     font: var(--md-sys-typescale-emphasized-headline-large);

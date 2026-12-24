@@ -7,5 +7,5 @@ export class UpdatesPage extends PageObjectModel {
   url = "/updates";
   title = pageTitle(copy.title);
   /** Links to each post, newest first. */
-  posts = this.main.getByRole("article").getByRole("link");
+  posts = this.main.getByRole("listitem").getByRole("link");
 }
