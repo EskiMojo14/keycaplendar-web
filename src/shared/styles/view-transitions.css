@@ -68,6 +68,16 @@
     view-transition-name: app-bar;
   }
 
+  & .top-app-bar__navigation {
+    view-transition-name: app-bar-navigation;
+  }
+
+  /* Hugging the text lets the title move without stretching. */
+  & .top-app-bar__title {
+    inline-size: fit-content;
+    view-transition-name: app-bar-title;
+  }
+
   & .update-list__title,
   & .update-list__date,
   & .update-list__icon,
@@ -284,6 +294,7 @@
 
 /*
  * Moving between the updates list and a post holds the app bar still and crossfades the page.
+ * The bar's title slides to make room for the back button, which fades.
  */
 :root:active-view-transition-type(update-post) {
   &::view-transition-old(app-bar) {
@@ -292,6 +303,37 @@
 
   &::view-transition-new(app-bar) {
     animation: none;
+  }
+
+  &::view-transition-group(app-bar-title),
+  &::view-transition-group(app-bar-navigation) {
+    z-index: 5;
+  }
+
+  &::view-transition-group(app-bar-title) {
+    animation-duration: var(--md-sys-motion-spring-default-spatial-duration);
+    animation-timing-function: var(--md-sys-motion-spring-default-spatial);
+  }
+
+  /* Both pages show the same title, so it only moves. */
+  &::view-transition-old(app-bar-title) {
+    display: none;
+  }
+
+  &::view-transition-new(app-bar-title) {
+    animation: none;
+  }
+
+  &::view-transition-old(app-bar-navigation) {
+    animation: navigation-fade-out var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects) both;
+  }
+
+  /* Wait for the title to clear the button's space. */
+  &::view-transition-new(app-bar-navigation) {
+    animation: navigation-fade-in var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects) var(--md-sys-motion-spring-fast-effects-duration)
+      both;
   }
 
   /* Matching timings and additive blending keep the pane, which is in both images, steady. */
