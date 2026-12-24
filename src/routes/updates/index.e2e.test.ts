@@ -82,7 +82,7 @@ test("the Updates link has a badge until the visitor sees the latest post", asyn
   updatesPage,
 }) => {
   await page.goto("/");
-  await expect(appBar.updates).toHaveAccessibleDescription(copy.unseen);
+  await expect(appBar.updates).toHaveAccessibleDescription(copy.unseen(null));
 
   await appBar.updates.click();
   await expect(page).toHaveURL((url) => updatesPage.matchesUrl(url));
@@ -92,6 +92,24 @@ test("the Updates link has a badge until the visitor sees the latest post", asyn
 
   await page.reload();
   await expect(appBar.updates).toHaveAccessibleDescription("");
+});
+
+test("the badge counts posts since the last one the visitor saw", async ({
+  appBar,
+  baseURL,
+  page,
+  updatesPage,
+}) => {
+  await updatesPage.goto();
+  const count = await updatesPage.posts.count();
+  await expect(page.context()).toHaveCookie(seenUpdatesCookieName);
+
+  // Older than every post, as if the visitor last came before any of them.
+  await page
+    .context()
+    .addCookies([{ name: seenUpdatesCookieName, value: "2000-01-01", url: baseURL! }]);
+  await page.goto("/");
+  await expect(appBar.updates).toHaveAccessibleDescription(copy.unseen(count));
 });
 
 test("opening the latest post directly clears the Updates badge", async ({

@@ -1,9 +1,15 @@
+import { pluralise } from "#/utils";
+
 export const title = "Updates";
 
 export const description = "News and release notes from KeycapLendar.";
 
 export const empty = "No updates yet";
 
-export const unseen = "New updates";
+/** `null` is for visitors who haven't seen any updates, so have nothing to count from. */
+export const unseen = (count: number | null) =>
+  count === null
+    ? "New updates"
+    : pluralise`${count.toLocaleString("en-GB")} new ${[count, "update"]}`;
 
 export const back = "Back to Updates";

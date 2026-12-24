@@ -96,7 +96,7 @@ import { UpdatesLink } from "./-components/updates-link";
 import * as copy from "./-copy";
 import { tabsSchema as mySetsTabsSchema } from "./_signed-in/my-sets/-constants";
 import { tabs as statisticsTabs } from "./statistics/-constants";
-import { getHasUnseenUpdates } from "./updates/-seen";
+import { getUnseenUpdates } from "./updates/-seen";
 
 import appCss from "#/shared/styles/index.css?url";
 
@@ -171,7 +171,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         context.queryClient,
         getPreferences(context.account?.id ?? null),
       ),
-      hasUnseenUpdates: context.queryClient.query(getHasUnseenUpdates()),
+      unseenUpdates: context.queryClient.query(getUnseenUpdates()),
     });
     return {
       preferences,
@@ -369,8 +369,8 @@ function RouteAppBar({ appBar, account, accountLoading, palette }: RouteAppBarPr
 }
 
 function UpdatesAction() {
-  const { data: hasUnseen } = useSuspenseQuery(getHasUnseenUpdates());
-  return <UpdatesLink hasUnseen={hasUnseen} />;
+  const { data: unseen } = useSuspenseQuery(getUnseenUpdates());
+  return <UpdatesLink unseen={unseen} />;
 }
 
 interface AccountActionProps {

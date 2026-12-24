@@ -90,8 +90,9 @@ stale, because posts only change with a deploy.
 
 ## Unseen posts
 
-The app bar's Updates link has a badge while there's a post newer than the last
-one the visitor saw. `src/routes/updates/-seen.ts` keeps that post's date in the
+The app bar's Updates link has a badge counting the posts newer than the last
+one the visitor saw. Visitors who haven't seen any get a dot instead, as a count
+of every post would tell them nothing. `src/routes/updates/-seen.ts` keeps that post's date in the
 `keycaplendar-seen-updates` cookie for a year, whether or not the visitor is
 signed in, so the badge clears once per device.
 
