@@ -28,10 +28,18 @@ export function UpdateList({ updates }: UpdateListProps) {
   }
   return (
     <List {...updateListBem()} keyboardNavigation>
-      {updates.map(({ slug, title, summary, date }) => (
+      {updates.map(({ slug, title, summary, date, icon }) => (
         <ListItem
-          {...updateListBem({ element: "item" })}
           key={slug}
+          leading={
+            <MdSymbol
+              registered
+              {...updateListBem({ element: "icon" })}
+              style={updateTransitionStyle(slug, "icon")}
+            >
+              {icon}
+            </MdSymbol>
+          }
           overline={
             <span
               {...updateListBem({ element: "date" })}

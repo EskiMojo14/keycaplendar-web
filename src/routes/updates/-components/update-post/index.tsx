@@ -1,3 +1,4 @@
+import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
@@ -5,16 +6,18 @@ import { UpdateDate } from "#/routes/updates/-components/update-date";
 import type { Update } from "#/routes/updates/-query";
 import { updateTransitionStyle } from "#/routes/updates/-transitions";
 import { MarkdownBody } from "#/shared/components/markdown/body";
+import { MdSymbol } from "#/shared/components/symbol";
 
 const updatePostBem = BEMHelper("update-post");
+const backdropPath = toSvgPathData(polygonToPath(materialShape("Cookie9Sided")));
 
 interface UpdatePostProps {
-  update: Pick<Update, "slug" | "title" | "date">;
+  update: Pick<Update, "slug" | "title" | "date" | "icon">;
   /** The post's compiled MDX. */
   children: ReactNode;
 }
 
-export function UpdatePost({ update: { slug, title, date }, children }: UpdatePostProps) {
+export function UpdatePost({ update: { slug, title, date, icon }, children }: UpdatePostProps) {
   return (
     <article {...updatePostBem()}>
       <header>
@@ -25,6 +28,19 @@ export function UpdatePost({ update: { slug, title, date }, children }: UpdatePo
           <UpdateDate date={date} />
         </p>
       </header>
+      <div {...updatePostBem({ element: "icon" })} aria-hidden="true">
+        <svg viewBox="0 0 1 1" focusable="false">
+          <path d={backdropPath} />
+        </svg>
+        <MdSymbol
+          registered
+          size={48}
+          {...updatePostBem({ element: "symbol" })}
+          style={updateTransitionStyle(slug, "icon")}
+        >
+          {icon}
+        </MdSymbol>
+      </div>
       <MarkdownBody>{children}</MarkdownBody>
     </article>
   );

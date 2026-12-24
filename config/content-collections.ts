@@ -20,12 +20,17 @@ const updates = defineCollection({
       v.maxLength(80, "Keep summaries to 80 characters or fewer"),
     ),
     date: v.pipe(v.string(), v.isoDate()),
+    icon: v.pipe(
+      v.string(),
+      v.regex(/^[a-z][a-z0-9_]*$/, "Use a Material Symbols name, such as bar_chart"),
+    ),
   }),
-  transform: ({ _meta: meta, title, summary, date }) => ({
+  transform: ({ _meta: meta, title, summary, date, icon }) => ({
     slug: v.parse(slugSchema, meta.path),
     title,
     summary,
     date,
+    icon,
   }),
 });
 
