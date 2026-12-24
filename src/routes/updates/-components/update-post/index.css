@@ -1,0 +1,23 @@
+.update-post {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  inline-size: 100%;
+  max-inline-size: 45rem;
+  margin-inline: auto;
+
+  &__title {
+    margin: 0;
+    font: var(--md-sys-typescale-emphasized-headline-large);
+    letter-spacing: var(--md-sys-typescale-emphasized-headline-large-letter-spacing);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  &__date {
+    margin: 8px 0 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+}

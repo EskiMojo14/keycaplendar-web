@@ -8,6 +8,10 @@ export const serverFns = {
   "src/routes/_signed-in/manage/keysets/-save.ts": {
     "saveKeysetFn": serverFnRef<typeof import("#/routes/_signed-in/manage/keysets/-save.ts")["saveKeysetFn"]>("*/_serverFn/c9504e2ace93914173af454987dd3baabf368092ee769d522f03eaaa5be9a839"),
   },
+  "src/routes/updates/-query.ts": {
+    "getUpdateFn": serverFnRef<typeof import("#/routes/updates/-query.ts")["getUpdateFn"]>("*/_serverFn/1871a71a8ef659f18f40bd6be6e55866f28303839351ccefffcb06eb821027b9"),
+    "getUpdatesFn": serverFnRef<typeof import("#/routes/updates/-query.ts")["getUpdatesFn"]>("*/_serverFn/d59efe5ffd3f9f58eabba1fd78828304e1753494edcd8a0de82dc664c49a2b97"),
+  },
   "src/shared/lib/auth/index.ts": {
     "deleteCurrentAccountFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["deleteCurrentAccountFn"]>("*/_serverFn/0bb013cfcd6bde01af0c551120926bfe2185d72e0f6eb7ffce5d73a3bc3ae4fb"),
     "deleteUserFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["deleteUserFn"]>("*/_serverFn/72ffb8def6153e86b06fd086cb184b443fa42463ba5ee307617322e7ec42399f"),

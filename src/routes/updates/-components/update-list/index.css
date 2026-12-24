@@ -1,0 +1,16 @@
+.update-list {
+  display: grid;
+  gap: 16px;
+  inline-size: 100%;
+  max-inline-size: 45rem;
+  margin: 0;
+  margin-inline: auto;
+  padding: 0;
+  list-style: none;
+
+  &__summary {
+    font: var(--md-sys-typescale-body-large);
+    letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
+    text-wrap: pretty;
+  }
+}

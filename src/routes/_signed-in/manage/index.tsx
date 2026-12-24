@@ -21,6 +21,7 @@ export const Route = createFileRoute("/_signed-in/manage/")({
   staticData: {
     appBar: {
       title: copy.title,
+      updatesLink: true,
     },
   },
   head: () => {

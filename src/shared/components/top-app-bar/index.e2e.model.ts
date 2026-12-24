@@ -1,4 +1,5 @@
 import * as accountCopy from "#/routes/-components/account-menu/copy";
+import * as updatesCopy from "#/routes/updates/-copy";
 import { ComponentObjectModel } from "#e2e/fixtures/base";
 
 export class AppBar extends ComponentObjectModel {
@@ -15,6 +16,7 @@ export class AppBar extends ComponentObjectModel {
   signOut = this.page
     .getByRole("menuitem", { includeHidden: true })
     .filter({ hasText: accountCopy.signOut });
+  updates = this.banner.getByRole("link", { name: updatesCopy.title, exact: true });
   deleteAccount = this.page.getByRole("menuitem", { name: accountCopy.deleteAccount });
   deleteAccountDialog = this.page.getByRole("alertdialog", { name: "Delete your account?" });
 

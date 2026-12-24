@@ -1,0 +1,67 @@
+# Updates
+
+The public Updates page at `/updates` lists news posts, newest first, and each
+post has its own page at `/updates/<slug>`. Posts are MDX files in the
+repository, so publishing one means merging it and deploying.
+
+## Write a post
+
+Add `src/routes/updates/-content/<slug>.mdx`. The file name becomes the URL, so
+use lower case with hyphens, and don't rename it once it's published.
+
+```mdx
+---
+title: Sort and group your sets
+summary: Put the sets you care about first in Explore, Search, and My Sets.
+date: 2026-09-18
+---
+
+Open **Sort and filter** to choose an order.
+
+## Grouping
+
+Groups follow the sort order by default.
+```
+
+Every field is required:
+
+- `title` is the page's `h1` and document title. Start the body's own headings
+  at `h2`.
+- `summary` appears in the list and as the page description when shared.
+- `date` is an ISO date. Posts sort by it, then by slug.
+
+An invalid field or file name fails the build. Follow
+[Production copy](production-copy.md). GitHub Flavored Markdown is supported;
+syntax highlighting is not.
+
+## Metadata
+
+[Content Collections](https://www.content-collections.dev/) reads only each
+file's frontmatter, validated by the Valibot schema in
+`config/content-collections.ts`. It writes a typed `allUpdates` list to
+`config/.content-collections`, which Git ignores. The Vite plugin regenerates it
+during development and builds. Installing dependencies also generates it, so
+type checking works before the first build; run `vp run content:generate` to do
+so by hand.
+
+Import `content-collections` only in server functions, such as those in
+`src/routes/updates/-query.ts`. The list holds every post's metadata, so using
+it in browser code would make bundles grow with each post. The queries never go
+stale, because posts only change with a deploy.
+
+## Post bodies
+
+`@mdx-js/rollup` compiles the bodies. `getUpdateContent` in
+`src/routes/updates/-content.ts` gives each post its own chunk, which the
+route's loader preloads so the server renders the whole post. The loader imports
+that module dynamically because loaders are part of
+[every page's initial load](initial-load.md).
+
+React Compiler processes only JavaScript and TypeScript files, so it leaves MDX
+alone. Components that a post imports are compiled as usual.
+
+`MarkdownBody` supplies the typography, as it does for
+[Markdown previews](markdown-preview.md).
+
+Storybook compiles MDX as documentation, so `.storybook/main.ts` looks for it
+only in `src/shared`, and the application's MDX plugin handles only posts.

@@ -43,6 +43,10 @@ markers use the shared disabled `Checkbox` component. Tables, task lists, images
 and code blocks are styled for readable, responsive display, including
 horizontal overflow for wide content.
 
+`MarkdownBody` from `#/shared/components/markdown/body` owns these styles. Use it
+directly for content that is already rendered, such as the compiled MDX of
+[updates](updates.md); it does not load the Markdown parser.
+
 The component adds no surface, padding, minimum height or vertical height cap.
 Callers own those layout decisions. The editor retains its panel padding,
 minimum height, vertical scrolling and editor-specific empty state.

@@ -1240,6 +1240,8 @@ test("personal set routes show a placeholder sort action with app bar tooltips",
   await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
 
   await userEvent.tab();
+  await expect.element(page.getByRole("link", { name: "Updates" })).toHaveFocus();
+  await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "Settings" })).toHaveFocus();
   await expect.element(page.getByRole("tooltip", { name: "Settings" })).toBeVisible();
 

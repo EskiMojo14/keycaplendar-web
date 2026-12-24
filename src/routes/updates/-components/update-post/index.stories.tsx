@@ -1,0 +1,34 @@
+import preview from "#storybook/preview";
+
+import { UpdatePost } from ".";
+
+import "./index.css";
+
+const meta = preview.meta({
+  title: "Features/Updates/Post",
+  component: UpdatePost,
+  args: {
+    update: { title: "Sort and group your sets", date: "2026-09-18" },
+    children: (
+      <>
+        <p>
+          Explore, Search, and My Sets now share the same <strong>sorting controls</strong>.
+        </p>
+        <h2>Grouping</h2>
+        <p>Groups follow the sort order by default, or you can choose your own:</p>
+        <ul>
+          <li>Month</li>
+          <li>Designer</li>
+          <li>Profile</li>
+        </ul>
+        <blockquote>
+          <p>Sets by several designers appear in each designer's group.</p>
+        </blockquote>
+      </>
+    ),
+  },
+  argTypes: { children: { control: false } },
+  parameters: { layout: "padded" },
+});
+
+export const Default = meta.story({});
