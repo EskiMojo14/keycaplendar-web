@@ -58,6 +58,12 @@ upload to a hosted project, which reads or asks for `SUPABASE_URL`,
 vpx ./scripts/colour-hex/build-lookup.ts --upload --remote
 ```
 
+The stored lookup is matched by exact colour system name and is not updated by
+deployments. Build and upload it again after deploying a change to the colour
+systems' names or to `manufacturer-colours.json`, and before the next import.
+Until then, codes in a system it does not name get no hex, and the import raises
+review issues for ones the catalogue lacks.
+
 The import's `--stored-colour-hex` reads that copy, and the workflow passes it;
 without a stored lookup, the import carries on and leaves new codes without a
 hex. A missing bucket, which means the migrations have not been applied, stops
