@@ -98,7 +98,9 @@ overflow menu.
 The root layout renders the app bar before the main landmark, in the same
 scrolling region as the content and footer. Routes supply `staticData.appBar`
 with optional `title`, `navigation`, `search`, `actions`, and `tabs` React nodes
-and an optional `subtitle`. Pass JSX directly or use components that can use hooks and
+and an optional `subtitle`. Set `updatesLink` on top-level pages to show a link to
+[Updates](updates.md) between the route's actions and the account button. Leave
+it off pages for a single task or item, such as keyset details and the editor. Pass JSX directly or use components that can use hooks and
 render multiple controls; provide accessible names for icon-only buttons.
 The shell places the account button, labelled Settings, after the route's
 actions, at the trailing edge. Its menu offers Preferences in every account

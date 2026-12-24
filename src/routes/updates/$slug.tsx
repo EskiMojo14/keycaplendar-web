@@ -1,0 +1,48 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+
+import { pageMetadata } from "#/shared/lib/metadata";
+
+import { UpdatePost } from "./-components/update-post";
+import { UpdatesBack } from "./-components/updates-back";
+import { getUpdateContent } from "./-content";
+import * as copy from "./-copy";
+import { getUpdate } from "./-query";
+
+import postStyles from "./-components/update-post/index.css?url";
+
+export const Route = createFileRoute("/updates/$slug")({
+  staticData: { appBar: { title: copy.title, navigation: <UpdatesBack /> } },
+  loader: async ({ context: { queryClient }, params: { slug } }) => {
+    const update = await queryClient.query(getUpdate(slug));
+    // Loaders are part of every page's initial load, and the list of posts grows over time.
+    const content = await import("./-content");
+    await content.getUpdateContent(slug).preload?.();
+    return update;
+  },
+  head: ({ loaderData, params: { slug } }) => {
+    const metadata = pageMetadata({
+      title: loaderData?.title ?? copy.title,
+      description: loaderData?.summary ?? copy.description,
+      canonicalPath: loaderData ? `/updates/${slug}` : undefined,
+    });
+    return {
+      ...metadata,
+      links: [...metadata.links, { rel: "stylesheet", href: postStyles }],
+    };
+  },
+  component: UpdatePage,
+});
+
+// oxlint-disable-next-line react/only-export-components
+function UpdatePage() {
+  const { slug } = Route.useParams();
+  const { data: update } = useSuspenseQuery(getUpdate(slug));
+  const Content = getUpdateContent(slug);
+  return (
+    <UpdatePost update={update}>
+      {/* oxlint-disable-next-line react/static-components -- Looks up a component created with its module. */}
+      <Content />
+    </UpdatePost>
+  );
+}

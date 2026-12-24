@@ -5,6 +5,7 @@ dist-ssr
 *.local
 .nitro
 .tanstack
+.content-collections
 .wrangler
 .output
 .vinxi

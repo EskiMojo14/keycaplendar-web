@@ -10,7 +10,8 @@
       "#lint/*": ["./lint/*"],
       "#test/*": ["./test/*"],
       "#types/*": ["./types/*"],
-      "#storybook/*": ["./.storybook/*"]
+      "#storybook/*": ["./.storybook/*"],
+      "content-collections": ["./config/.content-collections/generated"]
     },
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "types": ["vite-plus/client", "vite-plugin-svgr/client", "@total-typescript/ts-reset"],

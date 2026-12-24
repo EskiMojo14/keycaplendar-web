@@ -172,6 +172,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
       title: <Wordmark />,
       actions: <ExploreFilters />,
       tabs: <ExploreTabs />,
+      updatesLink: true,
     },
   },
   component: RouteComponent,

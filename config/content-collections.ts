@@ -1,0 +1,28 @@
+import { defineCollection, defineConfig } from "@content-collections/core";
+import * as v from "valibot";
+
+const slugSchema = v.pipe(
+  v.string(),
+  v.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Name updates in lower case, with hyphens between words"),
+);
+
+const updates = defineCollection({
+  name: "updates",
+  directory: "../src/routes/updates/-content",
+  include: "*.mdx",
+  // The MDX plugin compiles post bodies, so only their metadata is read here.
+  parser: "frontmatter-only",
+  schema: v.object({
+    title: v.pipe(v.string(), v.nonEmpty()),
+    summary: v.pipe(v.string(), v.nonEmpty()),
+    date: v.pipe(v.string(), v.isoDate()),
+  }),
+  transform: ({ _meta: meta, title, summary, date }) => ({
+    slug: v.parse(slugSchema, meta.path),
+    title,
+    summary,
+    date,
+  }),
+});
+
+export default defineConfig({ content: [updates] });

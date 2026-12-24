@@ -109,6 +109,7 @@ export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
       title: copy.title,
       actions: <MySetsSort />,
       tabs: <MySetsTabs />,
+      updatesLink: true,
     },
   },
   component: RouteComponent,

@@ -15,6 +15,8 @@ import { Route as StatisticsRouteRouteImport } from './routes/statistics/route'
 import { Route as SignedInManageRouteRouteImport } from './routes/_signed-in/manage/route'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as StatisticsIndexRouteImport } from './routes/statistics/index'
+import { Route as UpdatesIndexRouteImport } from './routes/updates/index'
+import { Route as UpdatesSlugRouteImport } from './routes/updates/$slug'
 import { Route as keysetsexploreChar123TabChar125RouteImport } from './routes/(keysets)/(explore)/{-$tab}'
 import { Route as keysetsSearchIndexRouteImport } from './routes/(keysets)/search/index'
 import { Route as SignedInManageIndexRouteImport } from './routes/_signed-in/manage/index'
@@ -76,6 +78,16 @@ const StatisticsIndexRoute = StatisticsIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => StatisticsRouteRoute,
+} as any)
+const UpdatesIndexRoute = UpdatesIndexRouteImport.update({
+  id: '/updates/',
+  path: '/updates/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UpdatesSlugRoute = UpdatesSlugRouteImport.update({
+  id: '/updates/$slug',
+  path: '/updates/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const keysetsexploreChar123TabChar125Route =
   keysetsexploreChar123TabChar125RouteImport.update({
@@ -265,7 +277,9 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/manage': typeof SignedInManageRouteRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
+  '/updates/$slug': typeof UpdatesSlugRoute
   '/statistics/': typeof StatisticsIndexRoute
+  '/updates/': typeof UpdatesIndexRoute
   '/manage/data': typeof SignedInManageDataRouteRouteWithChildren
   '/manage/keysets': typeof SignedInManageKeysetsRouteRouteWithChildren
   '/manage/review': typeof SignedInManageReviewRouteRouteWithChildren
@@ -302,7 +316,9 @@ export interface FileRoutesByTo {
   '/': typeof SignedInRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/updates/$slug': typeof UpdatesSlugRoute
   '/statistics': typeof StatisticsIndexRoute
+  '/updates': typeof UpdatesIndexRoute
   '/manage': typeof SignedInManageIndexRoute
   '/manage/keysets': typeof SignedInManageKeysetsRouteRouteWithChildren
   '/{-$tab}': typeof keysetsexploreChar123TabChar125Route
@@ -340,7 +356,9 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/_signed-in/manage': typeof SignedInManageRouteRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
+  '/updates/$slug': typeof UpdatesSlugRoute
   '/statistics/': typeof StatisticsIndexRoute
+  '/updates/': typeof UpdatesIndexRoute
   '/_signed-in/manage/_admin': typeof SignedInManageAdminRouteRouteWithChildren
   '/_signed-in/manage/data': typeof SignedInManageDataRouteRouteWithChildren
   '/_signed-in/manage/keysets': typeof SignedInManageKeysetsRouteRouteWithChildren
@@ -382,7 +400,9 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/manage'
     | '/auth/callback'
+    | '/updates/$slug'
     | '/statistics/'
+    | '/updates/'
     | '/manage/data'
     | '/manage/keysets'
     | '/manage/review'
@@ -419,7 +439,9 @@ export interface FileRouteTypes {
     | '/'
     | '/sign-in'
     | '/auth/callback'
+    | '/updates/$slug'
     | '/statistics'
+    | '/updates'
     | '/manage'
     | '/manage/keysets'
     | '/{-$tab}'
@@ -456,7 +478,9 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/_signed-in/manage'
     | '/auth/callback'
+    | '/updates/$slug'
     | '/statistics/'
+    | '/updates/'
     | '/_signed-in/manage/_admin'
     | '/_signed-in/manage/data'
     | '/_signed-in/manage/keysets'
@@ -496,6 +520,8 @@ export interface RootRouteChildren {
   StatisticsRouteRoute: typeof StatisticsRouteRouteWithChildren
   SignInRoute: typeof SignInRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  UpdatesSlugRoute: typeof UpdatesSlugRoute
+  UpdatesIndexRoute: typeof UpdatesIndexRoute
   keysetsexploreChar123TabChar125Route: typeof keysetsexploreChar123TabChar125Route
   keysetsSearchIndexRoute: typeof keysetsSearchIndexRoute
   cssExtendedColorsV1Char123hexChar125DotcssRoute: typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
@@ -548,6 +574,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/statistics/'
       preLoaderRoute: typeof StatisticsIndexRouteImport
       parentRoute: typeof StatisticsRouteRoute
+    }
+    '/updates/': {
+      id: '/updates/'
+      path: '/updates'
+      fullPath: '/updates/'
+      preLoaderRoute: typeof UpdatesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/updates/$slug': {
+      id: '/updates/$slug'
+      path: '/updates/$slug'
+      fullPath: '/updates/$slug'
+      preLoaderRoute: typeof UpdatesSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/(keysets)/(explore)/{-$tab}': {
       id: '/(keysets)/(explore)/{-$tab}'
@@ -916,6 +956,8 @@ const rootRouteChildren: RootRouteChildren = {
   StatisticsRouteRoute: StatisticsRouteRouteWithChildren,
   SignInRoute: SignInRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  UpdatesSlugRoute: UpdatesSlugRoute,
+  UpdatesIndexRoute: UpdatesIndexRoute,
   keysetsexploreChar123TabChar125Route: keysetsexploreChar123TabChar125Route,
   keysetsSearchIndexRoute: keysetsSearchIndexRoute,
   cssExtendedColorsV1Char123hexChar125DotcssRoute:

@@ -1,7 +1,9 @@
 import * as path from "node:path";
 import * as nodeUrl from "node:url";
 
+import contentCollections from "@content-collections/vite";
 import eslintPluginE18e from "@e18e/eslint-plugin";
+import mdx from "@mdx-js/rollup";
 import netlify from "@netlify/vite-plugin-tanstack-start";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { devtools } from "@tanstack/devtools-vite";
@@ -10,6 +12,8 @@ import eslintPluginRouter from "@tanstack/eslint-plugin-router";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { msw } from "msw/vite";
+import remarkFrontmatter from "remark-frontmatter";
+import remarkGfm from "remark-gfm";
 import svgr from "vite-plugin-svgr";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
@@ -33,6 +37,8 @@ export const nodeTestConfig = {
   include: ["**/*.node.test.ts"],
   setupFiles: ["./test/node/setup.ts"],
 };
+
+const updatesMdx = path.join(dirname, "src/routes/updates/-content/*.mdx");
 
 const supabaseImportRestrictions = {
   patterns: [
@@ -278,6 +284,14 @@ const config = defineConfig(({ command }) => ({
     process.env.VITEST !== "true" &&
       process.env.STORYBOOK !== "true" &&
       serverFnRegistry(new URL("./e2e/fixtures/server-fns.gen.ts", import.meta.url)),
+    process.env.VITEST !== "true" &&
+      process.env.STORYBOOK !== "true" &&
+      contentCollections({ configPath: "config/content-collections.ts" }),
+    // Storybook compiles its own docs MDX, so this only handles the application's.
+    {
+      enforce: "pre",
+      ...mdx({ include: updatesMdx, remarkPlugins: [remarkFrontmatter, remarkGfm] }),
+    },
     svgr(),
     viteReact({ compiler: true }),
   ]),

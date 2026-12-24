@@ -123,6 +123,7 @@ export const Route = createFileRoute("/(keysets)/search/")({
     appBar: {
       search: <SearchAppBar />,
       actions: <SearchSortAction />,
+      updatesLink: true,
     },
   },
   component: SearchPage,

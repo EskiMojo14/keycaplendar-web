@@ -2,7 +2,8 @@ import { defineMain } from "@storybook/tanstack-react/node";
 import remarkGfm from "remark-gfm";
 
 export default defineMain({
-  stories: ["../src/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
+  // Updates are MDX too, but they are pages of the application rather than docs.
+  stories: ["../src/shared/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
   addons: [
     "@storybook/addon-vitest",
     "@storybook/addon-a11y",

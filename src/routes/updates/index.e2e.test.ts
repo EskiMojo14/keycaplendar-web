@@ -1,0 +1,54 @@
+import { NotFoundPage } from "#/routes/__root.e2e.model";
+import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
+import { createTest, expect, seedOwnKeyset, supabaseFixtures } from "#e2e/fixtures";
+
+import { UpdatePage } from "./$slug.e2e.model";
+import { UpdatesPage } from "./index.e2e.model";
+
+const test = createTest({
+  appBar: AppBar,
+  notFoundPage: NotFoundPage,
+  updatePage: UpdatePage,
+  updatesPage: UpdatesPage,
+});
+const catalogueTest = test.extend(supabaseFixtures);
+
+test("a post opens from the app bar's Updates link, and on its own", async ({
+  appBar,
+  page,
+  updatePage,
+  updatesPage,
+}) => {
+  await page.goto("/");
+  await appBar.updates.click();
+  await expect(page).toHaveURL((url) => updatesPage.matchesUrl(url));
+
+  const post = updatesPage.posts.first();
+  const title = await post.innerText();
+  await post.click();
+  await expect(updatePage.heading).toHaveText(title);
+  await expect(updatePage.paragraphs.first()).toBeVisible();
+
+  await page.reload();
+  await expect(updatePage.heading).toHaveText(title);
+  await expect(updatePage.paragraphs.first()).toBeVisible();
+
+  await updatePage.back.click();
+  await expect(page).toHaveURL((url) => updatesPage.matchesUrl(url));
+});
+
+test("an unknown post is not found", async ({ notFoundPage, page }) => {
+  const response = await page.goto("/updates/not-a-post");
+  expect(response?.status()).toBe(404);
+  await expect(notFoundPage.heading).toBeVisible();
+});
+
+catalogueTest(
+  "keyset details leave out the Updates link",
+  async ({ appBar, page, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto(`/keysets/${keyset.id}`);
+    await expect(appBar.accountButton).toBeVisible();
+    await expect(appBar.updates).toBeHidden();
+  },
+);

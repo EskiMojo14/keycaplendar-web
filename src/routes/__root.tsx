@@ -92,6 +92,7 @@ import { DeleteAccountDialog } from "./-components/delete-account-dialog";
 import * as deleteAccountCopy from "./-components/delete-account-dialog/copy";
 import { ProfileDialog } from "./-components/profile-dialog";
 import { useProfileResetNotice } from "./-components/profile-dialog/use-profile-reset-notice";
+import { UpdatesLink } from "./-components/updates-link";
 import * as copy from "./-copy";
 import { tabsSchema as mySetsTabsSchema } from "./_signed-in/my-sets/-constants";
 import { tabs as statisticsTabs } from "./statistics/-constants";
@@ -124,6 +125,8 @@ interface RouteAppBarData {
   search?: ReactNode;
   actions?: ReactNode;
   tabs?: ReactNode;
+  /** Links to Updates. Only for top-level pages, so others stay focused on their task. */
+  updatesLink?: boolean;
 }
 
 declare module "@tanstack/react-router" {
@@ -349,6 +352,7 @@ function RouteAppBar({ appBar, account, accountLoading, palette }: RouteAppBarPr
       actions={
         <>
           {appBar.actions}
+          {appBar.updatesLink && <UpdatesLink />}
           <AccountAction account={account} accountLoading={accountLoading} />
         </>
       }
