@@ -13,7 +13,9 @@ import type {
 
 export interface StatisticsFilters {
   profiles?: Array<string>;
-  cherry?: true;
+  excludeProfiles?: true;
+  /** Keeps only Cherry profiles when `true`, and leaves them out when `false`. */
+  cherry?: boolean;
   materials?: Array<string>;
   manufacturers?: Array<string>;
   regions?: Array<string>;
@@ -41,7 +43,9 @@ function filterArgs({ from, to, ...filters }: StatisticsSelection) {
     p_from: from,
     p_to: to,
     p_profiles: filters.profiles,
+    p_exclude_profiles: filters.excludeProfiles,
     p_cherry: filters.cherry ?? false,
+    p_exclude_cherry: filters.cherry === false || undefined,
     p_materials: filters.materials,
     p_manufacturers: filters.manufacturers,
     p_regions: filters.regions,

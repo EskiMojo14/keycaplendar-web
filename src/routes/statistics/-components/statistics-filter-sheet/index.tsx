@@ -7,6 +7,7 @@ import {
   CatalogueFilter,
   CatalogueFilterList,
   FilterError,
+  ProfileFilter,
   ShippingFilter,
 } from "#/routes/(keysets)/-components/catalogue-filter";
 import * as filterCopy from "#/routes/(keysets)/-components/catalogue-filter/copy";
@@ -228,17 +229,11 @@ export function StatisticsFilterSheet({
       <section {...bem({ element: "section" })}>
         <h2>{copy.filters.filter.heading}</h2>
         <CatalogueFilterList>
-          <CatalogueFilter
-            kind="profiles"
-            value={filters.profiles}
-            onChange={(profiles) =>
-              onFiltersChange({ profiles: profiles && [...profiles], cherry: undefined })
-            }
+          <ProfileFilter
+            profiles={filters.profiles}
+            excludeProfiles={filters.excludeProfiles}
             cherry={filters.cherry}
-            onCherryChange={(cherry) =>
-              onFiltersChange({ cherry: cherry || undefined, profiles: undefined })
-            }
-            icon={<MdSymbol>keyboard_keys</MdSymbol>}
+            onChange={onFiltersChange}
           />
           <hr aria-hidden="true" />
           <CatalogueFilter

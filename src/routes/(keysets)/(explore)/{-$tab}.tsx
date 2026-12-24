@@ -53,7 +53,8 @@ const searchSchema = v.looseObject({
   sortDir: v.optional(sortDirSchema),
   groupBy: v.fallback(v.optional(keysetGroupingSchema), undefined),
   profiles: v.fallback(v.optional(filterSelectionSchema), undefined),
-  cherry: v.fallback(v.optional(v.literal(true)), undefined),
+  excludeProfiles: v.fallback(v.optional(v.literal(true)), undefined),
+  cherry: v.fallback(v.optional(v.boolean()), undefined),
   materials: v.fallback(v.optional(filterSelectionSchema), undefined),
   regions: v.fallback(v.optional(filterSelectionSchema), undefined),
   excludeRegions: v.fallback(v.optional(v.literal(true)), undefined),
@@ -78,6 +79,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     sortDir: search.sortDir,
     groupBy: search.groupBy,
     profiles: search.profiles,
+    excludeProfiles: search.excludeProfiles,
     cherry: search.cherry,
     materials: search.materials,
     regions: search.regions,
@@ -111,6 +113,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
       shipped: deps.shipped,
       cherry: deps.cherry,
       savedCategories,
+      excludeProfiles: deps.excludeProfiles,
       excludeDesigners: deps.excludeDesigners,
       excludeRegions: deps.excludeRegions,
       excludeVendors: deps.excludeVendors,
@@ -230,6 +233,7 @@ function ExploreFilters() {
   const { modified } = useExploreSort();
   const {
     profiles,
+    excludeProfiles,
     cherry,
     materials,
     regions,
@@ -251,6 +255,7 @@ function ExploreFilters() {
     regions !== undefined ||
     vendors !== undefined ||
     designers !== undefined ||
+    excludeProfiles !== undefined ||
     excludeRegions !== undefined ||
     excludeVendors !== undefined ||
     excludeDesigners !== undefined ||
@@ -267,6 +272,7 @@ function RouteComponent() {
   const navigate = Route.useNavigate();
   const {
     profiles,
+    excludeProfiles,
     cherry,
     materials,
     regions,
@@ -286,6 +292,7 @@ function RouteComponent() {
     <ExploreContent
       {...selection}
       profiles={profiles}
+      excludeProfiles={excludeProfiles}
       cherry={cherry}
       materials={materials}
       regions={regions}
@@ -338,11 +345,7 @@ function RouteComponent() {
       }}
       onProfilesChange={(next) => {
         void navigate({
-          search: (previous) => ({
-            ...previous,
-            profiles: next ? [...next] : undefined,
-            cherry: undefined,
-          }),
+          search: (previous) => ({ ...previous, ...next }),
           replace: true,
           resetScroll: false,
           viewTransition: false,
@@ -355,20 +358,6 @@ function RouteComponent() {
           resetScroll: false,
           viewTransition: false,
         }).catch((error: unknown) => console.error("Could not update material filters.", error));
-      }}
-      onCherryChange={(next) => {
-        void navigate({
-          search: (previous) => ({
-            ...previous,
-            cherry: next ? true : undefined,
-            profiles: undefined,
-          }),
-          replace: true,
-          resetScroll: false,
-          viewTransition: false,
-        }).catch((error: unknown) =>
-          console.error("Could not update Cherry profile filter.", error),
-        );
       }}
       onRegionsChange={(next) => {
         void navigate({
