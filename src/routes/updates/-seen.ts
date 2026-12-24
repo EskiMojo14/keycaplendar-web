@@ -15,50 +15,56 @@ import { newestFirst } from "./-query";
 
 const dateSchema = v.pipe(v.string(), v.isoDate());
 
-const latestDate = createServerOnlyFn(() => newestFirst()[0]?.date);
-
-// ISO dates sort as text. No date sorts before them all, as does a cookie that isn't a date.
 const seenDate = createServerOnlyFn(() => {
   const result = v.safeParse(dateSchema, getCookie(seenUpdatesCookieName));
-  return result.success ? result.output : "";
+  return result.success ? result.output : null;
 });
 
-export const getHasUnseenUpdatesFn = createServerFn({ method: "GET" }).handler(
-  () => (latestDate() ?? "") > seenDate(),
+/**
+ * How many posts are newer than the last one the visitor saw, or `null` if they haven't seen any.
+ * Counting every post for a new visitor would only tell them how many there are.
+ */
+const countUnseen = createServerOnlyFn((seen: string | null): number | null => {
+  const updates = newestFirst();
+  if (!updates.length) return 0;
+  // ISO dates sort as text.
+  return seen === null ? null : updates.filter(({ date }) => date > seen).length;
+});
+
+export const getUnseenUpdatesFn = createServerFn({ method: "GET" }).handler(() =>
+  countUnseen(seenDate()),
 );
 
 export const markUpdatesSeenFn = createServerFn({ method: "POST" })
   .validator(dateSchema)
   .handler(({ data: date }) => {
-    const latest = latestDate() ?? "";
     const seen = seenDate();
+    const latest = newestFirst()[0]?.date;
     // An older post doesn't undo having seen a newer one.
-    if (date > seen && date <= latest) {
-      setCookie(seenUpdatesCookieName, date, {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 365,
-        secure: new URL(getRequest().url).protocol === "https:",
-      });
-      return latest > date;
-    }
-    return latest > seen;
+    if (!latest || date > latest || (seen !== null && date <= seen)) return countUnseen(seen);
+    setCookie(seenUpdatesCookieName, date, {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      secure: new URL(getRequest().url).protocol === "https:",
+    });
+    return countUnseen(date);
   });
 
 // Only seeing a post changes this between deploys, and that updates the cached value itself.
-export const getHasUnseenUpdates = () =>
+export const getUnseenUpdates = () =>
   queryOptions({
     queryKey: ["updates", "unseen"],
-    queryFn: ({ signal }) => getHasUnseenUpdatesFn({ signal }),
+    queryFn: ({ signal }) => getUnseenUpdatesFn({ signal }),
     staleTime: "static",
   });
 
 const markUpdatesSeen = () =>
   mutationOptions({
     mutationFn: (date: string) => markUpdatesSeenFn({ data: date }),
-    onSuccess: (hasUnseen, _date, _onMutateResult, { client }) => {
-      client.setQueryData(getHasUnseenUpdates().queryKey, hasUnseen);
+    onSuccess: (unseen, _date, _onMutateResult, { client }) => {
+      client.setQueryData(getUnseenUpdates().queryKey, unseen);
     },
     // The badge stays until the next visit, which tries again.
     onError: (error) => console.error("Could not mark updates as seen.", error),
@@ -69,9 +75,9 @@ const markUpdatesSeen = () =>
  * loader, because hovering over a link also runs loaders.
  */
 export function useMarkUpdatesSeen(date: string | undefined) {
-  const { data: hasUnseen } = useSuspenseQuery(getHasUnseenUpdates());
+  const { data: unseen } = useSuspenseQuery(getUnseenUpdates());
   const { mutate } = useMutation(markUpdatesSeen());
   useEffect(() => {
-    if (hasUnseen && date) mutate(date);
-  }, [hasUnseen, date, mutate]);
+    if (unseen !== 0 && date) mutate(date);
+  }, [unseen, date, mutate]);
 }
