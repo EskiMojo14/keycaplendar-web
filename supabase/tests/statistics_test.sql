@@ -1,8 +1,9 @@
 BEGIN;
 
-SELECT plan(43);
+SELECT plan(47);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
+INSERT INTO public.profiles (name, cherry) VALUES ('Statistics Cherry', true);
 INSERT INTO public.manufacturers (name) VALUES ('Statistics Maker');
 INSERT INTO public.designers (username) VALUES ('stats-one'), ('stats-two');
 INSERT INTO public.vendors (name) VALUES ('Stats Vendor A'), ('Stats Vendor B');
@@ -400,6 +401,60 @@ SELECT results_eq(
     )$$,
   $$VALUES ('Stats Vendor A', 1, 1), ('Stats Vendor B', 1, 1)$$,
   'filtering by region counts only the listings and regions it matches'
+);
+
+-- Far enough ahead that a window from 2099 holds only this set.
+INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, details)
+VALUES ('stats-cherry', 'Statistics Cherry', 'Future', '2099-01-01', '2099-02-01', 'day', '', '');
+INSERT INTO public.designs (keyset_id, designer_name) VALUES ('stats-cherry', 'stats-one');
+INSERT INTO public.listings (keyset_id, vendor_name, regions)
+VALUES ('stats-cherry', 'Stats Vendor A', ARRAY['Europe']);
+
+SELECT results_eq(
+  $$SELECT id FROM public.statistics_keysets(
+      p_profiles => ARRAY['Statistics Test'], p_exclude_profiles => true
+    ) WHERE id LIKE 'stats-%'$$,
+  ARRAY['stats-cherry'],
+  'excluding a profile leaves out its sets and keeps the rest'
+);
+
+SELECT is_empty(
+  $$SELECT id FROM public.statistics_keysets(
+      p_profiles => '{}', p_exclude_profiles => true
+    )$$,
+  'an empty profile exclusion excludes every set'
+);
+
+SELECT results_eq(
+  $$SELECT id FROM public.statistics_keysets(p_exclude_cherry => true)
+    WHERE id IN ('stats-cherry', 'stats-closed')$$,
+  ARRAY['stats-closed'],
+  'excluding Cherry leaves out sets with a Cherry profile'
+);
+
+-- Each statistic passes both exclusions on, so neither leaves a row.
+SELECT is_empty(
+  $$WITH selections(profiles, exclude_cherry) AS (
+      VALUES (ARRAY['Statistics Cherry'], false), (NULL, true)
+    )
+    SELECT 'status' FROM selections, public.statistics_status(
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)
+    UNION ALL
+    SELECT 'timeline' FROM selections, public.statistics_timeline(
+      'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)
+    UNION ALL
+    SELECT 'durations' FROM selections, public.statistics_durations(
+      'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)
+    UNION ALL
+    SELECT 'shipped' FROM selections, public.statistics_shipped(
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)
+    UNION ALL
+    SELECT 'regions' FROM selections, public.statistics_regions(
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)
+    UNION ALL
+    SELECT 'vendors' FROM selections, public.statistics_vendors(
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)$$,
+  'every statistic applies the profile and Cherry exclusions'
 );
 
 SELECT results_eq(

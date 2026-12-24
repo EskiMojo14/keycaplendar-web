@@ -1054,7 +1054,9 @@ export type Database = {
           p_colours?: Json;
           p_designers?: string[];
           p_every_colour?: boolean;
+          p_exclude_cherry?: boolean;
           p_exclude_designers?: boolean;
+          p_exclude_profiles?: boolean;
           p_exclude_regions?: boolean;
           p_exclude_vendors?: boolean;
           p_group_by?: string;
@@ -1188,7 +1190,9 @@ export type Database = {
         Args: {
           p_cherry?: boolean;
           p_designers?: string[];
+          p_exclude_cherry?: boolean;
           p_exclude_designers?: boolean;
+          p_exclude_profiles?: boolean;
           p_exclude_regions?: boolean;
           p_exclude_vendors?: boolean;
           p_from?: string;
@@ -1229,7 +1233,9 @@ export type Database = {
           p_anchor?: string;
           p_cherry?: boolean;
           p_designers?: string[];
+          p_exclude_cherry?: boolean;
           p_exclude_designers?: boolean;
+          p_exclude_profiles?: boolean;
           p_exclude_regions?: boolean;
           p_exclude_vendors?: boolean;
           p_from?: string;
@@ -1285,7 +1291,9 @@ export type Database = {
         Args: {
           p_cherry?: boolean;
           p_designers?: string[];
+          p_exclude_cherry?: boolean;
           p_exclude_designers?: boolean;
+          p_exclude_profiles?: boolean;
           p_exclude_regions?: boolean;
           p_exclude_vendors?: boolean;
           p_from?: string;
@@ -1307,7 +1315,9 @@ export type Database = {
         Args: {
           p_cherry?: boolean;
           p_designers?: string[];
+          p_exclude_cherry?: boolean;
           p_exclude_designers?: boolean;
+          p_exclude_profiles?: boolean;
           p_exclude_regions?: boolean;
           p_exclude_vendors?: boolean;
           p_from?: string;
@@ -1331,7 +1341,9 @@ export type Database = {
         Args: {
           p_cherry?: boolean;
           p_designers?: string[];
+          p_exclude_cherry?: boolean;
           p_exclude_designers?: boolean;
+          p_exclude_profiles?: boolean;
           p_exclude_regions?: boolean;
           p_exclude_vendors?: boolean;
           p_from?: string;
@@ -1357,7 +1369,9 @@ export type Database = {
           p_category: string;
           p_cherry?: boolean;
           p_designers?: string[];
+          p_exclude_cherry?: boolean;
           p_exclude_designers?: boolean;
+          p_exclude_profiles?: boolean;
           p_exclude_regions?: boolean;
           p_exclude_vendors?: boolean;
           p_from?: string;
@@ -1381,7 +1395,9 @@ export type Database = {
         Args: {
           p_cherry?: boolean;
           p_designers?: string[];
+          p_exclude_cherry?: boolean;
           p_exclude_designers?: boolean;
+          p_exclude_profiles?: boolean;
           p_exclude_regions?: boolean;
           p_exclude_vendors?: boolean;
           p_from?: string;
