@@ -39,9 +39,7 @@ survives tab changes and reloads; editing the profile selection replaces it
 with an explicit selection in the same mode. Selecting it again clears it.
 When a shared URL supplies both `cherry` and explicit profiles, the control
 shows those profiles and the results must satisfy both filters. `ProfileFilter`
-owns these rules for Explore and Statistics. The RPC takes
-`p_exclude_cherry` for `cherry=false`, since `p_cherry => false` means no
-Cherry filter.
+owns these rules for Explore and Statistics.
 Profiles can supply default manufacturer, material and sculpt values. A keyset's
 non-null value overrides its profile's default independently for each field;
 null inherits the default, or remains unknown if the default is also null.

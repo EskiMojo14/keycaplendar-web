@@ -426,7 +426,7 @@ SELECT is_empty(
 );
 
 SELECT results_eq(
-  $$SELECT id FROM public.statistics_keysets(p_exclude_cherry => true)
+  $$SELECT id FROM public.statistics_keysets(p_cherry => false)
     WHERE id IN ('stats-cherry', 'stats-closed')$$,
   ARRAY['stats-closed'],
   'excluding Cherry leaves out sets with a Cherry profile'
@@ -434,26 +434,26 @@ SELECT results_eq(
 
 -- Each statistic passes both exclusions on, so neither leaves a row.
 SELECT is_empty(
-  $$WITH selections(profiles, exclude_cherry) AS (
-      VALUES (ARRAY['Statistics Cherry'], false), (NULL, true)
+  $$WITH selections(profiles, cherry) AS (
+      VALUES (ARRAY['Statistics Cherry'], NULL::boolean), (NULL, false)
     )
     SELECT 'status' FROM selections, public.statistics_status(
-      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)
     UNION ALL
     SELECT 'timeline' FROM selections, public.statistics_timeline(
-      'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)
+      'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)
     UNION ALL
     SELECT 'durations' FROM selections, public.statistics_durations(
-      'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)
+      'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)
     UNION ALL
     SELECT 'shipped' FROM selections, public.statistics_shipped(
-      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)
     UNION ALL
     SELECT 'regions' FROM selections, public.statistics_regions(
-      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)
     UNION ALL
     SELECT 'vendors' FROM selections, public.statistics_vendors(
-      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_exclude_cherry => exclude_cherry)$$,
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)$$,
   'every statistic applies the profile and Cherry exclusions'
 );
 

@@ -56,7 +56,6 @@ interface ResultRequest {
   p_exclude_designers?: boolean;
   p_shipped?: boolean;
   p_cherry?: boolean;
-  p_exclude_cherry?: boolean;
   p_saved_categories?: Array<"favorites" | "bought">;
   p_colours?: Array<[string, string]>;
   p_every_colour?: boolean;
@@ -277,7 +276,6 @@ const meta = preview.meta({
           p_exclude_designers: excludeDesigners,
           p_shipped: shipped,
           p_cherry: cherry,
-          p_exclude_cherry: excludeCherry,
           p_saved_categories: savedCategories,
           p_colours: colours,
           p_every_colour: everyColour,
@@ -292,8 +290,7 @@ const meta = preview.meta({
                     ["Purple", "Yellow"].includes(code)) ||
                   (item.id === wsMizu.id && system === "Generic" && code === "Blue"),
               )) &&
-            (!cherry || item.profile === "WS") &&
-            (!excludeCherry || item.profile !== "WS") &&
+            (cherry === undefined || (item.profile === "WS") === cherry) &&
             (savedCategories === undefined ||
               (savedCategories.includes("favorites") && item.id === katLich.id) ||
               (savedCategories.includes("bought") && item.id === wsMizu.id)) &&
