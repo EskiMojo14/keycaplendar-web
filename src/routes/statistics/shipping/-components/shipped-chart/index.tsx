@@ -37,6 +37,8 @@ const shareColor = (share: number) =>
 const rowHeight = 28;
 /** Room for the month axis below the rows, in pixels. */
 const axisHeight = 32;
+/** The cells already form a grid, so the axes only show their labels. */
+const labelsOnly = { line: false, ticks: { line: false } } as const;
 
 export interface ShippedChartProps {
   months: ReadonlyArray<ShippedMonth>;
@@ -70,8 +72,8 @@ export function ShippedChart({ months, yearRange }: ShippedChartProps) {
     ],
     scales: {
       // Instances keep these orders; a factory would take the order the two marks first show.
-      x: { scale: scaleBand().domain(monthNames).padding(0) },
-      y: { scale: scaleBand().domain(years).padding(0) },
+      x: { scale: scaleBand().domain(monthNames).padding(0), axis: labelsOnly },
+      y: { scale: scaleBand().domain(years).padding(0), axis: labelsOnly },
     },
     color: { scale: colors },
     tooltip: {
