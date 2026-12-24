@@ -12,6 +12,10 @@ export const serverFns = {
     "getUpdateFn": serverFnRef<typeof import("#/routes/updates/-query.ts")["getUpdateFn"]>("*/_serverFn/1871a71a8ef659f18f40bd6be6e55866f28303839351ccefffcb06eb821027b9"),
     "getUpdatesFn": serverFnRef<typeof import("#/routes/updates/-query.ts")["getUpdatesFn"]>("*/_serverFn/d59efe5ffd3f9f58eabba1fd78828304e1753494edcd8a0de82dc664c49a2b97"),
   },
+  "src/routes/updates/-seen.ts": {
+    "getHasUnseenUpdatesFn": serverFnRef<typeof import("#/routes/updates/-seen.ts")["getHasUnseenUpdatesFn"]>("*/_serverFn/747c7bd8a62cdf786a924638c67065cd9ccd4416f735daa5a136adc51936ea76"),
+    "markUpdatesSeenFn": serverFnRef<typeof import("#/routes/updates/-seen.ts")["markUpdatesSeenFn"]>("*/_serverFn/878524f888d88a12eb0947220a8d61b3ea3b7f5b7b4f42c83f7523623e66f83f"),
+  },
   "src/shared/lib/auth/index.ts": {
     "deleteCurrentAccountFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["deleteCurrentAccountFn"]>("*/_serverFn/0bb013cfcd6bde01af0c551120926bfe2185d72e0f6eb7ffce5d73a3bc3ae4fb"),
     "deleteUserFn": serverFnRef<typeof import("#/shared/lib/auth/index.ts")["deleteUserFn"]>("*/_serverFn/72ffb8def6153e86b06fd086cb184b443fa42463ba5ee307617322e7ec42399f"),

@@ -36,6 +36,7 @@ import { katLich } from "#test/common/fixtures/keysets";
 import { getRouter } from "./router";
 import { RootLayout } from "./routes/__root";
 import { metadata as statisticsMetadata } from "./routes/statistics/-copy";
+import { getHasUnseenUpdates } from "./routes/updates/-seen";
 
 import "./routes/_signed-in/manage/keysets/-components/form/index.css";
 import "./shared/components/navigation-rail/index.css";
@@ -115,6 +116,7 @@ function createNavigationRouter(showHeading = true, tabs = false) {
     utcDate: "2026-12-21",
   }));
   stubs.use(loader);
+  router.options.context.queryClient.setQueryData(getHasUnseenUpdates().queryKey, false);
 
   const history = createMemoryHistory({ initialEntries: [tabs ? "/statistics/summary" : "/"] });
   router.update({

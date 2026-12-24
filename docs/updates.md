@@ -88,6 +88,21 @@ Import `content-collections` only in server functions, such as those in
 it in browser code would make bundles grow with each post. The queries never go
 stale, because posts only change with a deploy.
 
+## Unseen posts
+
+The app bar's Updates link has a badge while there's a post newer than the last
+one the visitor saw. `src/routes/updates/-seen.ts` keeps that post's date in the
+`keycaplendar-seen-updates` cookie for a year, whether or not the visitor is
+signed in, so the badge clears once per device.
+
+- Opening the list marks every post as seen. Opening a post marks it, and any
+  older ones, as seen.
+- Posts are compared by date only. A second post on a date the visitor has
+  already seen doesn't bring the badge back.
+- The root loader reads the cookie through a server function, so the first
+  render has the right badge. The cookie is therefore part of the
+  [CDN cache key](server-responses.md#document-caching).
+
 ## Post bodies
 
 `@mdx-js/rollup` compiles the bodies. `getUpdateContent` in

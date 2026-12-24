@@ -1,5 +1,6 @@
 import { NotFoundPage } from "#/routes/__root.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
+import { seenUpdatesCookieName } from "#/shared/constants/updates";
 import { createTest, expect, seedOwnKeyset, supabaseFixtures } from "#e2e/fixtures";
 import { mockServerFn } from "#e2e/fixtures/msw";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
@@ -73,6 +74,42 @@ test("a post missing from an outdated tab's bundles loads as a new document", as
 
   await page.goBack();
   await expect(page).toHaveURL((url) => updatesPage.matchesUrl(url));
+});
+
+test("the Updates link has a badge until the visitor sees the latest post", async ({
+  appBar,
+  page,
+  updatesPage,
+}) => {
+  await page.goto("/");
+  await expect(appBar.updates).toHaveAccessibleDescription(copy.unseen);
+
+  await appBar.updates.click();
+  await expect(page).toHaveURL((url) => updatesPage.matchesUrl(url));
+  await expect(page.context()).toHaveCookie(seenUpdatesCookieName);
+  await page.goBack();
+  await expect(appBar.updates).toHaveAccessibleDescription("");
+
+  await page.reload();
+  await expect(appBar.updates).toHaveAccessibleDescription("");
+});
+
+test("opening the latest post directly clears the Updates badge", async ({
+  appBar,
+  page,
+  updatePage,
+  updatesPage,
+}) => {
+  await updatesPage.goto();
+  const latest = await updatesPage.posts.first().getAttribute("href");
+  await expect(page.context()).toHaveCookie(seenUpdatesCookieName);
+  await page.context().clearCookies();
+
+  await page.goto(latest!);
+  await expect(updatePage.heading).toBeVisible();
+  await expect(page.context()).toHaveCookie(seenUpdatesCookieName);
+  await page.goto("/");
+  await expect(appBar.updates).toHaveAccessibleDescription("");
 });
 
 test("an unknown post is not found", async ({ notFoundPage, page }) => {

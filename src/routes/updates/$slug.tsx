@@ -10,6 +10,7 @@ import { getUpdateContent } from "./-content";
 import * as copy from "./-copy";
 import { clearPostReload, reloadOutdatedPost } from "./-outdated";
 import { getUpdate } from "./-query";
+import { useMarkUpdatesSeen } from "./-seen";
 
 import postStyles from "./-components/update-post/index.css?url";
 import paneStyles from "./-components/updates-pane/index.css?url";
@@ -50,6 +51,7 @@ export const Route = createFileRoute("/updates/$slug")({
 function UpdatePage() {
   const { slug } = Route.useParams();
   const { data: update } = useSuspenseQuery(getUpdate(slug));
+  useMarkUpdatesSeen(update.date);
   const Content = getUpdateContent(slug);
   return (
     <UpdatesPane>
