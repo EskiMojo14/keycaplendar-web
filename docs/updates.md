@@ -17,6 +17,7 @@ summary: Put the sets you care about first in Explore, Search, and My Sets.
 date: 2026-09-18
 icon: sort
 shape: Puffy
+colour: tertiary
 ---
 
 Open **Sort and filter** to choose an order.
@@ -26,7 +27,7 @@ Open **Sort and filter** to choose an order.
 Groups follow the sort order by default.
 ```
 
-Every field except `shape` is required:
+Every field except `shape` and `colour` is required:
 
 - `title` is the page's `h1` and document title. Start the body's own headings
   at `h2`.
@@ -40,6 +41,8 @@ Every field except `shape` is required:
 - `shape` is the backdrop behind the icon on the post's page: any of the
   [Material shape presets](../src/shared/styles/shape.mdx), or `Cookie9Sided` by
   default.
+- `colour` is that backdrop's container colour: `primary`, `secondary`,
+  `tertiary`, or `error`. It is `secondary` by default.
 
 An invalid field or file name fails the build. Follow
 [Production copy](production-copy.md). GitHub Flavored Markdown is supported;

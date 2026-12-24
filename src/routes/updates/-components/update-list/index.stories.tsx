@@ -16,6 +16,7 @@ const meta = preview.meta({
         date: "2026-11-02",
         icon: "storefront",
         shape: "Bun",
+        colour: "primary",
       },
       {
         slug: "sorting-and-grouping",
@@ -24,6 +25,7 @@ const meta = preview.meta({
         date: "2026-09-18",
         icon: "sort",
         shape: "Puffy",
+        colour: "tertiary",
       },
     ],
   },
