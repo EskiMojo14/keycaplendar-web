@@ -15,6 +15,7 @@ title: Sort and group your sets
 summary: Put the sets you care about first in Explore, Search, and My Sets.
 date: 2026-09-18
 icon: sort
+shape: Puffy
 ---
 
 Open **Sort and filter** to choose an order.
@@ -24,7 +25,7 @@ Open **Sort and filter** to choose an order.
 Groups follow the sort order by default.
 ```
 
-Every field is required:
+Every field except `shape` is required:
 
 - `title` is the page's `h1` and document title. Start the body's own headings
   at `h2`.
@@ -35,6 +36,9 @@ Every field is required:
   beside the post in the list, and above its body on a backdrop shape. Builds
   add it to the icon font automatically. Copy the name exactly, as they check
   only its format and one unknown name can stop every icon from loading.
+- `shape` is the backdrop behind the icon on the post's page: any of the
+  [Material shape presets](../src/shared/styles/shape.mdx), or `Cookie9Sided` by
+  default.
 
 An invalid field or file name fails the build. Follow
 [Production copy](production-copy.md). GitHub Flavored Markdown is supported;

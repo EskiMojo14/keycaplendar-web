@@ -15,6 +15,7 @@ const meta = preview.meta({
         summary: "Statistics now has a Vendors tab, with regional and yearly breakdowns.",
         date: "2026-11-02",
         icon: "storefront",
+        shape: "Bun",
       },
       {
         slug: "sorting-and-grouping",
@@ -22,6 +23,7 @@ const meta = preview.meta({
         summary: "Put the sets you care about first in Explore, Search, and My Sets.",
         date: "2026-09-18",
         icon: "sort",
+        shape: "Puffy",
       },
     ],
   },

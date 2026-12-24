@@ -13,6 +13,7 @@ const meta = preview.meta({
       title: "Sort and group your sets",
       date: "2026-09-18",
       icon: "sort",
+      shape: "Puffy",
     },
     children: (
       <>
