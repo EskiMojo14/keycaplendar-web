@@ -196,13 +196,15 @@ function CatalogueFilterData({
     retryLabel: copy.retry,
     retry: result.refetch,
   });
-  const selected =
+  const cherryProfiles =
     cherry && value === undefined
       ? result.data
           .filter((option) => "cherry" in option && option.cherry)
           .map((option) => option.value)
-      : value;
-  const controlSelection = mapFilterSelection(selected, exclude);
+      : undefined;
+  const selected = cherryProfiles ?? value;
+  // Cherry profiles are already the literal selection, so none of them means none selected.
+  const controlSelection = cherryProfiles ?? mapFilterSelection(value, exclude);
   const knownValues = new Set(result.data.map((option) => option.value));
   const unavailable = selected?.filter((item) => !knownValues.has(item)) ?? [];
   const options = [...result.data, ...unavailable.map((item) => ({ value: item, label: item }))];

@@ -209,6 +209,40 @@ export const Modified = meta.story({
   },
 });
 
+/** No profile is tagged Cherry, so leaving Cherry out excludes nothing and selects no profiles. */
+export const NoCherryProfiles = meta.story({
+  name: "No Cherry profiles",
+  args: { filters: { cherry: false } },
+  beforeEach({ msw }) {
+    msw.use(
+      http.get(`${origin}/rest/v1/profiles`, () =>
+        HttpResponse.json([
+          { name: "KAT", cherry: false },
+          { name: "SA", cherry: false },
+        ]),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Filter statistics" }));
+    const profiles = await canvas.findByRole("combobox", { name: "Profiles" });
+    await expect(canvas.getByRole("button", { name: "Any Cherry" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(profiles).toHaveValue("None selected");
+
+    // Choosing a profile excludes only that one, not every other profile.
+    await userEvent.click(profiles);
+    await userEvent.click(canvas.getByRole("option", { name: "KAT" }));
+    await expect(args.onFiltersChange).toHaveBeenLastCalledWith({
+      profiles: ["KAT"],
+      excludeProfiles: true,
+      cherry: undefined,
+    });
+  },
+});
+
 /**
  * Some views also take a choice of what they show, such as Timelines counting group buys or
  * interest checks. It's a view setting rather than a filter, so it shows no badge.
