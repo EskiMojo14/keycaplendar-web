@@ -45,6 +45,15 @@ export const Route = createFileRoute("/statistics/summary/")({
           ...timelineOptions({ supabase, selection, category: "gb" }),
           staleTime: "static",
         }),
+        // The monthly chart's range comes from every set in the same years.
+        catalogueTimeline: queryClient.query({
+          ...timelineOptions({
+            supabase,
+            selection: { from: selection.from, to: selection.to },
+            category: "gb",
+          }),
+          staleTime: "static",
+        }),
         gb: queryClient.query({
           ...durationOptions({ supabase, selection, measure: "gb" }),
           staleTime: "static",
