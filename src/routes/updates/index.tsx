@@ -4,10 +4,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageMetadata } from "#/shared/lib/metadata";
 
 import { UpdateList } from "./-components/update-list";
+import { UpdatesPane } from "./-components/updates-pane";
 import * as copy from "./-copy";
 import { getUpdates } from "./-query";
 
 import listStyles from "./-components/update-list/index.css?url";
+import paneStyles from "./-components/updates-pane/index.css?url";
 
 export const Route = createFileRoute("/updates/")({
   staticData: { appBar: { title: copy.title } },
@@ -22,7 +24,11 @@ export const Route = createFileRoute("/updates/")({
     });
     return {
       ...metadata,
-      links: [...metadata.links, { rel: "stylesheet", href: listStyles }],
+      links: [
+        ...metadata.links,
+        { rel: "stylesheet", href: listStyles },
+        { rel: "stylesheet", href: paneStyles },
+      ],
     };
   },
   component: UpdatesPage,
@@ -31,5 +37,9 @@ export const Route = createFileRoute("/updates/")({
 // oxlint-disable-next-line react/only-export-components
 function UpdatesPage() {
   const { data: updates } = useSuspenseQuery(getUpdates());
-  return <UpdateList updates={updates} />;
+  return (
+    <UpdatesPane>
+      <UpdateList updates={updates} />
+    </UpdatesPane>
+  );
 }

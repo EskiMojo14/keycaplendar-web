@@ -5,7 +5,7 @@ a pane: a rounded `surface` pane over a `surface-container` page. The pane fills
 the window below the tabs and scrolls on its own, so the tabs, app bar and
 any filter sheet stay put. The tab divider is dropped, as the pane's edge
 separates the content from the tabs. Below 905px the page scrolls as usual.
-Explore, Search, My Sets and Statistics use one.
+Explore, Search, My Sets, Statistics, and Updates use one.
 
 Give the scrolling element the `pane` class and set its
 `data-scroll-restoration-id` to `paneScrollId` from

@@ -1,0 +1,6 @@
+/* From tablet-large, the content sits in a pane, which replaces the page's own margins. */
+@media (--tablet-large), (--laptop), (--desktop) {
+  .updates-pane__content {
+    padding: 2rem;
+  }
+}

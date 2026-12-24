@@ -2,7 +2,8 @@
 
 The public Updates page at `/updates` lists news posts, newest first, and each
 post has its own page at `/updates/<slug>`. Posts are MDX files in the
-repository, so publishing one means merging it and deploying.
+repository, so publishing one means merging it and deploying. The list and each
+post sit in a [pane](panes.md).
 
 ## Write a post
 
