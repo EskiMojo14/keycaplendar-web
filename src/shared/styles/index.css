@@ -24,7 +24,7 @@
 @import "#/shared/components/search/search-bar/index.css";
 @import "#/shared/components/search/search-suggestions/index.css";
 @import "#/shared/components/markdown/editor/index.css";
-@import "#/shared/components/markdown/preview/index.css";
+@import "#/shared/components/markdown/body/index.css";
 @import "#/shared/components/file-input/index.css";
 @import "#/shared/components/file-or-url-input/index.css";
 @import "#/shared/components/text-field/autocomplete-field/index.css";

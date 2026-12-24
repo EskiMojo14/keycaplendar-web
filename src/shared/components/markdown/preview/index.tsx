@@ -1,14 +1,16 @@
-import type { ComponentPropsWithRef } from "react";
 import BEMHelper from "react-bem-helper";
 import Markdown from "react-markdown";
 import type { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { Checkbox } from "#/shared/components/checkbox";
+import { MarkdownBody } from "#/shared/components/markdown/body";
+import type { MarkdownBodyProps } from "#/shared/components/markdown/body";
 
 import * as copy from "./copy";
 
-const previewBem = BEMHelper("markdown-preview");
+// The checkbox belongs to the body block, which styles the lists containing it.
+const bodyBem = BEMHelper("markdown-body");
 const remarkPlugins = [remarkGfm];
 const markdownComponents: Components = {
   input({ type, checked, disabled }) {
@@ -18,7 +20,7 @@ const markdownComponents: Components = {
 
     return (
       <Checkbox
-        {...previewBem({ element: "task-checkbox" })}
+        {...bodyBem({ element: "task-checkbox" })}
         aria-label={copy.taskCompletion}
         checked={checked}
         disabled={disabled}
@@ -28,18 +30,18 @@ const markdownComponents: Components = {
 };
 
 export interface MarkdownPreviewProps extends Omit<
-  ComponentPropsWithRef<"div">,
+  MarkdownBodyProps,
   "children" | "dangerouslySetInnerHTML"
 > {
   value: string;
 }
 
-export function MarkdownPreview({ value, className, ...props }: MarkdownPreviewProps) {
+export function MarkdownPreview({ value, ...props }: MarkdownPreviewProps) {
   return (
-    <div {...props} {...previewBem({ extra: className })}>
+    <MarkdownBody {...props}>
       <Markdown components={markdownComponents} remarkPlugins={remarkPlugins} skipHtml>
         {value}
       </Markdown>
-    </div>
+    </MarkdownBody>
   );
 }

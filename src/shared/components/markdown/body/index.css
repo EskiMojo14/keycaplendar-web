@@ -1,4 +1,4 @@
-.markdown-preview {
+.markdown-body {
   min-inline-size: 0;
   overflow-x: auto;
   overflow-wrap: anywhere;
@@ -70,7 +70,7 @@
     }
   }
 
-  ul:has(> li > .markdown-preview__task-checkbox, > li > p > .markdown-preview__task-checkbox) {
+  ul:has(> li > .markdown-body__task-checkbox, > li > p > .markdown-body__task-checkbox) {
     list-style: none;
     padding-inline-start: 0;
   }
