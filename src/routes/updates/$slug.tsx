@@ -5,11 +5,13 @@ import { pageMetadata } from "#/shared/lib/metadata";
 
 import { UpdatePost } from "./-components/update-post";
 import { UpdatesBack } from "./-components/updates-back";
+import { UpdatesPane } from "./-components/updates-pane";
 import { getUpdateContent } from "./-content";
 import * as copy from "./-copy";
 import { getUpdate } from "./-query";
 
 import postStyles from "./-components/update-post/index.css?url";
+import paneStyles from "./-components/updates-pane/index.css?url";
 
 export const Route = createFileRoute("/updates/$slug")({
   staticData: { appBar: { title: copy.title, navigation: <UpdatesBack /> } },
@@ -28,7 +30,11 @@ export const Route = createFileRoute("/updates/$slug")({
     });
     return {
       ...metadata,
-      links: [...metadata.links, { rel: "stylesheet", href: postStyles }],
+      links: [
+        ...metadata.links,
+        { rel: "stylesheet", href: postStyles },
+        { rel: "stylesheet", href: paneStyles },
+      ],
     };
   },
   component: UpdatePage,
@@ -40,9 +46,11 @@ function UpdatePage() {
   const { data: update } = useSuspenseQuery(getUpdate(slug));
   const Content = getUpdateContent(slug);
   return (
-    <UpdatePost update={update}>
-      {/* oxlint-disable-next-line react/static-components -- Looks up a component created with its module. */}
-      <Content />
-    </UpdatePost>
+    <UpdatesPane>
+      <UpdatePost update={update}>
+        {/* oxlint-disable-next-line react/static-components -- Looks up a component created with its module. */}
+        <Content />
+      </UpdatePost>
+    </UpdatesPane>
   );
 }
