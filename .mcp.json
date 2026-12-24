@@ -1,12 +1,15 @@
 {
   "mcpServers": {
     "formisch": {
+      "type": "http",
       "url": "https://formisch.dev/mcp"
     },
     "valibot": {
+      "type": "http",
       "url": "https://valibot.dev/mcp"
     },
     "supabase-local": {
+      "type": "http",
       "url": "http://localhost:54321/mcp"
     }
   }
