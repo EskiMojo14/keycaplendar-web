@@ -1,6 +1,18 @@
-/* From tablet-large, the content sits in a pane, which replaces the page's own margins. */
-@media (--tablet-large), (--laptop), (--desktop) {
-  .updates-pane__content {
-    padding: 2rem;
+.updates-pane {
+  --updates-content-inline-size: 45rem;
+
+  inline-size: 100%;
+  max-inline-size: var(--updates-content-inline-size);
+  margin-inline: auto;
+
+  /* From tablet-large, the pane is only as wide as its content and padding. */
+  @media (--tablet-large), (--laptop), (--desktop) {
+    --updates-pane-padding: 2rem;
+
+    max-inline-size: calc(var(--updates-content-inline-size) + 2 * var(--updates-pane-padding));
+
+    &__content {
+      padding: var(--updates-pane-padding);
+    }
   }
 }
