@@ -18,8 +18,7 @@ const meta = preview.meta({
       {
         slug: "sorting-and-grouping",
         title: "Sort and group your sets",
-        summary:
-          "Put the sets you care about first. Sort by date, designer, or profile, and group the results to match, in Explore, Search, and My Sets.",
+        summary: "Put the sets you care about first in Explore, Search, and My Sets.",
         date: "2026-09-18",
       },
     ],

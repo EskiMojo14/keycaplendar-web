@@ -62,8 +62,24 @@
   }
 }
 
+/* Keep a post's title and date beneath the app bar while they move. */
+:root:active-view-transition-type(update-post) {
+  & .navigation-rail-layout__content > .top-app-bar {
+    view-transition-name: app-bar;
+  }
+
+  & .update-list__title,
+  & .update-list__date,
+  & .update-post__title,
+  & .update-post__date {
+    view-transition-name: var(--update-post-transition);
+    view-transition-class: update-post-text;
+  }
+}
+
 ::view-transition-group(.keyset-detail-text),
-::view-transition-group(.keyset-detail-media) {
+::view-transition-group(.keyset-detail-media),
+::view-transition-group(.update-post-text) {
   z-index: 2;
   animation-duration: var(--md-sys-motion-spring-default-spatial-duration);
   animation-timing-function: var(--md-sys-motion-spring-default-spatial);
