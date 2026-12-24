@@ -283,6 +283,35 @@
 }
 
 /*
+ * Moving between the updates list and a post holds the app bar still and crossfades the page.
+ */
+:root:active-view-transition-type(update-post) {
+  &::view-transition-old(app-bar) {
+    display: none;
+  }
+
+  &::view-transition-new(app-bar) {
+    animation: none;
+  }
+
+  /* Matching timings and additive blending keep the pane, which is in both images, steady. */
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    mix-blend-mode: plus-lighter;
+  }
+
+  &::view-transition-old(root) {
+    animation: navigation-fade-out var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects) both;
+  }
+
+  &::view-transition-new(root) {
+    animation: navigation-fade-in var(--md-sys-motion-spring-default-effects-duration)
+      var(--md-sys-motion-spring-default-effects) both;
+  }
+}
+
+/*
  * Filtering the review queue keeps the page live and crossfades the list.
  */
 :root:active-view-transition-type(review-filter) {

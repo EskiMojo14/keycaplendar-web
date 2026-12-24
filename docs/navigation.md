@@ -334,6 +334,8 @@ transitions so the card can participate.
 Opening an [update](updates.md) from the list, and returning to it, moves the
 post's title, date, and icon between the two pages in the same way. The router adds the
 `update-post` transition type for this, and names derive from the post's slug.
+The app bar holds still and the pages crossfade with matched timings, so the pane
+around them stays steady.
 Search and My Sets result updates use a scoped view transition to move cards by
 keyset ID when their order changes. Controls remain interactive, and unsupported
 browsers or reduced-motion preferences update the results immediately.
