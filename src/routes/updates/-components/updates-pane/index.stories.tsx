@@ -18,6 +18,7 @@ const meta = preview.meta({
           date: "2026-09-18",
           icon: "sort",
           shape: "Puffy",
+          colour: "tertiary",
         }}
       >
         <p>Explore, Search, and My Sets now share the same sorting controls.</p>

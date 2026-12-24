@@ -29,7 +29,7 @@
     justify-self: center;
     inline-size: 96px;
     block-size: 96px;
-    color: var(--md-sys-color-on-secondary-container);
+    color: var(--update-post-icon-color);
 
     > * {
       grid-area: 1 / 1;
@@ -39,7 +39,7 @@
       display: block;
       inline-size: 100%;
       block-size: 100%;
-      fill: var(--md-sys-color-secondary-container);
+      fill: var(--update-post-backdrop-color);
 
       @media (forced-colors: active) {
         display: none;

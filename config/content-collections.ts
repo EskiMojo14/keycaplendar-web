@@ -26,14 +26,16 @@ const updates = defineCollection({
       v.regex(/^[a-z][a-z0-9_]*$/, "Use a Material Symbols name, such as bar_chart"),
     ),
     shape: v.optional(v.picklist(materialShapeNames), "Cookie9Sided"),
+    colour: v.optional(v.picklist(["primary", "secondary", "tertiary", "error"]), "secondary"),
   }),
-  transform: ({ _meta: meta, title, summary, date, icon, shape }) => ({
+  transform: ({ _meta: meta, title, summary, date, icon, shape, colour }) => ({
     slug: v.parse(slugSchema, meta.path),
     title,
     summary,
     date,
     icon,
     shape,
+    colour,
   }),
 });
 
