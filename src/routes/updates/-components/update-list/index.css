@@ -3,20 +3,13 @@
   max-inline-size: 45rem;
   margin-inline: auto;
 
-  /* Titles and summaries are the content here, so they wrap instead of being cut short. */
-  &__item :is(.list-item__headline, .list-item__text, .list-item__supporting) {
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-
   /* Hugging the text lets it scale evenly into the post's own title and date. */
   &__title,
   &__date {
     display: block;
     inline-size: fit-content;
-  }
-
-  &__item .list-item__supporting {
-    text-wrap: pretty;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

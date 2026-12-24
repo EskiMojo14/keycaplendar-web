@@ -137,25 +137,29 @@ export default function materialSymbols({
       name: "used-symbols:collect",
       enforce: "pre",
       apply: "build",
-      async buildStart() {
-        usedSymbols.clear();
-        const registeredSymbols = [...knownSymbols];
+      buildStart: {
+        // Registered names can come from files other plugins generate as the build starts.
+        order: "post",
+        async handler() {
+          usedSymbols.clear();
+          const registeredSymbols = [...knownSymbols];
 
-        if (knownSymbolsModule) {
-          const { module } = await runnerImport<{ default: Array<string> }>(knownSymbolsModule, {
-            resolve: {
-              alias: { "#": nodeUrl.fileURLToPath(new URL("../src", import.meta.url)) },
-            },
-          });
-          registeredSymbols.push(...module.default);
-        }
+          if (knownSymbolsModule) {
+            const { module } = await runnerImport<{ default: Array<string> }>(knownSymbolsModule, {
+              resolve: {
+                alias: { "#": nodeUrl.fileURLToPath(new URL("../src", import.meta.url)) },
+              },
+            });
+            registeredSymbols.push(...module.default);
+          }
 
-        for (const symbol of registeredSymbols) {
-          const name = symbol.trim();
-          if (!name)
-            this.error("Registered Material Symbol names must not be empty or whitespace.");
-          usedSymbols.add(name);
-        }
+          for (const symbol of registeredSymbols) {
+            const name = symbol.trim();
+            if (!name)
+              this.error("Registered Material Symbol names must not be empty or whitespace.");
+            usedSymbols.add(name);
+          }
+        },
       },
       // Collect from the authored JSX, before the React Compiler can move children
       // out of the element and before production builds drop source maps.

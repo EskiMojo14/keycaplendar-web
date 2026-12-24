@@ -14,6 +14,7 @@ use lower case with hyphens, and don't rename it once it's published.
 title: Sort and group your sets
 summary: Put the sets you care about first in Explore, Search, and My Sets.
 date: 2026-09-18
+icon: sort
 ---
 
 Open **Sort and filter** to choose an order.
@@ -30,6 +31,10 @@ Every field is required:
 - `summary` appears in the list and as the page description when shared. Keep it
   to one concise sentence, of 80 characters or fewer.
 - `date` is an ISO date. Posts sort by it, then by slug.
+- `icon` is the [Material Symbols](https://fonts.google.com/icons) name shown
+  beside the post in the list, and above its body on a backdrop shape. Builds
+  add it to the icon font automatically. Copy the name exactly, as they check
+  only its format and one unknown name can stop every icon from loading.
 
 An invalid field or file name fails the build. Follow
 [Production copy](production-copy.md). GitHub Flavored Markdown is supported;

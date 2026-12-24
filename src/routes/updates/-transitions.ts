@@ -1,7 +1,7 @@
 const listPath = /^\/updates\/?$/;
 const postPath = /^\/updates\/[^/]+\/?$/;
 
-/** Marks navigation between the list and a post, so the post's title and date move between them. */
+/** Marks navigation between the list and a post, so the post's title, date, and icon move between them. */
 export function updateTransitionType(from: string, to: string) {
   const opening = listPath.test(from) && postPath.test(to);
   const returning = postPath.test(from) && listPath.test(to);
@@ -9,6 +9,6 @@ export function updateTransitionType(from: string, to: string) {
 }
 
 /** Pairs a piece of a post in the list with the same piece on the post's page. */
-export function updateTransitionStyle(slug: string, piece: "title" | "date") {
+export function updateTransitionStyle(slug: string, piece: "title" | "date" | "icon") {
   return { "--update-post-transition": `update-${slug}-${piece}` };
 }

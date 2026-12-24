@@ -14,6 +14,9 @@ import { headingLevels } from "#/shared/components/markdown/editor/formatting";
 import { contrast, density, theme, view } from "#/shared/components/prefs/copy";
 import { currencySymbols } from "#/shared/constants/currencies";
 
+// This module loads outside the app, where the `content-collections` alias does not apply.
+import { allUpdates } from "../config/.content-collections/generated";
+
 const knownSymbols = [
   exploreTabs.tab,
   mySetsTabs.tab,
@@ -47,4 +50,5 @@ export default [
   ...sortSymbols,
   ...headingSymbols,
   ...Object.values(currencySymbols),
+  ...allUpdates.map(({ icon }) => icon),
 ];
