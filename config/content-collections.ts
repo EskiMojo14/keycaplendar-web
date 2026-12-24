@@ -1,4 +1,5 @@
 import { defineCollection, defineConfig } from "@content-collections/core";
+import { materialShapeNames } from "@kyralabs/m3e-shapes";
 import * as v from "valibot";
 
 const slugSchema = v.pipe(
@@ -24,13 +25,15 @@ const updates = defineCollection({
       v.string(),
       v.regex(/^[a-z][a-z0-9_]*$/, "Use a Material Symbols name, such as bar_chart"),
     ),
+    shape: v.optional(v.picklist(materialShapeNames), "Cookie9Sided"),
   }),
-  transform: ({ _meta: meta, title, summary, date, icon }) => ({
+  transform: ({ _meta: meta, title, summary, date, icon, shape }) => ({
     slug: v.parse(slugSchema, meta.path),
     title,
     summary,
     date,
     icon,
+    shape,
   }),
 });
 

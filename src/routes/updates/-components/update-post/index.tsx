@@ -9,15 +9,17 @@ import { MarkdownBody } from "#/shared/components/markdown/body";
 import { MdSymbol } from "#/shared/components/symbol";
 
 const updatePostBem = BEMHelper("update-post");
-const backdropPath = toSvgPathData(polygonToPath(materialShape("Cookie9Sided")));
 
 interface UpdatePostProps {
-  update: Pick<Update, "slug" | "title" | "date" | "icon">;
+  update: Pick<Update, "slug" | "title" | "date" | "icon" | "shape">;
   /** The post's compiled MDX. */
   children: ReactNode;
 }
 
-export function UpdatePost({ update: { slug, title, date, icon }, children }: UpdatePostProps) {
+export function UpdatePost({
+  update: { slug, title, date, icon, shape },
+  children,
+}: UpdatePostProps) {
   return (
     <article {...updatePostBem()}>
       <header>
@@ -30,7 +32,7 @@ export function UpdatePost({ update: { slug, title, date, icon }, children }: Up
       </header>
       <div {...updatePostBem({ element: "icon" })} aria-hidden="true">
         <svg viewBox="0 0 1 1" focusable="false">
-          <path d={backdropPath} />
+          <path d={toSvgPathData(polygonToPath(materialShape(shape)))} />
         </svg>
         <MdSymbol
           registered
