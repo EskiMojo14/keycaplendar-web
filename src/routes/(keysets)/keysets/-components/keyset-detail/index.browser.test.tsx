@@ -9,10 +9,10 @@ import {
   DetailActions,
   SavedSetButtons,
 } from "#/routes/(keysets)/keysets/-components/detail-actions";
-import { PreferencesAction } from "#/shared/components/prefs/dialog";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { savedSetMembershipKey } from "#/shared/lib/user-keyset-queries";
 import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import { PreferencesAction } from "#test/browser/preferences-action";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich as katLichFixture } from "#test/common/fixtures/keysets";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";

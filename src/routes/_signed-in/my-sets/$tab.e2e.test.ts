@@ -10,6 +10,7 @@ import { SignInPage } from "#/routes/sign-in.e2e.model";
 import * as statisticsCopy from "#/routes/statistics/-copy";
 import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
+import { PreferencesDialog } from "#/shared/components/prefs/dialog.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import {
@@ -35,6 +36,7 @@ const test = createTest({
   statisticsPage: StatisticsPage,
   navigationBar: NavigationBar,
   appBar: AppBar,
+  preferences: PreferencesDialog,
   snackbar: Snackbar,
 });
 const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
@@ -42,7 +44,7 @@ const queryTest = test.extend(supabaseFixtures).extend(testUserFixtures);
 
 authenticatedTest(
   "the account menu opens from the keyboard and returns focus on Escape",
-  async ({ page, appBar, testUser }) => {
+  async ({ page, appBar, preferences, testUser }) => {
     await page.goto("/");
     await expect(appBar.accountButton.getByText("E", { exact: true })).toBeVisible();
     const accountGroup = page.getByRole("group", { name: testUser.email });
@@ -54,9 +56,9 @@ authenticatedTest(
       await appBar.accountButton.focus();
       await appBar.accountButton.press("Enter");
       await expect(accountGroup).toBeVisible({ timeout: 1000 });
-      await expect(appBar.signOut).toBeFocused({ timeout: 1000 });
+      await expect(preferences.menuItem).toBeFocused({ timeout: 1000 });
     }).toPass();
-    await appBar.signOut.press("Escape");
+    await preferences.menuItem.press("Escape");
     await expect(appBar.accountButton).toBeFocused();
   },
 );
@@ -736,10 +738,10 @@ authenticatedTest(
     await appBar.signOut.click();
     await expect(page).toHaveURL("/");
     await expect(navigationBar.getLink("My Sets")).toBeHidden();
-    await expect(appBar.accountLink).toBeVisible();
+    await expect(appBar.signIn).toBeAttached();
     await navigationBar.getLink("Statistics").click();
     await expect(page).toHaveURL("/statistics/summary");
-    await expect(appBar.accountLink).toBeVisible();
+    await expect(appBar.signIn).toBeAttached();
     await page.goBack();
     await expect(page).toHaveURL("/");
     await page.goBack();
@@ -769,7 +771,7 @@ authenticatedTest(
 
     await expect(snackbar.getMessage("Could not sign out. Please try again.")).toBeVisible();
     await expect(page).toHaveURL("/");
-    await expect(appBar.accountLink).toBeVisible();
+    await expect(appBar.signIn).toBeAttached();
     await expect(navigationBar.getLink("My Sets")).toBeHidden();
     await snackbar.dismissButton.focus();
     await snackbar.dismissButton.press("Enter");
@@ -793,7 +795,7 @@ authenticatedTest(
     await appBar.accountButton.click();
     await appBar.signOut.click();
     await expect(otherPage).toHaveURL("/");
-    await expect(otherAppBar.accountLink).toBeVisible();
+    await expect(otherAppBar.signIn).toBeAttached();
   },
 );
 
@@ -809,16 +811,16 @@ authenticatedTest(
 
     await appBar.accountButton.click();
     await appBar.signOut.click();
-    await expect(appBar.accountLink).toBeVisible();
-    await expect(otherAppBar.accountLink).toBeVisible();
+    await expect(appBar.signIn).toBeAttached();
+    await expect(otherAppBar.signIn).toBeAttached();
 
     await signInWithLocalEmail(otherPage, testUser.email);
 
-    await expect(appBar.accountButton).toBeVisible();
+    await expect(appBar.signOut).toBeAttached();
     await appBar.accountButton.click();
     await expect(appBar.signOut).toBeEnabled();
     await appBar.signOut.click();
-    await expect(appBar.accountLink).toBeVisible();
+    await expect(appBar.signIn).toBeAttached();
   },
 );
 
@@ -873,7 +875,7 @@ authenticatedTest(
 
     await expect(snackbar.getMessage("Your account has been deleted.")).toBeVisible();
     await expect(page).toHaveURL("/");
-    await expect(appBar.accountLink).toBeVisible();
+    await expect(appBar.signIn).toBeAttached();
     await expect(navigationBar.getLink("My Sets")).toBeHidden();
 
     const { error } = await client.auth.signInWithPassword(testUser);

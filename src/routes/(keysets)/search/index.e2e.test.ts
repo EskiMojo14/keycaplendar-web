@@ -6,6 +6,7 @@ import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name
 import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName}.e2e.model";
 import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
+import { PreferencesDialog } from "#/shared/components/prefs/dialog.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import type { KeysetDetailData } from "#/shared/lib/keysets";
 import { code } from "#/utils";
@@ -30,6 +31,7 @@ const test = createTest({
   statisticsPage: StatisticsPage,
   navigationBar: NavigationBar,
   appBar: AppBar,
+  preferences: PreferencesDialog,
 });
 const catalogueTest = test.extend(supabaseFixtures);
 const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
@@ -149,7 +151,7 @@ catalogueTest(
 
 catalogueTest(
   "the detail seed action saves colours without leaving the keyset",
-  async ({ page, context, supabaseAdmin, testStack }) => {
+  async ({ page, context, preferences, supabaseAdmin, testStack }) => {
     const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     await page.goto(`/keysets/${keyset.id}/${encodeURIComponent(keyset.name)}`);
     const url = page.url();
@@ -164,11 +166,9 @@ catalogueTest(
     await expect(page).toHaveURL(url);
     await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
     await page.reload();
-    await page.getByRole("button", { name: "Preferences" }).click();
-    await page.getByRole("tab", { name: "Seed colour" }).click();
-    await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
-      ownSeedColour.slice(1).toUpperCase(),
-    );
+    await preferences.open();
+    await preferences.seedTab.click();
+    await expect(preferences.hexColour).toHaveValue(ownSeedColour.slice(1).toUpperCase());
   },
 );
 
@@ -441,20 +441,23 @@ catalogueTest(
     const detailPath = `/keysets/${keyset.id}/${encodeURIComponent(keyset.name)}`;
     await page.goto(searchPath);
     const appBar = await page.getByRole("banner").elementHandle();
-    const preferences = await page.getByRole("button", { name: "Preferences" }).elementHandle();
-    if (!appBar || !preferences) throw new Error("Application shell unavailable.");
+    const account = await page
+      .getByRole("banner")
+      .getByRole("button", { name: "Settings" })
+      .elementHandle();
+    if (!appBar || !account) throw new Error("Application shell unavailable.");
     const card = page.getByRole("article", { name: keyset.name });
     await card.click({ position: { x: 40, y: 40 } });
     await expect(page).toHaveURL(detailPath);
     // Wait for the detail heading: until the detail renders, result cards also show designers.
     await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
     expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
-    expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
+    expect(await account.evaluate((element) => element.isConnected)).toBe(true);
     await expect(page.getByText(designer, { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Go back" }).click();
     await expect(page).toHaveURL(searchPath);
     expect(await appBar.evaluate((element) => element.isConnected)).toBe(true);
-    expect(await preferences.evaluate((element) => element.isConnected)).toBe(true);
+    expect(await account.evaluate((element) => element.isConnected)).toBe(true);
     const link = page.getByRole("link", { name: keyset.name, exact: true });
     await link.focus();
     await page.keyboard.press("Enter");
@@ -669,7 +672,7 @@ catalogueTest(
 
 catalogueTest(
   "signed-out detail offers only copying and seed-colour actions",
-  async ({ page, supabaseAdmin, testStack }) => {
+  async ({ page, preferences, supabaseAdmin, testStack }) => {
     const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     await page.addInitScript(() => {
       Object.defineProperty(Navigator.prototype, "share", { configurable: true, value: undefined });
@@ -695,11 +698,9 @@ catalogueTest(
       `https://keycaplendar.eskimojo.dev/keysets/${keyset.id}/${encodeURIComponent(keyset.name)}`,
     );
     await toolbar.getByRole("button", { name: "Seed colour" }).click();
-    await page.getByRole("button", { name: "Preferences" }).click();
-    await page.getByRole("tab", { name: "Seed colour" }).click();
-    await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
-      ownSeedColour.slice(1).toUpperCase(),
-    );
+    await preferences.open();
+    await preferences.seedTab.click();
+    await expect(preferences.hexColour).toHaveValue(ownSeedColour.slice(1).toUpperCase());
     await page.getByRole("button", { name: "Done" }).click();
     await page.setViewportSize({ width: 905, height: 800 });
     await expect(toolbar).toBeVisible();
@@ -710,7 +711,7 @@ catalogueTest(
 
 authenticatedTest(
   "mobile detail replaces navigation until the user returns",
-  async ({ page, supabaseAdmin, testStack }) => {
+  async ({ page, preferences, supabaseAdmin, testStack }) => {
     const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
@@ -723,11 +724,9 @@ authenticatedTest(
       "keycaplendar-seed_color",
       encodeURIComponent(ownSeedColour),
     );
-    await page.getByRole("button", { name: "Preferences" }).click();
-    await page.getByRole("tab", { name: "Seed colour" }).click();
-    await expect(page.getByRole("textbox", { name: "Hex colour" })).toHaveValue(
-      ownSeedColour.slice(1).toUpperCase(),
-    );
+    await preferences.open();
+    await preferences.seedTab.click();
+    await expect(preferences.hexColour).toHaveValue(ownSeedColour.slice(1).toUpperCase());
     await page.getByRole("button", { name: "Done" }).click();
     await page.setViewportSize({ width: 905, height: 800 });
     await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
@@ -1791,7 +1790,7 @@ test("the search page shows an editable search bar in place of its app bar title
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Sort", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Preferences" })).toBeFocused();
+  await expect(appBar.accountButton).toBeFocused();
 
   await navigationBar.getLink("Statistics").click();
   await expect(appBar.title).toHaveText("Statistics");

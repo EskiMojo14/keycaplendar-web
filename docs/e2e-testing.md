@@ -390,8 +390,11 @@ and visible main content. Calendar accepts both `/` and `/calendar`.
 is a heading locator: use `toHaveText` so Playwright waits for visible title
 updates rather than comparing a locator or a stale text snapshot.
 Component models live beside the components in `*.e2e.model.ts` files.
-`PreferencesDialog` exposes its preference controls and opens the dialog after
-hydration; use it for preference scenarios rather than repeating locators.
+The account button looks the same to assistive technology in every account
+state, so check `AppBar.signIn` or `AppBar.signOut` with `toBeAttached()` to tell
+whether the user is signed in without opening the menu.
+`PreferencesDialog` exposes its preference controls and opens the dialog from
+the account menu after hydration; use it for preference scenarios rather than repeating locators.
 
 `Snackbar` scopes `getMessage(text)` to the visible notification surface, excluding
 the separate live announcement. Use `getAction(name)` for action buttons such as

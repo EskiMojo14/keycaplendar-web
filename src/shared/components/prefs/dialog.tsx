@@ -6,7 +6,6 @@ import { createPortal } from "react-dom";
 
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
-import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { loadPreviewPalette } from "#/shared/components/prefs/use-preview-palette";
 import {
@@ -388,7 +387,7 @@ function usePreferencesTabResize(open: boolean) {
   return { tabsRef, prepareResize };
 }
 
-function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
+function PreferencesDialogContent({ open, onClose }: PreferencesDialogProps) {
   const { theme, setTheme } = useTheme();
   const { contrast, setContrast } = useContrast();
   const { density, setDensity } = useDensity();
@@ -465,32 +464,12 @@ function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
   );
 }
 
-export function PreferencesAction() {
-  const [open, setOpen] = useState(false);
-  const [dialogContainer, setDialogContainer] = useState<HTMLElement | null>(null);
-
-  return (
-    <>
-      <IconButton
-        color="standard"
-        tooltip={copy.title}
-        tooltipOpts={{ placement: "bottom" }}
-        aria-haspopup="dialog"
-        {...preferencesBem({
-          element: "action",
-          modifiers: { open },
-        })}
-        icon={<MdSymbol>settings</MdSymbol>}
-        onClick={(event) => {
-          setDialogContainer(event.currentTarget.ownerDocument.body);
-          setOpen(true);
-        }}
-      />
-      {dialogContainer &&
-        createPortal(
-          <PreferencesDialog open={open} onClose={() => setOpen(false)} />,
-          dialogContainer,
-        )}
-    </>
-  );
+/** Rendered in the document body, so it keeps the user's palette inside a route's palette scope. */
+export function PreferencesDialog({ open, onClose }: PreferencesDialogProps) {
+  // The document is unavailable on the server, and pages rarely need the dialog, so mount it when
+  // first opened. It then stays mounted to animate closing.
+  const [mounted, setMounted] = useState(open);
+  if (open && !mounted) setMounted(true);
+  if (!mounted) return null;
+  return createPortal(<PreferencesDialogContent open={open} onClose={onClose} />, document.body);
 }

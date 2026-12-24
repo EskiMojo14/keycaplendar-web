@@ -366,7 +366,7 @@ separate `primary-navigation` snapshot. Its new image stays visible without a
 fade or geometry animation above the transitioning content. The shell footer
 uses its own `site-footer` snapshot with the same static treatment, excluding
 it from the page fade-through. Its normal scrolling and layout remain unchanged.
-The app bar's persistent Preferences and Account actions also stay visible;
+The app bar's persistent account button also stays visible;
 route-specific actions and the rest of the bar continue to fade with the page.
 Only use one application-shell layout per document: transition names must be
 unique.

@@ -1064,7 +1064,7 @@ test("route app bar navigation and actions are interactive and change with the r
   const navigation = page.getByRole("button", { name: "Go back" });
   const action = page.getByRole("button", { name: "Search" });
   await expect.element(page.getByRole("navigation", { name: "Explore views" })).toBeVisible();
-  await expect.element(page.getByRole("link", { name: "Account" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
   navigation.element().focus();
   await userEvent.keyboard("{Enter}");
   expect(navigateBack).toHaveBeenCalledOnce();
@@ -1075,13 +1075,11 @@ test("route app bar navigation and actions are interactive and change with the r
   await userEvent.tab();
   await expect.element(page.getByRole("button", { name: "Filter" })).toHaveFocus();
   await userEvent.tab();
-  await expect.element(page.getByRole("button", { name: "Preferences" })).toHaveFocus();
-  await userEvent.tab();
-  await expect.element(page.getByRole("link", { name: "Account" })).toHaveFocus();
+  await expect.element(page.getByRole("button", { name: "Settings" })).toHaveFocus();
 
   await router.navigate({ to: "/statistics/summary" });
   await expect.element(page.getByRole("heading", { name: "Statistics" })).toBeVisible();
-  await expect.element(page.getByRole("link", { name: "Account" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
   await expect.element(navigation).not.toBeInTheDocument();
   await expect.element(action).not.toBeInTheDocument();
 });
@@ -1242,11 +1240,8 @@ test("personal set routes show a placeholder sort action with app bar tooltips",
   await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
 
   await userEvent.tab();
-  await expect.element(page.getByRole("button", { name: "Preferences" })).toHaveFocus();
-  await expect.element(page.getByRole("tooltip", { name: "Preferences" })).toBeVisible();
-  await userEvent.tab();
-  await expect.element(page.getByRole("link", { name: "Account" })).toHaveFocus();
-  await expect.element(page.getByRole("tooltip", { name: "Account" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Settings" })).toHaveFocus();
+  await expect.element(page.getByRole("tooltip", { name: "Settings" })).toBeVisible();
 
   await router.navigate({ to: "/statistics/summary" });
   await expect.element(sort).not.toBeInTheDocument();

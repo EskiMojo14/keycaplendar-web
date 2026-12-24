@@ -1,11 +1,17 @@
+import * as accountCopy from "#/routes/-components/account-menu/copy";
 import { colourLabels } from "#/shared/components/color-picker/copy";
 import type { ExtendedColor } from "#/shared/constants/colors";
 import { expect, waitForHydration } from "#e2e/fixtures";
 import { ComponentObjectModel } from "#e2e/fixtures/base";
 
+import * as copy from "./copy";
+
 export class PreferencesDialog extends ComponentObjectModel {
-  action = this.page.getByRole("button", { name: "Preferences" });
-  dialog = this.page.getByRole("dialog", { name: "Preferences" });
+  accountButton = this.page
+    .getByRole("banner")
+    .getByRole("button", { name: accountCopy.label, exact: true });
+  menuItem = this.page.getByRole("menuitem", { name: copy.title, exact: true });
+  dialog = this.page.getByRole("dialog", { name: copy.title });
   haptics = this.dialog.getByRole("switch", { name: "Haptic feedback" });
   seedTab = this.dialog.getByRole("tab", { name: "Seed colour" });
   hexColour = this.dialog.getByRole("textbox", { name: "Hex colour" });
@@ -23,7 +29,8 @@ export class PreferencesDialog extends ComponentObjectModel {
 
   async open() {
     await waitForHydration(this.page);
-    await this.action.click();
+    await this.accountButton.click();
+    await this.menuItem.click();
     await expect(this.dialog).toBeVisible();
   }
 }

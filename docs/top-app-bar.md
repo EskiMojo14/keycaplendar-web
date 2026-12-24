@@ -100,13 +100,18 @@ scrolling region as the content and footer. Routes supply `staticData.appBar`
 with optional `title`, `navigation`, `search`, `actions`, and `tabs` React nodes
 and an optional `subtitle`. Pass JSX directly or use components that can use hooks and
 render multiple controls; provide accessible names for icon-only buttons.
-The shell places Preferences and then Account after the route's actions, with
-Account at the trailing edge.
-Application app-bar icon actions use labelled tooltips placed below the bar.
-Explore provides a Sort and filter action before Preferences, opening a drawer
-with sorting, grouping and filtering controls. Search and My Sets provide a
-Sort action that opens a popover with sorting and grouping controls. See
-[Sorting controls](sorting.md).
+The shell places the account button, labelled Settings, after the route's
+actions, at the trailing edge. Its menu offers Preferences in every account
+state, alongside Sign in for signed-out visitors, or the account's name, email
+and actions for signed-in users. While the account loads, the menu offers only
+Preferences. Signed-in users see their avatar on the button; otherwise it
+shows `settings_account_box`. One `AccountMenu` serves every state, so the
+Preferences dialog stays open, and focus can return to the button, when the
+account changes. Application app-bar icon actions use labelled tooltips placed
+below the bar. Explore provides a Sort and filter action before the account
+button, opening a drawer with sorting, grouping and filtering controls. Search
+and My Sets provide a Sort action that opens a popover with sorting and
+grouping controls. See [Sorting controls](sorting.md).
 The deepest matched route with app-bar data takes precedence; routes without it
 inherit from their nearest matching ancestor. If none provides data, or the
 router reports an error or not-found match, no bar is rendered. The shell

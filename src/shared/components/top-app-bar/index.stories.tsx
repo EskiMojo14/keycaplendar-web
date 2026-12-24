@@ -2,7 +2,6 @@ import { useState } from "react";
 import { fn } from "storybook/test";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import { PreferencesAction } from "#/shared/components/prefs/dialog";
 import { SearchBar } from "#/shared/components/search/search-bar";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, Tabs } from "#/shared/components/tabs";
@@ -113,12 +112,11 @@ export const WithSearch = meta.story({
           color="standard"
           icon={<MdSymbol>sort</MdSymbol>}
         />
-        <PreferencesAction />
         <IconButton
-          tooltip="Account"
+          tooltip="Settings"
           tooltipOpts={{ placement: "bottom" }}
           color="standard"
-          icon={<MdSymbol>account_circle</MdSymbol>}
+          icon={<MdSymbol>settings_account_box</MdSymbol>}
         />
       </>
     ),
@@ -131,7 +129,11 @@ export const WithSearchAndNavigation = meta.story({
     subtitle: undefined,
     search: <StorySearchBar label="Search keysets" />,
     actions: (
-      <IconButton tooltip="Account" color="standard" icon={<MdSymbol>account_circle</MdSymbol>} />
+      <IconButton
+        tooltip="Settings"
+        color="standard"
+        icon={<MdSymbol>settings_account_box</MdSymbol>}
+      />
     ),
   },
 });
