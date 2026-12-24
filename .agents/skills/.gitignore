@@ -1,9 +1,17 @@
 # pnpm
 /adopt-rtk-query
+/build-chart-interactions
 /build-slices-and-selectors
+/compose-marks-and-views
+/configure-scales-guides-color
+/coordinate-charts-with-tanstack
+/debug-and-verify-charts
 /debug-redux-toolkit-apps
+/design-a-chart
+/design-responsive-charts
 /design-state-ownership
 /devtools-vite-plugin
+/extend-tanstack-charts
 /getting-started
 /handle-side-effects
 /migrate-to-modern-redux
@@ -14,10 +22,13 @@
 /oracles-explore
 /oracles-review
 /oracles-setup
+/prepare-chart-data
 /react-hotkeys
 /react-router
 /react-start
 /redux-dataflow
 /router-query
+/ship-accessible-charts
 /table-state
+/update-and-animate-charts
 # pnpm end
