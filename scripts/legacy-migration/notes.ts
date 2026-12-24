@@ -4,6 +4,7 @@ import { toMarkdown } from "mdast-util-to-markdown";
 import { normalizeColourCode } from "#/shared/lib/colour-codes";
 import type { Enums } from "#types/supabase";
 
+import manufacturerColours from "../colour-hex/manufacturer-colours.json" with { type: "json" };
 import type { ReviewIssue } from "./transform";
 
 type DatePrecision = Enums<"date_precision">;
@@ -117,21 +118,50 @@ function resolveCode(system_name: string, code: string) {
   return normalized.success ? { system: system_name, code: normalized.code } : undefined;
 }
 
-/** Colour systems by how notes name them, with each system's code format. */
-const colourSystems: Array<{
+/** GMK's PBT codes all start with X. */
+const gmkPbtCode = /^X[A-Z0-9]{2,3}$/;
+
+function resolveGmkCode(code: string) {
+  const resolved = resolveCode("GMK ABS", code);
+  return resolved && gmkPbtCode.test(resolved.code) ? resolveCode("GMK PBT", code) : resolved;
+}
+
+/** Signature Plastics' codes do not show their material, so only listed codes are PBT. */
+function resolveSignaturePlasticsPbtCode(code: string) {
+  const resolved = resolveCode("Signature Plastics PBT", code);
+  return resolved && Object.hasOwn(manufacturerColours["Signature Plastics PBT"], resolved.code)
+    ? resolved
+    : undefined;
+}
+
+export interface ColourSystem {
   names: RegExp;
-  /** The material of the caps the codes describe, when the system is for one. */
-  material?: string;
   resolve: (code: string) => { system: string; code: string } | undefined;
-}> = [
+  /**
+   * How to read codes that a set's material, rather than the note, places in
+   * the system, for manufacturers whose codes do not show their material. A
+   * material that is not listed has no codes.
+   */
+  resolveByMaterial?: Record<string, ColourSystem["resolve"]>;
+}
+
+function resolveSignaturePlasticsCode(code: string) {
+  return resolveSignaturePlasticsPbtCode(code) ?? resolveCode("Signature Plastics ABS", code);
+}
+
+/** Colour systems by how notes name them, with each system's code format. */
+const colourSystems: Array<ColourSystem> = [
   {
     names: /^gmk$/i,
-    resolve: (code) => resolveCode("GMK", code),
+    resolve: resolveGmkCode,
   },
   {
     names: /^(sp|signature plastics)$/i,
-    material: "ABS",
-    resolve: (code) => resolveCode("Signature Plastics ABS", code),
+    resolve: resolveSignaturePlasticsCode,
+    resolveByMaterial: {
+      ABS: resolveSignaturePlasticsCode,
+      PBT: resolveSignaturePlasticsPbtCode,
+    },
   },
   {
     names: /^pantones?$/i,
@@ -160,16 +190,15 @@ export interface ColourStatement {
   unknown: Array<KeysetColour>;
 }
 
-export type ColourSystem = (typeof colourSystems)[number];
-
 function findColourSystem(name: string) {
   return colourSystems.find((system) => system.names.test(name.replace(possessive, "")));
 }
 
 /**
  * The colour system a manufacturer's codes belong to, for lists that give codes
- * without naming a system. None when the manufacturer has no system, or its
- * system is for a different material.
+ * without naming a system. None when the manufacturer has no system, or no
+ * codes for the material. For a PBT set, only known PBT codes are read when the
+ * manufacturer's codes do not show their material.
  */
 export function manufacturerColourSystem({
   manufacturer,
@@ -179,8 +208,11 @@ export function manufacturerColourSystem({
   material: string | null;
 }): ColourSystem | undefined {
   const system = manufacturer === null ? undefined : findColourSystem(manufacturer);
-  if (system?.material && material !== null && material !== system.material) return undefined;
-  return system;
+  if (!system?.resolveByMaterial || material === null) return system;
+  const resolve = Object.hasOwn(system.resolveByMaterial, material)
+    ? system.resolveByMaterial[material]
+    : undefined;
+  return resolve && { ...system, resolve };
 }
 
 /**

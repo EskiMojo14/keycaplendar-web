@@ -11,8 +11,10 @@ import {
 import { nameKey } from "./transform";
 
 const catalogue = new Map<string, ReadonlySet<string>>([
-  ["GMK", new Set(["WS1", "CR", "N9"])],
-  ["Signature Plastics ABS", new Set(["WAN", "GTL"])],
+  ["GMK ABS", new Set(["WS1", "CR", "N9"])],
+  ["GMK PBT", new Set(["XW1"])],
+  ["Signature Plastics ABS", new Set(["WA", "GTL"])],
+  ["Signature Plastics PBT", new Set(["WAN"])],
   ["Pantone", new Set(["533 C"])],
   ["RAL Classic", new Set(["9010"])],
   ["RAL Design", new Set(["000 90 00"])],
@@ -84,9 +86,9 @@ describe("parseColourStatement", () => {
     expect(parseColourStatement("GMK colors: WS1, cr and N9", catalogue)).toStrictEqual({
       unknown: [],
       colours: [
-        { system_name: "GMK", color_code: "WS1" },
-        { system_name: "GMK", color_code: "CR" },
-        { system_name: "GMK", color_code: "N9" },
+        { system_name: "GMK ABS", color_code: "WS1" },
+        { system_name: "GMK ABS", color_code: "CR" },
+        { system_name: "GMK ABS", color_code: "N9" },
       ],
     });
   });
@@ -114,9 +116,9 @@ describe("parseColourStatement", () => {
   });
 
   it("reports codes missing from the catalogue", () => {
-    expect(parseColourStatement("SP colors: WAN, BBJ", catalogue)).toStrictEqual({
+    expect(parseColourStatement("SP colors: WA, BBJ", catalogue)).toStrictEqual({
       colours: [
-        { system_name: "Signature Plastics ABS", color_code: "WAN" },
+        { system_name: "Signature Plastics ABS", color_code: "WA" },
         { system_name: "Signature Plastics ABS", color_code: "BBJ" },
       ],
       unknown: [{ system_name: "Signature Plastics ABS", color_code: "BBJ" }],
@@ -129,7 +131,7 @@ describe("parseColourStatement", () => {
     ).toStrictEqual({
       unknown: [],
       colours: [
-        { system_name: "GMK", color_code: "CR" },
+        { system_name: "GMK ABS", color_code: "CR" },
         { system_name: "RAL Classic", color_code: "9010" },
         { system_name: "RAL Design", color_code: "000 90 00" },
       ],
@@ -142,9 +144,9 @@ describe("parseColourStatement", () => {
     ).toStrictEqual({
       unknown: [{ system_name: "Pantone", color_code: "7422 U" }],
       colours: [
-        { system_name: "GMK", color_code: "WS1" },
-        { system_name: "GMK", color_code: "CR" },
-        { system_name: "GMK", color_code: "N9" },
+        { system_name: "GMK ABS", color_code: "WS1" },
+        { system_name: "GMK ABS", color_code: "CR" },
+        { system_name: "GMK ABS", color_code: "N9" },
         { system_name: "Pantone", color_code: "533 C" },
         { system_name: "Pantone", color_code: "7422 U" },
       ],
@@ -161,21 +163,32 @@ describe("parseColourStatement", () => {
     ).toStrictEqual({
       unknown: [],
       colours: [
-        { system_name: "GMK", color_code: "CR" },
-        { system_name: "GMK", color_code: "WS1" },
+        { system_name: "GMK ABS", color_code: "CR" },
+        { system_name: "GMK ABS", color_code: "WS1" },
         { system_name: "RAL Classic", color_code: "9010" },
       ],
     });
   });
 
+  it("gives each code the system for its material", () => {
+    expect(
+      parseColourStatement("Colors: GMK CR, XW1; SP WAN, GTL", catalogue)?.colours,
+    ).toStrictEqual([
+      { system_name: "GMK ABS", color_code: "CR" },
+      { system_name: "GMK PBT", color_code: "XW1" },
+      { system_name: "Signature Plastics PBT", color_code: "WAN" },
+      { system_name: "Signature Plastics ABS", color_code: "GTL" },
+    ]);
+  });
+
   it("reads a two-word, plural possessive system name in a list", () => {
     expect(
-      parseColourStatement("Colors: GMK CR; Signature Plastics' WAN, GTL", catalogue),
+      parseColourStatement("Colors: GMK CR; Signature Plastics' WA, GTL", catalogue),
     ).toStrictEqual({
       unknown: [],
       colours: [
-        { system_name: "GMK", color_code: "CR" },
-        { system_name: "Signature Plastics ABS", color_code: "WAN" },
+        { system_name: "GMK ABS", color_code: "CR" },
+        { system_name: "Signature Plastics ABS", color_code: "WA" },
         { system_name: "Signature Plastics ABS", color_code: "GTL" },
       ],
     });
@@ -194,15 +207,20 @@ describe("parseColourStatement", () => {
 });
 
 describe("manufacturerColourSystem", () => {
-  it("gives Signature Plastics' ABS system unless the set is another material", () => {
+  it("reads only known PBT codes for a Signature Plastics PBT set", () => {
+    const system = manufacturerColourSystem({
+      manufacturer: "Signature Plastics",
+      material: "PBT",
+    });
+    expect(parseColourStatement("Colors: WAN", catalogue, system)?.colours).toStrictEqual([
+      { system_name: "Signature Plastics PBT", color_code: "WAN" },
+    ]);
+    expect(parseColourStatement("Colors: WAN, GTL", catalogue, system)).toBeUndefined();
+  });
+
+  it("gives Signature Plastics no system for a material it has no codes for", () => {
     expect(
-      manufacturerColourSystem({ manufacturer: "Signature Plastics", material: "ABS" }),
-    ).toBeDefined();
-    expect(
-      manufacturerColourSystem({ manufacturer: "Signature Plastics", material: null }),
-    ).toBeDefined();
-    expect(
-      manufacturerColourSystem({ manufacturer: "Signature Plastics", material: "PBT" }),
+      manufacturerColourSystem({ manufacturer: "Signature Plastics", material: "Aluminium" }),
     ).toBeUndefined();
   });
 
@@ -222,8 +240,8 @@ describe("extractNoteFacts", () => {
       eta: { date: "2025-10-01", precision: "quarter" },
       listingDates: new Map(),
       colours: [
-        { system_name: "GMK", color_code: "WS1" },
-        { system_name: "GMK", color_code: "CR" },
+        { system_name: "GMK ABS", color_code: "WS1" },
+        { system_name: "GMK ABS", color_code: "CR" },
       ],
       prices: [],
       issues: [],
@@ -269,8 +287,8 @@ describe("extractNoteFacts", () => {
   it("assigns colours missing from the catalogue and raises an issue", () => {
     const facts = extract("GMK colors: WS1, ZZ9");
     expect(facts.colours).toStrictEqual([
-      { system_name: "GMK", color_code: "WS1" },
-      { system_name: "GMK", color_code: "ZZ9" },
+      { system_name: "GMK ABS", color_code: "WS1" },
+      { system_name: "GMK ABS", color_code: "ZZ9" },
     ]);
     expect(facts.notes).toBeNull();
     expect(facts.issues.map((issue) => issue.reason)).toStrictEqual(["legacy_note_new_colours"]);
@@ -280,7 +298,7 @@ describe("extractNoteFacts", () => {
     const facts = extract(
       "GMK colors: RO2, CR, metallic gold\nGMK Colours:\nWS1, CR\nColors: GMK WS1",
     );
-    expect(facts.colours).toStrictEqual([{ system_name: "GMK", color_code: "WS1" }]);
+    expect(facts.colours).toStrictEqual([{ system_name: "GMK ABS", color_code: "WS1" }]);
     expect(facts.notes).toBe("GMK colors: RO2, CR, metallic gold\nGMK Colours:\nWS1, CR");
     expect(facts.issues).toStrictEqual([
       {

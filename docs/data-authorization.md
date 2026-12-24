@@ -495,7 +495,7 @@ accounts. Editors work through the issues on the review page at
 `color_systems` holds editable colour systems, including the seeded `Generic`
 system marked by `is_generic`. `colors` holds a code within a system, and
 `keyset_colors` links sets to these shared records. For example, a set can
-have both `GMK` / `U9` for precise matching and `Generic` / `Red` for broad
+have both `GMK ABS` / `U9` for precise matching and `Generic` / `Red` for broad
 filtering. Generic tags are assigned independently; a precise colour does not
 automatically imply a generic tag. The keyset detail page groups non-generic
 colours by system and shows codes without a hex value in an outlined chip with
@@ -512,11 +512,12 @@ values use the Material 500 presets, except for Black
 display colours, not exact physical colour matches. The migration fills missing
 hex values without replacing values already set by an editor.
 
-Migrations also add the GMK, Signature Plastics ABS, Pantone, RAL Classic and
-RAL Design systems, and the GMK and Signature Plastics ABS codes with
-approximate hex values from Matrix Zou's colour charts. They likewise keep
-existing codes and fill only missing hex values. Pantone and RAL codes are
-added by editors once verified.
+Migrations also add the GMK ABS, GMK PBT, Signature Plastics ABS, Signature
+Plastics PBT, Pantone, RAL Classic and RAL Design systems. GMK and Signature
+Plastics give each material its own codes, so ABS and PBT are separate systems.
+Codes are added by editors and the
+[legacy import](legacy-migration.md#colour-hex-values), with approximate hex
+values from the colour hex lookup.
 Editors and admins manage shared systems and codes; linked designers can assign
 existing colours only to their own sets. Everyone can read the systems, codes,
 and links.
@@ -551,8 +552,10 @@ the legacy import use the same rules.
 
 | System                 | Standard form                                                                 | Accepted variants                     |
 | ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------- |
-| GMK                    | One to four uppercase letters or digits, such as `WS1`                        | `GMK ws1`                             |
+| GMK ABS                | One to four uppercase letters or digits, such as `WS1`                        | `GMK ws1`                             |
+| GMK PBT                | One to four uppercase letters or digits, such as `XW1`                        | `GMK xw1`                             |
 | Signature Plastics ABS | One to four uppercase letters or digits, such as `BFK`                        | `SP bfk`, `Signature Plastics BFK`    |
+| Signature Plastics PBT | One to four uppercase letters or digits, such as `WAN`                        | `SP wan`, `Signature Plastics WAN`    |
 | Pantone                | Name and uppercase suffix, such as `100 C`, `Cool Gray 11 C` or `19-4052 TCX` | `PMS 100c`, `PQ413c`, `cool gray 11c` |
 | RAL Classic            | Four digits, such as `8019`                                                   | `RAL 8019`                            |
 | RAL Design             | Hue, lightness and chroma, such as `010 80 20`                                | `RAL 0108020`, `010.80.20`            |

@@ -407,8 +407,8 @@ describe("transformLegacyKeysets", () => {
     const result = transformLegacyKeysets(
       [
         legacyKeyset({ notes: "Colors: CR, WS1, RAL 9010" }),
-        legacyKeyset({ id: "legacy-sa", profile: "SA", notes: "Colors: WAN, BBJ" }),
-        legacyKeyset({ id: "legacy-sa-pbt", profile: "SA PBT", notes: "Colors: WAN" }),
+        legacyKeyset({ id: "legacy-sa", profile: "SA", notes: "Colors: WA, BBJ" }),
+        legacyKeyset({ id: "legacy-sa-pbt", profile: "SA PBT", notes: "Colors: WA" }),
       ],
       {
         profiles: ["GMK", "SA"],
@@ -420,8 +420,8 @@ describe("transformLegacyKeysets", () => {
         designers: [],
         vendors: [],
         colours: new Map([
-          ["GMK", new Set(["CR", "WS1"])],
-          ["Signature Plastics ABS", new Set(["WAN", "BBJ"])],
+          ["GMK ABS", new Set(["CR", "WS1"])],
+          ["Signature Plastics ABS", new Set(["WA", "BBJ"])],
           ["RAL Classic", new Set(["9010"])],
         ]),
       },
@@ -429,21 +429,21 @@ describe("transformLegacyKeysets", () => {
     expect(result.keysets.map((keyset) => [keyset.colours, keyset.columns.notes])).toStrictEqual([
       [
         [
-          { system_name: "GMK", color_code: "CR" },
-          { system_name: "GMK", color_code: "WS1" },
+          { system_name: "GMK ABS", color_code: "CR" },
+          { system_name: "GMK ABS", color_code: "WS1" },
           { system_name: "RAL Classic", color_code: "9010" },
         ],
         null,
       ],
       [
         [
-          { system_name: "Signature Plastics ABS", color_code: "WAN" },
+          { system_name: "Signature Plastics ABS", color_code: "WA" },
           { system_name: "Signature Plastics ABS", color_code: "BBJ" },
         ],
         null,
       ],
-      // Signature Plastics' ABS codes do not describe a PBT set.
-      [[], "Colors: WAN"],
+      // A PBT set's unlabelled codes are read only when they are known PBT codes.
+      [[], "Colors: WA"],
     ]);
   });
 
@@ -451,7 +451,7 @@ describe("transformLegacyKeysets", () => {
     const result = transformLegacyKeysets(
       [
         legacyKeyset({
-          notes: "Shipped March 2022 - Novel Keys\nSP colors: WAN, BBJ",
+          notes: "Shipped March 2022 - Novel Keys\nSP colors: WA, BBJ",
           vendors: [{ name: "novelkeys", region: "America", storeLink: "" }],
         }),
         legacyKeyset({ id: "legacy-two", notes: "SP colors: BBJ" }),
@@ -462,7 +462,7 @@ describe("transformLegacyKeysets", () => {
         materials: [],
         designers: [],
         vendors: ["NovelKeys"],
-        colours: new Map([["Signature Plastics ABS", new Set(["WAN"])]]),
+        colours: new Map([["Signature Plastics ABS", new Set(["WA"])]]),
       },
     );
     expect(result.keysets[0]).toMatchObject({
@@ -482,19 +482,19 @@ describe("transformLegacyKeysets", () => {
         materials: [],
         designers: [],
         vendors: [],
-        colours: new Map([["GMK", new Set<string>()]]),
+        colours: new Map([["GMK ABS", new Set<string>()]]),
         profileDefaults: new Map(),
       },
-      { colourHexLookup: { GMK: { WS1: "#f7f2ea" } } },
+      { colourHexLookup: { "GMK ABS": { WS1: "#f7f2ea" } } },
     );
     expect(result.colours).toStrictEqual([
-      { system_name: "GMK", color_code: "WS1" },
-      { system_name: "GMK", color_code: "ZZ9" },
+      { system_name: "GMK ABS", color_code: "WS1" },
+      { system_name: "GMK ABS", color_code: "ZZ9" },
     ]);
     expect(result.keysets[0]!.issues).toStrictEqual([
       expect.objectContaining({
         reason: "legacy_note_new_colours",
-        details: expect.stringContaining("GMK ZZ9."),
+        details: expect.stringContaining("GMK ABS ZZ9."),
       }),
     ]);
   });

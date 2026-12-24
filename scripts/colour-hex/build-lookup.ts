@@ -5,6 +5,7 @@ import { promiseAllKeyed } from "#/utils";
 
 import { createSecretClient, readSupabaseTarget } from "../supabase-target";
 import { type ColourHexLookup, defaultLookupPath, uploadColourHexLookup } from "./lookup";
+import manufacturerColours from "./manufacturer-colours.json" with { type: "json" };
 import {
   readGmkChart,
   readPantoneChart,
@@ -15,12 +16,13 @@ import {
 
 const usage = `Usage: vpx ./scripts/colour-hex/build-lookup.ts [--output <file>] [--upload [--remote]]
 
-Downloads GMK, Signature Plastics ABS, Pantone, RAL Classic and RAL Design hex
-approximations from third-party charts into a local lookup file
-(${defaultLookupPath} by default). Do not commit or publish it. --upload also stores it in the private colour-hex bucket of local
-Supabase, or with --remote of the project named by SUPABASE_URL,
-SUPABASE_SECRET_KEY and DATABASE_URL, asked for when unset, for imports that run
-without the file.`;
+Downloads GMK ABS, Signature Plastics ABS, Pantone, RAL Classic and RAL Design
+hex approximations from third-party charts, adds the GMK and Signature Plastics
+colours in manufacturer-colours.json, and writes a local lookup file
+(${defaultLookupPath} by default). Do not commit or publish it. --upload also
+stores it in the private colour-hex bucket of local Supabase, or with --remote
+of the project named by SUPABASE_URL, SUPABASE_SECRET_KEY and DATABASE_URL,
+asked for when unset, for imports that run without the file.`;
 
 const { values: options } = util.parseArgs({
   options: {
@@ -44,8 +46,8 @@ async function download(url: string) {
 }
 
 const sources = await promiseAllKeyed({
-  GMK: download("https://matrixzj.github.io/docs/gmk-keycaps/ColorCodes/").then(async (response) =>
-    readGmkChart(await response.text()),
+  "GMK ABS": download("https://matrixzj.github.io/docs/gmk-keycaps/ColorCodes/").then(
+    async (response) => readGmkChart(await response.text()),
   ),
   "Signature Plastics ABS": download("https://matrixzj.github.io/docs/sa-keycaps/ColorCodes/").then(
     async (response) => readSignaturePlasticsAbsChart(await response.text()),
@@ -61,12 +63,14 @@ const sources = await promiseAllKeyed({
   ),
 });
 
-const lookup: ColourHexLookup = {};
+const lookup: ColourHexLookup = { ...manufacturerColours };
 for (const [system, colours] of Object.entries(sources)) {
   if (!colours.size)
     throw new Error(`No ${system} colours were read; the source may have changed.`);
-  lookup[system] = Object.fromEntries(colours);
-  console.log(`${system}: ${colours.size} colours`);
+  lookup[system] = { ...lookup[system], ...Object.fromEntries(colours) };
+}
+for (const [system, colours] of Object.entries(lookup)) {
+  console.log(`${system}: ${Object.keys(colours).length} colours`);
 }
 
 await fs.writeFile(options.output, `${JSON.stringify(lookup, null, 2)}\n`);

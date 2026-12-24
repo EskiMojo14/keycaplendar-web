@@ -29,15 +29,22 @@ which protects against importing an incomplete read of the legacy data.
 
 No GMK, Signature Plastics, Pantone or RAL codes are seeded; the import adds
 the codes notes use, without hex values. To fill their hex values, build a
-local lookup from GMK, Signature Plastics ABS, Pantone, RAL Classic and RAL
-Design charts and pass it to the import:
+local lookup and pass it to the import. It combines third-party GMK ABS,
+Signature Plastics ABS, Pantone, RAL Classic and RAL Design charts with
+[`manufacturer-colours.json`](../scripts/colour-hex/manufacturer-colours.json):
 
 ```sh
 vpx ./scripts/colour-hex/build-lookup.ts
 vpx ./scripts/legacy-migration/index.ts --colour-hex colour-hex.json.local
 ```
 
-The lookup holds approximations downloaded from third-party charts that do not
+`manufacturer-colours.json` is a committed, hand-compiled list of GMK and
+Signature Plastics colours the charts lack, including every PBT colour. The GMK
+PBT values were sampled from zFrontier's palette, so they are less precise.
+A chart's value is used when both have a code. The import also uses the list to
+recognise Signature Plastics' PBT codes.
+
+The built lookup also holds approximations downloaded from charts that do not
 grant reuse, so it is gitignored and must not be committed or published. Only
 the hex values of codes in the catalogue reach the database.
 
@@ -265,16 +272,20 @@ the note. A note names a listing by any legacy vendor name it came from, so
   note replaces one from the profile. Different sculpts in one note all
   stay in the note.
 - `<system> colors: <codes>` assigns colours in that system: `GMK`, `SP` or
-  `Signature Plastics` for Signature Plastics ABS, `Pantone`, and `RAL`, whose
-  four-digit codes are RAL Classic and `000 90 00` codes RAL Design. Codes are
+  `Signature Plastics`, `Pantone`, and `RAL`, whose four-digit codes are RAL
+  Classic and `000 90 00` codes RAL Design. GMK codes of three or four
+  characters starting with `X`, such as `XW1`, are GMK PBT and the rest GMK ABS.
+  Signature Plastics codes are PBT when `manufacturer-colours.json` lists them
+  as PBT, and otherwise ABS. Codes are
   stored in their system's [standard form](data-authorization.md#colour-codes),
   so `PQ-533c` becomes Pantone `533 C`.
 - A plain `Colors:` list names the system before its codes, such as
   `Colors: GMK L9, RAL 8019` or `Colors: GMK's CR & WS1; Pantones 389C & 2592C`.
   A system carries on to the codes after it until another system is named.
   Codes before any system belong to the system of the profile's default
-  manufacturer: GMK for GMK, and Signature Plastics ABS for Signature Plastics
-  unless the keyset is another material. SA, DSA, DCS and DSS default to
+  manufacturer, GMK or Signature Plastics. A Signature Plastics PBT keyset's
+  list is read only when each of those codes is a known PBT code, and one in
+  a material other than ABS or PBT is not read. SA, DSA, DCS and DSS default to
   Signature Plastics.
 - A colour line with a code that does not fit its system's format, such as
   `alphas PQ-9064c`, or a code without a system, is not read. It stays in the

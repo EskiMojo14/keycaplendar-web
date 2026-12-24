@@ -26,7 +26,7 @@ const supabase = createClient<Database>("https://colours.storybook.test", "story
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 const system = { name: "Example", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
-const gmk = { name: "GMK", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
+const gmk = { name: "GMK ABS", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
 const pantone = { name: "Pantone", is_generic: false, created_at: "2026-01-01T00:00:00Z" };
 /** Receives the body of each colour the stories create. */
 const saved = fn();
@@ -97,7 +97,7 @@ const meta = preview.meta({
   beforeEach() {
     saved.mockClear();
     mocked(lookUpColourHexFn).mockImplementation(async ({ data }) =>
-      data.system_name === "GMK" && data.code.toUpperCase() === "WS1" ? "#f6f1e7" : null,
+      data.system_name === "GMK ABS" && data.code.toUpperCase() === "WS1" ? "#f6f1e7" : null,
     );
   },
 });
@@ -110,14 +110,16 @@ export const EditColour = meta.story({
 
 export const AutofillsHex = meta.story({
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK");
-    await userEvent.click(await canvas.findByRole("option", { name: "GMK" }));
+    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK ABS");
+    await userEvent.click(await canvas.findByRole("option", { name: "GMK ABS" }));
     const code = canvas.getByRole("textbox", { name: "Colour code" });
     const hex = canvas.getByRole("textbox", { name: "Hex colour" });
     await userEvent.type(code, "ws1");
     await userEvent.tab();
     await waitFor(() => expect(hex).toHaveValue("f6f1e7"));
-    await expect(canvas.getByText("Optional, approximated from a GMK colour chart")).toBeVisible();
+    await expect(
+      canvas.getByText("Optional, approximated from a GMK ABS colour chart"),
+    ).toBeVisible();
 
     await userEvent.clear(code);
     await userEvent.type(code, "Unknown");
@@ -129,8 +131,8 @@ export const AutofillsHex = meta.story({
 
 export const ClearsStaleHex = meta.story({
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK");
-    await userEvent.click(await canvas.findByRole("option", { name: "GMK" }));
+    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK ABS");
+    await userEvent.click(await canvas.findByRole("option", { name: "GMK ABS" }));
     const code = canvas.getByRole("textbox", { name: "Colour code" });
     const hex = canvas.getByRole("textbox", { name: "Hex colour" });
     await userEvent.type(code, "WS1");
@@ -144,7 +146,7 @@ export const ClearsStaleHex = meta.story({
     await expect(hex).toHaveValue("");
     await expect(await canvas.findByText("Optional, e.g. abc or ff0000")).toBeVisible();
     await expect(
-      canvas.queryByText("Optional, approximated from a GMK colour chart"),
+      canvas.queryByText("Optional, approximated from a GMK ABS colour chart"),
     ).not.toBeInTheDocument();
   },
 });
@@ -159,20 +161,20 @@ export const SubmitsLookedUpHex = meta.story({
     );
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK");
-    await userEvent.click(await canvas.findByRole("option", { name: "GMK" }));
+    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK ABS");
+    await userEvent.click(await canvas.findByRole("option", { name: "GMK ABS" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Colour code" }), "WS1");
     await userEvent.click(canvas.getByRole("button", { name: "Create" }));
     await waitFor(() =>
       expect(saved).toHaveBeenCalledWith(
-        expect.objectContaining({ system_name: "GMK", code: "WS1", hex: "#f6f1e7" }),
+        expect.objectContaining({ system_name: "GMK ABS", code: "WS1", hex: "#f6f1e7" }),
       ),
     );
   },
 });
 
 export const KeepsEnteredHex = meta.story({
-  args: { original: { ...colour, system_name: "GMK", code: "Blue" } },
+  args: { original: { ...colour, system_name: "GMK ABS", code: "Blue" } },
   play: async ({ canvas, userEvent }) => {
     const code = canvas.getByRole("textbox", { name: "Colour code" });
     await userEvent.clear(code);
@@ -188,8 +190,8 @@ export const LookupError = meta.story({
     mocked(lookUpColourHexFn).mockRejectedValue(new Error("Network error"));
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK");
-    await userEvent.click(await canvas.findByRole("option", { name: "GMK" }));
+    await userEvent.type(canvas.getByRole("combobox", { name: "Colour system" }), "GMK ABS");
+    await userEvent.click(await canvas.findByRole("option", { name: "GMK ABS" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Colour code" }), "WS1");
     await userEvent.tab();
     // A failed lookup leaves the ordinary hint, as the editor can still enter the hex.

@@ -2,9 +2,9 @@
 
 `supabase/catalogue-seed.sql` imports the sample catalogue. It contains 109
 sampled keysets and their designers, vendor listings, prices, and colour
-assignments, with the GMK, Signature Plastics ABS, and sample Pantone codes
+assignments, with the GMK ABS, Signature Plastics ABS, and sample Pantone codes
 they use; it is not the complete legacy catalogue. Apart from palette colours,
-which need one, the GMK and Signature Plastics ABS codes have no hex values,
+which need one, the GMK ABS and Signature Plastics ABS codes have no hex values,
 which come from the [colour hex lookup](legacy-migration.md#colour-hex-values).
 Supabase runs it when the development stack starts and on local resets; the
 [E2E stack](e2e-testing.md#setup-and-run) starts without it.
