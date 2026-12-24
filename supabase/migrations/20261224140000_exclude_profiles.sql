@@ -1,10 +1,10 @@
--- Explore and Statistics can exclude profiles, and every Cherry profile, like
--- designers, regions and vendors. Excluding Cherry is a parameter of its own,
--- rather than p_cherry => false, because deployed code sends false for no filter.
+-- Explore and Statistics can exclude profiles, like designers, regions and
+-- vendors. p_cherry now follows p_shipped: null applies no filter, true keeps
+-- only sets with a Cherry profile, and false leaves them out.
 
 DROP FUNCTION public.keyset_results(text, text, text, text, text, public.user_keyset_category, text[], text[], text[], boolean, boolean, public.user_keyset_category[], text[], boolean, boolean, boolean, jsonb, boolean, text[]);
 
-CREATE FUNCTION public.keyset_results(p_group_by text DEFAULT 'none'::text, p_sort_by text DEFAULT 'name'::text, p_sort_dir text DEFAULT 'asc'::text, p_query text DEFAULT NULL::text, p_tab text DEFAULT 'archive'::text, p_category user_keyset_category DEFAULT NULL::user_keyset_category, p_profiles text[] DEFAULT NULL::text[], p_vendors text[] DEFAULT NULL::text[], p_regions text[] DEFAULT NULL::text[], p_shipped boolean DEFAULT NULL::boolean, p_cherry boolean DEFAULT false, p_saved_categories user_keyset_category[] DEFAULT NULL::user_keyset_category[], p_designers text[] DEFAULT NULL::text[], p_exclude_designers boolean DEFAULT false, p_exclude_regions boolean DEFAULT false, p_exclude_vendors boolean DEFAULT false, p_colours jsonb DEFAULT NULL::jsonb, p_every_colour boolean DEFAULT false, p_materials text[] DEFAULT NULL::text[], p_exclude_profiles boolean DEFAULT false, p_exclude_cherry boolean DEFAULT false)
+CREATE FUNCTION public.keyset_results(p_group_by text DEFAULT 'none'::text, p_sort_by text DEFAULT 'name'::text, p_sort_dir text DEFAULT 'asc'::text, p_query text DEFAULT NULL::text, p_tab text DEFAULT 'archive'::text, p_category user_keyset_category DEFAULT NULL::user_keyset_category, p_profiles text[] DEFAULT NULL::text[], p_vendors text[] DEFAULT NULL::text[], p_regions text[] DEFAULT NULL::text[], p_shipped boolean DEFAULT NULL::boolean, p_cherry boolean DEFAULT NULL::boolean, p_saved_categories user_keyset_category[] DEFAULT NULL::user_keyset_category[], p_designers text[] DEFAULT NULL::text[], p_exclude_designers boolean DEFAULT false, p_exclude_regions boolean DEFAULT false, p_exclude_vendors boolean DEFAULT false, p_colours jsonb DEFAULT NULL::jsonb, p_every_colour boolean DEFAULT false, p_materials text[] DEFAULT NULL::text[], p_exclude_profiles boolean DEFAULT false)
  RETURNS SETOF keyset_result_entries
  LANGUAGE plpgsql
  STABLE
@@ -129,11 +129,7 @@ BEGIN
       )
     )
     AND (p_materials IS NULL OR entries.material = ANY(p_materials))
-    AND (NOT coalesce(p_cherry, false) OR EXISTS (
-      SELECT 1 FROM public.profiles AS profile
-      WHERE profile.name = entries.profile AND profile.cherry
-    ))
-    AND (NOT coalesce(p_exclude_cherry, false) OR NOT EXISTS (
+    AND (p_cherry IS NULL OR p_cherry = EXISTS (
       SELECT 1 FROM public.profiles AS profile
       WHERE profile.name = entries.profile AND profile.cherry
     ))
@@ -259,8 +255,8 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.keyset_results(text, text, text, text, text, public.user_keyset_category, text[], text[], text[], boolean, boolean, public.user_keyset_category[], text[], boolean, boolean, boolean, jsonb, boolean, text[], boolean, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.keyset_results(text, text, text, text, text, public.user_keyset_category, text[], text[], text[], boolean, boolean, public.user_keyset_category[], text[], boolean, boolean, boolean, jsonb, boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
+REVOKE ALL ON FUNCTION public.keyset_results(text, text, text, text, text, public.user_keyset_category, text[], text[], text[], boolean, boolean, public.user_keyset_category[], text[], boolean, boolean, boolean, jsonb, boolean, text[], boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.keyset_results(text, text, text, text, text, public.user_keyset_category, text[], text[], text[], boolean, boolean, public.user_keyset_category[], text[], boolean, boolean, boolean, jsonb, boolean, text[], boolean) TO anon, authenticated, postgres, service_role;
 
 DROP FUNCTION public.statistics_keysets(text, date, date, text[], boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean);
 
@@ -270,8 +266,7 @@ CREATE FUNCTION public.statistics_keysets(
   p_to date DEFAULT NULL,
   p_profiles text[] DEFAULT NULL,
   p_exclude_profiles boolean DEFAULT false,
-  p_cherry boolean DEFAULT false,
-  p_exclude_cherry boolean DEFAULT false,
+  p_cherry boolean DEFAULT NULL,
   p_materials text[] DEFAULT NULL,
   p_manufacturers text[] DEFAULT NULL,
   p_vendors text[] DEFAULT NULL,
@@ -319,11 +314,7 @@ BEGIN
     )
     AND (p_materials IS NULL OR keyset.material = ANY(p_materials))
     AND (p_manufacturers IS NULL OR keyset.manufacturer = ANY(p_manufacturers))
-    AND (NOT coalesce(p_cherry, false) OR EXISTS (
-      SELECT 1 FROM public.profiles AS profile
-      WHERE profile.name = keyset.profile AND profile.cherry
-    ))
-    AND (NOT coalesce(p_exclude_cherry, false) OR NOT EXISTS (
+    AND (p_cherry IS NULL OR p_cherry = EXISTS (
       SELECT 1 FROM public.profiles AS profile
       WHERE profile.name = keyset.profile AND profile.cherry
     ))
@@ -383,8 +374,8 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.statistics_keysets(text, date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.statistics_keysets(text, date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
+REVOKE ALL ON FUNCTION public.statistics_keysets(text, date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.statistics_keysets(text, date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
 
 DROP FUNCTION public.statistics_status(text, integer, date, date, text[], boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean);
 
@@ -395,8 +386,7 @@ CREATE FUNCTION public.statistics_status(
   p_to date DEFAULT NULL,
   p_profiles text[] DEFAULT NULL,
   p_exclude_profiles boolean DEFAULT false,
-  p_cherry boolean DEFAULT false,
-  p_exclude_cherry boolean DEFAULT false,
+  p_cherry boolean DEFAULT NULL,
   p_materials text[] DEFAULT NULL,
   p_manufacturers text[] DEFAULT NULL,
   p_vendors text[] DEFAULT NULL,
@@ -430,7 +420,6 @@ BEGIN
       p_profiles => p_profiles,
       p_exclude_profiles => p_exclude_profiles,
       p_cherry => p_cherry,
-      p_exclude_cherry => p_exclude_cherry,
       p_materials => p_materials,
       p_manufacturers => p_manufacturers,
       p_vendors => p_vendors,
@@ -476,8 +465,8 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.statistics_status(text, integer, date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.statistics_status(text, integer, date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
+REVOKE ALL ON FUNCTION public.statistics_status(text, integer, date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.statistics_status(text, integer, date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
 
 DROP FUNCTION public.statistics_timeline(text, text, integer, date, date, text[], boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean);
 
@@ -489,8 +478,7 @@ CREATE FUNCTION public.statistics_timeline(
   p_to date DEFAULT NULL,
   p_profiles text[] DEFAULT NULL,
   p_exclude_profiles boolean DEFAULT false,
-  p_cherry boolean DEFAULT false,
-  p_exclude_cherry boolean DEFAULT false,
+  p_cherry boolean DEFAULT NULL,
   p_materials text[] DEFAULT NULL,
   p_manufacturers text[] DEFAULT NULL,
   p_vendors text[] DEFAULT NULL,
@@ -526,7 +514,6 @@ BEGIN
       p_profiles => p_profiles,
       p_exclude_profiles => p_exclude_profiles,
       p_cherry => p_cherry,
-      p_exclude_cherry => p_exclude_cherry,
       p_materials => p_materials,
       p_manufacturers => p_manufacturers,
       p_vendors => p_vendors,
@@ -588,8 +575,8 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.statistics_timeline(text, text, integer, date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.statistics_timeline(text, text, integer, date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
+REVOKE ALL ON FUNCTION public.statistics_timeline(text, text, integer, date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.statistics_timeline(text, text, integer, date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
 
 DROP FUNCTION public.statistics_durations(text, text, date, date, text[], boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean);
 
@@ -600,8 +587,7 @@ CREATE FUNCTION public.statistics_durations(
   p_to date DEFAULT NULL,
   p_profiles text[] DEFAULT NULL,
   p_exclude_profiles boolean DEFAULT false,
-  p_cherry boolean DEFAULT false,
-  p_exclude_cherry boolean DEFAULT false,
+  p_cherry boolean DEFAULT NULL,
   p_materials text[] DEFAULT NULL,
   p_manufacturers text[] DEFAULT NULL,
   p_vendors text[] DEFAULT NULL,
@@ -636,7 +622,6 @@ BEGIN
       p_profiles => p_profiles,
       p_exclude_profiles => p_exclude_profiles,
       p_cherry => p_cherry,
-      p_exclude_cherry => p_exclude_cherry,
       p_materials => p_materials,
       p_manufacturers => p_manufacturers,
       p_vendors => p_vendors,
@@ -717,8 +702,8 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.statistics_durations(text, text, date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.statistics_durations(text, text, date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
+REVOKE ALL ON FUNCTION public.statistics_durations(text, text, date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.statistics_durations(text, text, date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
 
 DROP FUNCTION public.statistics_shipped(text, date, date, text[], boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean);
 
@@ -728,8 +713,7 @@ CREATE FUNCTION public.statistics_shipped(
   p_to date DEFAULT NULL,
   p_profiles text[] DEFAULT NULL,
   p_exclude_profiles boolean DEFAULT false,
-  p_cherry boolean DEFAULT false,
-  p_exclude_cherry boolean DEFAULT false,
+  p_cherry boolean DEFAULT NULL,
   p_materials text[] DEFAULT NULL,
   p_manufacturers text[] DEFAULT NULL,
   p_vendors text[] DEFAULT NULL,
@@ -762,7 +746,6 @@ BEGIN
       p_profiles => p_profiles,
       p_exclude_profiles => p_exclude_profiles,
       p_cherry => p_cherry,
-      p_exclude_cherry => p_exclude_cherry,
       p_materials => p_materials,
       p_manufacturers => p_manufacturers,
       p_vendors => p_vendors,
@@ -807,8 +790,8 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.statistics_shipped(text, date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.statistics_shipped(text, date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
+REVOKE ALL ON FUNCTION public.statistics_shipped(text, date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.statistics_shipped(text, date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
 
 DROP FUNCTION public.statistics_regions(date, date, text[], boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean);
 
@@ -817,8 +800,7 @@ CREATE FUNCTION public.statistics_regions(
   p_to date DEFAULT NULL,
   p_profiles text[] DEFAULT NULL,
   p_exclude_profiles boolean DEFAULT false,
-  p_cherry boolean DEFAULT false,
-  p_exclude_cherry boolean DEFAULT false,
+  p_cherry boolean DEFAULT NULL,
   p_materials text[] DEFAULT NULL,
   p_manufacturers text[] DEFAULT NULL,
   p_vendors text[] DEFAULT NULL,
@@ -843,7 +825,6 @@ AS $function$
       p_profiles => p_profiles,
       p_exclude_profiles => p_exclude_profiles,
       p_cherry => p_cherry,
-      p_exclude_cherry => p_exclude_cherry,
       p_materials => p_materials,
       p_manufacturers => p_manufacturers,
       p_vendors => p_vendors,
@@ -885,8 +866,8 @@ AS $function$
   ORDER BY 2 DESC, 1;
 $function$;
 
-REVOKE ALL ON FUNCTION public.statistics_regions(date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.statistics_regions(date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
+REVOKE ALL ON FUNCTION public.statistics_regions(date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.statistics_regions(date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
 
 DROP FUNCTION public.statistics_vendors(date, date, text[], boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean);
 
@@ -895,8 +876,7 @@ CREATE FUNCTION public.statistics_vendors(
   p_to date DEFAULT NULL,
   p_profiles text[] DEFAULT NULL,
   p_exclude_profiles boolean DEFAULT false,
-  p_cherry boolean DEFAULT false,
-  p_exclude_cherry boolean DEFAULT false,
+  p_cherry boolean DEFAULT NULL,
   p_materials text[] DEFAULT NULL,
   p_manufacturers text[] DEFAULT NULL,
   p_vendors text[] DEFAULT NULL,
@@ -921,7 +901,6 @@ AS $function$
       p_profiles => p_profiles,
       p_exclude_profiles => p_exclude_profiles,
       p_cherry => p_cherry,
-      p_exclude_cherry => p_exclude_cherry,
       p_materials => p_materials,
       p_manufacturers => p_manufacturers,
       p_vendors => p_vendors,
@@ -968,5 +947,5 @@ AS $function$
   ORDER BY 2 DESC, 1;
 $function$;
 
-REVOKE ALL ON FUNCTION public.statistics_vendors(date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.statistics_vendors(date, date, text[], boolean, boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
+REVOKE ALL ON FUNCTION public.statistics_vendors(date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.statistics_vendors(date, date, text[], boolean, boolean, text[], text[], text[], boolean, text[], boolean, text[], boolean, boolean) TO anon, authenticated, postgres, service_role;
