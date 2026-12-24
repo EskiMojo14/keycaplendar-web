@@ -17,10 +17,13 @@ The workflow uses the `production` GitHub environment, which must provide:
 
 ## Ordering with deploys
 
-Netlify deploys `main` independently of this workflow. Migrations usually finish
-before the build does, but nothing guarantees it. Keep each migration compatible
-with the code already in production: add columns, functions and policies before
-the code that uses them, and remove them only once no deployed code needs them.
+Merging to `main` starts this workflow and Netlify's production deploy
+separately, and they normally finish close together. Treat a migration and the
+code that needs it as one change: put them in the same pull request, and prefer
+the simplest design over compatibility code for the short gap between them.
+
+If the migration or the deploy fails, fix it promptly, since production is
+running mismatched code and schema until both have succeeded.
 
 ## Applying migrations by hand
 
