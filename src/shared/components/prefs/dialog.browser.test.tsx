@@ -9,6 +9,7 @@ import type {
   ThemePreference,
   ViewPreference,
 } from "#/shared/constants/preferences";
+import { PreferencesAction } from "#test/browser/preferences-action";
 import { useFakeTimers } from "#test/common/fake-timers";
 
 import {
@@ -20,7 +21,6 @@ import {
   ThemeContext,
   ViewContext,
 } from "./context";
-import { PreferencesAction } from "./dialog";
 import { SeedColorPreviewProvider } from "./provider";
 
 function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) => void }) {

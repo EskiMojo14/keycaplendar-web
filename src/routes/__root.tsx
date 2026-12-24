@@ -14,21 +14,18 @@ import {
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { lazy, Suspense, useCallback, useEffect, useId, useState } from "react";
+import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
-import { Avatar } from "#/shared/components/avatar";
 import { BannerHost } from "#/shared/components/banner";
 import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
 import { InternalLinkFab } from "#/shared/components/buttons/fab";
-import { IconButton, InternalLinkIconButton } from "#/shared/components/buttons/icon-button";
 import { ConfirmProvider } from "#/shared/components/confirm";
 import { EmptyState } from "#/shared/components/empty-state";
 import { Footer } from "#/shared/components/footer";
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
-import { Menu, MenuGroup, MenuItem } from "#/shared/components/menu";
 import {
   InternalLinkNavigationItem,
   NavigationRail,
@@ -49,7 +46,6 @@ import {
   useSeedColor,
   useSeedColorPreview,
 } from "#/shared/components/prefs/context";
-import { PreferencesAction } from "#/shared/components/prefs/dialog";
 import {
   ThemeProvider,
   ContrastProvider,
@@ -90,6 +86,8 @@ import { defaultTab } from "#/utils/route";
 import type { AppSupabaseClient } from "#types/supabase";
 
 import { tabsSchema as exploreTabsSchema } from "./(keysets)/(explore)/-constants";
+import { AccountMenu } from "./-components/account-menu";
+import * as accountMenuCopy from "./-components/account-menu/copy";
 import { DeleteAccountDialog } from "./-components/delete-account-dialog";
 import * as deleteAccountCopy from "./-components/delete-account-dialog/copy";
 import { ProfileDialog } from "./-components/profile-dialog";
@@ -103,7 +101,6 @@ import appCss from "#/shared/styles/index.css?url";
 await loadBrowserPolyfills();
 
 const rootFallbackBem = BEMHelper("root-fallback");
-const accountMenuBem = BEMHelper("account-menu");
 const addKeysetFab = (
   <InternalLinkFab
     to="/manage/keysets/create"
@@ -352,19 +349,7 @@ function RouteAppBar({ appBar, account, accountLoading, palette }: RouteAppBarPr
       actions={
         <>
           {appBar.actions}
-          <PreferencesAction />
-          {accountLoading ? (
-            <IconButton
-              {...accountMenuBem({ element: "action" })}
-              color="standard"
-              tooltip={copy.account.label}
-              tooltipOpts={{ placement: "bottom" }}
-              icon={<MdSymbol>account_circle</MdSymbol>}
-              loading
-            />
-          ) : (
-            <AccountAction account={account} />
-          )}
+          <AccountAction account={account} accountLoading={accountLoading} />
         </>
       }
       tabs={appBar.tabs}
@@ -372,14 +357,31 @@ function RouteAppBar({ appBar, account, accountLoading, palette }: RouteAppBarPr
   );
 }
 
-function AccountAction({ account }: { account: Account | null }) {
+interface AccountActionProps {
+  account: Account | null;
+  accountLoading: boolean;
+}
+
+interface OpenAccountDialog {
+  name: "profile" | "delete";
+  accountId: string;
+}
+
+function AccountAction({ account, accountLoading }: AccountActionProps) {
   const router = useRouter();
   const { supabase, queryClient } = router.options.context;
   const dispatch = useAppDispatch();
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [profileDialogOpen, setProfileDialogOpen] = useState(false);
-  const identityId = useId();
-  useProfileResetNotice({ account, onEdit: () => setProfileDialogOpen(true) });
+  // Tied to the account it was opened for, so it cannot reappear for the next one.
+  const [openDialog, setOpenDialog] = useState<OpenAccountDialog | null>(null);
+  useProfileResetNotice({ account, onEdit: () => showDialog("profile") });
+
+  function showDialog(name: OpenAccountDialog["name"]) {
+    if (account) setOpenDialog({ name, accountId: account.id });
+  }
+
+  function isDialogOpen(name: OpenAccountDialog["name"]) {
+    return openDialog?.name === name && openDialog.accountId === account?.id;
+  }
 
   async function returnHome() {
     try {
@@ -403,7 +405,7 @@ function AccountAction({ account }: { account: Account | null }) {
       console.error("Could not sign out.", error);
       dispatch(
         showSnackbar({
-          message: copy.account.signOutError,
+          message: accountMenuCopy.signOutError,
           duration: null,
           sound: "error",
         }),
@@ -412,7 +414,7 @@ function AccountAction({ account }: { account: Account | null }) {
   });
 
   async function finishAccountDeletion() {
-    setDeleteDialogOpen(false);
+    setOpenDialog(null);
     // The server already cleared the session cookies; this clears the browser client's
     // in-memory session and notifies auth listeners.
     const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
@@ -421,88 +423,31 @@ function AccountAction({ account }: { account: Account | null }) {
     await returnHome();
   }
 
-  if (!account) {
-    return (
-      <InternalLinkIconButton
-        {...accountMenuBem({ element: "action" })}
-        to="/sign-in"
-        color="standard"
-        tooltip={copy.account.label}
-        tooltipOpts={{ placement: "bottom" }}
-        icon={<MdSymbol>account_circle</MdSymbol>}
-      />
-    );
-  }
-
   return (
     <>
-      <Menu
-        align="end"
-        // The trigger is a render prop, not a component type.
-        // oxlint-disable-next-line react/no-unstable-nested-components
-        trigger={(props) => (
-          <IconButton
-            {...props}
-            {...accountMenuBem({ element: "action", extra: props.className })}
-            color="standard"
-            tooltip={copy.account.label}
-            tooltipOpts={{ placement: "bottom" }}
-            icon={
-              <Avatar
-                name={account.name}
-                src={account.avatarUrl}
-                color={account.metadata.avatar_color}
-                size="small"
-              />
-            }
-            loading={signOut.isPending}
-          />
-        )}
-      >
-        <MenuGroup aria-labelledby={identityId}>
-          <div {...accountMenuBem({ element: "identity" })} id={identityId}>
-            <div {...accountMenuBem({ element: "name" })}>{account.name}</div>
-            {account.email && <div {...accountMenuBem({ element: "email" })}>{account.email}</div>}
-          </div>
-          <MenuItem
-            icon={<MdSymbol>logout</MdSymbol>}
-            disabled={signOut.isPending}
-            onClick={() => signOut.mutate()}
-          >
-            {copy.account.signOut}
-          </MenuItem>
-        </MenuGroup>
-        <MenuGroup aria-label={copy.account.manageGroup}>
-          <MenuItem
-            icon={<MdSymbol>edit</MdSymbol>}
-            aria-haspopup="dialog"
-            disabled={signOut.isPending}
-            onClick={() => setProfileDialogOpen(true)}
-          >
-            {copy.account.editProfile}
-          </MenuItem>
-          <MenuItem
-            {...accountMenuBem({ element: "delete" })}
-            icon={<MdSymbol>person_remove</MdSymbol>}
-            aria-haspopup="dialog"
-            disabled={signOut.isPending}
-            onClick={() => setDeleteDialogOpen(true)}
-          >
-            {copy.account.deleteAccount}
-          </MenuItem>
-        </MenuGroup>
-      </Menu>
-      <ProfileDialog
+      <AccountMenu
         account={account}
-        open={profileDialogOpen}
-        onClose={() => setProfileDialogOpen(false)}
-        onSaved={() => router.invalidate()}
+        accountLoading={accountLoading}
+        signingOut={signOut.isPending}
+        onEditProfile={() => showDialog("profile")}
+        onSignOut={() => signOut.mutate()}
+        onDeleteAccount={() => showDialog("delete")}
       />
-      <DeleteAccountDialog
-        open={deleteDialogOpen}
-        onClose={() => setDeleteDialogOpen(false)}
-        onDeleted={() => void finishAccountDeletion()}
-      />
+      {account && (
+        <Fragment key={account.id}>
+          <ProfileDialog
+            account={account}
+            open={isDialogOpen("profile")}
+            onClose={() => setOpenDialog(null)}
+            onSaved={() => router.invalidate()}
+          />
+          <DeleteAccountDialog
+            open={isDialogOpen("delete")}
+            onClose={() => setOpenDialog(null)}
+            onDeleted={() => void finishAccountDeletion()}
+          />
+        </Fragment>
+      )}
     </>
   );
 }

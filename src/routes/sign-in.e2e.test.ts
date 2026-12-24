@@ -18,7 +18,7 @@ const userTest = test.extend(testUserFixtures);
 const databaseTest = test.extend(databaseFixtures);
 const requestedPage = "/my-sets/favorites?sort=recent#top";
 
-test("signed-out visitors can open sign-in from the account action", async ({
+test("signed-out visitors can open sign-in from the account menu", async ({
   explorePage,
   navigationBar,
   appBar,
@@ -27,7 +27,8 @@ test("signed-out visitors can open sign-in from the account action", async ({
 }) => {
   await explorePage.goto();
   await expect(navigationBar.getLink("My Sets")).toBeHidden();
-  await appBar.accountLink.click();
+  await appBar.accountButton.click();
+  await appBar.signIn.click();
   await expect(page).toHaveURL((url) => signInPage.matchesUrl(url));
   await expect(signInPage.githubButton).toBeVisible();
   await expect(signInPage.googleButton).toHaveCount(0);
@@ -95,7 +96,7 @@ userTest(
     const cookies = await context.cookies();
     expect(cookies.some((cookie) => cookie.name === "sign-in-redirect")).toBe(false);
     await expect(navigationBar.getLink("My Sets")).toBeVisible();
-    await expect(appBar.accountButton).toBeVisible();
+    await expect(appBar.signOut).toBeAttached();
     await page.reload();
     await expect(navigationBar.getLink("My Sets")).toBeVisible();
   },

@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test";
 
-import * as rootCopy from "#/routes/-copy";
+import * as accountCopy from "#/routes/-components/account-menu/copy";
 import { expect, waitForHydration } from "#e2e/fixtures";
 import { ComponentObjectModel } from "#e2e/fixtures/base";
 
@@ -14,8 +14,8 @@ type PictureUpload = Parameters<Locator["setInputFiles"]>[0];
 export class ProfileDialog extends ComponentObjectModel {
   accountButton = this.page
     .getByRole("banner")
-    .getByRole("button", { name: rootCopy.account.label, exact: true });
-  menuItem = this.page.getByRole("menuitem", { name: rootCopy.account.editProfile });
+    .getByRole("button", { name: accountCopy.label, exact: true });
+  menuItem = this.page.getByRole("menuitem", { name: accountCopy.editProfile });
   root = this.page.getByRole("dialog", { name: copy.profile.title });
   displayName = this.root.getByRole("textbox", { name: copy.profile.displayName.label });
   /** The picture being edited, named after the name it represents. */

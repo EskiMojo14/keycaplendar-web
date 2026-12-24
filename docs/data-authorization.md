@@ -45,9 +45,9 @@ or repeated slashes; route guards still apply. A failed callback keeps the
 destination for a retry, including paths that begin with multiple slashes.
 On an initial server redirect the fragment is recovered from the browser's
 sign-in URL, since it is not included in HTTP requests.
-The app bar's Account action opens
-sign-in for signed-out visitors and an account menu for signed-in users, with
-sign-out and [account deletion](#account-deletion) in separate groups. My
+The app bar's account button opens a menu that links to sign-in for signed-out
+visitors. Signed-in users can edit their profile there and, in a separate
+group, sign out or [delete their account](#account-deletion). My
 Sets is shown in navigation only while signed in. Signing out ends the current
 session. The signed-in account button shows the account's
 [profile](#profiles) picture, or the first character of its name while the

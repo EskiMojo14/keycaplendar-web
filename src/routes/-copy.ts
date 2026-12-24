@@ -15,15 +15,6 @@ export const fallback = {
   loading: "Loading page",
 } as const;
 
-export const account = {
-  label: "Account",
-  signOut: "Sign out",
-  signOutError: "Could not sign out. Please try again.",
-  manageGroup: "Manage account",
-  editProfile: "Edit profile",
-  deleteAccount: "Delete account",
-} as const;
-
 export const navigation = {
   explore: "Explore",
   search: "Search",
