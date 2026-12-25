@@ -334,7 +334,7 @@ test("Explore filters statuses and pages in the requested order", async ({
       sort,
       groupBy: "profile",
     });
-    const result = await client.infiniteQuery({ ...options, pages: 2 });
+    const result = await client.infiniteQuery({ ...options, pages: 3 });
     const entries = result.pages
       .flatMap((page) => page.entries)
       .filter(({ keyset }) => keyset.profile === profile);

@@ -101,8 +101,8 @@ scroll independently; on smaller screens it is a scrollable modal sheet.
 
 The shared query factory in
 [`-result-queries.ts`](<../src/routes/(keysets)/-result-queries.ts>) requests one
-lookahead occurrence to detect the next page. Explore and My Sets display up to
-48 occurrences per page; Search displays up to 24.
+lookahead occurrence to detect the next page. Explore, My Sets and
+Search display up to 24 occurrences per page.
 
 Groups follow the selected sort direction, with undated groups last. The
 selected sorting orders sets within each group, with an ascending ID tie-breaker.

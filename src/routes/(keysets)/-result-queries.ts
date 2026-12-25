@@ -47,7 +47,7 @@ export function keysetResultsOptions(
   supabase: AppSupabaseClient,
   accountKey: readonly [string, string | null],
   selection: KeysetResultSelection,
-  pageSize = 48,
+  pageSize = 24,
 ) {
   return infiniteQueryOptions({
     queryKey: [...accountKey, selection, pageSize],
