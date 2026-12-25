@@ -1,13 +1,13 @@
 diff --git a/dist/esm/vite/dev-server-plugin/plugin.js b/dist/esm/vite/dev-server-plugin/plugin.js
-index 7b5556dc7923cef26449f782c0afcd048fdddd8e..9630f3034ab6da6228aea851fbcfcbc788444845 100644
+index 7a4f602..1ff03d1 100644
 --- a/dist/esm/vite/dev-server-plugin/plugin.js
 +++ b/dist/esm/vite/dev-server-plugin/plugin.js
 @@ -1,9 +1,11 @@
+-import { isRunnableDevEnvironment } from "vite";
+ import { NodeRequest, sendNodeResponse } from "srvx/node";
  import { ENTRY_POINTS, VITE_ENVIRONMENT_NAMES } from "../../constants.js";
  import { ensureLatestClientBuild } from "../bundled-dev.js";
  import { captureBundledDevStyles, collectBundledDevStyles, collectDevStyles, fetchCssFromModule } from "./dev-styles.js";
--import { isRunnableDevEnvironment } from "vite";
- import { NodeRequest, sendNodeResponse } from "srvx/node";
  // src/vite/dev-server-plugin/plugin.ts
 +function supportsRunnerImport(environment) {
 +	return typeof environment?.runner?.import === "function";
