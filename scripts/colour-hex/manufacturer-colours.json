@@ -2,7 +2,9 @@
   "GMK ABS": {
     "BV": "#373634",
     "MG2": "#f8a3bc",
-    "TU5": "#5dceba"
+    "TU5": "#5dceba",
+    "WS2": "#eaecf0",
+    "WS4": "#eee2d0"
   },
   "GMK PBT": {
     "X2B": "#888e93",
