@@ -4,12 +4,14 @@ import {
   useMutation,
   useSuspenseQuery,
 } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import { getCookie, getRequest, setCookie } from "@tanstack/react-start/server";
 import { useEffect } from "react";
 import * as v from "valibot";
 
 import { seenUpdatesCookieName } from "#/shared/constants/updates";
+import { preventSharedCaching } from "#/shared/lib/html-cache";
 
 import { newestFirst } from "./-query";
 
@@ -58,10 +60,30 @@ export const getUnseenUpdates = () =>
     queryKey: ["updates", "unseen"],
     queryFn: ({ signal }) => getUnseenUpdatesFn({ signal }),
     staleTime: "static",
+    // Every page's root loader awaits this, so later navigations shouldn't have to fetch it again.
+    gcTime: Infinity,
   });
+
+/**
+ * Loads the badge's count, or leaves the badge out if that fails. The fallback is cached, because
+ * the app bar would otherwise fetch again and replace the whole page with an error.
+ */
+export async function loadUnseenUpdates(queryClient: QueryClient) {
+  const options = getUnseenUpdates();
+  try {
+    await queryClient.query(options);
+  } catch (error) {
+    console.error("Could not count unseen updates.", error);
+    queryClient.setQueryData(options.queryKey, 0);
+    // Later visitors must not share a render without their badge.
+    preventSharedCaching();
+  }
+}
 
 const markUpdatesSeen = () =>
   mutationOptions({
+    // The server compares each date with the cookie, so a request must wait for the last one's.
+    scope: { id: "updates-seen" },
     mutationFn: (date: string) => markUpdatesSeenFn({ data: date }),
     onSuccess: (unseen, _date, _onMutateResult, { client }) => {
       client.setQueryData(getUnseenUpdates().queryKey, unseen);
