@@ -57,6 +57,8 @@ verified project decisions.
   foregrounds via generated palette lightness flags and a PostCSS plugin.
 - [Stylesheet loading](stylesheet-loading.md): Load shared and route-specific
   CSS without relying on application JavaScript; story- and test-only exceptions.
+- [`:has()` performance](has-selectors.md): Avoid `:has()` forms that restyle the
+  whole page, and what to use instead.
 - [Absolutely positioned elements](positioned-elements.md): Contain absolutely
   positioned and visually hidden elements so they can't escape the content
   scroller and extend the page.

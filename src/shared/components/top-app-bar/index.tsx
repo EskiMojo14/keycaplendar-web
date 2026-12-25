@@ -79,7 +79,12 @@ export function TopAppBar({
       ref={mergedRef}
       data-scrolled={scrolled || undefined}
     >
-      <div {...topAppBarBem({ element: "row" })}>
+      <div
+        {...topAppBarBem({
+          element: "row",
+          modifiers: search != null && title == null ? "search" : undefined,
+        })}
+      >
         {navigation != null && <div {...topAppBarBem({ element: "navigation" })}>{navigation}</div>}
         {title != null && (
           <div {...topAppBarBem({ element: "headline" })}>

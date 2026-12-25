@@ -51,6 +51,15 @@ function isOpen(hint: HTMLElement) {
   );
 }
 
+const tooltipOpenAttribute = "data-tooltip-open";
+
+function clearTooltipOpen(closing?: HTMLElement) {
+  for (const hint of document.querySelectorAll<HTMLElement>(".tooltip")) {
+    if (hint !== closing && isOpen(hint)) return;
+  }
+  document.documentElement.removeAttribute(tooltipOpenAttribute);
+}
+
 function normalizeText(text: string) {
   return text.replace(/\s+/g, " ").trim();
 }
@@ -153,13 +162,18 @@ export function withTooltip<P extends TriggerProps>(
           hint.hidePopover();
         }
       };
-      const closeOtherHints = (event: ToggleEvent) => {
-        if (event.newState !== "open") return;
+      const handleToggle = (event: ToggleEvent) => {
+        if (event.newState !== "open") {
+          clearTooltipOpen(hint);
+          return;
+        }
         if (touchPress.current) touchPress.current.showedHint = true;
         // Older Popover implementations treat "hint" as "manual".
         for (const other of document.querySelectorAll<HTMLElement>(".tooltip")) {
           if (other !== hint && isOpen(other)) other.hidePopover();
         }
+        // Lets other hints open without a delay while one is showing.
+        document.documentElement.setAttribute(tooltipOpenAttribute, "");
       };
       const startPress = (event: PointerEvent) => {
         touchPress.current =
@@ -209,8 +223,12 @@ export function withTooltip<P extends TriggerProps>(
         },
         { capture: true, signal },
       );
-      radEventListeners(hint, { beforetoggle: closeOtherHints }, { signal });
-      return () => listeners.abort();
+      radEventListeners(hint, { beforetoggle: handleToggle }, { signal });
+      return () => {
+        listeners.abort();
+        // An open hint that unmounts fires no toggle event.
+        if (!hint.isConnected) clearTooltipOpen();
+      };
     }, [allProps, hasTooltip, id, labelWithTooltip, rich, tooltip, tooltipId]);
 
     const triggerStyle: TriggerStyle = { ...style };

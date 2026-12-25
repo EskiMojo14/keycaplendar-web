@@ -291,3 +291,27 @@ test("other triggers can explicitly use a plain tooltip as their accessible name
   await userEvent.keyboard("{Escape}");
   await expect.element(link).toHaveAccessibleName("Switch palette");
 });
+
+test("the hover delay returns after an open hint's button is removed", async () => {
+  const second = (
+    <Button key="second" tooltip="Second hint" tooltipOpts={{ delay: 1000 }}>
+      Second
+    </Button>
+  );
+  const screen = await page.render(
+    <>
+      <Button key="first" tooltip="First hint" tooltipOpts={{ delay: 0 }}>
+        First
+      </Button>
+      {second}
+    </>,
+    { container },
+  );
+  await page.getByRole("button", { name: "First", exact: true }).hover();
+  await expect.element(page.getByText("First hint")).toBeVisible();
+  await screen.rerender(<div style={{ paddingBlockStart: 96 }}>{second}</div>);
+  const start = performance.now();
+  await page.getByRole("button", { name: "Second", exact: true }).hover();
+  await expect.element(page.getByText("Second hint")).toBeVisible();
+  expect(performance.now() - start).toBeGreaterThanOrEqual(950);
+});
