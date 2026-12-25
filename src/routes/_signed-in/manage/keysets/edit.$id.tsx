@@ -3,6 +3,7 @@ import { useState } from "react";
 import * as v from "valibot";
 
 import { KeysetForm } from "#/routes/_signed-in/manage/keysets/-components/form";
+import { preloadKeysetForm } from "#/routes/_signed-in/manage/keysets/-components/form/queries";
 import { ReviewIssuesAction } from "#/routes/_signed-in/manage/keysets/-components/review-issues-action";
 import { ReviewIssuesSheet } from "#/routes/_signed-in/manage/keysets/-components/review-issues-sheet";
 import * as copy from "#/routes/_signed-in/manage/keysets/-copy";
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/_signed-in/manage/keysets/edit/$id")({
   loader: async ({ context: { queryClient, supabase }, params: { id } }) => {
     // The review issues are supplementary, so the editor doesn't wait for them.
     void queryClient.query({ ...getReviewSubjects(supabase), staleTime: "static" }).catch(noop);
+    preloadKeysetForm({ queryClient, supabase });
     const keyset = await queryClient.query({ ...keysetEditorOptions(supabase, id), staleTime: 0 });
     return keyset;
   },

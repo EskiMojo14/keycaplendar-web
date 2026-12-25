@@ -19,19 +19,13 @@ import { Suspense, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import type * as v from "valibot";
 
-import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ColourForm, SystemForm } from "#/routes/_signed-in/manage/data/colours/-components/form";
-import { getColours, getColourSystems } from "#/routes/_signed-in/manage/data/colours/-query";
 import { DesignerDialogs } from "#/routes/_signed-in/manage/data/designers/-components/form";
-import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { ManufacturerDialogs } from "#/routes/_signed-in/manage/data/manufacturers/-components/form";
-import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
 import { MaterialDialogs } from "#/routes/_signed-in/manage/data/materials/-components/form";
-import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
 import { VendorDialogs } from "#/routes/_signed-in/manage/data/vendors/-components/form";
-import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import {
   createRetryConflict,
@@ -39,7 +33,6 @@ import {
   staleSaveError,
 } from "#/routes/_signed-in/manage/keysets/-copy";
 import {
-  getAllProfileOptions,
   ThumbnailCandidateImageError,
   ThumbnailCandidateSizeError,
   thumbnailCandidatesOptions,
@@ -70,6 +63,7 @@ import { useKeysetHistory } from "./history";
 import { ImagePreview } from "./image-preview";
 import { KitPrices, KitPriceDialog } from "./kit-prices";
 import { Listings, ListingDialog } from "./listings";
+import { keysetFormQueries } from "./queries";
 import { KeysetSaveFab } from "./save-fab";
 import { SupplementalImages, SupplementalImageDialog } from "./supplemental-images";
 
@@ -258,16 +252,7 @@ export function KeysetForm({
   const [colourSystemDialog, setColourSystemDialog] = useState(false);
   const [profiles, manufacturers, materials, designers, vendors, colours, colourSystems, regions] =
     useSuspenseQueries({
-      queries: [
-        getAllProfileOptions(supabase),
-        getAllManufacturers(supabase),
-        getAllMaterials(supabase),
-        getAllDesigners(supabase),
-        getAllVendors(supabase),
-        getColours(supabase),
-        getColourSystems(supabase),
-        catalogueFilterOptions(supabase, "regions"),
-      ],
+      queries: keysetFormQueries(supabase),
     });
   useFetchErrorSnackbar({
     failed: colourSystems.isRefetchError,

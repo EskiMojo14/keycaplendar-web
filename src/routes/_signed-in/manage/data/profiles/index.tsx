@@ -1,4 +1,4 @@
-import { useSuspenseQuery, useMutation } from "@tanstack/react-query";
+import { noop, useSuspenseQuery, useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
@@ -11,6 +11,8 @@ import {
   useDataSearch,
 } from "#/routes/_signed-in/manage/data/-components/search/query";
 import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
+import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
+import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import {
   CreateProfileFab,
   ProfileDialogs,
@@ -43,6 +45,9 @@ export const Route = createFileRoute("/_signed-in/manage/data/profiles/")({
     fab: <CreateProfileFab />,
   },
   loader: async ({ context: { supabase, queryClient } }) => {
+    // The create and edit forms need these, so the list doesn't wait for them.
+    void queryClient.query({ ...getAllManufacturers(supabase), staleTime: "static" }).catch(noop);
+    void queryClient.query({ ...getAllMaterials(supabase), staleTime: "static" }).catch(noop);
     await queryClient.query({ ...getAllProfiles(supabase), staleTime: "static" });
   },
   head: () => {
