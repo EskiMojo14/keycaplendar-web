@@ -52,8 +52,10 @@ For an icon, set:
 - `shape`, the backdrop behind it on the post's page: any of the
   [Material shape presets](../src/shared/styles/shape.mdx), or `Cookie9Sided` by
   default.
-- `colour`, that backdrop's container colour: `primary`, `secondary`, `tertiary`,
-  or `error`. It is `secondary` by default.
+- `colour`, that backdrop's colour. `primary`, `secondary`, `tertiary`, and
+  `error` use the container colour, which follows the light or dark theme. Add
+  `-fixed` or `-fixed-dim` to any but `error` for one that's the same in both. It
+  is `secondary` by default.
 
 For a picture, set:
 

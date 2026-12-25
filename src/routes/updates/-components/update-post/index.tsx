@@ -11,6 +11,12 @@ import { MdSymbol } from "#/shared/components/symbol";
 
 const updatePostBem = BEMHelper("update-post");
 
+type IconColour = Extract<Update["image"], { icon: string }>["colour"];
+
+function backdropRole(colour: IconColour) {
+  return colour.includes("-fixed") ? colour : `${colour}-container`;
+}
+
 interface UpdatePostProps {
   update: Pick<Update, "slug" | "title" | "date" | "author" | "image">;
   /** The post's compiled MDX. */
@@ -45,8 +51,9 @@ export function UpdatePost({
           {...updatePostBem({ element: "icon" })}
           aria-hidden="true"
           style={{
-            "--update-post-backdrop-color": `var(--md-sys-color-${image.colour}-container)`,
-            "--update-post-icon-color": `var(--md-sys-color-on-${image.colour}-container)`,
+            "--update-post-backdrop-color": `var(--md-sys-color-${backdropRole(image.colour)})`,
+            // Both fixed tones share a foreground.
+            "--update-post-icon-color": `var(--md-sys-color-on-${backdropRole(image.colour).replace("-fixed-dim", "-fixed")})`,
           }}
         >
           <svg viewBox="0 0 1 1" focusable="false">

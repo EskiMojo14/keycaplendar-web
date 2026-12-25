@@ -39,6 +39,19 @@ const meta = preview.meta({
 
 export const Default = meta.story({});
 
+/** Fixed colours stay the same in light and dark themes. */
+export const FixedColour = meta.story({
+  args: {
+    update: {
+      slug: "sorting-and-grouping",
+      title: "Sort and group your sets",
+      date: "2026-09-18",
+      author: { avatar: "/eskimojo.jpeg", username: "eskimojo" },
+      image: { icon: "sort", shape: "Puffy", colour: "tertiary-fixed" },
+    },
+  },
+});
+
 export const Image = meta.story({
   args: {
     update: {
