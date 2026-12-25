@@ -1,6 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 
 import * as copy from "#/routes/(keysets)/search/-copy";
+import emptyUrl from "#/shared/assets/empty.webp";
 import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextPulse } from "#/shared/components/text-pulse";
@@ -16,7 +17,7 @@ export function SearchEmptyState({ query, emphasizeTitle = true }: SearchEmptySt
   if (query?.trim()) {
     return (
       <EmptyState
-        icon={<img src="/empty.svg" alt="" width={176} height={176} />}
+        icon={<img src={emptyUrl} alt="" width={176} height={176} />}
         title={copy.noResults.title}
         supporting={copy.noResults.supporting}
         headingLevel={1}
