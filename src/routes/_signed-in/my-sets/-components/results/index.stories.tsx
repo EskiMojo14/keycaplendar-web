@@ -142,11 +142,11 @@ export const ListPreference = meta.story({
   },
 });
 
-const paginatedKeysets = Array.from({ length: 49 }, (_, index) => ({
+const paginatedKeysets = Array.from({ length: 25 }, (_, index) => ({
   ...keysets[0],
   id: `saved-page-${index}`,
   colorway: `Colourway ${index + 1}`,
-  group_count: 49,
+  group_count: 25,
 }));
 
 export const PaginatedList = meta.story({
@@ -161,15 +161,15 @@ export const PaginatedList = meta.story({
     msw.use(
       http.post(endpoint, ({ request }) => {
         const offset = Number(new URL(request.url).searchParams.get("offset") ?? 0);
-        return HttpResponse.json(paginatedKeysets.slice(offset, offset + 49));
+        return HttpResponse.json(paginatedKeysets.slice(offset, offset + 25));
       }),
     );
   },
   play: async ({ canvas, userEvent }) => {
     const first = await canvas.findByRole("link", { name: "KAT Colourway 1" });
-    await expect(canvas.getByRole("heading", { name: "KAT (49)" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "KAT (25)" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
-    await expect(canvas.findByRole("link", { name: "KAT Colourway 49" })).resolves.toBeVisible();
+    await expect(canvas.findByRole("link", { name: "KAT Colourway 25" })).resolves.toBeVisible();
     await expect(canvas.getByRole("link", { name: "KAT Colourway 1" })).toBe(first);
   },
 });

@@ -551,20 +551,20 @@ export const Archive = meta.story({
   args: { tab: "archive", ...exploreSortDefaults.archive, groupBy: "profile" },
 });
 
-const paginatedExamples = Array.from({ length: 49 }, (_, index) => ({
+const paginatedExamples = Array.from({ length: 25 }, (_, index) => ({
   ...examples[0],
   id: `pagination-${index}`,
   colorway: `Colourway ${index + 1}`,
   group_value: null,
-  group_count: 49,
+  group_count: 25,
 }));
 
 const designerOccurrences = [
-  ...paginatedExamples.slice(0, 48).map((keyset) => ({
+  ...paginatedExamples.slice(0, 24).map((keyset) => ({
     ...keyset,
     designers: ["Alice", "Zoe"],
     group_value: "Alice",
-    group_count: 48,
+    group_count: 24,
   })),
   { ...paginatedExamples[0], designers: ["Alice", "Zoe"], group_value: "Zoe", group_count: 1 },
 ];
@@ -575,13 +575,13 @@ export const PaginatedDesignerGroups = meta.story({
     msw.use(
       http.post(endpoint, ({ request }) => {
         const offset = Number(new URL(request.url).searchParams.get("offset") ?? 0);
-        return HttpResponse.json(designerOccurrences.slice(offset, offset + 49));
+        return HttpResponse.json(designerOccurrences.slice(offset, offset + 25));
       }),
     );
   },
   play: async ({ canvas, userEvent }) => {
     const first = await canvas.findByRole("link", { name: "KAT Colourway 1" });
-    await expect(canvas.getByRole("heading", { name: "Alice (48)" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Alice (24)" })).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: /^Zoe \(/ })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
     await expect(canvas.findByRole("heading", { name: "Zoe (1)" })).resolves.toBeVisible();

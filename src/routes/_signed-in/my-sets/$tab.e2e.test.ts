@@ -711,10 +711,10 @@ queryTest(
     });
     const first = await client.infiniteQuery(options);
     expect(first.pages).toHaveLength(1);
-    expect(first.pages[0]?.entries).toHaveLength(48);
+    expect(first.pages[0]?.entries).toHaveLength(24);
     expect(first.pages[0]?.entries.every(({ groupCount }) => groupCount === 1001)).toBe(true);
-    expect(first.pages[0]?.next).toBe(48);
-    const results = await client.infiniteQuery({ ...options, pages: 21 });
+    expect(first.pages[0]?.next).toBe(24);
+    const results = await client.infiniteQuery({ ...options, pages: 42 });
     const keysets = results.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset.id));
     expect(keysets).toHaveLength(1001);
     expect(new Set(keysets)).toEqual(new Set(ids));
