@@ -188,7 +188,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     .throwOnError();
   expect(count).toBe(1);
   expect(created.sculpt).toBe("R-1 / R2--R3");
-  expect(storedPath(created.thumbnail)).toMatch(/^thumbnails\/[^/]+\.png$/);
+  expect(storedPath(created.thumbnail)).toMatch(/^thumbnails\/[^/]+\.webp$/);
   expect(storedPath(created.sales_graph ?? "")).toMatch(/^sales-graphs\//);
   expect(created.supplemental_images.map(storedPath)).toEqual([
     expect.stringMatching(/^supplemental-images\//),
@@ -196,7 +196,8 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   expect(created.seed_color).toMatch(/^#[a-f0-9]{6}$/);
   const image = await request.get(created.thumbnail);
   expect(image.ok()).toBe(true);
-  expect(image.headers()["content-type"]).toBe("image/png");
+  expect(image.headers()["content-type"]).toBe("image/webp");
+  expect(image.headers()["cache-control"]).toContain("max-age=31536000");
   const imageBytes = await image.body();
   const metadata = await sharp(imageBytes).metadata();
   expect([metadata.width, metadata.height]).toEqual([480, 270]);

@@ -86,7 +86,10 @@ or from the bucket root, where images stored before the folders existed are,
 when the keyset already uses it as that kind. Any other stored image is copied
 into the right folder. The save endpoint accepts PNG, JPEG, WebP, GIF, and AVIF
 up to 8 MiB per image (subject to the deployment's request-size limit for
-uploaded files). New images are decoded with a pixel limit before upload. It
+uploaded files). New images are decoded with a pixel limit before upload.
+New thumbnails are cropped to 480 × 270 and stored as WebP, keeping any
+animation; other images are stored as they are. Stored images never change at
+their URL, so they are cached for a year. The endpoint
 downloads external HTTP(S) images without credentials,
 checks the resolved address on every redirect, and stores the bucket URLs.
 Already hosted images are reused. An unchanged thumbnail retains its existing

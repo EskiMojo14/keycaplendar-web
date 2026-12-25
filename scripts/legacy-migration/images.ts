@@ -9,8 +9,10 @@ import {
   parseStoredImageUrl,
 } from "#/routes/_signed-in/manage/keysets/-image-paths";
 import {
+  encodeThumbnail,
   extractThumbnailSeed,
   readKeysetImage,
+  thumbnailExtension,
 } from "#/routes/_signed-in/manage/keysets/-images.server";
 import { promiseAllKeyed } from "#/utils";
 
@@ -45,6 +47,14 @@ export function isStoredCopy({
   return stored?.folder === keysetImageFolders[kind] && stored.id === legacyImageId(source);
 }
 
+/**
+ * Whether a stored copy is in the format the import now stores. Thumbnails copied before the
+ * import encoded them keep their legacy format until they are copied again.
+ */
+export function isCurrentFormat(url: string, kind: KeysetImageKind) {
+  return kind !== "thumbnail" || url.endsWith(`.${thumbnailExtension}`);
+}
+
 export type ImageCopy =
   | { success: true; url: string; seed: string | null }
   | { success: false; reason: string };
@@ -54,8 +64,9 @@ const concurrency = 8;
 
 /**
  * Copies legacy images of one kind to storage, a few at a time, retrying
- * failures once. Thumbnails also have their seed colours extracted. Keysets
- * sharing an image share one copy.
+ * failures once. Thumbnails are encoded for the web, and have their seed
+ * colours extracted from the legacy image. Keysets sharing an image share one
+ * copy.
  */
 export async function copyImages({
   kind,
@@ -74,9 +85,14 @@ export async function copyImages({
   async function copy(source: string): Promise<ImageCopy> {
     try {
       const image = await readKeysetImage(source, AbortSignal.timeout(downloadTimeout));
-      const path = keysetImagePath({ kind, id: legacyImageId(source), extension: image.extension });
+      const stored = kind === "thumbnail" ? await encodeThumbnail(image.bytes) : image;
+      const path = keysetImagePath({
+        kind,
+        id: legacyImageId(source),
+        extension: stored.extension,
+      });
       const { url, seed } = await promiseAllKeyed({
-        url: upload(path, image.bytes, image.type),
+        url: upload(path, stored.bytes, stored.type),
         seed: kind === "thumbnail" ? extractThumbnailSeed(image.bytes) : null,
       });
       return { success: true, url, seed };

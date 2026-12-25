@@ -251,6 +251,25 @@ describe("planKeysetWrites", () => {
     });
   });
 
+  it("copies a thumbnail in an old format again, keeping its seed colour and stored copy", () => {
+    const keyset = imported();
+    const plan = planKeysetWrites({
+      imported: [keyset],
+      current: new Map([["legacy-one", current(keyset)]]),
+      importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
+      isCurrentFormat: (_url, kind) => kind !== "thumbnail",
+    });
+    expect(plan.writes).toEqual([
+      expect.objectContaining({
+        changedColumns: [],
+        imageSources: { thumbnail: keyset.columns.thumbnail },
+        seedColor: "#123456",
+      }),
+    ]);
+    expect(plan.writes[0]?.columns.thumbnail).toBe(storedCopy(keyset.columns.thumbnail));
+  });
+
   it("retries a thumbnail still at its legacy URL, such as after a failed copy", () => {
     const keyset = imported();
     const plan = planKeysetWrites({

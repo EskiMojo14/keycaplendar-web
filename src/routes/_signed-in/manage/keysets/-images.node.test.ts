@@ -2,6 +2,7 @@ import sharp from "sharp";
 import { expect, test } from "vite-plus/test";
 
 import {
+  encodeThumbnail,
   extractThumbnailSeed,
   KeysetImageValidationError,
   normaliseThumbnail,
@@ -75,7 +76,7 @@ test("rejects a thumbnail that would require upscaling", async () => {
   await expect(normaliseThumbnail(source)).rejects.toBeInstanceOf(ThumbnailTooSmallError);
 });
 
-test("keeps animated thumbnail frames when resizing", async () => {
+test("keeps animated thumbnail frames when resizing and encoding", async () => {
   const pixels = Buffer.alloc(480 * 540 * 3);
   pixels.fill(255, 480 * 270 * 3);
   const source = await sharp(pixels, {
@@ -83,8 +84,9 @@ test("keeps animated thumbnail frames when resizing", async () => {
   })
     .gif({ delay: [100, 100] })
     .toBuffer();
-  const thumbnail = await normaliseThumbnail(source);
-  const metadata = await sharp(thumbnail, { animated: true }).metadata();
+  const thumbnail = await encodeThumbnail(await normaliseThumbnail(source));
+  const metadata = await sharp(thumbnail.bytes, { animated: true }).metadata();
+  expect(metadata.format).toBe("webp");
   expect(metadata.pages).toBe(2);
   expect(metadata.width).toBe(480);
   expect(metadata.pageHeight).toBe(270);

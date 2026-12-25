@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { importedImagePath, isStoredCopy, legacyImageId } from "./images";
+import { importedImagePath, isCurrentFormat, isStoredCopy, legacyImageId } from "./images";
 
 const publicRoot = "https://project.supabase.co/storage/v1/object/public/keyset-images/";
 const source =
@@ -31,6 +31,15 @@ describe("importedImagePath", () => {
     ["another host", `https://example.com/thumbnails/${legacyImageId(source)}.png`],
   ])("ignores %s", (_, url) => {
     expect(importedImagePath(url, publicRoot)).toBeUndefined();
+  });
+});
+
+describe("isCurrentFormat", () => {
+  it("accepts any sales graph, but only WebP thumbnails", () => {
+    const id = legacyImageId(source);
+    expect(isCurrentFormat(`${publicRoot}thumbnails/${id}.webp`, "thumbnail")).toBe(true);
+    expect(isCurrentFormat(`${publicRoot}thumbnails/${id}.jpg`, "thumbnail")).toBe(false);
+    expect(isCurrentFormat(`${publicRoot}sales-graphs/${id}.jpg`, "salesGraph")).toBe(true);
   });
 });
 
