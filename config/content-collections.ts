@@ -7,6 +7,20 @@ const slugSchema = v.pipe(
   v.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Name updates in lower case, with hyphens between words"),
 );
 
+/** Plain names use the container colour. Fixed colours are the same in light and dark themes. */
+const iconColours = [
+  "primary",
+  "primary-fixed",
+  "primary-fixed-dim",
+  "secondary",
+  "secondary-fixed",
+  "secondary-fixed-dim",
+  "tertiary",
+  "tertiary-fixed",
+  "tertiary-fixed-dim",
+  "error",
+] as const;
+
 const updates = defineCollection({
   name: "updates",
   directory: "../src/routes/updates/-content",
@@ -41,10 +55,7 @@ const updates = defineCollection({
             v.regex(/^[a-z][a-z0-9_]*$/, "Use a Material Symbols name, such as bar_chart"),
           ),
           shape: v.optional(v.picklist(materialShapeNames), "Cookie9Sided"),
-          colour: v.optional(
-            v.picklist(["primary", "secondary", "tertiary", "error"]),
-            "secondary",
-          ),
+          colour: v.optional(v.picklist(iconColours), "secondary"),
         }),
       ],
       "Set either an image's url and alt, or an icon with an optional shape and colour",
