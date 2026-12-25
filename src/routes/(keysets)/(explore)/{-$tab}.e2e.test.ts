@@ -677,6 +677,12 @@ catalogueTest(
   },
 );
 
+test("filter options load before the filters are opened", async ({ explorePage, page }) => {
+  const options = page.waitForResponse((response) => response.url().includes("/rest/v1/profiles"));
+  await explorePage.goto();
+  await expect(options).resolves.toBeTruthy();
+});
+
 test("profile filters persist across tabs and reloads", async ({ explorePage, page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await explorePage.goto();

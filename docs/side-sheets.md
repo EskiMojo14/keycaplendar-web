@@ -45,9 +45,15 @@ and lift any `view-transition-scope` between them and the parent. Explore's
 filter sheet does not animate its layout: from 905px its results scroll inside
 a fixed-height [pane](panes.md), and Chrome draws a scoped transition's snapshots
 stretched to the scroller's content height for its first frames. The pane
-resizes with the sheet's width transition instead. Explore also renders
-the filter controls at low priority after the sheet opens, so rendering them
-doesn't delay the transition.
+resizes with the sheet's width transition instead.
+
+Rendering a sheet's content for the first time as it opens can delay the
+animation. Set `preload` to render it beforehand, hidden and at low priority.
+Statistics does so when the user reaches for the filters button. Explore doesn't
+wait for that, because a tap gives no warning: it prepares its filter controls
+once the page has loaded and the browser is idle, using `onPageIdle` from
+`src/shared/lib/on-page-idle.ts`. Each visit to Explore therefore also requests
+the filter options.
 
 Only named elements visible before or after the change are captured. Before
 the transition captures the page, the sheet briefly takes its next size through
