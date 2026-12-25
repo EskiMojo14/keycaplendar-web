@@ -65,3 +65,12 @@ import "./index.stories.css";
 Keep demo and test styles out of the application stylesheet. This exception
 does not apply to a component's production styles merely because a story also
 uses the component.
+
+## Styles added after loading
+
+Adding a stylesheet that contains `@layer` to a loaded page makes the browser
+restyle the page and lay out all its text again. Other added styles cost far
+less. React Aria adds one when its first pressable control mounts, unless an
+element with its ID exists, so `PressableStyle` renders that stylesheet in the
+document's head. After upgrading `react-aria`, check that the ID and rules in
+`src/shared/components/pressable-style.tsx` still match its `usePress`.

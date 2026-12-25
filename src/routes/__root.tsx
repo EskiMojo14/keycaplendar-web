@@ -57,6 +57,7 @@ import {
   ViewProvider,
 } from "#/shared/components/prefs/provider";
 import { usePreviewPalette } from "#/shared/components/prefs/use-preview-palette";
+import { PressableStyle } from "#/shared/components/pressable-style";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { symbolsUrl, MdSymbol } from "#/shared/components/symbol";
 import { TopAppBar } from "#/shared/components/top-app-bar";
@@ -703,6 +704,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
       data-hydrated={hydrated ? "" : undefined}
     >
       <head>
+        <PressableStyle />
         <HeadContent />
         {savedPaletteHref && <link rel="stylesheet" href={savedPaletteHref} />}
         {savedHarmonizedHref && <link rel="stylesheet" href={savedHarmonizedHref} />}
