@@ -443,12 +443,20 @@ catalogueTest(
       element.scrollTop = element.scrollHeight / 2;
     });
     await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    const visible = await page.getByRole("article").evaluateAll(
+      (articles) =>
+        articles.filter((article) => {
+          const { top, bottom } = article.getBoundingClientRect();
+          return bottom > 0 && top < innerHeight;
+        }).length,
+    );
+    expect(visible).toBeLessThan(results);
 
     await page.getByRole("link", { name: "Archive", exact: true }).click();
     await expect(page).toHaveURL(/\/archive/);
     await expect.poll(() => snapshots.length).toBe(1);
     expect(snapshots[0]!.old).toBeGreaterThan(0);
-    expect(snapshots[0]!.old).toBeLessThan(results / 2);
+    expect(snapshots[0]!.old).toBeLessThanOrEqual(visible);
     await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0);
 
     await scroller.evaluate((element) => {
