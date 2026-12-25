@@ -1,6 +1,6 @@
 import { QueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
@@ -36,6 +36,7 @@ import { SideSheet } from "#/shared/components/side-sheet";
 import { SortControls, type SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
+import { onPageIdle } from "#/shared/lib/on-page-idle";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import {
   selectModalOpen,
@@ -94,8 +95,15 @@ export function ExploreFiltersAction({
   filtersModified = false,
 }: ExploreFiltersActionProps) {
   const filtersOpen = useAppSelector((state) => selectModalOpen(state, "exploreFilters"));
+  const filtersPrepared = useAppSelector((state) => selectModalPrepared(state, "exploreFilters"));
   const dispatch = useAppDispatch();
   const prepare = () => dispatch(modalPrepared("exploreFilters"));
+
+  // A tap gives no warning before opening, so the controls render once the page is idle.
+  useEffect(() => {
+    if (filtersPrepared) return undefined;
+    return onPageIdle(() => dispatch(modalPrepared("exploreFilters")));
+  }, [dispatch, filtersPrepared]);
 
   return (
     <IconButton
@@ -165,7 +173,7 @@ export function ExploreFilterDrawer({
 }: ExploreFilterDrawerProps) {
   const { account } = rootRouteApi.useRouteContext();
   const filtersOpen = useAppSelector((state) => selectModalOpen(state, "exploreFilters"));
-  // Reaching for the filters button renders the controls and loads their options ahead of opening.
+  // The filters button prepares the controls and their options ahead of opening.
   const filtersPrepared = useAppSelector((state) => selectModalPrepared(state, "exploreFilters"));
   // Grid cards move to their new columns; list rows only change width, so they keep the plain sheet animation.
   const dispatch = useAppDispatch();
