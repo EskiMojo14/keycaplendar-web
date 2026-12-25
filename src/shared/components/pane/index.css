@@ -48,9 +48,13 @@
     display: flex;
     margin-block-start: auto;
   }
+}
 
-  /* A standard side sheet beside a pane is a pane of its own. Its gap from the pane grows and
-     shrinks with its width, so closing doesn't end with a jump. */
+/* From laptop, where side sheets are standard, a sheet beside a pane is a pane of its own. Its gap
+   from the pane grows and shrinks with its width, so closing doesn't end with a jump. Below laptop
+   a closing modal sheet stops matching `:modal` before it has left, so these styles would take it
+   out of `position: fixed` and widen the page, which mobile browsers zoom out to fit. */
+@media (--laptop), (--desktop) {
   .pane ~ .side-sheet:not(:modal) {
     position: static;
     align-self: stretch;

@@ -5,11 +5,11 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { SideSheet } from ".";
 import * as copy from "./copy";
 
-function Example() {
+function Example({ pane = false }: { pane?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div style={{ display: "flex", height: "100vh" }}>
-      <main>
+      <main className={pane ? "pane" : undefined}>
         <button onClick={() => setOpen(true)}>Show details</button>
         <button>Page action</button>
       </main>
@@ -66,6 +66,25 @@ test("modal Escape closes the sheet and restores focus", async () => {
   await userEvent.keyboard("{Escape}");
   await expect.element(sheet).not.toBeVisible();
   await expect.element(trigger).toHaveFocus();
+});
+
+test("closing the modal sheet beside a pane never widens the page", async () => {
+  // Panes start at 905px, where the sheet is still modal.
+  await page.viewport(935, 800);
+  const result = await page.render(<Example pane />);
+  await result.getByRole("button", { name: "Show details" }).click();
+  const sheet = result.getByRole("dialog", { name: "Details" }).element();
+  await Promise.all(sheet.getAnimations().map(({ finished }) => finished));
+
+  await result.getByRole("button", { name: copy.close }).click();
+  // Mobile browsers zoom out to fit a page that becomes wider than the window.
+  const widths: Array<number> = [];
+  while (sheet.checkVisibility()) {
+    widths.push(document.documentElement.scrollWidth);
+    await new Promise(requestAnimationFrame);
+  }
+  expect(widths.length).toBeGreaterThan(1);
+  expect(Math.max(...widths)).toBe(935);
 });
 
 test("backdrop fallback dismisses only when both pointer events are outside", async () => {
