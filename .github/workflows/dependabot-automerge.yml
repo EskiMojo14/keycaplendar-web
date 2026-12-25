@@ -11,19 +11,19 @@ jobs:
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'EskiMojo14/keycaplendar-web'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
+      pull-requests: read
     steps:
       - name: Fetch Dependabot metadata
         id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
       # The "Require CI" ruleset holds the merge until the CI jobs pass.
+      # Merges enabled with GITHUB_TOKEN leave the branch behind and don't trigger CI on main.
       - name: Enable automerge for minor and patch updates
         if: >-
           steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
           steps.metadata.outputs.update-type == 'version-update:semver-patch'
-        run: gh pr merge --auto --rebase --delete-branch "$PR_URL"
+        run: gh pr merge --auto --rebase "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.BOT_GH_TOKEN }}

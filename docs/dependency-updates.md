@@ -33,5 +33,11 @@ Automerge is enabled, using rebase merges, for:
 
 Dependabot major and prerelease updates wait for manual review.
 
+All three workflows enable automerge with `BOT_GH_TOKEN`. Merges enabled with
+the default `GITHUB_TOKEN` don't trigger CI on `main`, and GitHub doesn't
+reliably delete their branches. Workflows triggered by Dependabot can't read
+Actions secrets, so the token is stored twice: as an Actions secret and as a
+Dependabot secret. Update both when rotating it.
+
 Pull requests, including Dependabot's, skip Netlify Deploy Previews unless
 labelled; see [Deploy previews](deploy-previews.md).
