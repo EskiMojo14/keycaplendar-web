@@ -131,6 +131,10 @@ detail page without leaving the editor in history. An editor opened from that
 keyset's **Edit keyset** FAB returns to the detail entry that opened it; other
 editors replace their own entry with the detail page. Either way, Back then
 leaves the detail page rather than reopening the editor.
+Both routes' loaders start loading the form's option lists without waiting for
+them, so hovering or focusing a link to the editor fetches them before it opens.
+The Profiles list does the same for its form's manufacturers and materials. The
+form's own boundary waits for the lists and shows any failure.
 Detail toolbars replace bottom navigation on mobile; desktop details retain the
 Add action.
 

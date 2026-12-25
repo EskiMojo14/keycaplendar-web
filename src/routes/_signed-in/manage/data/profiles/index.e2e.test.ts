@@ -58,6 +58,15 @@ test("searches and opens profiles beyond the API page limit", async ({
   await expect(edit.name).toHaveValue("Profile 1000");
 });
 
+test("form options load before the form is opened", async ({ page, managePage }) => {
+  await managePage.goto();
+  const manufacturers = page.waitForResponse("**/rest/v1/manufacturers?*");
+  const materials = page.waitForResponse("**/rest/v1/materials?*");
+  await managePage.dataLink.click();
+  await manufacturers;
+  await materials;
+});
+
 test("only unused profiles can be deleted", async ({
   page,
   supabaseAdmin,

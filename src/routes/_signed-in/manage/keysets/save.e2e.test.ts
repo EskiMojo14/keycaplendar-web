@@ -80,7 +80,11 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   });
 
   await explorePage.goto();
-  await page.goto("/manage/keysets/create");
+  // The form's options start loading as soon as its link is hovered.
+  const formOptions = page.waitForResponse("**/rest/v1/materials?*");
+  await explorePage.addKeysetLink.hover();
+  await formOptions;
+  await explorePage.addKeysetLink.click();
   await new AutocompleteField(page.getByRole("combobox", { name: "Profile" })).choose(profile);
   await page.getByRole("textbox", { name: "Colourway" }).fill(colourway);
   await page.getByRole("textbox", { name: "Sculpt" }).fill("R-1 / R2--R3");
