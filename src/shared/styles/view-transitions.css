@@ -62,7 +62,7 @@
   }
 }
 
-/* Keep a post's title, date, and icon beneath the app bar while they move. */
+/* Keep a post's author, title, date, and icon beneath the app bar while they move. */
 :root:active-view-transition-type(update-post) {
   & .navigation-rail-layout__content > .top-app-bar {
     view-transition-name: app-bar;
@@ -78,11 +78,13 @@
     view-transition-name: app-bar-title;
   }
 
-  & .update-list__title,
+  & .update-list__author,
   & .update-list__date,
-  & .update-list__icon,
-  & .update-post__title,
   & .update-post__date,
+  & .update-list__title,
+  & .update-list__icon,
+  & .update-post__username,
+  & .update-post__title,
   & .update-post__symbol {
     view-transition-name: var(--update-post-transition);
     view-transition-class: update-post-piece;
