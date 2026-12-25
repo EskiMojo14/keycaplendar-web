@@ -3,12 +3,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 
-  &__title,
-  &__date {
-    inline-size: fit-content;
-  }
-
   &__title {
+    inline-size: fit-content;
     margin: 0;
     font: var(--md-sys-typescale-emphasized-headline-large);
     letter-spacing: var(--md-sys-typescale-emphasized-headline-large-letter-spacing);
@@ -16,11 +12,28 @@
     text-wrap: balance;
   }
 
+  &__author,
   &__date {
-    margin: 8px 0 0;
     color: var(--md-sys-color-on-surface-variant);
     font: var(--md-sys-typescale-body-medium);
     letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+
+  &__author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-block-end: 8px;
+  }
+
+  &__username {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__date {
+    inline-size: fit-content;
+    margin: 8px 0 0;
   }
 
   &__icon {

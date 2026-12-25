@@ -1,11 +1,25 @@
 .update-list {
-  /* Hugging the text lets it scale evenly into the post's own title and date. */
-  &__title,
-  &__date {
+  /* Hugging the text lets it scale evenly into the post's own title. */
+  &__title {
     display: block;
     inline-size: fit-content;
     max-inline-size: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  &__byline {
+    display: flex;
+    gap: 6px;
+  }
+
+  &__author {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__date {
+    flex: none;
   }
 }

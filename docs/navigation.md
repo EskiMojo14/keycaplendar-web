@@ -332,7 +332,7 @@ repeats a keyset, only one occurrence uses its detail transition name; navigatio
 grid and its enclosing tab panel release their scoped boundaries during document
 transitions so the card can participate.
 Opening an [update](updates.md) from the list, and returning to it, moves the
-post's title, date, and icon between the two pages in the same way. The router adds the
+post's author, title, date, and icon between the two pages in the same way. The router adds the
 `update-post` transition type for this, and names derive from the post's slug.
 The app bar holds still while its title slides to make room for the back button.
 The pages crossfade with matched timings, so the pane around them stays steady.
