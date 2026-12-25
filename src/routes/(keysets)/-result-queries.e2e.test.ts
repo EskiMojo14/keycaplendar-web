@@ -401,7 +401,7 @@ test("grouped pagination completes each group before starting the next", async (
       sort: { sortBy: "name", sortDir: "asc" },
       groupBy: "designer",
     }),
-    pages: 2,
+    pages: 3,
   });
   const hiddenEntries = hidden.pages.flatMap((page) => page.entries);
   expect(hiddenEntries).toHaveLength(55);
