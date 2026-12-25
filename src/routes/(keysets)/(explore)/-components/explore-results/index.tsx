@@ -17,6 +17,7 @@ import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
 import { KeysetPagination } from "#/routes/(keysets)/-components/keyset-pagination";
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import emptyUrl from "#/shared/assets/empty.webp";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
@@ -178,23 +179,31 @@ function ResultsData({
   });
 
   if (!keysets.length) {
+    const filtered =
+      profiles !== undefined ||
+      cherry !== undefined ||
+      materials !== undefined ||
+      regions !== undefined ||
+      vendors !== undefined ||
+      designers !== undefined ||
+      shipped !== undefined ||
+      savedCategories !== undefined ||
+      Boolean(colours?.length);
+    if (filtered) {
+      return (
+        <EmptyState
+          icon={<img src={emptyUrl} alt="" width={176} height={176} />}
+          title={copy.filters.filter.noMatches}
+          headingLevel={1}
+          style={{ "--empty-state-icon-size": 176 }}
+        />
+      );
+    }
     return (
       <EmptyState
         backdrop={backdrop}
         icon={<MdSymbol registered>{copy.tabs.tab[tab].icon}</MdSymbol>}
-        title={
-          profiles === undefined &&
-          cherry === undefined &&
-          materials === undefined &&
-          regions === undefined &&
-          vendors === undefined &&
-          designers === undefined &&
-          shipped === undefined &&
-          savedCategories === undefined &&
-          !colours?.length
-            ? copy.panel[tab]
-            : copy.filters.filter.noMatches
-        }
+        title={copy.panel[tab]}
         headingLevel={1}
       />
     );
