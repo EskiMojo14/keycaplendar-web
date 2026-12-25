@@ -1,4 +1,7 @@
-import { keysetImageBucket } from "#/routes/_signed-in/manage/keysets/-image-paths";
+import {
+  keysetImageBucket,
+  keysetImageCacheControl,
+} from "#/routes/_signed-in/manage/keysets/-image-paths";
 import { batchQuery } from "#/shared/lib/supabase-pagination";
 import { promiseAllKeyed } from "#/utils";
 import type { DatabaseClient } from "#e2e/fixtures/database";
@@ -508,7 +511,11 @@ export async function uploadImage(
   contentType: string,
 ) {
   const bucket = supabase.storage.from(keysetImageBucket);
-  const { error } = await bucket.upload(path, bytes, { contentType, upsert: true });
+  const { error } = await bucket.upload(path, bytes, {
+    contentType,
+    cacheControl: keysetImageCacheControl,
+    upsert: true,
+  });
   if (error) throw error;
   return bucket.getPublicUrl(path).data.publicUrl;
 }

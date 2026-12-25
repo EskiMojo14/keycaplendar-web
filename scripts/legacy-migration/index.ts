@@ -26,7 +26,13 @@ import {
   uploadImage,
   writeKeyset,
 } from "./database";
-import { copyImages, type ImageCopy, importedImagePath, isStoredCopy } from "./images";
+import {
+  copyImages,
+  type ImageCopy,
+  importedImagePath,
+  isCurrentFormat,
+  isStoredCopy,
+} from "./images";
 import { readLegacyData, type RejectedSource } from "./legacy-source";
 import {
   type ImageColumn,
@@ -121,6 +127,7 @@ const plan = planKeysetWrites({
   current: current.keysets,
   importedIds: current.importedIds,
   isStoredCopy: (url, source, kind) => isStoredCopy({ url, source, kind, publicRoot }),
+  isCurrentFormat,
   regionalVendors: transformed.regionalVendors,
 });
 const deletions = planDeletions({
@@ -294,7 +301,11 @@ for (const [index, write] of plan.writes.entries()) {
     const copy = columnCopies.get(write.keysetId);
     if (copy?.success) {
       write.columns[column] = copy.url;
-      if (column === "thumbnail") write.seedColor = copy.seed;
+      if (column === "thumbnail") write.seedColor ??= copy.seed;
+    } else if (copy && write.columns[column] !== write.imageSources[column]) {
+      console.warn(
+        `Kept the stored ${column} of ${write.keysetId}, which could not be copied again: ${copy.reason}`,
+      );
     } else if (copy) {
       const issues = plan.issues.get(write.keysetId) ?? [];
       issues.push({

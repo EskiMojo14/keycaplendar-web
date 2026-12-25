@@ -9,6 +9,7 @@ import * as copy from "./-copy";
 import {
   type KeysetImageKind,
   keysetImageBucket,
+  keysetImageCacheControl,
   keysetImageFolders,
   keysetImagePath,
   parseStoredImageUrl,
@@ -16,6 +17,7 @@ import {
 import {
   fingerprintCreateRequest,
   fingerprintImage,
+  encodeThumbnail,
   normaliseThumbnail,
   readKeysetImage,
   ThumbnailTooSmallError,
@@ -149,12 +151,20 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       }
 
       const image = await readKeysetImage(input, AbortSignal.timeout(15_000));
-      const { extension, type } = image;
-      const bytes =
-        kind === "thumbnail" && !unchanged ? await normaliseThumbnail(image.bytes) : image.bytes;
-      const path = keysetImagePath({ kind, id: crypto.randomUUID(), extension });
+      const stored =
+        kind === "thumbnail"
+          ? await encodeThumbnail(unchanged ? image.bytes : await normaliseThumbnail(image.bytes))
+          : image;
+      const path = keysetImagePath({
+        kind,
+        id: crypto.randomUUID(),
+        extension: stored.extension,
+      });
       uploadedPaths.push(path);
-      const { error } = await bucket.upload(path, bytes, { contentType: type });
+      const { error } = await bucket.upload(path, stored.bytes, {
+        contentType: stored.type,
+        cacheControl: keysetImageCacheControl,
+      });
       if (error) throw error;
 
       const url = bucket.getPublicUrl(path).data.publicUrl;

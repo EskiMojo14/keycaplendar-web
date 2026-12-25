@@ -189,16 +189,33 @@ export function fingerprintCreateRequest(value: unknown) {
   return crypto.createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
 
+/**
+ * Crops an image to the thumbnail size. The result is lossless, so seed colours are read from the
+ * cropped pixels and `encodeThumbnail` is the only step that loses quality.
+ */
 export async function normaliseThumbnail(bytes: Buffer) {
   const sharp = await loadSharp();
   const { data, info } = await sharp(bytes, { limitInputPixels: 40_000_000, animated: true })
     .rotate()
     .resize(480, 270, { fit: "cover", position: "centre", withoutEnlargement: true })
+    .webp({ lossless: true, effort: 0 })
     .toBuffer({ resolveWithObject: true });
   if (info.width !== 480 || (info.pageHeight ?? info.height) !== 270) {
     throw new ThumbnailTooSmallError();
   }
   return data;
+}
+
+export const thumbnailExtension = "webp";
+
+/** Encodes a thumbnail for storage at its current size, keeping any animation. */
+export async function encodeThumbnail(bytes: Buffer) {
+  const sharp = await loadSharp();
+  const encoded = await sharp(bytes, { limitInputPixels: 40_000_000, animated: true })
+    .rotate()
+    .webp({ quality: 80, smartSubsample: true, effort: 6 })
+    .toBuffer();
+  return { bytes: encoded, type: "image/webp", extension: thumbnailExtension };
 }
 
 export async function extractThumbnailSeed(bytes: Buffer) {
