@@ -96,7 +96,7 @@ import { UpdatesLink } from "./-components/updates-link";
 import * as copy from "./-copy";
 import { tabsSchema as mySetsTabsSchema } from "./_signed-in/my-sets/-constants";
 import { tabs as statisticsTabs } from "./statistics/-constants";
-import { getUnseenUpdates } from "./updates/-seen";
+import { getUnseenUpdates, loadUnseenUpdates } from "./updates/-seen";
 
 import appCss from "#/shared/styles/index.css?url";
 
@@ -171,7 +171,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         context.queryClient,
         getPreferences(context.account?.id ?? null),
       ),
-      unseenUpdates: context.queryClient.query(getUnseenUpdates()),
+      unseenUpdates: loadUnseenUpdates(context.queryClient),
     });
     return {
       preferences,

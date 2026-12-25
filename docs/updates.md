@@ -103,6 +103,8 @@ whether or not the visitor is signed in, so the badge clears once per device.
 - The root loader reads the cookie through a server function, so the first
   render has the right badge. The cookie is therefore part of the
   [CDN cache key](server-responses.md#document-caching).
+- If the count can't load, the badge is left out until the next full page load,
+  rather than failing the page.
 
 ## Post bodies
 
