@@ -202,8 +202,8 @@ overrides:
 
 patchedDependencies:
   '@material/material-color-utilities@0.4.0': 579e9f0956d2095faaf50863957af118e451940072533d4c577ea0c136d4e7f9
-  '@tanstack/router-core@1.172.0': 7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76
-  '@tanstack/start-plugin-core@1.173.1': 91081d80284056523c412cbdb8796e9e8e3e345d20d193e8376a54098c5e2451
+  '@tanstack/router-core@1.173.1': 622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501
+  '@tanstack/start-plugin-core@1.173.3': d895a44ebc1dca49d87cf4210ab15323a71ea87b1ef8db3cda75473a8f48eaf3
   postcss-extend-rule@4.0.0: 148ad14460f2414d6d6a65142cf7527140db870a78901a18ce10cab29dba3d61
 
 importers:
@@ -266,13 +266,13 @@ importers:
         version: 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-router-devtools':
         specifier: 1.167.7
-        version: 1.167.7(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.167.7(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501))(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-router-ssr-query':
         specifier: 1.167.4
-        version: 1.167.4(@tanstack/query-core@5.108.9)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.167.4(@tanstack/query-core@5.108.9)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-start':
-        specifier: 1.170.1
-        version: 1.170.1(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)
+        specifier: 1.170.3
+        version: 1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)
       '@tanstack/react-table':
         specifier: 9.3.7
         version: 9.3.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -372,7 +372,7 @@ importers:
         version: 0.7.0(msw@3.0.13(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(supports-color@7.2.0))(supports-color@7.2.0)
       '@netlify/vite-plugin-tanstack-start':
         specifier: ^1.4.0
-        version: 1.4.0(@tanstack/react-start@1.170.1(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(rollup@5.2.1)(supports-color@7.2.0)(tsrs@7.1.0)(typescript@7.1.0-dev.20261202.1)
+        version: 1.4.0(@tanstack/react-start@1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(rollup@5.2.1)(supports-color@7.2.0)(tsrs@7.1.0)(typescript@7.1.0-dev.20261202.1)
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -390,7 +390,7 @@ importers:
         version: 11.1.0(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(react@19.3.1)(storybook@11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vitest@5.1.2)
       '@storybook/tanstack-react':
         specifier: 11.1.0
-        version: 11.1.0(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-start@1.170.1(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0))(@tanstack/router-core@1.173.1)(@tanstack/start-client-core@1.170.40)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(react-docgen@8.0.5(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
+        version: 11.1.0(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-start@1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0))(@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501))(@tanstack/start-client-core@1.170.42)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(react-docgen@8.0.5(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
       '@tanstack/devtools-vite':
         specifier: 0.8.8
         version: 0.8.8(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.3)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
@@ -3443,10 +3443,6 @@ packages:
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
 
-  '@tanstack/history@1.162.5':
-    resolution: {integrity: sha512-w1+YvwmTkwt5n8yUqEH3IWZ9DsmorCZW/EQ3KYHnqEgIkOZpH54NvW6/Epq3Dzb8H0ifIeYX8PExvrNLIH5FIA==}
-    engines: {node: '>=20.19'}
-
   '@tanstack/history@1.162.6':
     resolution: {integrity: sha512-2OhfbIrTd4op25wMunjAIqdBpTzcI5aBMy95x+5XdRJdtqKcP2/M/A0ODKmcfCz7GriNsOX24UYt2zK3qJY+0A==}
     engines: {node: '>=20.19'}
@@ -3541,13 +3537,6 @@ packages:
       react: '>=18.0.0 || >=19.0.0'
       react-dom: '>=18.0.0 || >=19.0.0'
 
-  '@tanstack/react-router@1.171.0':
-    resolution: {integrity: sha512-CkJnK1pIOis7IPka5CL5YwaLTQTf5Tcgw1yJq0xUBNIOrd2zLY9G/SV8X72yQmuT8MzhensCroGPxDyKTjkc8g==}
-    engines: {node: '>=20.19'}
-    peerDependencies:
-      react: '>=18.0.0 || >=19.0.0'
-      react-dom: '>=18.0.0 || >=19.0.0'
-
   '@tanstack/react-router@1.172.1':
     resolution: {integrity: sha512-cRY0gMcz/FgmlETzTMcQwG0UDRSo3Ujdct0mmFxYly3qJ7BVLXsLTd8NBEmO+SwfziS1qXcVKlMEIQShD9FpuA==}
     engines: {node: '>=20.19'}
@@ -3555,15 +3544,15 @@ packages:
       react: '>=18.0.0 || >=19.0.0'
       react-dom: '>=18.0.0 || >=19.0.0'
 
-  '@tanstack/react-start-client@1.168.46':
-    resolution: {integrity: sha512-SJ+NyFHi8PqH1OwVwLO6cyCi4TGbzETb5vsxx5+3axWEm771GF+8Kfqz7UN9Nwv6GhZfptvI5hPUx23KSYd8VQ==}
+  '@tanstack/react-start-client@1.168.48':
+    resolution: {integrity: sha512-3d9TjVSEyH/R38F7wiGFbFvvVOM1WzHhrGdY4aLqS4YC93FDQtBCjx5uvzk47ANvJf4wJsusKi2ejLNhMASt+Q==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       react: '>=18.0.0 || >=19.0.0'
       react-dom: '>=18.0.0 || >=19.0.0'
 
-  '@tanstack/react-start-rsc@0.1.70':
-    resolution: {integrity: sha512-8oMomd2ttM/R3ncYeRRtgZaWe76RIKovtkx+2LjrgGLslz9WBVavS+4c6ONzmxQinQegsqwRqhMaBOky0h2eKw==}
+  '@tanstack/react-start-rsc@0.1.72':
+    resolution: {integrity: sha512-GC3OsUOokBA8POOvXZBPpLLLHkOYvtpY/gHfFY+lqD8DcfpHlbRyvNPjKKLYHg3ngahvm5yHQEqRSjOtJ00C3g==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@rspack/core': '>=2.0.0-0'
@@ -3579,15 +3568,15 @@ packages:
       react-server-dom-rspack:
         optional: true
 
-  '@tanstack/react-start-server@1.167.53':
-    resolution: {integrity: sha512-5CGoFde2xLFmPwPH0X65S0suxKbboAD9Q3KoWBPL8f9ZChijhMOqKsBaWR1ePr8YkPc6KCr/n4/KvRhlQAkWVw==}
+  '@tanstack/react-start-server@1.167.55':
+    resolution: {integrity: sha512-9cQoeQLuP1qXl0S8m+nACA2d9tRsGaY2jhZBytm1mEZkRryIt/yQ/FzwHYanKEgeuuicY181PT5ffSRnAMPI3w==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       react: '>=18.0.0 || >=19.0.0'
       react-dom: '>=18.0.0 || >=19.0.0'
 
-  '@tanstack/react-start@1.170.1':
-    resolution: {integrity: sha512-fYIRiEydPIgAaardSOrRddWcCkOsXuCCHePi5k7mYPYpD/ikZr1Xr+4uNAy2Fao7synSqRmbPxoljUYBQO+aFg==}
+  '@tanstack/react-start@1.170.3':
+    resolution: {integrity: sha512-+GOppN01IvaHhjVvu8z2qrul05Dtd9byAtA+DmUzDNPbXx244ZkqvQ8Zymf3gXBMfjGXfDRlqiNJSWemBtDlcg==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@rsbuild/core': ^2.0.5
@@ -3625,10 +3614,6 @@ packages:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  '@tanstack/router-core@1.172.0':
-    resolution: {integrity: sha512-FtYbpkQYB3EK2TMe2gu/4vz5FM1YCSWmLj8f41+sx6I3RGk/KelZ2ZfmXrTtqkRvz5GG+/gQerAMe2CdzAD0Cg==}
-    engines: {node: '>=20.19'}
-
   '@tanstack/router-core@1.173.1':
     resolution: {integrity: sha512-uJQOdhqgIXGNFr2Z3f6GrW4vOPIqjiPKokn8oHXN3rERsedCHUxUDUkKYC26T73yC6+ZN3MAgUgZBGvMIF0jng==}
     engines: {node: '>=20.19'}
@@ -3643,16 +3628,16 @@ packages:
       csstype:
         optional: true
 
-  '@tanstack/router-generator@1.169.1':
-    resolution: {integrity: sha512-g7yGT4Ml7CkjQ08+Ve430xgTzwYJne1dZI/B7L1lXyrniGNeYP8XANebX1SYBh68P4uYEJH/FNPULPxwkURxQQ==}
+  '@tanstack/router-generator@1.169.3':
+    resolution: {integrity: sha512-JQ192edrKiiB6RFv0Cxqez2HZAGDxngNr1bF9NUF+uOmBZLvItK95TraYCIW51hOLw19h/PJjA4m9hRB2YXOpw==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  '@tanstack/router-plugin@1.170.1':
-    resolution: {integrity: sha512-4NXfe8XVgpYaKf68nxDkTDZS0xP2/TkjwGdkA+Y9tb4n55JBi2P/aA2cNwFinmNiykH1Qt3PrP2WcJPDaSdbww==}
+  '@tanstack/router-plugin@1.170.3':
+    resolution: {integrity: sha512-gPYV1Z0yJVRsedctIBWGgdrRag4/bJHoC5aOy84KVrrbLJLmzmoR9Eesz3XVoioUOfHD1XRd9PoWsAOj8mvFmg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@rsbuild/core': '>=1.0.2 || ^2.0.0'
-      '@tanstack/react-router': ^1.171.0
+      '@tanstack/react-router': ^1.172.1
       vite: '>=6.0.0'
       vite-plugin-solid: ^2.11.10 || ^3.0.0-0
       webpack: '>=5.92.0'
@@ -3675,8 +3660,8 @@ packages:
       '@tanstack/query-core': '>=5.102.0'
       '@tanstack/router-core': '>=1.171.28'
 
-  '@tanstack/router-utils@1.163.0':
-    resolution: {integrity: sha512-OMeFv8aRwk9Xtf3JhRmQrjtMxCj7qqfnsueASuL8xUgItoblIL9eCIyt4Zv0hk3LBp/s7NqviZgQhiAfDhJb/A==}
+  '@tanstack/router-utils@1.163.1':
+    resolution: {integrity: sha512-R5ONt9M0wl82+pZSJq9yG7eHT3lH9D/DpVCYD8Xbu6ca2TgGKGWjmKGB1TgEYXK5eYxVEdPwW0xvagx1hxZ61A==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@tanstack/solid-virtual@3.14.2':
@@ -3684,16 +3669,16 @@ packages:
     peerDependencies:
       solid-js: ^1.3.0
 
-  '@tanstack/start-client-core@1.170.40':
-    resolution: {integrity: sha512-cbVMVelTW03dy7xRXywksvTVsXUHQYK2JSNSvqKvC+bJOM7eQnsJyQplV4j4+9lSjfKOdAF2+tGoxThMkHIYSQ==}
+  '@tanstack/start-client-core@1.170.42':
+    resolution: {integrity: sha512-lAD2ZRzYZsgMiB2fjaybJ+b8z6uMYCF4rCbu17LBbljBm5MirKASiU55SMqJF3FdYGZgA5ZqW1QziDjWl31Hww==}
     engines: {node: '>=22.12.0'}
 
-  '@tanstack/start-fn-stubs@1.162.0':
-    resolution: {integrity: sha512-QWfUZ3Yo923tdQn38LyKMU8rcTw69zc+T4dAvgTWV4O56SqFRsGfS0lSWIMhJRwXIx/bvdi7nTUBDdZtTHtpTQ==}
+  '@tanstack/start-fn-stubs@1.162.1':
+    resolution: {integrity: sha512-7syzwNVmbLtlF8/LeeSjl3CjF8kr8c4Qa7Da8w0uEZp057Zn/Km9klTVbg/s5fEXEDzbcB5D3Q1ZULTq8K953A==}
     engines: {node: '>=22.12.0'}
 
-  '@tanstack/start-plugin-core@1.173.1':
-    resolution: {integrity: sha512-MHS75MsufWwYOh/5qVZVyKK9+7XkZr0HiThJ0kUYK136rwiZfSC3O3uuZ/IaXRKSMteCI5Cp6sip3/NqE5t9Rw==}
+  '@tanstack/start-plugin-core@1.173.3':
+    resolution: {integrity: sha512-y1C9WHIeVuXdLvLDDVnc2tIPI9k38hyuw7reRKW3u2NqNeVPivM9tILXfZHxnUQio+LUUU1v2SY7J2aCKW2LPw==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@rsbuild/core': ^2.0.5
@@ -3704,12 +3689,12 @@ packages:
       vite:
         optional: true
 
-  '@tanstack/start-server-core@1.169.46':
-    resolution: {integrity: sha512-Fyqzw6zCMTR113QTUPI8DaLUFlFXkXZlG2unYibtRXXxJ8lkfho4P5t6ahM4IYMRoV7DkmbySfGZu+f9k8An5A==}
+  '@tanstack/start-server-core@1.170.1':
+    resolution: {integrity: sha512-ygi7h9bNca3HDVmOfIHmZlEQsRHvJrusJ4H9jSIqrpJ1N2ypT1Yh1WW755Y3oQOac4NOZeI1taoHlJsTJadtHA==}
     engines: {node: '>=22.12.0'}
 
-  '@tanstack/start-storage-context@1.167.42':
-    resolution: {integrity: sha512-GhIj5Ynq/svMCEtKkHtrW/z3HlzJvGfm8ZHPRg3l6aXZ7vjFbRNCvS5o/LhuZdK9TvbtLs70e1A6fuSH5uu2Zg==}
+  '@tanstack/start-storage-context@1.167.44':
+    resolution: {integrity: sha512-s7nw5VXdzHfFlVPrcZONQ3/qBA2tmPtdZ9kWiJJXaVfAV3fpi0ZNfUDg6IwUxcBubHMdEjRIPBlVMuKz9DecuA==}
     engines: {node: '>=22.12.0'}
 
   '@tanstack/store@0.11.3':
@@ -3725,8 +3710,8 @@ packages:
   '@tanstack/virtual-core@3.22.2':
     resolution: {integrity: sha512-z/4l0ofpCPSTQPOlKp7BEzCr0ojvKwjJ1RYadtgILUqhTM15hsRPJ5nCKCWRiphZzqT9tBJjBD+Ol81FgK+PCg==}
 
-  '@tanstack/virtual-file-routes@1.162.0':
-    resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
+  '@tanstack/virtual-file-routes@1.162.1':
+    resolution: {integrity: sha512-Hg01RhU1g50m5mYV73M5lBOjrbo2qh5Pofg5BZv40q3ibIPjWeKDXO3rFqFkPLJ455PTS547K6w9q6ci967R9g==}
     engines: {node: '>=20.19'}
 
   '@testing-library/dom@10.4.2':
@@ -9443,12 +9428,12 @@ snapshots:
 
   '@netlify/types@4.0.0': {}
 
-  '@netlify/vite-plugin-tanstack-start@1.4.0(@tanstack/react-start@1.170.1(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(rollup@5.2.1)(supports-color@7.2.0)(tsrs@7.1.0)(typescript@7.1.0-dev.20261202.1)':
+  '@netlify/vite-plugin-tanstack-start@1.4.0(@tanstack/react-start@1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(rollup@5.2.1)(supports-color@7.2.0)(tsrs@7.1.0)(typescript@7.1.0-dev.20261202.1)':
     dependencies:
       '@netlify/vite-plugin': 3.2.0(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(rollup@5.2.1)(supports-color@7.2.0)(tsrs@7.1.0)(typescript@7.1.0-dev.20261202.1)
       vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1)'
     optionalDependencies:
-      '@tanstack/react-start': 1.170.1(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)
+      '@tanstack/react-start': 1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)
     transitivePeerDependencies:
       - '@types/node'
       - '@typescript/native'
@@ -10283,21 +10268,21 @@ snapshots:
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
       react-docgen: 8.0.5(supports-color@7.2.0)
 
-  '@storybook/tanstack-react@11.1.0(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-start@1.170.1(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0))(@tanstack/router-core@1.173.1)(@tanstack/start-client-core@1.170.40)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(react-docgen@8.0.5(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))':
+  '@storybook/tanstack-react@11.1.0(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-start@1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0))(@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501))(@tanstack/start-client-core@1.170.42)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(react-docgen@8.0.5(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))':
     dependencies:
       '@storybook/builder-vite': 11.1.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(storybook@11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
       '@storybook/react': 11.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(@typescript/typescript6@6.0.2)(react-docgen@8.0.5(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
       '@storybook/react-vite': 11.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(react-docgen@8.0.5(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
       '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-core': 1.173.1
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       storybook: 11.1.0(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
       typescript: '@typescript/typescript6@6.0.2'
       vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1)'
     optionalDependencies:
-      '@tanstack/react-start': 1.170.1(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)
-      '@tanstack/start-client-core': 1.170.40
+      '@tanstack/react-start': 1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)
+      '@tanstack/start-client-core': 1.170.42
       react-docgen: 8.0.5(supports-color@7.2.0)
     transitivePeerDependencies:
       - '@types/react'
@@ -10538,8 +10523,6 @@ snapshots:
       - tsrs
       - typescript
 
-  '@tanstack/history@1.162.5': {}
-
   '@tanstack/history@1.162.6': {}
 
   '@tanstack/hotkeys@1.1.0': {}
@@ -10615,68 +10598,57 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@tanstack/react-router-devtools@1.167.7(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-router-devtools@1.167.7(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501))(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-devtools-core': 1.168.7(@tanstack/router-core@1.173.1)(csstype@3.2.4)
+      '@tanstack/router-devtools-core': 1.168.7(@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501))(csstype@3.2.4)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      '@tanstack/router-core': 1.173.1
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
     transitivePeerDependencies:
       - csstype
 
-  '@tanstack/react-router-ssr-query@1.167.4(@tanstack/query-core@5.108.9)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-router-ssr-query@1.167.4(@tanstack/query-core@5.108.9)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/query-core': 5.108.9
       '@tanstack/react-query': 5.108.9(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-ssr-query-core': 1.169.4(@tanstack/query-core@5.108.9)(@tanstack/router-core@1.173.1)
+      '@tanstack/router-ssr-query-core': 1.169.4(@tanstack/query-core@5.108.9)(@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501))
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@tanstack/router-core'
 
-  '@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@tanstack/history': 1.162.5
-      '@tanstack/react-store': 0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-core': 1.172.0(patch_hash=7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76)
-      isbot: 5.2.6
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-    transitivePeerDependencies:
-      - '@types/react'
-
   '@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/history': 1.162.6
       '@tanstack/react-store': 0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-core': 1.173.1
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
-  '@tanstack/react-start-client@1.168.46(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-start-client@1.168.48(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/react-router': 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-core': 1.172.0(patch_hash=7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76)
-      '@tanstack/start-client-core': 1.170.40
+      '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
+      '@tanstack/start-client-core': 1.170.42
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
-  '@tanstack/react-start-rsc@0.1.70(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)':
+  '@tanstack/react-start-rsc@0.1.72(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)':
     dependencies:
-      '@tanstack/react-router': 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-core': 1.172.0(patch_hash=7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76)
-      '@tanstack/router-utils': 1.163.0(supports-color@7.2.0)
-      '@tanstack/start-client-core': 1.170.40
-      '@tanstack/start-fn-stubs': 1.162.0
-      '@tanstack/start-plugin-core': 1.173.1(patch_hash=91081d80284056523c412cbdb8796e9e8e3e345d20d193e8376a54098c5e2451)(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(rollup@5.2.1)(supports-color@7.2.0)
-      '@tanstack/start-storage-context': 1.167.42
+      '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
+      '@tanstack/router-utils': 1.163.1(supports-color@7.2.0)
+      '@tanstack/start-client-core': 1.170.42
+      '@tanstack/start-fn-stubs': 1.162.1
+      '@tanstack/start-plugin-core': 1.173.3(patch_hash=d895a44ebc1dca49d87cf4210ab15323a71ea87b1ef8db3cda75473a8f48eaf3)(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(rollup@5.2.1)(supports-color@7.2.0)
+      '@tanstack/start-storage-context': 1.167.44
       pathe: 2.0.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -10694,26 +10666,26 @@ snapshots:
       - vite-plugin-solid
       - webpack
 
-  '@tanstack/react-start-server@1.167.53(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-start-server@1.167.55(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/react-router': 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-core': 1.172.0(patch_hash=7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76)
-      '@tanstack/start-server-core': 1.169.46
+      '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
+      '@tanstack/start-server-core': 1.170.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
-  '@tanstack/react-start@1.170.1(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)':
+  '@tanstack/react-start@1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)':
     dependencies:
-      '@tanstack/react-router': 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-start-client': 1.168.46(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-start-rsc': 0.1.70(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)
-      '@tanstack/react-start-server': 1.167.53(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-utils': 1.163.0(supports-color@7.2.0)
-      '@tanstack/start-client-core': 1.170.40
-      '@tanstack/start-plugin-core': 1.173.1(patch_hash=91081d80284056523c412cbdb8796e9e8e3e345d20d193e8376a54098c5e2451)(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(rollup@5.2.1)(supports-color@7.2.0)
-      '@tanstack/start-server-core': 1.169.46
+      '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-start-client': 1.168.48(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-start-rsc': 0.1.72(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@5.2.1)(supports-color@7.2.0)
+      '@tanstack/react-start-server': 1.167.55(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/router-utils': 1.163.1(supports-color@7.2.0)
+      '@tanstack/start-client-core': 1.170.42
+      '@tanstack/start-plugin-core': 1.173.3(patch_hash=d895a44ebc1dca49d87cf4210ab15323a71ea87b1ef8db3cda75473a8f48eaf3)(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(rollup@5.2.1)(supports-color@7.2.0)
+      '@tanstack/start-server-core': 1.170.1
       pathe: 2.0.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -10757,14 +10729,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@tanstack/router-core@1.172.0(patch_hash=7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76)':
-    dependencies:
-      '@tanstack/history': 1.162.5
-      cookie-es: 3.1.1
-      seroval: 1.9.5
-      seroval-plugins: 1.9.1(seroval@1.9.5)
-
-  '@tanstack/router-core@1.173.1':
+  '@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)':
     dependencies:
       '@tanstack/history': 1.162.6
       cookie-es: 3.1.1
@@ -10772,18 +10737,18 @@ snapshots:
       seroval: 1.9.5
       seroval-plugins: 1.9.1(seroval@1.9.5)
 
-  '@tanstack/router-devtools-core@1.168.7(@tanstack/router-core@1.173.1)(csstype@3.2.4)':
+  '@tanstack/router-devtools-core@1.168.7(@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501))(csstype@3.2.4)':
     dependencies:
-      '@tanstack/router-core': 1.173.1
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
     optionalDependencies:
       csstype: 3.2.4
 
-  '@tanstack/router-generator@1.169.1(supports-color@7.2.0)':
+  '@tanstack/router-generator@1.169.3(supports-color@7.2.0)':
     dependencies:
       '@babel/types': 7.29.20
-      '@tanstack/router-core': 1.172.0(patch_hash=7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76)
-      '@tanstack/router-utils': 1.163.0(supports-color@7.2.0)
-      '@tanstack/virtual-file-routes': 1.162.0
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
+      '@tanstack/router-utils': 1.163.1(supports-color@7.2.0)
+      '@tanstack/virtual-file-routes': 1.162.1
       jiti: 2.7.0
       magic-string: 0.30.21
       prettier: 3.10.3
@@ -10791,19 +10756,19 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tanstack/router-plugin@1.170.1(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(rollup@5.2.1)(supports-color@7.2.0)':
+  '@tanstack/router-plugin@1.170.3(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(rollup@5.2.1)(supports-color@7.2.0)':
     dependencies:
       '@babel/core': 7.29.20(supports-color@7.2.0)
       '@babel/template': 7.29.17
       '@babel/types': 7.29.20
-      '@tanstack/router-core': 1.172.0(patch_hash=7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76)
-      '@tanstack/router-generator': 1.169.1(supports-color@7.2.0)
-      '@tanstack/router-utils': 1.163.0(supports-color@7.2.0)
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
+      '@tanstack/router-generator': 1.169.3(supports-color@7.2.0)
+      '@tanstack/router-utils': 1.163.1(supports-color@7.2.0)
       chokidar: 5.0.0
       unplugin: 3.8.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(rollup@5.2.1)
       zod: 4.6.7
     optionalDependencies:
-      '@tanstack/react-router': 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@farmfe/core'
@@ -10815,12 +10780,12 @@ snapshots:
       - supports-color
       - unloader
 
-  '@tanstack/router-ssr-query-core@1.169.4(@tanstack/query-core@5.108.9)(@tanstack/router-core@1.173.1)':
+  '@tanstack/router-ssr-query-core@1.169.4(@tanstack/query-core@5.108.9)(@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501))':
     dependencies:
       '@tanstack/query-core': 5.108.9
-      '@tanstack/router-core': 1.173.1
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
 
-  '@tanstack/router-utils@1.163.0(supports-color@7.2.0)':
+  '@tanstack/router-utils@1.163.1(supports-color@7.2.0)':
     dependencies:
       '@babel/generator': 7.29.20
       '@babel/parser': 7.29.20
@@ -10838,26 +10803,26 @@ snapshots:
       '@tanstack/virtual-core': 3.22.0
       solid-js: 1.9.21
 
-  '@tanstack/start-client-core@1.170.40':
+  '@tanstack/start-client-core@1.170.42':
     dependencies:
-      '@tanstack/router-core': 1.172.0(patch_hash=7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76)
-      '@tanstack/start-fn-stubs': 1.162.0
-      '@tanstack/start-storage-context': 1.167.42
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
+      '@tanstack/start-fn-stubs': 1.162.1
+      '@tanstack/start-storage-context': 1.167.44
       seroval: 1.9.5
 
-  '@tanstack/start-fn-stubs@1.162.0': {}
+  '@tanstack/start-fn-stubs@1.162.1': {}
 
-  '@tanstack/start-plugin-core@1.173.1(patch_hash=91081d80284056523c412cbdb8796e9e8e3e345d20d193e8376a54098c5e2451)(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(rollup@5.2.1)(supports-color@7.2.0)':
+  '@tanstack/start-plugin-core@1.173.3(patch_hash=d895a44ebc1dca49d87cf4210ab15323a71ea87b1ef8db3cda75473a8f48eaf3)(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(rollup@5.2.1)(supports-color@7.2.0)':
     dependencies:
       '@babel/code-frame': 7.29.7
       '@babel/core': 7.29.20(supports-color@7.2.0)
       '@babel/types': 7.29.20
       '@jridgewell/remapping': 2.3.5
-      '@tanstack/router-core': 1.172.0(patch_hash=7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76)
-      '@tanstack/router-generator': 1.169.1(supports-color@7.2.0)
-      '@tanstack/router-plugin': 1.170.1(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(rollup@5.2.1)(supports-color@7.2.0)
-      '@tanstack/router-utils': 1.163.0(supports-color@7.2.0)
-      '@tanstack/start-server-core': 1.169.46
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
+      '@tanstack/router-generator': 1.169.3(supports-color@7.2.0)
+      '@tanstack/router-plugin': 1.170.3(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(rollup@5.2.1)(supports-color@7.2.0)
+      '@tanstack/router-utils': 1.163.1(supports-color@7.2.0)
+      '@tanstack/start-server-core': 1.170.1
       exsolve: 1.3.1
       lightningcss: 1.33.0
       pathe: 2.0.3
@@ -10885,19 +10850,19 @@ snapshots:
       - vite-plugin-solid
       - webpack
 
-  '@tanstack/start-server-core@1.169.46':
+  '@tanstack/start-server-core@1.170.1':
     dependencies:
-      '@tanstack/history': 1.162.5
-      '@tanstack/router-core': 1.172.0(patch_hash=7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76)
-      '@tanstack/start-client-core': 1.170.40
-      '@tanstack/start-storage-context': 1.167.42
+      '@tanstack/history': 1.162.6
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
+      '@tanstack/start-client-core': 1.170.42
+      '@tanstack/start-storage-context': 1.167.44
       cookie-es: 3.1.1
       fetchdts: 0.2.2
       seroval: 1.9.5
 
-  '@tanstack/start-storage-context@1.167.42':
+  '@tanstack/start-storage-context@1.167.44':
     dependencies:
-      '@tanstack/router-core': 1.172.0(patch_hash=7c26b685b2fe77dd56fd4ddff43d75dc66630d50c9512ede3f7d9905374b7d76)
+      '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
 
   '@tanstack/store@0.11.3': {}
 
@@ -10909,7 +10874,7 @@ snapshots:
 
   '@tanstack/virtual-core@3.22.2': {}
 
-  '@tanstack/virtual-file-routes@1.162.0': {}
+  '@tanstack/virtual-file-routes@1.162.1': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:

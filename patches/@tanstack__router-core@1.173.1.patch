@@ -1,8 +1,8 @@
 diff --git a/dist/cjs/router.cjs b/dist/cjs/router.cjs
-index 2777e1c95d6ef956fbeb015ce1ff8f92fdaaa4b4..a9b1a9cdd98a9144afb82b9a5b19c515087b6130 100644
+index 1f4aa95..241e4df 100644
 --- a/dist/cjs/router.cjs
 +++ b/dist/cjs/router.cjs
-@@ -503,7 +503,12 @@ var RouterCore = class {
+@@ -508,7 +508,12 @@ var RouterCore = class {
  						types: resolvedViewTransitionTypes
  					};
  				} else startViewTransitionParams = fn;
@@ -17,10 +17,10 @@ index 2777e1c95d6ef956fbeb015ce1ff8f92fdaaa4b4..a9b1a9cdd98a9144afb82b9a5b19c515
  			return fn();
  		};
 diff --git a/dist/esm/router.js b/dist/esm/router.js
-index b58d73fd2e8351e226c7793ebac0952cf0f28ce3..0f6a54ab820255d649231cf117f52d5694e4ee8d 100644
+index 0441805..41e5137 100644
 --- a/dist/esm/router.js
 +++ b/dist/esm/router.js
-@@ -503,7 +503,12 @@ var RouterCore = class {
+@@ -508,7 +508,12 @@ var RouterCore = class {
  						types: resolvedViewTransitionTypes
  					};
  				} else startViewTransitionParams = fn;
@@ -35,10 +35,10 @@ index b58d73fd2e8351e226c7793ebac0952cf0f28ce3..0f6a54ab820255d649231cf117f52d56
  			return fn();
  		};
 diff --git a/src/router.ts b/src/router.ts
-index 54df04c5cff3488be4035a60b88bf795d9acd232..d97825f0a159aa06cff49399513936810a22aa92 100644
+index 74a030a..06701da 100644
 --- a/src/router.ts
 +++ b/src/router.ts
-@@ -2468,8 +2468,14 @@ export class RouterCore<
+@@ -2494,8 +2494,14 @@ export class RouterCore<
          startViewTransitionParams = fn
        }
  
