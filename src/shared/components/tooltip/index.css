@@ -10,7 +10,8 @@
   }
 }
 
-:root:has(.tooltip:is(:popover-open, .\:popover-open)) {
+/* Set by the component: `:root:has()` would restyle every trigger as unrelated elements change. */
+:root[data-tooltip-open] {
   .tooltip-trigger {
     --interest-delay-start: 0ms;
   }

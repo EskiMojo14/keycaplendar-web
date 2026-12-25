@@ -289,6 +289,10 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   positioned ancestor within its own component, usually the root with
   `position: relative`. Otherwise it escapes the content scroller and adds a
   second page scrollbar. See [Absolutely positioned elements](docs/positioned-elements.md).
+- Do not follow `:has()` with `*`, element types, or `::details-content`, or use
+  `:root:has()` to style many descendants: these restyle the whole page on
+  unrelated changes. Use a modifier class, an attribute set from JavaScript, or a
+  custom property. See [`:has()` performance](docs/has-selectors.md).
 - Use `react-bem-helper` to generate BEM component classes.
 - Use emphasized typography tokens for selected text states. Always wrap labels
   switching between regular and emphasized typography in `WillEmphasize`; it

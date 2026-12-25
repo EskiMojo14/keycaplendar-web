@@ -22,7 +22,7 @@
     padding: 8px 16px;
   }
 
-  &__row:has(> .top-app-bar__search):not(:has(> .top-app-bar__headline)) {
+  &__row--search {
     display: grid;
     grid-template-columns: minmax(auto, 1fr) minmax(0, max(312px, 50%)) minmax(auto, 1fr);
     padding: 4px;

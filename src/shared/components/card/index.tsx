@@ -1,8 +1,9 @@
 import { createLink } from "@tanstack/react-router";
-import { createContext, useContext, type ComponentPropsWithRef } from "react";
+import { createContext, useContext, useMemo, type ComponentPropsWithRef, type Ref } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
+import { mergeRefs } from "#/shared/lib/merge-refs";
 
 const cardBem = BEMHelper("card");
 const CardContext = createContext(false);
@@ -33,14 +34,29 @@ export function Card({
   );
 }
 
-function useCardAction() {
+function useCardContext() {
   if (!useContext(CardContext)) {
     throw new Error("Card actions must be rendered inside a Card.");
   }
 }
 
+/**
+ * Marks the card that holds the action, so its other controls can rise above it. Selecting them
+ * with `:has(.card__action)` makes the browser restyle the page as unrelated elements change.
+ */
+function markCard(action: HTMLElement | null) {
+  const card = action?.closest(".card");
+  card?.setAttribute("data-has-action", "");
+  return () => card?.removeAttribute("data-has-action");
+}
+
+function useCardAction<T extends HTMLElement>(ref: Ref<T> | undefined) {
+  useCardContext();
+  return useMemo(() => mergeRefs<T>(markCard, ref), [ref]);
+}
+
 export function CardPrimary({ className, ...props }: ComponentPropsWithRef<"div">) {
-  useCardAction();
+  useCardContext();
 
   return <div {...props} {...cardBem({ element: "primary", extra: className })} />;
 }
@@ -58,10 +74,11 @@ export function CardAction({
   onKeyUp,
   onPointerDown,
   onPointerLeave,
+  ref,
   type = "button",
   ...props
 }: CardActionProps) {
-  useCardAction();
+  const actionRef = useCardAction(ref);
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled: isDisabled,
@@ -77,6 +94,7 @@ export function CardAction({
       {...props}
       {...handlers}
       {...cardBem({ element: "action", extra: className })}
+      ref={actionRef}
       disabled={disabled}
       aria-disabled={ariaDisabled}
       type={type}
@@ -112,11 +130,12 @@ export function ExternalLinkCardAction({
   onKeyUp,
   onPointerDown,
   onPointerLeave,
+  ref,
   role,
   tabIndex,
   ...props
 }: ExternalLinkCardActionProps) {
-  useCardAction();
+  const actionRef = useCardAction(ref);
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({
     disabled: isDisabled,
@@ -140,6 +159,7 @@ export function ExternalLinkCardAction({
       {...props}
       {...handlers}
       {...cardBem({ element: "action", extra: className })}
+      ref={actionRef}
       aria-disabled={isDisabled || ariaDisabled}
       href={isDisabled ? undefined : href}
       onAuxClick={isDisabled ? handleClick : onAuxClick}

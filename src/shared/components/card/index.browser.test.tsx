@@ -301,3 +301,22 @@ test("internal card links navigate using the real router", async () => {
   await page.getByRole("link", { name: "Open calendar plan" }).click();
   await expect.poll(() => router.state.location.hash).toBe("plan");
 });
+
+test("an independent control stays clickable above a whole-card action", async () => {
+  const open = vi.fn<() => void>();
+  const save = vi.fn<() => void>();
+  await page.render(
+    <Card aria-label="Weekend plan">
+      <button type="button" onClick={save}>
+        Save plan
+      </button>
+      <h2>
+        <CardAction onClick={open}>Open plan</CardAction>
+      </h2>
+    </Card>,
+    { container },
+  );
+  await page.getByRole("button", { name: "Save plan" }).click();
+  expect(save).toHaveBeenCalledOnce();
+  expect(open).not.toHaveBeenCalled();
+});
