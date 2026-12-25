@@ -1,7 +1,16 @@
+@font-face {
+  font-family: "Paper Mono";
+  src: url("../assets/fonts/PaperMono[wght].woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --md-sys-typescale-family-logo: "Courgette", cursive;
   --md-sys-typescale-family-brand: "Merriweather", serif;
   --md-sys-typescale-family-plain: "Signika", sans-serif;
+  --md-sys-typescale-family-mono: "Paper Mono", ui-monospace, monospace;
 
   /* display - original: 400 57px/64px (-0.25px), 400 45px/52px (0px), 400 36px/44px (0px) */
   --md-sys-typescale-display-large: 400 3.5625rem/1.122807 var(--md-sys-typescale-family-brand);
@@ -118,6 +127,10 @@
   /* GRAD for dark text on light backgrounds, and light text on dark backgrounds. */
   --md-sys-typescale-grade-on-light: 0;
   --md-sys-typescale-grade-on-dark: -30;
+
+  /* Paper Mono has no GRAD axis, so light text on dark backgrounds lowers its weight instead. */
+  --md-sys-typescale-mono-weight: 400;
+  --md-sys-typescale-mono-weight-offset-on-dark: -50;
 }
 
 /* Re-resolve per element so each gets the grade for its own foreground color. */

@@ -1,3 +1,4 @@
+import { code } from "#/utils";
 import preview from "#storybook/preview";
 
 import { MarkdownBody } from ".";
@@ -23,3 +24,32 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
+
+export const Code = meta.story({
+  args: {
+    children: (
+      <>
+        <h2>
+          Filter by <code>profile</code>
+        </h2>
+        <p>
+          Set <code>profile</code> to <code>"cherry"</code> to filter the results,{" "}
+          <strong>
+            not <code>"Cherry"</code>
+          </strong>
+          .
+        </p>
+        <pre>
+          <code>
+            {code.ts`
+              const keyset = {
+                profile: "cherry",
+                colorway: "Modern Dolch",
+              };
+            `}
+          </code>
+        </pre>
+      </>
+    ),
+  },
+});

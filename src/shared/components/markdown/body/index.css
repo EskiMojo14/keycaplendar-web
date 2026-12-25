@@ -19,6 +19,15 @@
     text-wrap: balance;
   }
 
+  /* Match code to the weight of the text around it. */
+  :is(h1, h2, h3, h4) {
+    --md-sys-typescale-mono-weight: 500;
+  }
+
+  :is(h5, h6, th) {
+    --md-sys-typescale-mono-weight: 700;
+  }
+
   h1 {
     font: var(--md-sys-typescale-emphasized-headline-large);
     letter-spacing: var(--md-sys-typescale-emphasized-headline-large-letter-spacing);
@@ -116,7 +125,6 @@
     padding: 0.1em 0.35em;
     border-radius: var(--md-sys-shape-extra-small);
     background-color: var(--md-sys-color-surface-container);
-    font-family: ui-monospace, monospace;
   }
 
   pre {
