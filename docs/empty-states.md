@@ -41,7 +41,11 @@ and SVGs fit the slot. The root not-found page uses this for its 404 artwork.
 
 Always give a symbol a backdrop shape. Pass a Material polygon as `backdrop`
 to place the decorative shape behind it. Do not use a backdrop for a custom
-illustration, such as the 404 artwork or `empty.svg`.
+illustration, such as the 404 artwork or `empty.webp`.
+
+`src/shared/assets/empty.webp` is rendered from `public/empty.svg`, which is over
+240 kB because of its embedded images. Import the WebP, and run
+`vp run generate-artwork` after changing the SVG.
 
 The backdrop is twice the icon size, with a 12px gap before the title. `backdropColor`
 defaults to `secondary-container` and accepts primary, secondary, or tertiary

@@ -18,6 +18,10 @@ equally appropriate. This favors SVG without requiring JavaScript, but browsers
 ultimately control selection; the links are alternatives, not a strict
 download-error fallback chain.
 
+The app bar's wordmark does not load `logo.svg`, which is over 100 kB because of
+its embedded images. It uses a small WebP rendered from it. After changing
+`logo.svg`, regenerate the WebP with `vp run generate-artwork`.
+
 When replacing assets, keep their paths, MIME types, and declared sizes aligned.
 No web-app manifest or installation behavior is configured by these links.
 

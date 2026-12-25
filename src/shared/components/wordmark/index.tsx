@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import * as copy from "./copy";
+import logoUrl from "./logo.webp";
 
 const bem = BEMHelper("wordmark");
 
@@ -33,7 +34,7 @@ export function Wordmark() {
 
   return (
     <span {...bem()} ref={wordmarkRef} data-compact={compact || undefined}>
-      <img {...bem("logo")} ref={logoRef} src="/logo.svg" alt={copy.name} width={40} height={45} />
+      <img {...bem("logo")} ref={logoRef} src={logoUrl} alt={copy.name} width={40} height={45} />
       <span {...bem("text")} ref={textRef} aria-hidden="true">
         {copy.name}
       </span>

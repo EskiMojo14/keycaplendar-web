@@ -1,6 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import { fn } from "storybook/test";
 
+import emptyUrl from "#/shared/assets/empty.webp";
 import { Button } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
@@ -70,7 +71,7 @@ export const WithBackdrop = Wishlist.extend({
 
 export const NoKeysetsFound = meta.story({
   args: {
-    icon: <img src="/empty.svg" alt="" />,
+    icon: <img src={emptyUrl} alt="" />,
     title: "No keysets found",
     supporting: "Try a different search or adjust your filters.",
     action: undefined,
