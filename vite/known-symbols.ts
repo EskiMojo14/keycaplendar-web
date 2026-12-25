@@ -50,5 +50,5 @@ export default [
   ...sortSymbols,
   ...headingSymbols,
   ...Object.values(currencySymbols),
-  ...allUpdates.map(({ icon }) => icon),
+  ...allUpdates.flatMap(({ image }) => ("icon" in image ? [image.icon] : [])),
 ];

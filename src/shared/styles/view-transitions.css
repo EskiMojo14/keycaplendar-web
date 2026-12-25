@@ -62,7 +62,7 @@
   }
 }
 
-/* Keep a post's author, title, date, and icon beneath the app bar while they move. */
+/* Keep a post's author, title, date, and image beneath the app bar while they move. */
 :root:active-view-transition-type(update-post) {
   & .navigation-rail-layout__content > .top-app-bar {
     view-transition-name: app-bar;
@@ -89,6 +89,12 @@
     view-transition-name: var(--update-post-transition);
     view-transition-class: update-post-piece;
   }
+
+  & .update-list__image,
+  & .update-post__image {
+    view-transition-name: var(--update-post-transition);
+    view-transition-class: update-post-piece update-post-media;
+  }
 }
 
 ::view-transition-group(.keyset-detail-text),
@@ -100,9 +106,21 @@
 }
 
 ::view-transition-old(.keyset-detail-media),
-::view-transition-new(.keyset-detail-media) {
+::view-transition-new(.keyset-detail-media),
+::view-transition-old(.update-post-media),
+::view-transition-new(.update-post-media) {
   block-size: 100%;
   object-fit: cover;
+}
+
+/* Keep a picture behind the text it passes, and within its frame as the frame changes shape. */
+::view-transition-group(.update-post-media) {
+  z-index: 1;
+}
+
+::view-transition-old(.update-post-media),
+::view-transition-new(.update-post-media) {
+  overflow: clip;
 }
 
 ::view-transition-group(primary-navigation),

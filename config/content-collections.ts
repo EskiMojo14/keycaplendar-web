@@ -25,22 +25,38 @@ const updates = defineCollection({
       avatar: v.pipe(v.string(), v.url()),
       username: v.pipe(v.string(), v.nonEmpty()),
     }),
-    icon: v.pipe(
-      v.string(),
-      v.regex(/^[a-z][a-z0-9_]*$/, "Use a Material Symbols name, such as bar_chart"),
+    // Strict, so a post can't mix the two.
+    image: v.union(
+      [
+        v.strictObject({
+          url: v.pipe(
+            v.string(),
+            v.regex(/^(?:https:\/\/|\/(?!\/))\S+$/, "Use an https URL or a path in public"),
+          ),
+          alt: v.pipe(v.string(), v.nonEmpty()),
+        }),
+        v.strictObject({
+          icon: v.pipe(
+            v.string(),
+            v.regex(/^[a-z][a-z0-9_]*$/, "Use a Material Symbols name, such as bar_chart"),
+          ),
+          shape: v.optional(v.picklist(materialShapeNames), "Cookie9Sided"),
+          colour: v.optional(
+            v.picklist(["primary", "secondary", "tertiary", "error"]),
+            "secondary",
+          ),
+        }),
+      ],
+      "Set either an image's url and alt, or an icon with an optional shape and colour",
     ),
-    shape: v.optional(v.picklist(materialShapeNames), "Cookie9Sided"),
-    colour: v.optional(v.picklist(["primary", "secondary", "tertiary", "error"]), "secondary"),
   }),
-  transform: ({ _meta: meta, title, summary, date, author, icon, shape, colour }) => ({
+  transform: ({ _meta: meta, title, summary, date, author, image }) => ({
     slug: v.parse(slugSchema, meta.path),
     title,
     summary,
     date,
     author,
-    icon,
-    shape,
-    colour,
+    image,
   }),
 });
 

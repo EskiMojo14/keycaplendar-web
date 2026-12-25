@@ -13,9 +13,7 @@ const meta = preview.meta({
       title: "Sort and group your sets",
       date: "2026-09-18",
       author: { avatar: "/eskimojo.jpeg", username: "eskimojo" },
-      icon: "sort",
-      shape: "Puffy",
-      colour: "tertiary",
+      image: { icon: "sort", shape: "Puffy", colour: "tertiary" },
     },
     children: (
       <>
@@ -40,3 +38,15 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({});
+
+export const Image = meta.story({
+  args: {
+    update: {
+      slug: "sorting-and-grouping",
+      title: "Sort and group your sets",
+      date: "2026-09-18",
+      author: { avatar: "/eskimojo.jpeg", username: "eskimojo" },
+      image: { url: "/peach.svg", alt: "A peach with two green leaves" },
+    },
+  },
+});

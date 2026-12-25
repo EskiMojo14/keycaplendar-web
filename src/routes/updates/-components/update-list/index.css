@@ -1,4 +1,17 @@
 .update-list {
+  /* Centre icons in the width of any images, so every row's text lines up. */
+  &:has(.update-list__image) .update-list__icon {
+    margin-inline: 8px;
+  }
+
+  &__image {
+    display: block;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--md-sys-shape-small);
+    object-fit: cover;
+  }
+
   /* Hugging the text lets it scale evenly into the post's own title. */
   &__title {
     display: block;

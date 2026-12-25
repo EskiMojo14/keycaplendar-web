@@ -28,17 +28,27 @@ export function UpdateList({ updates }: UpdateListProps) {
   }
   return (
     <List {...updateListBem()} keyboardNavigation>
-      {updates.map(({ slug, title, summary, author, date, icon }) => (
+      {updates.map(({ slug, title, summary, author, date, image }) => (
         <ListItem
           key={slug}
           leading={
-            <MdSymbol
-              registered
-              {...updateListBem({ element: "icon" })}
-              style={updateTransitionStyle(slug, "icon")}
-            >
-              {icon}
-            </MdSymbol>
+            "icon" in image ? (
+              <MdSymbol
+                registered
+                {...updateListBem({ element: "icon" })}
+                style={updateTransitionStyle(slug, "image")}
+              >
+                {image.icon}
+              </MdSymbol>
+            ) : (
+              // The post's title already names the row, so its image is decorative here.
+              <img
+                {...updateListBem({ element: "image" })}
+                src={image.url}
+                alt=""
+                style={updateTransitionStyle(slug, "image")}
+              />
+            )
           }
           overline={
             <span {...updateListBem({ element: "byline" })}>
