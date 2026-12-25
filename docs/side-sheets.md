@@ -53,7 +53,9 @@ Statistics does so when the user reaches for the filters button. Explore doesn't
 wait for that, because a tap gives no warning: it prepares its filter controls
 once the page has loaded and the browser is idle, using `onPageIdle` from
 `src/shared/lib/on-page-idle.ts`. Each visit to Explore therefore also requests
-the filter options.
+the filter options. Don't start those queries in the route loader instead: they
+would stream with the page and nearly double its compressed size, which made a
+throttled phone interactive about 0.65 seconds later.
 
 Only named elements visible before or after the change are captured. Before
 the transition captures the page, the sheet briefly takes its next size through
