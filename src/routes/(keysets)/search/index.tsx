@@ -1,5 +1,5 @@
 import { useDebouncer } from "@tanstack/react-pacer";
-import { noop, useIsFetching } from "@tanstack/react-query";
+import { useIsFetching } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import {
   useCallback,
@@ -23,6 +23,7 @@ import { paneScrollId } from "#/shared/components/pane";
 import { PaneFooter } from "#/shared/components/pane/footer";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
+import { preventSharedCaching } from "#/shared/lib/html-cache";
 import { keysetPalette } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { normalizeSearchText } from "#/shared/lib/search-text";
@@ -92,7 +93,14 @@ export const Route = createFileRoute("/(keysets)/search/")({
     const keysets =
       typeof window !== "undefined" && cause === "stay"
         ? queryClient.getQueryData(options.queryKey)
-        : await queryClient.infiniteQuery({ ...options, staleTime: "static" }).catch(noop);
+        : await queryClient
+            .infiniteQuery({ ...options, staleTime: "static" })
+            .catch((error: unknown) => {
+              console.error("Could not preload search results.", error);
+              // The results boundary retries in the browser, so later visitors must not share this render.
+              preventSharedCaching();
+              return undefined;
+            });
     const palettes = new Set(
       keysets?.pages.flatMap((page) =>
         page.entries.flatMap(({ keyset }) => {

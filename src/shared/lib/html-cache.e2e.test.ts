@@ -58,6 +58,14 @@ test("unsuccessful HEAD documents stay private", async ({ request }) => {
   expect(response.headers()["netlify-cdn-cache-control"]).toBeUndefined();
 });
 
+test("search documents whose results failed to load stay private", async ({ request }) => {
+  // Postgres rejects null characters, so this search fails while the page itself still renders.
+  const response = await request.get("/search?query=%00");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toBe("private, no-store");
+  expect(response.headers()["netlify-cdn-cache-control"]).toBeUndefined();
+});
+
 function authCookie(vary: string) {
   const name = vary.match(/sb-[^|]+-auth-token/)?.[0];
   if (!name) throw new Error("The shared document does not vary on the session cookie.");
