@@ -96,6 +96,12 @@ route's loader preloads so the server renders the whole post. The loader imports
 that module dynamically because loaders are part of
 [every page's initial load](initial-load.md).
 
+A tab opened before a deploy can list a post that its bundles don't have. When a
+body is missing, the loader opens the post as a new document, which brings the
+current bundles with it. `src/routes/updates/-outdated.ts` tries this once per
+post, so a body that is still missing shows the error page instead of reloading
+forever.
+
 React Compiler processes only JavaScript and TypeScript files, so it leaves MDX
 alone. Components that a post imports are compiled as usual.
 
