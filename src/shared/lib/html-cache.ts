@@ -6,7 +6,7 @@ import { authCookieName, isAuthCookie } from "#/shared/lib/auth/current-user";
 import { preferenceCookieNames } from "#/shared/lib/preferences";
 import { flashCookieName } from "#/shared/lib/snackbar/flash";
 
-const sharedHtmlCacheControl = "public, durable, s-maxage=30, stale-while-revalidate=30";
+const sharedHtmlCacheControl = "public, durable, s-maxage=30, stale-while-revalidate=86400";
 
 function requestCookieNames(request: Request) {
   return (request.headers.get("Cookie") ?? "")

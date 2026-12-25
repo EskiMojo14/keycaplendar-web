@@ -10,7 +10,7 @@ test("signed-out documents can be shared briefly at the CDN, keyed by the cookie
   const headers = response.headers();
   expect(headers).toMatchObject({
     "cache-control": "public, max-age=0, must-revalidate",
-    "netlify-cdn-cache-control": "public, durable, s-maxage=30, stale-while-revalidate=30",
+    "netlify-cdn-cache-control": "public, durable, s-maxage=30, stale-while-revalidate=86400",
   });
   const vary = headers["netlify-vary"]!;
   expect(vary).toMatch(/^query, cookie=/);
@@ -26,7 +26,7 @@ test("HEAD documents receive the same cache policy as GET documents", async ({ r
   expect(response.status()).toBe(200);
   expect(response.headers()).toMatchObject({
     "cache-control": "public, max-age=0, must-revalidate",
-    "netlify-cdn-cache-control": "public, durable, s-maxage=30, stale-while-revalidate=30",
+    "netlify-cdn-cache-control": "public, durable, s-maxage=30, stale-while-revalidate=86400",
   });
 });
 

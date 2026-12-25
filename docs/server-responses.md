@@ -31,8 +31,11 @@ snackbar flash. Shared documents use:
 
 - `Cache-Control: public, max-age=0, must-revalidate`, so browsers revalidate.
 - `Netlify-CDN-Cache-Control: public, durable, s-maxage=30,
-  stale-while-revalidate=30`, so catalogue edits reach signed-out visitors
-  within about a minute.
+  stale-while-revalidate=86400`. After 30 seconds the CDN still answers with its
+  copy for up to a day, and renders a fresh one in the background. The first
+  signed-out visitor after a quiet spell can therefore receive a document up to
+  a day old. Catalogue queries older than their stale time refetch once the page
+  hydrates; crawlers and browsers without JavaScript keep the older content.
 - `Netlify-Vary` on the query string and every cookie the document reads:
   preferences, the last seen [update](updates.md#unseen-posts), the snackbar
   flash and the session cookie and its first chunk.
