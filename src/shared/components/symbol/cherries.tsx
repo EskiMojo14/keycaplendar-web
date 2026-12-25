@@ -7,7 +7,6 @@ export interface CherriesSymbolProps extends Omit<
 > {
   off?: boolean;
   fill?: boolean;
-  weight?: number;
   grade?: number;
   size?: number;
 }
@@ -17,7 +16,6 @@ const cherriesBem = BEMHelper("cherries-symbol");
 export function CherriesSymbol({
   off = false,
   fill,
-  weight,
   grade,
   size,
   className,
@@ -45,7 +43,6 @@ export function CherriesSymbol({
       style={{
         "--icon-fill": typeof fill === "boolean" ? Number(fill) : undefined,
         "--icon-grade": grade,
-        "--icon-weight": weight,
         "--icon-size": size,
         ...style,
       }}

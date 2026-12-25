@@ -4,7 +4,7 @@
   display: inline-block;
   user-select: none;
   font-family: var(--icon-font-family);
-  font-weight: var(--icon-weight, 400);
+  font-weight: 400;
   font-style: normal;
   font-size: calc(var(--icon-size, 24) * 1px);
   line-height: 1;
@@ -16,7 +16,6 @@
   font-feature-settings: "liga";
   font-variation-settings:
     "FILL" var(--icon-effective-fill, var(--icon-fill, 0)),
-    "wght" var(--icon-weight, 400),
     "GRAD"
       clamp(
         -25,
@@ -58,20 +57,15 @@
     var(--icon-grade, calc(var(--md-sys-color-foreground-is-light, 0) * -25)),
     200
   );
-  --shipping-off-weight: clamp(100, var(--icon-weight, 400), 700);
   /* Approximate the rounded off-symbol stroke and clearance across font axes. */
   --shipping-off-strike-width: max(
     0.1px,
     calc(
       2px - max(0, var(--shipping-off-optical-size) - 24) / 24 * 0.46px +
-        var(--shipping-off-grade) * 0.0052px + min(0, var(--shipping-off-weight) - 400) *
-        0.00424px + max(0, var(--shipping-off-weight) - 400) * 0.0013px
+        var(--shipping-off-grade) * 0.0052px
     )
   );
-  --shipping-off-clearance: calc(
-    2px + var(--shipping-off-grade) * 0.0052px + max(0, var(--shipping-off-weight) - 400) *
-      0.00043px
-  );
+  --shipping-off-clearance: calc(2px + var(--shipping-off-grade) * 0.0052px);
 
   width: calc(var(--icon-size, 24) * 1px);
   height: calc(var(--icon-size, 24) * 1px);
@@ -104,17 +98,8 @@
     var(--icon-grade, calc(var(--md-sys-color-foreground-is-light, 0) * -25)),
     200
   );
-  --cherries-weight: clamp(100, var(--icon-weight, 400), 700);
-  --cherries-stroke: max(
-    0.1px,
-    calc(
-      2px + var(--cherries-grade) * 0.0052px + min(0, var(--cherries-weight) - 400) * 0.00424px +
-        max(0, var(--cherries-weight) - 400) * 0.0013px
-    )
-  );
-  --cherries-clearance: calc(
-    2px + var(--cherries-grade) * 0.0052px + max(0, var(--cherries-weight) - 400) * 0.00043px
-  );
+  --cherries-stroke: max(0.1px, calc(2px + var(--cherries-grade) * 0.0052px));
+  --cherries-clearance: calc(2px + var(--cherries-grade) * 0.0052px);
 
   width: calc(var(--icon-size, 24) * 1px);
   height: calc(var(--icon-size, 24) * 1px);

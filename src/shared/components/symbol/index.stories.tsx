@@ -9,7 +9,6 @@ const meta = preview.meta({
   args: {
     children: "favorite",
     fill: false,
-    weight: 400,
     size: 24,
     flipRtl: false,
     "aria-label": "",
@@ -21,7 +20,6 @@ const meta = preview.meta({
     },
     fill: { control: "boolean" },
     canFill: { control: "boolean" },
-    weight: { control: { type: "range", min: 100, max: 700, step: 1 } },
     grade: {
       control: { type: "number", min: -25, max: 200, step: 1 },
       description:

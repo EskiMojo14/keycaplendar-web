@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef } from "react";
 import BEMHelper from "react-bem-helper";
 
 export const symbolsUrl =
-  "https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200";
+  "https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,FILL,GRAD@20..48,0..1,-50..200";
 
 const symbolBem = BEMHelper("md-symbol");
 
@@ -11,7 +11,6 @@ export interface MdSymbolProps extends ComponentPropsWithRef<"span"> {
   flipRtl?: boolean;
   fill?: boolean;
   canFill?: boolean;
-  weight?: number;
   grade?: number;
   opticalSize?: number;
   size?: number;
@@ -31,7 +30,6 @@ export function MdSymbol({
   children,
   fill,
   canFill = true,
-  weight,
   grade,
   opticalSize,
   size,
@@ -58,7 +56,6 @@ export function MdSymbol({
       data-can-fill={canFill ? undefined : "false"}
       style={{
         "--icon-fill": typeof fill === "boolean" ? Number(fill) : undefined,
-        "--icon-weight": weight,
         "--icon-grade": grade,
         "--icon-optical-size": opticalSize,
         "--icon-size": size,

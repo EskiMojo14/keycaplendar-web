@@ -11,7 +11,6 @@ const meta = preview.meta({
   argTypes: {
     fill: { control: "boolean" },
     size: { control: { type: "range", min: 18, max: 72, step: 1 } },
-    weight: { control: { type: "range", min: 100, max: 700, step: 1 } },
     grade: { control: { type: "number", min: -25, max: 200, step: 1 } },
     opticalSize: { control: { type: "number", min: 20, max: 48, step: 1 } },
   },
@@ -21,7 +20,7 @@ const meta = preview.meta({
         <MdSymbol
           size={args.size}
           fill={args.fill}
-          weight={args.weight}
+
           grade={args.grade}
           opticalSize={args.opticalSize}
           aria-label="Shipped"
@@ -34,7 +33,7 @@ const meta = preview.meta({
         <MdSymbol
           size={args.size}
           fill={args.fill}
-          weight={args.weight}
+
           grade={args.grade}
           opticalSize={args.opticalSize}
           aria-label="Volume on"
@@ -44,7 +43,7 @@ const meta = preview.meta({
         <MdSymbol
           size={args.size}
           fill={args.fill}
-          weight={args.weight}
+
           grade={args.grade}
           opticalSize={args.opticalSize}
           aria-label="Volume off"
