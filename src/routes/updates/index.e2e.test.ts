@@ -1,9 +1,12 @@
 import { NotFoundPage } from "#/routes/__root.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import { createTest, expect, seedOwnKeyset, supabaseFixtures } from "#e2e/fixtures";
+import { mockServerFn } from "#e2e/fixtures/msw";
+import { serverFns } from "#e2e/fixtures/server-fns.gen";
 
 import { UpdatePage } from "./$slug.e2e.model";
 import * as copy from "./-copy";
+import type { Update } from "./-query";
 import { UpdatesPage } from "./index.e2e.model";
 
 const test = createTest({
@@ -37,6 +40,38 @@ test("a post opens from the app bar's Updates link, and on its own", async ({
   await expect(updatePage.paragraphs.first()).toBeVisible();
 
   await updatePage.back.click();
+  await expect(page).toHaveURL((url) => updatesPage.matchesUrl(url));
+});
+
+test("a post missing from an outdated tab's bundles loads as a new document", async ({
+  appBar,
+  network,
+  notFoundPage,
+  page,
+  updatesPage,
+}) => {
+  const post: Update = {
+    slug: "deployed-later",
+    title: "Deployed later",
+    summary: "Published after this tab opened.",
+    date: "2026-12-25",
+    author: { avatar: "/eskimojo.jpeg", username: "eskimojo" },
+    image: { icon: "sort", shape: "Puffy", colour: "tertiary" },
+  };
+  const posts: Array<Update> = [post];
+  const { getUpdateFn, getUpdatesFn } = serverFns["src/routes/updates/-query.ts"];
+  network.use(
+    mockServerFn(getUpdatesFn, () => posts),
+    mockServerFn(getUpdateFn, () => post),
+  );
+  await page.goto("/");
+  await appBar.updates.click();
+  await updatesPage.posts.filter({ hasText: post.title }).click();
+  // Only the browser's requests are mocked, so the server's own answer shows the document loaded.
+  await expect(notFoundPage.heading).toBeVisible();
+  await expect(page).toHaveURL(`/updates/${post.slug}`);
+
+  await page.goBack();
   await expect(page).toHaveURL((url) => updatesPage.matchesUrl(url));
 });
 

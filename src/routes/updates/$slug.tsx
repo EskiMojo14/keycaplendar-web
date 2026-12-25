@@ -8,6 +8,7 @@ import { UpdatesBack } from "./-components/updates-back";
 import { UpdatesPane } from "./-components/updates-pane";
 import { getUpdateContent } from "./-content";
 import * as copy from "./-copy";
+import { clearPostReload, reloadOutdatedPost } from "./-outdated";
 import { getUpdate } from "./-query";
 
 import postStyles from "./-components/update-post/index.css?url";
@@ -15,11 +16,16 @@ import paneStyles from "./-components/updates-pane/index.css?url";
 
 export const Route = createFileRoute("/updates/$slug")({
   staticData: { appBar: { title: copy.title, navigation: <UpdatesBack /> } },
-  loader: async ({ context: { queryClient }, params: { slug } }) => {
+  loader: async ({ context: { queryClient }, params: { slug }, preload }) => {
     const update = await queryClient.query(getUpdate(slug));
     // Loaders are part of every page's initial load, and the list of posts grows over time.
-    const content = await import("./-content");
-    await content.getUpdateContent(slug).preload?.();
+    try {
+      const content = await import("./-content");
+      await content.getUpdateContent(slug).preload?.();
+    } catch (error) {
+      reloadOutdatedPost({ slug, preload, error });
+    }
+    clearPostReload(slug);
     return update;
   },
   head: ({ loaderData, params: { slug } }) => {
