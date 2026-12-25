@@ -17,9 +17,7 @@ const meta = preview.meta({
           title: "Sort and group your sets",
           date: "2026-09-18",
           author: { avatar: "/eskimojo.jpeg", username: "eskimojo" },
-          icon: "sort",
-          shape: "Puffy",
-          colour: "tertiary",
+          image: { icon: "sort", shape: "Puffy", colour: "tertiary" },
         }}
       >
         <p>Explore, Search, and My Sets now share the same sorting controls.</p>

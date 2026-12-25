@@ -18,9 +18,10 @@ date: 2026-09-18
 author:
   avatar: https://avatars.githubusercontent.com/u/18308300?s=72
   username: eskimojo
-icon: sort
-shape: Puffy
-colour: tertiary
+image:
+  icon: sort
+  shape: Puffy
+  colour: tertiary
 ---
 
 Open **Sort and filter** to choose an order.
@@ -30,7 +31,7 @@ Open **Sort and filter** to choose an order.
 Groups follow the sort order by default.
 ```
 
-Every field except `shape` and `colour` is required:
+Every field is required, apart from an icon's `shape` and `colour`:
 
 - `title` is the page's `h1` and document title. Start the body's own headings
   at `h2`.
@@ -40,15 +41,31 @@ Every field except `shape` and `colour` is required:
 - `author` is who wrote the post. Their `username` appears beside the date in the
   list, and with their `avatar` above the title on the post's page. `avatar` is an
   image URL, shown at 24px; add `?s=72` to a GitHub avatar's URL to keep it small.
-- `icon` is the [Material Symbols](https://fonts.google.com/icons) name shown
-  beside the post in the list, and above its body on a backdrop shape. Builds
-  add it to the icon font automatically. Copy the name exactly, as they check
-  only its format and one unknown name can stop every icon from loading.
-- `shape` is the backdrop behind the icon on the post's page: any of the
+- `image` appears beside the post in the list, and above its body. Set either an
+  icon or a picture, not both.
+
+For an icon, set:
+
+- `icon`, the [Material Symbols](https://fonts.google.com/icons) name. Builds add
+  it to the icon font automatically. Copy the name exactly, as they check only
+  its format and one unknown name can stop every icon from loading.
+- `shape`, the backdrop behind it on the post's page: any of the
   [Material shape presets](../src/shared/styles/shape.mdx), or `Cookie9Sided` by
   default.
-- `colour` is that backdrop's container colour: `primary`, `secondary`,
-  `tertiary`, or `error`. It is `secondary` by default.
+- `colour`, that backdrop's container colour: `primary`, `secondary`, `tertiary`,
+  or `error`. It is `secondary` by default.
+
+For a picture, set:
+
+```yaml
+image:
+  url: /peach.svg
+  alt: A peach with two green leaves
+```
+
+- `url`, an `https` URL or the path of a file in `public`. The post's page shows
+  the whole picture, up to 320px tall, and the list crops it to a square.
+- `alt`, what the picture shows.
 
 An invalid field or file name fails the build. Follow
 [Production copy](production-copy.md). GitHub Flavored Markdown is supported;

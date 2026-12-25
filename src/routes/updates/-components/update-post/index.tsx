@@ -12,13 +12,13 @@ import { MdSymbol } from "#/shared/components/symbol";
 const updatePostBem = BEMHelper("update-post");
 
 interface UpdatePostProps {
-  update: Pick<Update, "slug" | "title" | "date" | "author" | "icon" | "shape" | "colour">;
+  update: Pick<Update, "slug" | "title" | "date" | "author" | "image">;
   /** The post's compiled MDX. */
   children: ReactNode;
 }
 
 export function UpdatePost({
-  update: { slug, title, date, author, icon, shape, colour },
+  update: { slug, title, date, author, image },
   children,
 }: UpdatePostProps) {
   return (
@@ -40,26 +40,35 @@ export function UpdatePost({
           <UpdateDate date={date} />
         </p>
       </header>
-      <div
-        {...updatePostBem({ element: "icon" })}
-        aria-hidden="true"
-        style={{
-          "--update-post-backdrop-color": `var(--md-sys-color-${colour}-container)`,
-          "--update-post-icon-color": `var(--md-sys-color-on-${colour}-container)`,
-        }}
-      >
-        <svg viewBox="0 0 1 1" focusable="false">
-          <path d={toSvgPathData(polygonToPath(materialShape(shape)))} />
-        </svg>
-        <MdSymbol
-          registered
-          size={48}
-          {...updatePostBem({ element: "symbol" })}
-          style={updateTransitionStyle(slug, "icon")}
+      {"icon" in image ? (
+        <div
+          {...updatePostBem({ element: "icon" })}
+          aria-hidden="true"
+          style={{
+            "--update-post-backdrop-color": `var(--md-sys-color-${image.colour}-container)`,
+            "--update-post-icon-color": `var(--md-sys-color-on-${image.colour}-container)`,
+          }}
         >
-          {icon}
-        </MdSymbol>
-      </div>
+          <svg viewBox="0 0 1 1" focusable="false">
+            <path d={toSvgPathData(polygonToPath(materialShape(image.shape)))} />
+          </svg>
+          <MdSymbol
+            registered
+            size={48}
+            {...updatePostBem({ element: "symbol" })}
+            style={updateTransitionStyle(slug, "image")}
+          >
+            {image.icon}
+          </MdSymbol>
+        </div>
+      ) : (
+        <img
+          {...updatePostBem({ element: "image" })}
+          src={image.url}
+          alt={image.alt}
+          style={updateTransitionStyle(slug, "image")}
+        />
+      )}
       <MarkdownBody>{children}</MarkdownBody>
     </article>
   );
