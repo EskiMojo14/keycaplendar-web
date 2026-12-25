@@ -8,7 +8,6 @@ export interface ShippingOffSymbolProps extends Omit<
   "children" | "fill"
 > {
   fill?: boolean;
-  weight?: number;
   grade?: number;
   opticalSize?: number;
   size?: number;
@@ -18,7 +17,6 @@ const shippingOffBem = BEMHelper("shipping-off-symbol");
 
 export function ShippingOffSymbol({
   fill,
-  weight,
   grade,
   opticalSize,
   size,
@@ -46,7 +44,6 @@ export function ShippingOffSymbol({
       role={role ?? (labelled ? "img" : undefined)}
       style={{
         "--icon-grade": grade,
-        "--icon-weight": weight,
         "--icon-size": size,
         "--icon-optical-size": opticalSize,
         ...style,

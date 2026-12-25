@@ -12,7 +12,6 @@ export function TuneSymbol({
   style,
   fill,
   canFill = false,
-  weight,
   grade,
   opticalSize,
   size,
@@ -35,7 +34,6 @@ export function TuneSymbol({
       data-flip-rtl={flipRtl || undefined}
       style={{
         "--icon-fill": typeof fill === "boolean" ? Number(fill) : undefined,
-        "--icon-weight": weight,
         "--icon-grade": grade,
         "--icon-optical-size": opticalSize,
         "--icon-size": size,
