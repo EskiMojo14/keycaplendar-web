@@ -601,6 +601,13 @@ export const Empty = meta.story({
   },
 });
 
+export const NoMatches = meta.story({
+  args: { materials: ["Aluminium"] },
+  play: async ({ canvas }) => {
+    await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
+  },
+});
+
 export const Loading = meta.story({
   beforeEach({ msw }) {
     msw.use(
