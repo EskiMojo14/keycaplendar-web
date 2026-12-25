@@ -44,6 +44,15 @@ are available from [Google Material Symbols](https://fonts.google.com/icons).
 They are licensed under the Apache License, Version 2.0; a copy is in
 `src/shared/assets/icons/LICENSE.material-symbols`.
 
+## Paper Mono
+
+Copyright 2025 The Paper-Mono.Git Project Authors
+
+`src/shared/assets/fonts/PaperMono[wght].woff2` is the variable font from
+[Paper Mono](https://github.com/paper-design/paper-mono). It is licensed under
+the SIL Open Font License, Version 1.1; a copy is in
+`src/shared/assets/fonts/PaperMonoOFL.txt`.
+
 ## Pictogrammers Material Design Icons
 
 The cherry symbols in `src/shared/assets/icons/fruit-cherries*.svg` and

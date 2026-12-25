@@ -40,6 +40,11 @@ as usual.
    `font-variation-settings`, so the plugin reapplies the grade after each
    `font` declaration. Material Symbols map the same flag to their own grade
    range. An explicit `grade` prop still overrides it.
+5. **Monospace weight.** Paper Mono has no `GRAD` axis, so `pre` and `code`
+   lower their weight by 50 for light foregrounds instead. Set
+   `--md-sys-typescale-mono-weight` on an ancestor to change the weight this
+   starts from, such as for code in a heading, rather than setting
+   `font-weight` on the code.
 
 ## Symbols without a fill variant
 

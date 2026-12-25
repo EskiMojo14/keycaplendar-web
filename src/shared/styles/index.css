@@ -89,6 +89,20 @@ body {
   color: var(--md-sys-color-on-surface);
 }
 
+pre,
+code {
+  font-family: var(--md-sys-typescale-family-mono);
+  font-weight: calc(
+    var(--md-sys-typescale-mono-weight) + var(--md-sys-typescale-mono-weight-offset-on-dark) *
+      var(--md-sys-color-foreground-is-light, 0)
+  );
+}
+
+strong,
+b {
+  --md-sys-typescale-mono-weight: 700;
+}
+
 img,
 image {
   image-rendering: smooth;
