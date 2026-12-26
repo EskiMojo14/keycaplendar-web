@@ -81,6 +81,12 @@ the minimum dimensions instead of offering a colour-extraction retry. The form
 previews the crop; supplemental and sales images retain their original resolution.
 Unchanged existing thumbnails remain unchanged.
 
+New thumbnails are stored as WebP. Every stored keyset image is cached for a
+year, through `keysetImageCacheControl` in
+`src/routes/_signed-in/manage/keysets/-image-paths.ts`. Pass it to every upload
+to the bucket, and never replace the bytes at an existing path: give a changed
+or re-encoded image a new name.
+
 The form offers up to four suitable seed colours from a sample at most 128 pixels
 on each side and defaults to the first. For an unchanged thumbnail, its saved
 seed remains available while comparing candidates, even when it is not among

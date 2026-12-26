@@ -182,6 +182,21 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   indicator, except for Search's compact input indicator. Show refetch failures
   in a retryable snackbar rather than inline.
   See [Snackbars](docs/snackbars.md#background-refetches).
+- When a loader catches a failure so the browser can retry, call
+  `preventSharedCaching()`; otherwise the CDN can serve the broken page for a
+  day. See [Complete renders](docs/server-responses.md#complete-renders).
+- In signed-in route loaders, start data that a form or dialog needs without
+  awaiting it. Don't stream optional data into public pages. See
+  [Start data without waiting for it](docs/initial-load.md#start-data-without-waiting-for-it).
+
+## Images and fonts
+
+- Pass `keysetImageCacheControl` to every keyset image upload, and give changed
+  images a new path, because stored images are cached for a year. See
+  [Image palettes](docs/image-palettes.md#store-the-seed-on-the-keyset).
+- Don't display SVGs that embed bitmaps, or request font axes that styles don't
+  use. Render such artwork to WebP with `vp run generate-artwork`. See
+  [Fonts and artwork](docs/initial-load.md#fonts-and-artwork).
 
 ## Feedback
 
@@ -248,6 +263,9 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 - Prefer explicit stylesheet URL imports and `head.links` for application CSS.
   Follow [Stylesheet loading](docs/stylesheet-loading.md) for shared and
   route-specific styles and the story/test exception.
+- Don't add a stylesheet containing `@layer` after the page has loaded, including
+  through a dependency: it restyles the whole page. See
+  [Styles added after loading](docs/stylesheet-loading.md#styles-added-after-loading).
 
 ## Initial load
 
@@ -255,7 +273,8 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   options other than `component`, `errorComponent` and `notFoundComponent` stay
   in the route tree, so give elements rendered from `staticData` small modules
   of their own and keep heavy imports out of loaders, `head` and search
-  validation.
+  validation. Load what a button opens with `lazyDialog` or `LazyContent`. If a
+  common action would still open slowly on a tap, prepare it with `onPageIdle`.
 - Avoid expensive work at module evaluation, load feature-specific libraries
   lazily, and keep small helpers apart from heavy dependencies. After changing
   imports, check the affected pages' preloads. See

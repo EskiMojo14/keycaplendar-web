@@ -16,7 +16,8 @@ everything those options import.
 
 - Keep heavy imports out of these options. Elements rendered from `staticData`,
   such as app bar content or a FAB, need small modules of their own. A
-  component that only opens a dialog should not import the dialog's form.
+  component that only opens a dialog should not import the dialog's form: the
+  data management create buttons live in `create-fab`, apart from their forms.
 - The root route's own module is always loaded. Load rarely used parts of it,
   such as the 404 artwork, with `lazy()` behind a Suspense boundary.
 
@@ -35,6 +36,76 @@ everything those options import.
   large dependency. Tab panels already provide a Suspense loading placeholder.
 - Use `<img>` or a stylesheet URL for large static artwork, unless it must be
   inline to follow theme colours. Then load the inline component lazily.
+
+## Load popups on demand
+
+A button in the app shell or in `staticData` is needed at once, but what it
+opens is not. Two components load that part separately. Both use `lazyModule`
+from `src/shared/lib/lazy-module.ts`, which retries a failed load instead of
+remembering it as `React.lazy` does, because a deployment can replace the file.
+
+- `lazyDialog` wraps a dialog with `open` and `onClose` props. It loads the
+  dialog when first opened and shows a snackbar if that fails. Call its
+  `preload` when the user reaches for the button or menu that opens it. The
+  account menu does so for Preferences, Edit profile, and Delete account.
+- `LazyContent` loads the contents of a popover or sheet when it renders, with
+  progress and a retry button in place. Render it once the content is needed or
+  the page is idle. `SortModal` and Explore's filter sheet both do.
+
+```tsx
+const PreferencesDialog = lazyDialog(async () => {
+  const dialog = await import("#/shared/components/prefs/dialog");
+  return dialog.PreferencesDialog;
+});
+```
+
+A heavy module stays on every page while anything in the route tree still
+imports it, so check all of its importers. Sort controls, filters, and account
+dialogs all use the autocomplete field, which brings a combobox and a virtual
+list.
+
+### Prepare content opened by a tap
+
+A pointer moving to a button gives time to load what it opens, but a tap gives
+none. When the first open would noticeably wait, prepare the content with
+`onPageIdle` from `src/shared/lib/on-page-idle.ts`, as Explore's filters and
+`SortModal` do. It waits for the page to load and the browser to be idle. Every
+visit then pays for that work, so use it for common actions, and leave rare
+ones, such as account dialogs, to `preload`.
+
+## Start data without waiting for it
+
+A loader can start a query without awaiting it. The page renders at once, and
+on a server render the result streams into the same response.
+
+- On signed-in pages, start the data that a form or dialog will need this way,
+  so it doesn't wait for the component's code first. Await only the data the
+  page itself needs. Catch the rejection, because the component's boundary
+  reports the failure:
+
+  ```ts
+  void queryClient.query({ ...getAllMaterials(supabase), staleTime: "static" }).catch(noop);
+  ```
+
+- On public pages, don't stream optional data. It makes every document larger,
+  including cached ones: Explore's filter options nearly doubled its compressed
+  size and made a throttled phone interactive about 0.65 seconds later. Load it
+  in the browser with `onPageIdle` or when it is used.
+- A streamed query that fails on the server reaches the browser as an error, so
+  its boundary needs a Retry button. The response headers have already been
+  sent, so `preventSharedCaching()` can't stop a shared document from keeping
+  that error. See [Server responses](server-responses.md#complete-renders).
+
+## Fonts and artwork
+
+- Request only the font axes that styles use. `symbolsUrl` in
+  `src/shared/components/symbol/index.tsx` leaves out the weight axis, which
+  would add about 90 kB; change a symbol's apparent weight with
+  [grade](foreground-grade.md) instead. Optical size stays because it keeps
+  symbols and headings clear at different sizes.
+- An SVG that embeds bitmaps can be many times larger than it needs to be. Keep
+  it as the source, add it to `scripts/generate-artwork.ts`, and display the
+  WebP that `vp run generate-artwork` writes.
 
 ## Check a change
 

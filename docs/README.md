@@ -63,8 +63,9 @@ verified project decisions.
   positioned and visually hidden elements so they can't escape the content
   scroller and extend the page.
 - [Initial load and hydration](initial-load.md): What every page loads before
-  hydrating, keeping route options and module evaluation light, lazy features,
-  and checking preloads and hydration time.
+  hydrating, keeping route options and module evaluation light, lazy features
+  and popups, starting data early, font and artwork size, and checking preloads
+  and hydration time.
 - [Browser polyfills](browser-polyfills.md): Shared feature detection and awaited
   initialization in the root route, browser tests and Storybook.
 - [Tests that guard behaviour](test-value.md): What not to test, avoiding
