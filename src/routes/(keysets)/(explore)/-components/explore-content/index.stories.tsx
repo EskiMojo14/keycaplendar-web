@@ -6,10 +6,8 @@ import type { ComponentProps } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor, within } from "storybook/test";
 
-import {
-  ExploreFilterDrawer,
-  ExploreFiltersAction,
-} from "#/routes/(keysets)/(explore)/-components/explore-filter-drawer";
+import { ExploreFilterDrawer } from "#/routes/(keysets)/(explore)/-components/explore-filter-drawer";
+import { ExploreFiltersAction } from "#/routes/(keysets)/(explore)/-components/explore-filters-action";
 import { exploreSortDefaults } from "#/routes/(keysets)/(explore)/-constants";
 import { defaultKeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { SnackbarHost } from "#/shared/components/snackbar";

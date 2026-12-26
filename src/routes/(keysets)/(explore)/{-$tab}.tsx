@@ -19,7 +19,7 @@ import { parseParams } from "#/utils/route";
 
 import { colourValueSchema } from "./-colour-filter";
 import { ExploreContent } from "./-components/explore-content";
-import { ExploreFiltersAction } from "./-components/explore-filter-drawer";
+import { ExploreFiltersAction } from "./-components/explore-filters-action";
 import { defaultExploreSortDir, exploreSortDefaults, panelId, tabsSchema } from "./-constants";
 import * as copy from "./-copy";
 import { exploreKeysetsOptions } from "./-queries";

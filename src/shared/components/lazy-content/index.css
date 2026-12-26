@@ -1,0 +1,11 @@
+.lazy-content {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+
+  & > p {
+    margin: 0;
+  }
+}

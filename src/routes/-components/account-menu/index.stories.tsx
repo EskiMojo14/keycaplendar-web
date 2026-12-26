@@ -1,5 +1,8 @@
+import { useState } from "react";
+import { Provider } from "react-redux";
 import { expect, fn, screen, waitFor } from "storybook/test";
 
+import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import { testAccount } from "#test/common/fixtures/account";
 
@@ -31,6 +34,16 @@ const meta = preview.meta({
     onDeleteAccount: fn(),
   },
   argTypes: { account: { control: false } },
+  decorators: [
+    (Story) => {
+      const [store] = useState(() => makeStore());
+      return (
+        <Provider store={store}>
+          <Story />
+        </Provider>
+      );
+    },
+  ],
 });
 
 export const SignedOut = meta.story({
