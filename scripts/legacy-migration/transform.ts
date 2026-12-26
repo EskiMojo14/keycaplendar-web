@@ -517,6 +517,7 @@ function applyNoteFacts(
       manufacturer: defaults?.manufacturer ?? null,
       material: keyset.material ?? defaults?.material ?? null,
     }),
+    colorway: keyset.columns.colorway,
     nameKey,
   });
   keyset.columns.notes = facts.notes === null ? null : legacyNoteToMarkdown(facts.notes);

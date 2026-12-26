@@ -280,8 +280,8 @@ the note. A note names a listing by any legacy vendor name it came from, so
   the note. A sculpt from the
   note replaces one from the profile. Different sculpts in one note all
   stay in the note.
-- `<system> colors: <codes>` assigns colours in that system: `GMK`, `SP` or
-  `Signature Plastics`, `Pantone`, and `RAL`, whose four-digit codes are RAL
+- `<system> colors: <codes>` assigns colours in that system: `GMK`, `SP`,
+  `SA` or `Signature Plastics`, `Pantone`, and `RAL`, whose four-digit codes are RAL
   Classic and `000 90 00` codes RAL Design. GMK codes of three or four
   characters starting with `X`, such as `XW1`, are GMK PBT and the rest GMK ABS.
   Signature Plastics codes are PBT when `manufacturer-colours.json` lists them
@@ -296,11 +296,29 @@ the note. A note names a listing by any legacy vendor name it came from, so
   list is read only when each of those codes is a known PBT code, and one in
   a material other than ABS or PBT is not read. SA, DSA, DCS and DSS default to
   Signature Plastics.
-- A colour line with a code that does not fit its system's format, such as
-  `alphas PQ-9064c`, or a code without a system, is not read. It stays in the
-  note, with a review issue when the line starts with `Colors` or a system and
-  `colors`, including a heading such as `GMK colors:` whose codes follow on
-  other lines. One issue per keyset lists every such line.
+- Other colour lines mix codes with descriptions, such as
+  `Alphas U9(N7), Mods N9(N7)` or `RAL 9016 Traffic White`. These are lines
+  mentioning `color` or `colors`, such as `Stock colors:`, lines giving Pantone
+  or RAL codes without a label, and lines under a heading such as `RAL Colors:`,
+  up to the first without a code. A colour line can also follow a date, as in
+  `Shipped June 2025; Colors YCU, GVB`. The import assigns the codes and leaves
+  the line in the note, since its descriptions say where each colour is used.
+  - Only capitalised GMK and Signature Plastics codes, and RAL codes, that the
+    catalogue or the colour hex lookup lists are assigned, as other words could
+    look like codes. Run the import with the lookup, or it reads few of them.
+    Pantone codes are assigned whether or not they are listed.
+  - Anything else that looks like a colour, such as `custom`, `metallic`,
+    `#8e71a2` or a Pantone number without its suffix, raises a review issue
+    that names it.
+  - When items under a heading are labelled with set names, such as
+    `Handarbeit+ R2 = WS1 on P3`, only those naming the keyset's colourway are
+    read.
+  - A line that only relates the set to colours, with wording such as
+    `matching`, `similar to`, `close to`, `original`, `between` or `or`, assigns
+    none of them and raises a review issue.
+- A line that starts with `Colors`, or a system and `colors`, but gives no code
+  that can be read also raises a review issue. One issue per keyset lists every
+  colour line needing review.
 
 ## Rejected records and review issues
 
@@ -335,7 +353,7 @@ detail. It raises these review issues:
 | `legacy_note_vendor_unmatched`   | Keyset             | A dated note line names a vendor without exactly one listing.  |
 | `legacy_note_conflicting_dates`  | Keyset             | The note gives several ship dates or ETAs for one target.      |
 | `legacy_note_new_colours`        | Keyset             | The import added note colour codes that no colour chart lists. |
-| `legacy_note_colours_unread`     | Keyset             | A colour line in the note could not be read.                   |
+| `legacy_note_colours_unread`     | Keyset             | A colour line was not read, or only partly.                    |
 | `legacy_note_prices_unread`      | Keyset             | A price list in the note was left for review.                  |
 | `legacy_listing_regions_shared`  | Keyset             | Listings of one vendor share a region, or both have none.      |
 

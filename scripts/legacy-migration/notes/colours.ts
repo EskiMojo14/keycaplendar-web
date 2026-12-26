@@ -39,14 +39,17 @@ function resolveSignaturePlasticsCode(code: string) {
   return resolveSignaturePlasticsPbtCode(code) ?? resolveCode("Signature Plastics ABS", code);
 }
 
-/** Colour systems by how notes name them, with each system's code format. */
+/**
+ * Colour systems by how notes name them, with each system's code format. Notes
+ * for sets in Signature Plastics' SA profile also call its colours `SA colors`.
+ */
 const colourSystems: Array<ColourSystem> = [
   {
     names: /^gmk$/i,
     resolve: resolveGmkCode,
   },
   {
-    names: /^(sp|signature plastics)$/i,
+    names: /^(sp|sa|signature plastics)$/i,
     resolve: resolveSignaturePlasticsCode,
     resolveByMaterial: {
       ABS: resolveSignaturePlasticsCode,
@@ -72,12 +75,6 @@ const codeSeparator = /\s*(?:,\s*(?:&|and)?|&|\band\b|;)\s*/i;
 export interface KeysetColour {
   system_name: string;
   color_code: string;
-}
-
-export interface ColourStatement {
-  colours: Array<KeysetColour>;
-  /** The colours whose codes are not in the catalogue yet. */
-  unknown: Array<KeysetColour>;
 }
 
 function findColourSystem(name: string) {
@@ -159,7 +156,7 @@ export function parseColourStatement(
   line: string,
   catalogue: ReadonlyMap<string, ReadonlySet<string>>,
   defaultSystem?: ColourSystem,
-): ColourStatement | undefined {
+): Array<KeysetColour> | undefined {
   const items = readColourItems(line, defaultSystem);
   if (!items?.length) return undefined;
 
@@ -169,11 +166,7 @@ export function parseColourStatement(
     if (!resolved || !catalogue.has(resolved.system)) return undefined;
     colours.push({ system_name: resolved.system, color_code: resolved.code });
   }
-
-  const unknown = colours.filter(
-    (colour) => !catalogue.get(colour.system_name)?.has(colour.color_code),
-  );
-  return { colours, unknown };
+  return colours;
 }
 
 /** `Colors`, or a colour system's name and `colors`, starting a line. */
@@ -187,4 +180,202 @@ const colourLabel = /^(?:(.+?)\s+)?colou?rs?(?:\s*:|\s|$)/i;
 export function namesColours(line: string) {
   const label = colourLabel.exec(line);
   return label !== null && (label[1] === undefined || findColourSystem(label[1]) !== undefined);
+}
+
+/** The colours of a line that mixes codes with descriptions. */
+interface DescribedColours {
+  colours: Array<KeysetColour>;
+  /** Text that looks like a colour but has no code that can be assigned. */
+  unread: Array<string>;
+}
+
+const colourWord = /\bcolou?rs?\b/i;
+/** Pantone and RAL codes are recognisable without a label. */
+const namedCode = /\b(?:pantones?|rals?)\s+(?:PQ-?)?\d/i;
+const currencyAmount = /[$€£¥]\s*\d/;
+/** Wording that relates a set to a colour without saying that it uses it. */
+const approximateWording = /\b(?:match\w*|similar|close|between|original|or)\b/i;
+/** Comparisons with colours the set does not use, such as `(darker than DY)`. */
+const comparison = /\b(?:aka|than)\s[^,;)]*/gi;
+
+const nameToken = /(?:signature plastics|sp|sa|gmk|pantones?|rals?)(?:['’]s?)?(?![\p{L}\p{N}])/iuy;
+const pantoneTokens = [
+  /(?:PQ-?)?(?:\d{2}-\d{4}|\d{3,5}) ?(?:XGC|TCX|TPX|TPG|TN|CP|UP|C|U)(?![\p{L}\p{N}])/iuy,
+  /P ?\d{1,3}-\d{1,2} ?(?:C|U)(?![\p{L}\p{N}])/iuy,
+  /(?:cool|warm) gr[ae]y \d{1,2} ?(?:CP|UP|C|U)(?![\p{L}\p{N}])/iuy,
+  /(?:[A-Z][a-z]+ ){1,3}(?:C|U)(?![\p{L}\p{N}])/uy,
+];
+/** A Pantone colour without a usable code, such as `4545` or `Rhodamine Red`. */
+const incompletePantone = /(?:PQ-?)?\d[\d-]*\p{L}*|PQ-?\p{L}+/iuy;
+const pantoneNameOnly = /[A-Z][a-z]+(?: [A-Z][a-z]+)*/y;
+const ralToken = /(?:\d{3} \d{2} \d{2}|\d{4})(?!\d)(?:-P\b)?/y;
+/** The suffix of RAL's plastic sample of a colour. */
+const plasticSample = /-P$/;
+const manufacturerToken = /[A-Z0-9]{2,4}(?![\p{L}\p{N}])/uy;
+const uncodedColour = /(?:custom|metallic)(?![\p{L}\p{N}])|#[0-9a-f]{6}\b/iuy;
+/** Capitals that are not codes: materials, revisions and sculpt rows. */
+const notCode = /^(?:ABS|PBT|R\d)$/;
+const word = /[\p{L}\p{N}]+(?:['’!]\p{L}+)*|[^\p{L}\p{N}]/uy;
+
+function matchesAt(pattern: RegExp, text: string, position: number) {
+  pattern.lastIndex = position;
+  return pattern.test(text);
+}
+
+/**
+ * Reads the codes in text that also describes them, such as
+ * `alphas U9(N7), RAL 9016 Traffic White`. A system carries on to the codes
+ * after it. Unlike a plain list, unfamiliar words are expected here, so other
+ * systems' codes count only when the catalogue lists them; Pantone's are
+ * recognisable by their suffix.
+ */
+function readDescribedCodes(
+  text: string,
+  catalogue: ReadonlyMap<string, ReadonlySet<string>>,
+  defaultSystem: ColourSystem | undefined,
+): DescribedColours & { system: ColourSystem | undefined } {
+  const pantone = findColourSystem("Pantone")!;
+  const ral = findColourSystem("RAL")!;
+  const colours: Array<KeysetColour> = [];
+  const unread: Array<string> = [];
+  let system = defaultSystem;
+  let position = 0;
+
+  function take(pattern: RegExp) {
+    pattern.lastIndex = position;
+    const match = pattern.exec(text)?.[0];
+    if (match !== undefined) position += match.length;
+    return match;
+  }
+  function addCode(code: string, { known }: { known: boolean }) {
+    const resolved = system?.resolve(code);
+    const codes = resolved && catalogue.get(resolved.system);
+    if (resolved && codes && (!known || codes.has(resolved.code)))
+      colours.push({ system_name: resolved.system, color_code: resolved.code });
+    else unread.push(code);
+  }
+
+  function takePantoneCode() {
+    for (const token of pantoneTokens) {
+      const code = take(token);
+      if (code !== undefined) return code;
+    }
+    return undefined;
+  }
+
+  while (position < text.length) {
+    const name = take(nameToken);
+    if (name !== undefined) {
+      system = findColourSystem(name);
+      take(/\s+/y);
+      // `Pantone's Rhodamine Red` names a colour, but lacks the suffix of a code.
+      if (system !== pantone || pantoneTokens.some((token) => matchesAt(token, text, position)))
+        continue;
+      const nameOnly = take(pantoneNameOnly);
+      if (nameOnly !== undefined) unread.push(nameOnly);
+      continue;
+    }
+
+    const uncoded = take(uncodedColour);
+    if (uncoded !== undefined) {
+      unread.push(uncoded);
+      continue;
+    }
+
+    if (system === pantone) {
+      const code = takePantoneCode();
+      if (code !== undefined) {
+        addCode(code, { known: false });
+        continue;
+      }
+      const incomplete = take(incompletePantone);
+      if (incomplete !== undefined) {
+        unread.push(incomplete);
+        continue;
+      }
+    }
+    if (system === ral) {
+      const code = take(ralToken);
+      if (code !== undefined) {
+        addCode(code.replace(plasticSample, ""), { known: true });
+        continue;
+      }
+    }
+    if (system) {
+      const code = take(manufacturerToken);
+      if (code !== undefined) {
+        if (!notCode.test(code)) addCode(code, { known: true });
+        continue;
+      }
+    }
+    take(word);
+  }
+  return { colours, unread, system };
+}
+
+export interface DescribedColourStatement extends DescribedColours {
+  /** Whether the note only relates the set to these colours, so none should be assigned. */
+  approximate: boolean;
+}
+
+const labelledColours = /^(?<label>[^:]*\bcolou?rs?\b[^:]*):\s*(?<text>.*)$/i;
+const labelledItem = /^(?<label>.*?)\s*(?::|=|–)\s+(?<text>.*)$/;
+
+/**
+ * Reads colours from note lines that `parseColourStatement` cannot: codes mixed
+ * with descriptions, Pantone and RAL codes without a label, and lists under a
+ * heading such as `RAL Colors:`. Returns each statement by the index of its
+ * first line; a heading's statement covers the lines of its list.
+ */
+export function readDescribedColours({
+  lines,
+  catalogue,
+  defaultSystem,
+  namesKeyset,
+}: {
+  lines: ReadonlyArray<string>;
+  catalogue: ReadonlyMap<string, ReadonlySet<string>>;
+  defaultSystem: ColourSystem | undefined;
+  /** Whether a list item's label names the keyset, in a note shared by several. */
+  namesKeyset: (label: string) => boolean;
+}): Map<number, DescribedColourStatement> {
+  function read(text: string, system: ColourSystem | undefined) {
+    return readDescribedCodes(text.replace(comparison, ""), catalogue, system);
+  }
+
+  function readList(start: number, system: ColourSystem | undefined) {
+    const items: Array<DescribedColours & { line: string; label: string }> = [];
+    for (const line of lines.slice(start)) {
+      if (!line || currencyAmount.test(line) || colourWord.test(line)) break;
+      const { label = "", text = line } = labelledItem.exec(line)?.groups ?? {};
+      const { colours, unread } = read(text, system);
+      if (!colours.length) break;
+      items.push({ line, label, colours, unread });
+    }
+    const own = items.filter((item) => item.label && namesKeyset(item.label));
+    return own.length ? own : items;
+  }
+
+  const statements = new Map<number, DescribedColourStatement>();
+  for (const [index, line] of lines.entries()) {
+    if (currencyAmount.test(line)) continue;
+    const labelled = labelledColours.exec(line)?.groups;
+    if (labelled) {
+      // Only the system matters in a label such as `Colors same as Dolch R5:`.
+      const { system } = read(labelled.label!, defaultSystem);
+      const { colours, unread } = read(labelled.text!, system);
+      const items = colours.length || unread.length ? [] : readList(index + 1, system);
+      statements.set(index, {
+        colours: [...colours, ...items.flatMap((item) => item.colours)],
+        unread: [...unread, ...items.flatMap((item) => item.unread)],
+        approximate: [line, ...items.map((item) => item.line)].some((text) =>
+          approximateWording.test(text),
+        ),
+      });
+    } else if (colourWord.test(line) || namedCode.test(line)) {
+      const { colours, unread } = read(line, colourWord.test(line) ? defaultSystem : undefined);
+      statements.set(index, { colours, unread, approximate: approximateWording.test(line) });
+    }
+  }
+  return statements;
 }

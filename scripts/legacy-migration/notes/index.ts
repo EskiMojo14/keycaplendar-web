@@ -1,3 +1,5 @@
+import * as util from "node:util";
+
 import type { BlockContent, List, Paragraph, PhrasingContent, Root } from "mdast";
 import { toMarkdown } from "mdast-util-to-markdown";
 
@@ -9,6 +11,7 @@ import {
   type KeysetColour,
   namesColours,
   parseColourStatement,
+  readDescribedColours,
 } from "./colours";
 
 type DatePrecision = Enums<"date_precision">;
@@ -283,6 +286,7 @@ export function extractNoteFacts({
   vendorKeys,
   colourCatalogue,
   defaultColourSystem,
+  colorway,
   nameKey,
 }: {
   notes: string | null;
@@ -294,6 +298,8 @@ export function extractNoteFacts({
   colourCatalogue: ReadonlyMap<string, ReadonlySet<string>>;
   /** The system of codes a `Colors:` list gives without naming one. */
   defaultColourSystem?: ColourSystem | undefined;
+  /** The keyset's colourway, to find its colours in a note listing several sets. */
+  colorway: string;
   nameKey: (name: string) => string;
 }): NoteFacts {
   const facts: NoteFacts = {
@@ -312,6 +318,50 @@ export function extractNoteFacts({
   const candidates: Array<Candidate> = [];
 
   const unreadColours: Array<string> = [];
+  const partlyReadColours: Array<string> = [];
+  const describedColours = readDescribedColours({
+    // Colours can follow a date, as in `Shipped June 2025; Colors YCU, GVB`.
+    lines: lines.map((line, index) =>
+      priceLines.has(index) ? "" : (parseDateStatement(line)?.rest ?? line),
+    ),
+    catalogue: colourCatalogue,
+    defaultSystem: defaultColourSystem,
+    namesKeyset: (label) => nameKey(label).startsWith(nameKey(colorway)),
+  });
+  function assignColours(line: string, colours: ReadonlyArray<KeysetColour>) {
+    for (const colour of colours) {
+      if (!facts.colours.some((assigned) => util.isDeepStrictEqual(assigned, colour)))
+        facts.colours.push(colour);
+    }
+    const unknown = colours.filter(
+      (colour) => !colourCatalogue.get(colour.system_name)?.has(colour.color_code),
+    );
+    if (!unknown.length) return;
+    facts.issues.push({
+      reason: "legacy_note_new_colours",
+      details: `The note "${line}" uses colour codes that were not in the catalogue, so the import added them without hex values: ${unknown
+        .map((colour) => `${colour.system_name} ${colour.color_code}`)
+        .join(", ")}. Check them for typos and add their hex values.`,
+    });
+  }
+  /** Assigns the colours in a line's text, and returns whether it is only a list of codes. */
+  function readColours(text: string, lineIndex: number) {
+    const colours = parseColourStatement(text, colourCatalogue, defaultColourSystem);
+    if (colours) {
+      assignColours(text, colours);
+      return true;
+    }
+    // Descriptions say where a set uses each colour, so these lines stay in the note.
+    const described = describedColours.get(lineIndex);
+    if (described?.colours.length && !described.approximate) {
+      assignColours(text, described.colours);
+      if (described.unread.length)
+        partlyReadColours.push(`"${text}" (${[...new Set(described.unread)].join(", ")})`);
+    } else if (described?.colours.length || described?.unread.length || namesColours(text)) {
+      unreadColours.push(text);
+    }
+    return false;
+  }
   const sculpts = new Map<number, { sculpt: string; rest: string }>();
   for (const [lineIndex, line] of lines.entries()) {
     if (priceLines.has(lineIndex)) continue;
@@ -323,6 +373,7 @@ export function extractNoteFacts({
 
     const statement = parseDateStatement(line);
     if (statement) {
+      if (statement.rest) readColours(statement.rest, lineIndex);
       if (statement.vendor === undefined) {
         candidates.push({ lineIndex, statement });
         continue;
@@ -345,27 +396,20 @@ export function extractNoteFacts({
       continue;
     }
 
-    const colours = parseColourStatement(line, colourCatalogue, defaultColourSystem);
-    if (!colours) {
-      if (namesColours(line)) unreadColours.push(line);
-      continue;
-    }
-    facts.colours.push(...colours.colours);
-    replacements.set(lineIndex, "");
-    if (colours.unknown.length) {
-      facts.issues.push({
-        reason: "legacy_note_new_colours",
-        details: `The note "${line}" uses colour codes that were not in the catalogue, so the import added them without hex values: ${colours.unknown
-          .map((colour) => `${colour.system_name} ${colour.color_code}`)
-          .join(", ")}. Check them for typos and add their hex values.`,
-      });
-    }
+    if (readColours(line, lineIndex)) replacements.set(lineIndex, "");
   }
 
   if (unreadColours.length) {
     facts.issues.push({
       reason: "legacy_note_colours_unread",
       details: `The colours in ${unreadColours.map((line) => `"${line}"`).join(", ")} stayed in the note because the import could not read them. Assign them to the keyset by hand.`,
+    });
+  }
+
+  if (partlyReadColours.length) {
+    facts.issues.push({
+      reason: "legacy_note_colours_unread",
+      details: `The import assigned the colour codes it recognised in the note, but could not read part of ${partlyReadColours.join(", ")}. Assign any missing colours to the keyset by hand.`,
     });
   }
 
