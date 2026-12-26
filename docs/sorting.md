@@ -56,8 +56,10 @@ function ItemSort({ selection, onChange }: ItemSortProps) {
 The popover uses `MenuSheet`, including its positioning and dismissal
 fallbacks. It stays open as selections change. Route consumers can use
 `sortParamsEntries` and own their navigation and defaults independently.
-`SortControls` exposes the same field, order and optional grouping controls
-without a trigger or popover. It takes the same props except `label` and
+The popover's controls load when the user reaches for the trigger, or once the
+page is idle; see [Initial load](initial-load.md#load-popups-on-demand).
+`SortControls`, from `#/shared/components/sort-controls`, exposes the same field,
+order and optional grouping controls without a trigger or popover. It takes the same props except `label` and
 `modified`; use it inside an existing surface such as Explore's filter drawer.
 
 ## Independent grouping
@@ -134,8 +136,8 @@ defaults, or a profile filter is active. Explicit URL sort values equal to
 those defaults do not show a badge.
 **Reset** beside the Sort heading clears all three overrides, preserving unrelated query parameters
 and leaving the drawer open. It is disabled while the selection is at its defaults.
-The route-specific `ExploreFilterDrawer` component owns the drawer content,
-open-state wiring and cleanup; the route owns URL state and reset navigation.
+The route-specific `ExploreFilterDrawer` component owns the open-state wiring
+and loads its content, `ExploreFilterControls`, on demand; the route owns URL state and reset navigation.
 
 Explore applies sorting and grouping to the paginated catalogue query. Its
 profile filter is independent of the sort reset and survives tab changes.
