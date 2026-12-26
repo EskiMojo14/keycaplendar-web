@@ -300,7 +300,7 @@ the note. A note names a listing by any legacy vendor name it came from, so
   `Alphas U9(N7), Mods N9(N7)` or `RAL 9016 Traffic White`. These are lines
   mentioning `color` or `colors`, such as `Stock colors:`, lines giving Pantone
   or RAL codes without a label, and lines under a heading such as `RAL Colors:`,
-  up to the first without a code. A colour line can also follow a date, as in
+  up to the first without a code or other colour. A colour line can also follow a date, as in
   `Shipped June 2025; Colors YCU, GVB`. The import assigns the codes and leaves
   the line in the note, since its descriptions say where each colour is used.
   - Only capitalised GMK and Signature Plastics codes, and RAL codes, that the
@@ -314,8 +314,9 @@ the note. A note names a listing by any legacy vendor name it came from, so
     `Handarbeit+ R2 = WS1 on P3`, only those naming the keyset's colourway are
     read.
   - A line that only relates the set to colours, with wording such as
-    `matching`, `similar to`, `close to`, `original`, `between` or `or`, assigns
-    none of them and raises a review issue.
+    `matching`, `similar to`, `close to`, `original`, `between` or `or`, or that
+    says it does not use one, with `not`, `without` or `instead`, assigns none
+    of them and raises a review issue.
 - A line that starts with `Colors`, or a system and `colors`, but gives no code
   that can be read also raises a review issue. One issue per keyset lists every
   colour line needing review.

@@ -185,11 +185,23 @@ describe("extractNoteFacts", () => {
     expect(facts.issues).toStrictEqual([]);
   });
 
-  it("reads only the keyset's own colours in a note listing several sets", () => {
-    const facts = extract("GMK colors:\nDay+ R2 = WS1 on N9\nNight = CR", [], {
-      colorway: "Day+",
-    });
-    expect(assignedColours(facts)).toStrictEqual(["GMK ABS WS1", "GMK ABS N9"]);
+  it("reads a list past a colour without a code, and raises an issue naming it", () => {
+    const facts = extract("GMK colors:\nWS1 base\nCustom gold legends\nCR mods");
+    expect(assignedColours(facts)).toStrictEqual(["GMK ABS WS1", "GMK ABS CR"]);
+    expect(facts.issues).toStrictEqual([
+      {
+        reason: "legacy_note_colours_unread",
+        details: expect.stringContaining('"GMK colors:" (Custom)'),
+      },
+    ]);
+  });
+
+  it.each([
+    ["GMK colors:\nDay+ R2 = WS1 on N9\nNight = CR", ["GMK ABS WS1", "GMK ABS N9"]],
+    // Pantone and RAL codes are otherwise read without a label.
+    ["Colors:\nDay+ R2 = RAL 9010\nNight = Pantone 533 C", ["RAL Classic 9010"]],
+  ])("reads only the keyset's own colours in %j, which lists several sets", (notes, colours) => {
+    expect(assignedColours(extract(notes, [], { colorway: "Day+" }))).toStrictEqual(colours);
   });
 
   it("reads colours after a date on the same line", () => {
@@ -234,6 +246,17 @@ describe("extractNoteFacts", () => {
       },
     ]);
   });
+
+  it.each(["GMK colors: CR not used, WS1 base", "Set doesn't use GMK CR color"])(
+    "assigns nothing from %j, which rules a colour out, and raises an issue",
+    (line) => {
+      const facts = extract(line);
+      expect(assignedColours(facts)).toStrictEqual([]);
+      expect(facts.issues.map((issue) => issue.reason)).toStrictEqual([
+        "legacy_note_colours_unread",
+      ]);
+    },
+  );
 
   it.each(["Keycap colors: Base/Legend", "Colorway inspired by dusk"])(
     "raises no issue for %j, which gives no colours",
