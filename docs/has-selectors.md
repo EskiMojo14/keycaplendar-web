@@ -19,10 +19,11 @@ These also combine: each can look cheap alone and be expensive beside another.
 ## What to use instead
 
 - **Known when rendering:** add a modifier class. `TopAppBar` adds
-  `top-app-bar__row--search` when it has a search field and no title.
+  `top-app-bar__row--search` when it has a search field and no title, and `Card`
+  adds `card--has-action` from its `hasAction` prop. The class is in the server's
+  HTML, so the styles apply before the page hydrates.
 - **Depends on another component or an event:** toggle an attribute from
-  JavaScript. Card actions set `data-has-action` on their card, and an open
-  tooltip sets `data-tooltip-open` on the root.
+  JavaScript. An open tooltip sets `data-tooltip-open` on the root.
 - **Affects only the element with `:has()`:** set a custom property there and
   read it in the other rule. Expandable lists set `--list-expandable-duration`.
 

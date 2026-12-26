@@ -35,6 +35,7 @@ export function DestinationCard({
 
   return (
     <Card
+      hasAction
       variant="outlined"
       {...destinationCardBem({ modifiers: { "no-description": !description } })}
     >

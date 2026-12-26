@@ -37,13 +37,14 @@ const meta = preview.meta({
   argTypes: {
     variant: { control: "select", options: variants },
     dragged: { control: "boolean" },
+    hasAction: { table: { disable: true } },
     children: { control: false },
   },
   parameters: {
     docs: {
       description: {
         component:
-          "MD3 elevated, filled, and outlined cards. Cards are non-interactive articles by default. Use one CardAction in the heading for a whole-card action, or wrap the primary content in CardPrimary to limit its hit area and feedback when the card also has independent actions. Keep those actions outside CardPrimary. The dragged prop is visual only, not drag-and-drop behaviour.",
+          "MD3 elevated, filled, and outlined cards. Cards are non-interactive articles by default. Use one CardAction in the heading for a whole-card action and set hasAction on the card, or wrap the primary content in CardPrimary to limit its hit area and feedback when the card also has independent actions. Keep those actions outside CardPrimary. The dragged prop is visual only, not drag-and-drop behaviour.",
       },
     },
   },
@@ -101,7 +102,7 @@ export const Actionable = meta.story({
   argTypes: { children: { table: { disable: true } } },
   render: (args) => (
     <div className="card-story-single">
-      <Card {...args}>
+      <Card hasAction {...args}>
         <h2>
           <CardAction onClick={fn()}>Open weekend plan</CardAction>
         </h2>
@@ -115,7 +116,7 @@ export const SeparateActions = meta.story({
   argTypes: { children: { table: { disable: true } } },
   render: (args) => (
     <div className="card-story-single">
-      <Card {...args}>
+      <Card hasAction {...args}>
         <CardPrimary>
           <Landscape />
           <h2>
@@ -140,7 +141,7 @@ export const Links = meta.story({
   argTypes: { children: { table: { disable: true } } },
   render: (args) => (
     <div className="card-story-grid">
-      <Card {...args}>
+      <Card hasAction {...args}>
         <Landscape />
         <h2>
           <ExternalLinkCardAction
@@ -154,7 +155,7 @@ export const Links = meta.story({
         </h2>
         <p>A native external link with normal browser navigation and context menus.</p>
       </Card>
-      <Card {...args}>
+      <Card hasAction {...args}>
         <h2>
           <InternalLinkCardAction to="/{-$tab}">Open calendar</InternalLinkCardAction>
         </h2>
@@ -175,7 +176,7 @@ export const Current = meta.story({
   render: (args) => (
     <div className="card-story-single card-story-stack">
       {reviewCards.map(({ id, name, issue }) => (
-        <Card {...args} key={id}>
+        <Card hasAction {...args} key={id}>
           <h2>
             <ExternalLinkCardAction
               href={`#${id}`}
@@ -196,7 +197,7 @@ export const Disabled = meta.story({
   render: () => (
     <div className="card-story-grid">
       {variants.map((variant) => (
-        <Card key={variant} variant={variant}>
+        <Card hasAction key={variant} variant={variant}>
           <h2>
             <CardAction disabled>Unavailable {variant} card</CardAction>
           </h2>

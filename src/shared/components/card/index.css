@@ -88,8 +88,7 @@
   }
 
   /* Only individual controls rise above the primary action, never whole content regions. */
-  &[data-has-action]
-    :where(a, button, input, select, textarea, summary, [tabindex]):not(.card__action) {
+  &--has-action :where(a, button, input, select, textarea, summary, [tabindex]):not(.card__action) {
     position: relative;
     z-index: 1;
   }

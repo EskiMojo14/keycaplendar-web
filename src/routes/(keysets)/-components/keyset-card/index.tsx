@@ -51,7 +51,7 @@ export type KeysetCardData = Pick<
   | "details"
 >;
 
-export interface KeysetCardProps extends Omit<CardProps, "children" | "variant"> {
+export interface KeysetCardProps extends Omit<CardProps, "children" | "variant" | "hasAction"> {
   keyset: KeysetCardData;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   suspendPalette?: boolean;
@@ -193,6 +193,7 @@ export function KeysetCard({
         </clipPath>
       </svg>
       <Card
+        hasAction
         aria-labelledby={titleId}
         {...props}
         {...bem({ extra: className })}
