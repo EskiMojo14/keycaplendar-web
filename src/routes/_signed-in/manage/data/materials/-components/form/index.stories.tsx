@@ -13,6 +13,7 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, waitFor } from "storybook/test";
 
+import { CreateMaterialFab } from "#/routes/_signed-in/manage/data/materials/-components/create-fab";
 import { MaterialList } from "#/routes/_signed-in/manage/data/materials/-components/list";
 import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -22,7 +23,7 @@ import { modalOpened } from "#/shared/store/ui";
 import preview from "#storybook/preview";
 import type { Database } from "#types/supabase";
 
-import { CreateMaterialFab, MaterialDialogs } from ".";
+import { MaterialDialogs } from ".";
 
 import "#/routes/_signed-in/manage/data/-styles.css";
 

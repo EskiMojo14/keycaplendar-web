@@ -11,10 +11,8 @@ import {
   useDataSearch,
 } from "#/routes/_signed-in/manage/data/-components/search/query";
 import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
-import {
-  CreateMaterialFab,
-  MaterialDialogs,
-} from "#/routes/_signed-in/manage/data/materials/-components/form";
+import { CreateMaterialFab } from "#/routes/_signed-in/manage/data/materials/-components/create-fab";
+import { MaterialDialogs } from "#/routes/_signed-in/manage/data/materials/-components/form";
 import { MaterialList } from "#/routes/_signed-in/manage/data/materials/-components/list";
 import { deleteMaterial, getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import { useConfirm } from "#/shared/components/confirm/context";

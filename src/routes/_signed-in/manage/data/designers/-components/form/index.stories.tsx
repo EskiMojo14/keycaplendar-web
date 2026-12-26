@@ -13,6 +13,7 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { CreateDesignerFab } from "#/routes/_signed-in/manage/data/designers/-components/create-fab";
 import { DesignerList } from "#/routes/_signed-in/manage/data/designers/-components/list";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -22,7 +23,7 @@ import { modalOpened } from "#/shared/store/ui";
 import preview from "#storybook/preview";
 import type { Database } from "#types/supabase";
 
-import { CreateDesignerFab, DesignerDialogs } from ".";
+import { DesignerDialogs } from ".";
 
 import "#/routes/_signed-in/manage/data/-styles.css";
 

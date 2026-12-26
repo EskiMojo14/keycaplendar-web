@@ -15,6 +15,7 @@ import { expect, fn, waitFor } from "storybook/test";
 
 import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
 import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
+import { CreateProfileFab } from "#/routes/_signed-in/manage/data/profiles/-components/create-fab";
 import { ProfileList } from "#/routes/_signed-in/manage/data/profiles/-components/list";
 import { getAllProfiles } from "#/routes/_signed-in/manage/data/profiles/-query";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -24,7 +25,7 @@ import { modalOpened } from "#/shared/store/ui";
 import preview from "#storybook/preview";
 import type { Database } from "#types/supabase";
 
-import { CreateProfileFab, ProfileDialogs } from ".";
+import { ProfileDialogs } from ".";
 
 import "#/routes/_signed-in/manage/data/-styles.css";
 

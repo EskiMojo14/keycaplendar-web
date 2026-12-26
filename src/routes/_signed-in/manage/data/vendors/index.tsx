@@ -11,10 +11,8 @@ import {
   useDataSearch,
 } from "#/routes/_signed-in/manage/data/-components/search/query";
 import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
-import {
-  CreateVendorFab,
-  VendorDialogs,
-} from "#/routes/_signed-in/manage/data/vendors/-components/form";
+import { CreateVendorFab } from "#/routes/_signed-in/manage/data/vendors/-components/create-fab";
+import { VendorDialogs } from "#/routes/_signed-in/manage/data/vendors/-components/form";
 import { VendorList } from "#/routes/_signed-in/manage/data/vendors/-components/list";
 import { deleteVendor, getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { useConfirm } from "#/shared/components/confirm/context";
