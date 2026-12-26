@@ -16,7 +16,7 @@ const { message } = copy.resetNotice;
 
 interface NoticeProps {
   account: Account | null;
-  onEdit: () => void;
+  onEdit: () => Promise<void>;
 }
 
 function Notice({ account, onEdit }: NoticeProps) {
@@ -46,11 +46,11 @@ test("stays until dismissed, then clears the reset", async () => {
   using acknowledged = mockAcknowledgement();
   const account = testAccount({ metadata: { profile_reset_at: resetAt } });
   const { rerender } = await page.renderWithProviders(
-    <Notice account={account} onEdit={() => {}} />,
+    <Notice account={account} onEdit={async () => {}} />,
   );
 
   await expect.element(page.getByText(message)).toBeVisible();
-  await rerender(<Notice account={account} onEdit={() => {}} />);
+  await rerender(<Notice account={account} onEdit={async () => {}} />);
   await expect.element(page.getByText(message)).toBeVisible();
   expect(acknowledged).not.toHaveBeenCalled();
 
@@ -64,7 +64,7 @@ test("stays until dismissed, then clears the reset", async () => {
 });
 
 test("editing the profile also clears the reset", async () => {
-  using onEdit = vi.fn<() => void>();
+  using onEdit = vi.fn<() => Promise<void>>().mockResolvedValue();
   using acknowledged = mockAcknowledgement();
   const account = testAccount({ metadata: { profile_reset_at: resetAt } });
   await page.renderWithProviders(<Notice account={account} onEdit={onEdit} />);
@@ -75,11 +75,31 @@ test("editing the profile also clears the reset", async () => {
   await vi.waitFor(() => expect(acknowledged).toHaveBeenCalledOnce());
 });
 
+test("keeps the notice when the profile dialog could not load", async () => {
+  using onEdit = vi
+    .fn<() => Promise<void>>()
+    .mockRejectedValueOnce(new Error("The file was replaced"))
+    .mockResolvedValue();
+  using acknowledged = mockAcknowledgement();
+  const account = testAccount({ metadata: { profile_reset_at: resetAt } });
+  await page.renderWithProviders(<Notice account={account} onEdit={onEdit} />);
+
+  const edit = page.getByRole("button", { name: copy.resetNotice.action });
+  await edit.click();
+  await vi.waitFor(() => expect(onEdit).toHaveBeenCalledOnce());
+  await expect.element(page.getByText(message)).toBeVisible();
+  expect(acknowledged).not.toHaveBeenCalled();
+
+  await edit.click();
+  await vi.waitFor(() => expect(acknowledged).toHaveBeenCalledOnce());
+  await expect.element(page.getByText(message)).not.toBeInTheDocument();
+});
+
 test("reports a reset that could not be cleared", async () => {
   using acknowledged = mockAcknowledgement(500);
   using consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   const account = testAccount({ metadata: { profile_reset_at: resetAt } });
-  await page.renderWithProviders(<Notice account={account} onEdit={() => {}} />, {
+  await page.renderWithProviders(<Notice account={account} onEdit={async () => {}} />, {
     preferences: { sound: false },
   });
 
@@ -93,24 +113,24 @@ test("removes the notice when the reset clears another way or the user signs out
   using acknowledged = mockAcknowledgement();
   const account = testAccount({ metadata: { profile_reset_at: resetAt } });
   const { rerender } = await page.renderWithProviders(
-    <Notice account={account} onEdit={() => {}} />,
+    <Notice account={account} onEdit={async () => {}} />,
   );
   await expect.element(page.getByText(message)).toBeVisible();
 
   // Saving the profile clears the reset.
-  await rerender(<Notice account={testAccount()} onEdit={() => {}} />);
+  await rerender(<Notice account={testAccount()} onEdit={async () => {}} />);
   await expect.element(page.getByText(message)).not.toBeInTheDocument();
 
-  await rerender(<Notice account={account} onEdit={() => {}} />);
+  await rerender(<Notice account={account} onEdit={async () => {}} />);
   await expect.element(page.getByText(message)).toBeVisible();
-  await rerender(<Notice account={null} onEdit={() => {}} />);
+  await rerender(<Notice account={null} onEdit={async () => {}} />);
   await expect.element(page.getByText(message)).not.toBeInTheDocument();
   expect(acknowledged).not.toHaveBeenCalled();
 });
 
 test("does not notify users whose profile was not reset", async () => {
   using acknowledged = mockAcknowledgement();
-  await page.renderWithProviders(<Notice account={testAccount()} onEdit={() => {}} />);
+  await page.renderWithProviders(<Notice account={testAccount()} onEdit={async () => {}} />);
   await expect.element(page.getByText(message)).not.toBeInTheDocument();
   expect(acknowledged).not.toHaveBeenCalled();
 });

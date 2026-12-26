@@ -397,9 +397,17 @@ function AccountAction({ account, accountLoading }: AccountActionProps) {
   const { supabase, queryClient } = router.options.context;
   const dispatch = useAppDispatch();
   const [openDialog, setOpenDialog] = useState<OpenAccountDialog | null>(null);
+  const [dialogLoading, setDialogLoading] = useState(false);
   // Forget the dialog once its account leaves, so it cannot reopen if that account signs back in.
   if (openDialog && openDialog.accountId !== account?.id) setOpenDialog(null);
-  useProfileResetNotice({ account, onEdit: () => showDialog("profile") });
+  useProfileResetNotice({
+    account,
+    onShow: () => ProfileDialog.preload(),
+    onEdit: () => {
+      showDialog("profile");
+      return ProfileDialog.load();
+    },
+  });
 
   function showDialog(name: OpenAccountDialog["name"]) {
     if (account) setOpenDialog({ name, accountId: account.id });
@@ -455,6 +463,7 @@ function AccountAction({ account, accountLoading }: AccountActionProps) {
         account={account}
         accountLoading={accountLoading}
         signingOut={signOut.isPending}
+        dialogLoading={dialogLoading}
         onPrepare={() => {
           if (!account) return;
           ProfileDialog.preload();
@@ -470,11 +479,13 @@ function AccountAction({ account, accountLoading }: AccountActionProps) {
             account={account}
             open={isDialogOpen("profile")}
             onClose={() => setOpenDialog(null)}
+            onLoadingChange={setDialogLoading}
             onSaved={() => router.invalidate()}
           />
           <DeleteAccountDialog
             open={isDialogOpen("delete")}
             onClose={() => setOpenDialog(null)}
+            onLoadingChange={setDialogLoading}
             onDeleted={() => void finishAccountDeletion()}
           />
         </Fragment>

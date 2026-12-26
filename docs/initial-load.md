@@ -41,16 +41,23 @@ everything those options import.
 
 A button in the app shell or in `staticData` is needed at once, but what it
 opens is not. Two components load that part separately. Both use `lazyModule`
-from `src/shared/lib/lazy-module.ts`, which retries a failed load instead of
-remembering it as `React.lazy` does, because a deployment can replace the file.
+from `src/shared/lib/lazy-module.ts`, which can retry a failed load instead of
+remembering it as `React.lazy` does. Retrying can't help an open tab once a
+deployment has replaced the file, so both also offer to reload the page.
 
 - `lazyDialog` wraps a dialog with `open` and `onClose` props. It loads the
   dialog when first opened and shows a snackbar if that fails. Call its
   `preload` when the user reaches for the button or menu that opens it. The
-  account menu does so for Preferences, Edit profile, and Delete account.
+  account menu does so for Preferences, Edit profile, and Delete account. Use
+  `onLoadingChange` to show progress on whatever opened it, as the account
+  button does. Await its `load` before work that depends on the dialog opening,
+  such as clearing the profile reset notice.
 - `LazyContent` loads the contents of a popover or sheet when it renders, with
   progress and a retry button in place. Render it once the content is needed or
-  the page is idle. `SortModal` and Explore's filter sheet both do.
+  the page is idle. `SortModal` and Explore's filter sheet both do. In a hidden
+  `Activity`, such as a preloaded side sheet, a failed load is retried when the
+  content is revealed. A closed popover doesn't use `Activity`, so `SortModal`
+  renders its content before opening only once `preload` has succeeded.
 
 ```tsx
 const PreferencesDialog = lazyDialog(async () => {

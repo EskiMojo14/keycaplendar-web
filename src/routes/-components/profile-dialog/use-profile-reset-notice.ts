@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent } from "react";
 import { getCurrentAccount } from "#/shared/lib/auth";
 import type { Account } from "#/shared/lib/auth/account";
 import { bannerRemoved, showBanner } from "#/shared/lib/banner";
+import type { BannerSound } from "#/shared/lib/banner";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 
@@ -11,8 +12,13 @@ import * as copy from "./copy";
 
 interface ProfileResetNoticeOptions {
   account: Account | null;
-  /** Opens the profile dialog from the notice's action. */
-  onEdit: () => void;
+  /** Called when the notice is shown, to prepare the profile dialog. */
+  onShow?: () => void;
+  /**
+   * Opens the profile dialog from the notice's action. Rejects if the dialog could not load, after
+   * reporting it, so the notice stays.
+   */
+  onEdit: () => Promise<void>;
 }
 
 /**
@@ -20,13 +26,14 @@ interface ProfileResetNoticeOptions {
  * their profile, which clears the reset so the notice is not shown again. The notice is removed
  * when the reset clears another way, such as by saving the profile, or the account changes.
  */
-export function useProfileResetNotice({ account, onEdit }: ProfileResetNoticeOptions) {
+export function useProfileResetNotice({ account, onShow, onEdit }: ProfileResetNoticeOptions) {
   const router = useRouter();
   const { supabase, queryClient } = router.options.context;
   const dispatch = useAppDispatch();
   const accountId = account?.id;
   const resetAt = account?.metadata.profile_reset_at;
   const edit = useEffectEvent(onEdit);
+  const prepare = useEffectEvent(() => onShow?.());
 
   useEffect(() => {
     if (!accountId || !resetAt) return undefined;
@@ -57,25 +64,38 @@ export function useProfileResetNotice({ account, onEdit }: ProfileResetNoticeOpt
       });
     };
 
-    const bannerId = dispatch(
-      showBanner({
-        message: copy.resetNotice.message,
-        icon: "account_circle",
-        actions: [
-          { label: copy.resetNotice.dismiss, onClick: acknowledgeReset },
-          {
-            label: copy.resetNotice.action,
-            onClick: () => {
-              acknowledgeReset();
-              edit();
-            },
-          },
-        ],
-      }),
-    );
+    let current = true;
+    let bannerId: string | undefined;
+    const showNotice = (sound?: BannerSound) => {
+      bannerId = dispatch(
+        showBanner({
+          message: copy.resetNotice.message,
+          icon: "account_circle",
+          sound,
+          actions: [
+            { label: copy.resetNotice.dismiss, onClick: acknowledgeReset },
+            { label: copy.resetNotice.action, onClick: () => void editProfile() },
+          ],
+        }),
+      );
+    };
+    const editProfile = async () => {
+      try {
+        await edit();
+      } catch {
+        // Choosing the action removed the notice. The failure's snackbar already plays a sound.
+        if (current) showNotice("none");
+        return;
+      }
+      acknowledgeReset();
+    };
+
+    showNotice();
+    prepare();
     // Remove the notice once the reset clears another way, or the account changes.
     return () => {
-      dispatch(bannerRemoved(bannerId));
+      current = false;
+      if (bannerId) dispatch(bannerRemoved(bannerId));
     };
   }, [dispatch, supabase, queryClient, accountId, resetAt]);
 }
