@@ -1,32 +1,48 @@
 import { createLink } from "@tanstack/react-router";
-import { createContext, useContext, useMemo, type ComponentPropsWithRef, type Ref } from "react";
+import { createContext, useContext, useMemo, type ComponentPropsWithRef } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useRipple } from "#/shared/components/ripple";
-import { mergeRefs } from "#/shared/lib/merge-refs";
 
 const cardBem = BEMHelper("card");
-const CardContext = createContext(false);
+
+interface CardContextValue {
+  hasAction: boolean;
+}
+
+const CardContext = createContext<CardContextValue | null>(null);
 
 export type CardVariant = "elevated" | "filled" | "outlined";
 
 export interface CardProps extends ComponentPropsWithRef<"article"> {
   variant?: CardVariant;
   dragged?: boolean;
+  /**
+   * Whether the card holds a card action, so its other controls rise above that action. A prop
+   * includes this in the server's HTML, and selecting those controls with `:has(.card__action)`
+   * makes the browser restyle the page as unrelated elements change.
+   */
+  hasAction?: boolean;
 }
 
 export function Card({
   variant = "filled",
   dragged = false,
+  hasAction = false,
   children,
   className,
   ...props
 }: CardProps) {
+  const context = useMemo(() => ({ hasAction }), [hasAction]);
+
   return (
-    <CardContext value>
+    <CardContext value={context}>
       <article
         {...props}
-        {...cardBem({ modifiers: [variant, ...(dragged ? ["dragged"] : [])], extra: className })}
+        {...cardBem({
+          modifiers: { [variant]: true, dragged, "has-action": hasAction },
+          extra: className,
+        })}
       >
         {children}
       </article>
@@ -35,24 +51,15 @@ export function Card({
 }
 
 function useCardContext() {
-  if (!useContext(CardContext)) {
-    throw new Error("Card actions must be rendered inside a Card.");
+  const context = useContext(CardContext);
+  if (!context) throw new Error("Card content must be rendered inside a Card.");
+  return context;
+}
+
+function useCardAction() {
+  if (!useCardContext().hasAction) {
+    throw new Error("Cards that hold a card action must set `hasAction`.");
   }
-}
-
-/**
- * Marks the card that holds the action, so its other controls can rise above it. Selecting them
- * with `:has(.card__action)` makes the browser restyle the page as unrelated elements change.
- */
-function markCard(action: HTMLElement | null) {
-  const card = action?.closest(".card");
-  card?.setAttribute("data-has-action", "");
-  return () => card?.removeAttribute("data-has-action");
-}
-
-function useCardAction<T extends HTMLElement>(ref: Ref<T> | undefined) {
-  useCardContext();
-  return useMemo(() => mergeRefs<T>(markCard, ref), [ref]);
 }
 
 export function CardPrimary({ className, ...props }: ComponentPropsWithRef<"div">) {
@@ -78,7 +85,7 @@ export function CardAction({
   type = "button",
   ...props
 }: CardActionProps) {
-  const actionRef = useCardAction(ref);
+  useCardAction();
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const { handlers, ripple } = useRipple<HTMLButtonElement>({
     disabled: isDisabled,
@@ -94,7 +101,7 @@ export function CardAction({
       {...props}
       {...handlers}
       {...cardBem({ element: "action", extra: className })}
-      ref={actionRef}
+      ref={ref}
       disabled={disabled}
       aria-disabled={ariaDisabled}
       type={type}
@@ -135,7 +142,7 @@ export function ExternalLinkCardAction({
   tabIndex,
   ...props
 }: ExternalLinkCardActionProps) {
-  const actionRef = useCardAction(ref);
+  useCardAction();
   const isDisabled = disabled || ariaDisabled === true || ariaDisabled === "true";
   const { handlers, ripple } = useRipple<HTMLAnchorElement>({
     disabled: isDisabled,
@@ -159,7 +166,7 @@ export function ExternalLinkCardAction({
       {...props}
       {...handlers}
       {...cardBem({ element: "action", extra: className })}
-      ref={actionRef}
+      ref={ref}
       aria-disabled={isDisabled || ariaDisabled}
       href={isDisabled ? undefined : href}
       onAuxClick={isDisabled ? handleClick : onAuxClick}

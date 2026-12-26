@@ -52,7 +52,7 @@ test("the primary action covers card content, keeps a concise name, and uses nat
   const submit = vi.fn<SubmitEventHandler<HTMLFormElement>>((event) => event.preventDefault());
   await page.render(
     <form onSubmit={submit}>
-      <Card variant="filled">
+      <Card hasAction variant="filled">
         <svg role="img" aria-label="River path" viewBox="0 0 320 180">
           <path fill="currentColor" d="M0 0H320V180H0Z" />
         </svg>
@@ -80,7 +80,7 @@ test("a bounded primary action leaves the footer and its controls independent", 
   const open = vi.fn<() => void>();
   const save = vi.fn<() => void>();
   await page.render(
-    <Card>
+    <Card hasAction>
       <CardPrimary>
         <svg role="img" aria-label="River path" viewBox="0 0 320 180">
           <path fill="currentColor" d="M0 0H320V180H0Z" />
@@ -117,7 +117,7 @@ test("the primary hit area reaches the footer divider across the full card width
   const open = vi.fn<() => void>();
   const save = vi.fn<() => void>();
   await page.render(
-    <Card aria-label="Weekend plan">
+    <Card hasAction aria-label="Weekend plan">
       <CardPrimary>
         <h2>
           <CardAction onClick={open}>Open plan</CardAction>
@@ -152,7 +152,7 @@ test("a disabled bounded primary action does not disable separate actions", asyn
   const open = vi.fn<() => void>();
   const save = vi.fn<() => void>();
   await page.render(
-    <Card>
+    <Card hasAction>
       <CardPrimary>
         <h2>
           <CardAction aria-disabled onClick={open}>
@@ -180,7 +180,7 @@ test("a bounded link retains native navigation behavior without covering footer 
   const navigate = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
   const save = vi.fn<() => void>();
   await page.render(
-    <Card>
+    <Card hasAction>
       <CardPrimary>
         <h2>
           <ExternalLinkCardAction href="https://example.com/plan" onClick={navigate}>
@@ -210,7 +210,7 @@ test("a bounded link retains native navigation behavior without covering footer 
 test("disabled primary actions block pointer and keyboard activation and can be re-enabled", async () => {
   const activate = vi.fn<() => void>();
   const result = await page.render(
-    <Card variant="filled">
+    <Card hasAction variant="filled">
       <h2>
         <CardAction aria-disabled onClick={activate}>
           Open plan
@@ -227,7 +227,7 @@ test("disabled primary actions block pointer and keyboard activation and can be 
   await action.click({ force: true });
   expect(activate).not.toHaveBeenCalled();
   await result.rerender(
-    <Card variant="filled">
+    <Card hasAction variant="filled">
       <h2>
         <CardAction onClick={activate}>Open plan</CardAction>
       </h2>
@@ -242,7 +242,7 @@ test("disabled primary actions block pointer and keyboard activation and can be 
 test("card links retain native link behavior and disabled links cannot navigate", async () => {
   const activate = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
   const result = await page.render(
-    <Card>
+    <Card hasAction>
       <h2>
         <ExternalLinkCardAction href="https://example.com/plan" onClick={activate}>
           Read plan
@@ -259,7 +259,7 @@ test("card links retain native link behavior and disabled links cannot navigate"
   await userEvent.keyboard("{Enter}");
   expect(activate).toHaveBeenCalledOnce();
   await result.rerender(
-    <Card>
+    <Card hasAction>
       <h2>
         <ExternalLinkCardAction
           href="https://example.com/plan"
@@ -283,7 +283,7 @@ test("card links retain native link behavior and disabled links cannot navigate"
 test("internal card links navigate using the real router", async () => {
   const rootRoute = createRootRoute({
     component: () => (
-      <Card>
+      <Card hasAction>
         <h2>
           <InternalLinkCardAction to="/{-$tab}" hash="plan">
             Open calendar plan
@@ -306,7 +306,7 @@ test("an independent control stays clickable above a whole-card action", async (
   const open = vi.fn<() => void>();
   const save = vi.fn<() => void>();
   await page.render(
-    <Card aria-label="Weekend plan">
+    <Card hasAction aria-label="Weekend plan">
       <button type="button" onClick={save}>
         Save plan
       </button>
