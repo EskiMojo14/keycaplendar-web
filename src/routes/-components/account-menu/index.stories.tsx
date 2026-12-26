@@ -29,6 +29,7 @@ const meta = preview.meta({
     account: null,
     accountLoading: false,
     signingOut: false,
+    dialogLoading: false,
     onEditProfile: fn(),
     onSignOut: fn(),
     onDeleteAccount: fn(),
@@ -105,6 +106,11 @@ export const LoadingAccount = meta.story({
     );
     await expect(itemNames()).toEqual(["Preferences"]);
   },
+});
+
+/** A chosen dialog that is slow to load shows its progress on the button. */
+export const LoadingDialog = meta.story({
+  args: { account, dialogLoading: true },
 });
 
 export const SigningOut = meta.story({

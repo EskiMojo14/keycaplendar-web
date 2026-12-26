@@ -21,6 +21,8 @@ interface AccountMenuProps {
   /** Whether a session exists whose account details have not loaded yet. */
   accountLoading?: boolean;
   signingOut?: boolean;
+  /** Whether a dialog chosen from the menu is still loading. */
+  dialogLoading?: boolean;
   /** Called when the user reaches for the menu, to prepare what its items open. */
   onPrepare?: () => void;
   onEditProfile: () => void;
@@ -36,12 +38,14 @@ export function AccountMenu({
   account,
   accountLoading = false,
   signingOut = false,
+  dialogLoading = false,
   onPrepare,
   onEditProfile,
   onSignOut,
   onDeleteAccount,
 }: AccountMenuProps) {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [preferencesLoading, setPreferencesLoading] = useState(false);
   const identityId = useId();
   const prepare = () => {
     PreferencesDialog.preload();
@@ -75,7 +79,7 @@ export function AccountMenu({
                 <MdSymbol>settings_account_box</MdSymbol>
               )
             }
-            loading={account !== null && signingOut}
+            loading={(account !== null && signingOut) || dialogLoading || preferencesLoading}
           />
         )}
       >
@@ -128,7 +132,11 @@ export function AccountMenu({
           </MenuGroup>
         )}
       </Menu>
-      <PreferencesDialog open={preferencesOpen} onClose={() => setPreferencesOpen(false)} />
+      <PreferencesDialog
+        open={preferencesOpen}
+        onClose={() => setPreferencesOpen(false)}
+        onLoadingChange={setPreferencesLoading}
+      />
     </>
   );
 }
