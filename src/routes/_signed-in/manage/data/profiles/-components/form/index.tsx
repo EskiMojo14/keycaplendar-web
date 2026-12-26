@@ -2,6 +2,7 @@ import * as f from "@formisch/react";
 import {
   QueryErrorResetBoundary,
   useMutation,
+  useQueryClient,
   useQueryErrorResetBoundary,
   useSuspenseQueries,
   useSuspenseQuery,
@@ -27,6 +28,7 @@ import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { FieldRequirements, RequiredFieldsKey } from "#/shared/components/field-requirements";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
+import { resetFailedQuery } from "#/shared/lib/query";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
 import { promiseAllKeyed } from "#/utils";
@@ -272,6 +274,14 @@ function ProfileFormFallback({
 }
 
 function ProfileFormBoundary({ original }: ProfileFormProps) {
+  const { supabase } = routeApi.useRouteContext();
+  const queryClient = useQueryClient();
+  // Opening the form fetches again after a failed preload. This runs once, outside the Suspense
+  // boundary, so the form's own failures still reach the error component.
+  useState(() => {
+    resetFailedQuery(queryClient, getAllManufacturers(supabase).queryKey);
+    resetFailedQuery(queryClient, getAllMaterials(supabase).queryKey);
+  });
   return (
     <QueryErrorResetBoundary>
       {() => (

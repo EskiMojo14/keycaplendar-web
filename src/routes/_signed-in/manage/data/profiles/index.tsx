@@ -1,4 +1,4 @@
-import { noop, useSuspenseQuery, useMutation } from "@tanstack/react-query";
+import { useSuspenseQuery, useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
@@ -26,6 +26,7 @@ import {
 import { useConfirm } from "#/shared/components/confirm/context";
 import { MdSymbol } from "#/shared/components/symbol";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { preloadQuery } from "#/shared/lib/query";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { modalOpened } from "#/shared/store/ui";
@@ -46,8 +47,8 @@ export const Route = createFileRoute("/_signed-in/manage/data/profiles/")({
   },
   loader: async ({ context: { supabase, queryClient } }) => {
     // The create and edit forms need these, so the list doesn't wait for them.
-    void queryClient.query({ ...getAllManufacturers(supabase), staleTime: "static" }).catch(noop);
-    void queryClient.query({ ...getAllMaterials(supabase), staleTime: "static" }).catch(noop);
+    preloadQuery(queryClient, getAllManufacturers(supabase));
+    preloadQuery(queryClient, getAllMaterials(supabase));
     await queryClient.query({ ...getAllProfiles(supabase), staleTime: "static" });
   },
   head: () => {
