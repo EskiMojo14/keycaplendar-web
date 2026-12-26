@@ -241,7 +241,7 @@ account.
   have several listings from one vendor. Two listings of one vendor with the
   same regions and URL become one, keeping the base vendor's listing.
 - Notes are imported without the facts read from them, following
-  `scripts/legacy-migration/notes.ts`, and converted to Markdown, which the
+  `scripts/legacy-migration/notes/`, and converted to Markdown, which the
   site renders notes as. Line breaks are kept, lines starting with `•` become
   a list, and Markdown syntax in the text is escaped. A note left empty becomes
   `null`.

@@ -4,12 +4,8 @@ import type { Enums, Tables } from "#types/supabase";
 
 import type { ColourHexLookup } from "../colour-hex/lookup";
 import type { LegacyKeyset, LegacyVendor, RejectedSource } from "./legacy-source";
-import {
-  manufacturerColourSystem,
-  extractNoteFacts,
-  type KeysetColour,
-  legacyNoteToMarkdown,
-} from "./notes";
+import { extractNoteFacts, legacyNoteToMarkdown } from "./notes";
+import { type KeysetColour, manufacturerColourSystem } from "./notes/colours";
 
 type DatePrecision = Enums<"date_precision">;
 
