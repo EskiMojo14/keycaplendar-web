@@ -25,6 +25,7 @@ import { InternalLinkFab } from "#/shared/components/buttons/fab";
 import { ConfirmProvider } from "#/shared/components/confirm";
 import { EmptyState } from "#/shared/components/empty-state";
 import { Footer } from "#/shared/components/footer";
+import { lazyDialog } from "#/shared/components/lazy-dialog";
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import {
   InternalLinkNavigationItem,
@@ -89,9 +90,7 @@ import type { AppSupabaseClient } from "#types/supabase";
 import { tabsSchema as exploreTabsSchema } from "./(keysets)/(explore)/-constants";
 import { AccountMenu } from "./-components/account-menu";
 import * as accountMenuCopy from "./-components/account-menu/copy";
-import { DeleteAccountDialog } from "./-components/delete-account-dialog";
 import * as deleteAccountCopy from "./-components/delete-account-dialog/copy";
-import { ProfileDialog } from "./-components/profile-dialog";
 import { useProfileResetNotice } from "./-components/profile-dialog/use-profile-reset-notice";
 import { UpdatesLink } from "./-components/updates-link";
 import * as copy from "./-copy";
@@ -102,6 +101,15 @@ import { getUnseenUpdates, loadUnseenUpdates } from "./updates/-seen";
 import appCss from "#/shared/styles/index.css?url";
 
 await loadBrowserPolyfills();
+
+const ProfileDialog = lazyDialog(async () => {
+  const dialog = await import("./-components/profile-dialog");
+  return dialog.ProfileDialog;
+});
+const DeleteAccountDialog = lazyDialog(async () => {
+  const dialog = await import("./-components/delete-account-dialog");
+  return dialog.DeleteAccountDialog;
+});
 
 const rootFallbackBem = BEMHelper("root-fallback");
 const addKeysetFab = (
@@ -447,6 +455,11 @@ function AccountAction({ account, accountLoading }: AccountActionProps) {
         account={account}
         accountLoading={accountLoading}
         signingOut={signOut.isPending}
+        onPrepare={() => {
+          if (!account) return;
+          ProfileDialog.preload();
+          DeleteAccountDialog.preload();
+        }}
         onEditProfile={() => showDialog("profile")}
         onSignOut={() => signOut.mutate()}
         onDeleteAccount={() => showDialog("delete")}

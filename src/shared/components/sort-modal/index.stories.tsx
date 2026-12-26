@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { SortControls } from "#/shared/components/sort-controls";
 import { MdSymbol } from "#/shared/components/symbol";
 import preview from "#storybook/preview";
 
-import { SortControls, SortModal } from ".";
+import { SortModal } from ".";
 import type { SortModalProps, SortOption } from ".";
 
 type SortField = "name" | "created" | "relevance";
@@ -106,7 +107,7 @@ export const Grouping = meta.story({
   },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Sort items" }));
-    const grouping = canvas.getByRole("combobox", { name: "Group by" });
+    const grouping = await canvas.findByRole("combobox", { name: "Group by" });
     await expect(grouping).toHaveValue("None");
     await userEvent.click(grouping);
     await userEvent.click(canvas.getByRole("option", { name: "Created month" }));
@@ -133,7 +134,7 @@ export const SortItems = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     const trigger = canvas.getByRole("button", { name: "Sort items" });
     await userEvent.click(trigger);
-    const field = canvas.getByRole("combobox", { name: "Sort by" });
+    const field = await canvas.findByRole("combobox", { name: "Sort by" });
     await waitFor(() => expect(field).toBeVisible());
     await expect(field).toHaveValue("Created");
     await expect(canvas.getByText("person_add", { exact: true })).toBeVisible();
@@ -186,7 +187,7 @@ export const FixedOrder = meta.story({
   args: { sortBy: "relevance", sortDir: "asc" },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Sort items" }));
-    const field = canvas.getByRole("combobox", { name: "Sort by" });
+    const field = await canvas.findByRole("combobox", { name: "Sort by" });
     await expect(field).toHaveValue("Best match");
     await expect(canvas.queryByRole("group", { name: "Sort order" })).not.toBeInTheDocument();
     await userEvent.click(field);

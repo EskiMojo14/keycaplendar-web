@@ -11,6 +11,7 @@
 
 @import "#/shared/components/progress/circular/index.css";
 @import "#/shared/components/progress/linear/index.css";
+@import "#/shared/components/lazy-content/index.css";
 @import "#/shared/components/loading-indicator/index.css";
 @import "#/shared/components/buttons/button/index.css";
 @import "#/shared/components/buttons/icon-button/index.css";
@@ -28,6 +29,7 @@
 @import "#/shared/components/file-input/index.css";
 @import "#/shared/components/file-or-url-input/index.css";
 @import "#/shared/components/text-field/autocomplete-field/index.css";
+@import "#/shared/components/sort-controls/index.css";
 @import "#/shared/components/sort-modal/index.css";
 @import "#/shared/components/will-emphasize/index.css";
 @import "#/shared/components/chip/index.css";

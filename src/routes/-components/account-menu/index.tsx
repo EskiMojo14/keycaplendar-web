@@ -3,13 +3,17 @@ import BEMHelper from "react-bem-helper";
 
 import { Avatar } from "#/shared/components/avatar";
 import { IconButton } from "#/shared/components/buttons/icon-button";
+import { lazyDialog } from "#/shared/components/lazy-dialog";
 import { InternalLinkMenuItem, Menu, MenuGroup, MenuItem } from "#/shared/components/menu";
-import { PreferencesDialog } from "#/shared/components/prefs/dialog";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Account } from "#/shared/lib/auth/account";
 
 import * as copy from "./copy";
 
+const PreferencesDialog = lazyDialog(async () => {
+  const dialog = await import("#/shared/components/prefs/dialog");
+  return dialog.PreferencesDialog;
+});
 const accountMenuBem = BEMHelper("account-menu");
 
 interface AccountMenuProps {
@@ -17,6 +21,8 @@ interface AccountMenuProps {
   /** Whether a session exists whose account details have not loaded yet. */
   accountLoading?: boolean;
   signingOut?: boolean;
+  /** Called when the user reaches for the menu, to prepare what its items open. */
+  onPrepare?: () => void;
   onEditProfile: () => void;
   onSignOut: () => void;
   onDeleteAccount: () => void;
@@ -30,12 +36,17 @@ export function AccountMenu({
   account,
   accountLoading = false,
   signingOut = false,
+  onPrepare,
   onEditProfile,
   onSignOut,
   onDeleteAccount,
 }: AccountMenuProps) {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const identityId = useId();
+  const prepare = () => {
+    PreferencesDialog.preload();
+    onPrepare?.();
+  };
 
   return (
     <>
@@ -48,6 +59,8 @@ export function AccountMenu({
             {...props}
             {...accountMenuBem({ element: "action", extra: props.className })}
             color="standard"
+            onPointerEnter={prepare}
+            onFocus={prepare}
             tooltip={copy.label}
             tooltipOpts={{ placement: "bottom" }}
             icon={

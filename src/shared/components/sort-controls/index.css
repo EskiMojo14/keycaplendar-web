@@ -1,0 +1,15 @@
+.sort-controls {
+  .autocomplete-field {
+    inline-size: 100%;
+  }
+
+  &__order {
+    overflow-x: auto;
+    padding: 4px;
+    margin: 8px -4px -4px;
+  }
+
+  &__grouping {
+    margin-block-start: 16px;
+  }
+}

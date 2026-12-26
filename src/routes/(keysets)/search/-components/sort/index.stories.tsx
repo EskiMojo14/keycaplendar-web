@@ -46,7 +46,7 @@ export const Default = meta.story({
     const trigger = canvas.getByRole("button", { name: "Sort" });
     await expect(trigger).not.toHaveAccessibleDescription("Sort settings changed");
     await userEvent.click(trigger);
-    const field = canvas.getByRole("combobox", { name: "Sort by" });
+    const field = await canvas.findByRole("combobox", { name: "Sort by" });
     await expect(field).toHaveValue("Best match");
     const grouping = canvas.getByRole("combobox", { name: "Group by" });
     await expect(grouping).toHaveValue("None");
