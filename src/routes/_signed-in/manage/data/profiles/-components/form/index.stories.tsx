@@ -73,9 +73,14 @@ function ProfilePage() {
 interface ProfileStoryProps {
   missingProfile?: boolean;
   loadOptions?: boolean;
+  failedPreload?: boolean;
 }
 
-function ProfileStory({ missingProfile = false, loadOptions = false }: ProfileStoryProps) {
+function ProfileStory({
+  missingProfile = false,
+  loadOptions = false,
+  failedPreload = false,
+}: ProfileStoryProps) {
   const [store] = useState(makeStore);
   const [queryClient] = useState(() => {
     const client = makeQueryClient();
@@ -88,6 +93,12 @@ function ProfileStory({ missingProfile = false, loadOptions = false }: ProfileSt
     if (loadOptions) {
       client.setQueryDefaults(["manufacturers"], { retry: false });
       client.setQueryDefaults(["materials"], { retry: false });
+      if (failedPreload) {
+        client
+          .getQueryCache()
+          .build(client, { queryKey: getAllMaterials(supabase).queryKey })
+          .setState({ status: "error", error: new Error("Unavailable"), fetchStatus: "idle" });
+      }
     } else {
       client.setQueryData(getAllManufacturers(supabase).queryKey, [
         {
@@ -276,6 +287,25 @@ export const OptionsError = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
     await waitFor(() =>
       expect(canvas.getByRole("combobox", { name: "Default manufacturer" })).toBeVisible(),
+    );
+  },
+});
+
+export const FailedPreload = meta.story({
+  render: () => <ProfileStory loadOptions failedPreload />,
+  beforeEach({ msw }) {
+    msw.use(
+      http.get("https://profiles.storybook.test/rest/v1/manufacturers", () =>
+        HttpResponse.json([]),
+      ),
+      http.get("https://profiles.storybook.test/rest/v1/materials", () => HttpResponse.json([])),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create profile" }));
+    // The form loads without the reader pressing Retry.
+    await waitFor(() =>
+      expect(canvas.getByRole("combobox", { name: "Default material" })).toBeVisible(),
     );
   },
 });

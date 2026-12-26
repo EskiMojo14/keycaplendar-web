@@ -1,5 +1,4 @@
-import { noop } from "@tanstack/react-query";
-import type { QueryClient, QueryExecuteOptions, QueryKey } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 
 import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { getColours, getColourSystems } from "#/routes/_signed-in/manage/data/colours/-query";
@@ -8,6 +7,7 @@ import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacture
 import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
+import { preloadQuery } from "#/shared/lib/query";
 import type { AppSupabaseClient } from "#types/supabase";
 
 interface PreloadKeysetFormOptions {
@@ -31,20 +31,14 @@ export function keysetFormQueries(supabase: AppSupabaseClient) {
 
 /** Starts loading the form's option lists, without waiting for them or reporting failures. */
 export function preloadKeysetForm({ queryClient, supabase }: PreloadKeysetFormOptions) {
-  function preload<TData, TQueryKey extends QueryKey>(
-    options: QueryExecuteOptions<TData, Error, TData, TData, TQueryKey>,
-  ) {
-    void queryClient.query({ ...options, staleTime: "static" }).catch(noop);
-  }
-
   const [profiles, manufacturers, materials, designers, vendors, colours, colourSystems, regions] =
     keysetFormQueries(supabase);
-  preload(profiles);
-  preload(manufacturers);
-  preload(materials);
-  preload(designers);
-  preload(vendors);
-  preload(colours);
-  preload(colourSystems);
-  preload(regions);
+  preloadQuery(queryClient, profiles);
+  preloadQuery(queryClient, manufacturers);
+  preloadQuery(queryClient, materials);
+  preloadQuery(queryClient, designers);
+  preloadQuery(queryClient, vendors);
+  preloadQuery(queryClient, colours);
+  preloadQuery(queryClient, colourSystems);
+  preloadQuery(queryClient, regions);
 }

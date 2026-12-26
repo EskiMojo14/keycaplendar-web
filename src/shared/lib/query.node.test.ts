@@ -1,7 +1,11 @@
 import { QueryClient, queryOptions } from "@tanstack/react-query";
 import { expect, test } from "vite-plus/test";
 
-import { getQueryDataForRender, queryWithBackgroundRefresh } from "#/shared/lib/query";
+import {
+  getQueryDataForRender,
+  preloadQuery,
+  queryWithBackgroundRefresh,
+} from "#/shared/lib/query";
 
 function themeQuery(theme: string) {
   const request = Promise.withResolvers<string>();
@@ -75,6 +79,23 @@ test("resets a failed query without data so a suspense hook fetches it again", a
 
   expect(getQueryDataForRender(client, options.queryKey)).toBeUndefined();
   expect(client.getQueryState(options.queryKey)?.status).toBe("pending");
+});
+
+test("clears a preload that fails on the server so the render fetches it again", async () => {
+  const client = new QueryClient();
+  let reads = 0;
+  function readTheme() {
+    reads += 1;
+    return reads === 1 ? Promise.reject(new Error("Offline")) : Promise.resolve("dark");
+  }
+  const options = queryOptions({ queryKey: ["theme"], queryFn: readTheme });
+
+  preloadQuery(client, options);
+
+  await expect
+    .poll(() => client.getQueryState(options.queryKey))
+    .toMatchObject({ status: "pending", fetchStatus: "idle" });
+  await expect(client.query(options)).resolves.toBe("dark");
 });
 
 test("keeps a failed query that still has data", async () => {

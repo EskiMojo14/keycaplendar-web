@@ -133,8 +133,12 @@ editors replace their own entry with the detail page. Either way, Back then
 leaves the detail page rather than reopening the editor.
 Both routes' loaders start loading the form's option lists without waiting for
 them, so hovering or focusing a link to the editor fetches them before it opens.
-The Profiles list does the same for its form's manufacturers and materials. The
-form's own boundary waits for the lists and shows any failure.
+The Profiles list does the same for its form's manufacturers and materials.
+Preloads use `preloadQuery` from `src/shared/lib/query.ts`, which retries in the
+browser as often as the suspense hooks do. On the server it clears a failure
+instead, so the form fetches the list again. Opening the profile form also
+clears failed preloads. A list that still fails shows the error in the profile
+dialog, or the root error page for the keyset editor.
 Detail toolbars replace bottom navigation on mobile; desktop details retain the
 Add action.
 

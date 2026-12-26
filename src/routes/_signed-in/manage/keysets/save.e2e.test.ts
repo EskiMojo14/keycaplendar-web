@@ -1,5 +1,6 @@
 import * as crypto from "node:crypto";
 
+import { http, HttpResponse, passthrough } from "msw";
 import sharp from "sharp";
 
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
@@ -31,6 +32,34 @@ const test = createTest({
 function storedPath(url: string) {
   return new URL(url).pathname.split(`/object/public/${keysetImageBucket}/`)[1];
 }
+
+test("the keyset form recovers when an option list fails to load once", async ({
+  network,
+  explorePage,
+  editKeysetPage,
+  localDatabase,
+  testUser,
+  testStack,
+}) => {
+  await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
+  testStack.defer(async () => {
+    await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
+  });
+  let requests = 0;
+  network.use(
+    http.get("*/rest/v1/materials", () => {
+      requests += 1;
+      return requests === 1
+        ? HttpResponse.json({ message: "Unavailable" }, { status: 500 })
+        : passthrough();
+    }),
+  );
+
+  await explorePage.goto();
+  await explorePage.addKeysetLink.click();
+  await expect(editKeysetPage.colourway).toBeVisible();
+  expect(requests).toBe(2);
+});
 
 test("creates a keyset with an uploaded image and retains that image on edit", async ({
   page,
