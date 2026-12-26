@@ -493,7 +493,7 @@ export const MaterialFiltering = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
-    await expect(canvas.findByRole("combobox", { name: "Materials" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("combobox", { name: "Materials" })).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Select no Materials" }));
     await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
     await userEvent.click(canvas.getByRole("combobox", { name: "Materials" }));
@@ -532,6 +532,31 @@ export const FilterOptionsError = meta.story({
     );
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
     await expect(canvas.findByRole("combobox", { name: "Regions" })).resolves.toBeVisible();
+  },
+});
+
+export const FilterOptionsRecovered = meta.story({
+  beforeEach({ msw }) {
+    msw.use(
+      http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
+        HttpResponse.json({ message: "Unavailable" }, { status: 400 }),
+      ),
+    );
+  },
+  play: async ({ canvas, userEvent, msw }) => {
+    // The options load once the page is idle, so they can fail before the sheet opens.
+    await expect(
+      canvas.findByText("Could not load regions.", {}, { timeout: 10_000 }),
+    ).resolves.not.toBeVisible();
+    msw.use(
+      http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
+        HttpResponse.json(["Europe"]),
+      ),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
+    // Prepared controls are found at once, while the sheet is still fading in.
+    await waitFor(() => expect(canvas.getByRole("combobox", { name: "Regions" })).toBeVisible());
+    await expect(canvas.queryByText("Could not load regions.")).not.toBeInTheDocument();
   },
 });
 
