@@ -193,8 +193,9 @@ const colourWord = /\bcolou?rs?\b/i;
 /** Pantone and RAL codes are recognisable without a label. */
 const namedCode = /\b(?:pantones?|rals?)\s+(?:PQ-?)?\d/i;
 const currencyAmount = /[$€£¥]\s*\d/;
-/** Wording that relates a set to a colour without saying that it uses it. */
-const approximateWording = /\b(?:match\w*|similar|close|between|original|or)\b/i;
+/** Wording that relates a set to a colour without saying that it uses it, or says that it does not. */
+const approximateWording =
+  /\b(?:match\w*|similar|close|between|original|or|not|without|instead|\w+n['’]t)\b/i;
 /** Comparisons with colours the set does not use, such as `(darker than DY)`. */
 const comparison = /\b(?:aka|than)\s[^,;)]*/gi;
 
@@ -319,6 +320,8 @@ export interface DescribedColourStatement extends DescribedColours {
 }
 
 const labelledColours = /^(?<label>[^:]*\bcolou?rs?\b[^:]*):\s*(?<text>.*)$/i;
+/** Capitals or a number alone, such as `GB` or `2021`, are as likely to be prose as a colour. */
+const ambiguousText = /^(?:[A-Z]+|\d+)$/;
 const labelledItem = /^(?<label>.*?)\s*(?::|=|–)\s+(?<text>.*)$/;
 
 /**
@@ -343,28 +346,37 @@ export function readDescribedColours({
     return readDescribedCodes(text.replace(comparison, ""), catalogue, system);
   }
 
+  /** The list's items for the keyset, and the index of the line after the list. */
   function readList(start: number, system: ColourSystem | undefined) {
+    let end = start;
     const items: Array<DescribedColours & { line: string; label: string }> = [];
     for (const line of lines.slice(start)) {
       if (!line || currencyAmount.test(line) || colourWord.test(line)) break;
       const { label = "", text = line } = labelledItem.exec(line)?.groups ?? {};
       const { colours, unread } = read(text, system);
-      if (!colours.length) break;
+      if (!colours.length && unread.every((entry) => ambiguousText.test(entry))) break;
       items.push({ line, label, colours, unread });
+      end++;
     }
     const own = items.filter((item) => item.label && namesKeyset(item.label));
-    return own.length ? own : items;
+    return { items: own.length ? own : items, end };
   }
 
   const statements = new Map<number, DescribedColourStatement>();
+  let listEnd = 0;
   for (const [index, line] of lines.entries()) {
-    if (currencyAmount.test(line)) continue;
+    // A list's lines were read with its heading, and may belong to other sets.
+    if (index < listEnd || currencyAmount.test(line)) continue;
     const labelled = labelledColours.exec(line)?.groups;
     if (labelled) {
       // Only the system matters in a label such as `Colors same as Dolch R5:`.
       const { system } = read(labelled.label!, defaultSystem);
       const { colours, unread } = read(labelled.text!, system);
-      const items = colours.length || unread.length ? [] : readList(index + 1, system);
+      const { items, end } =
+        colours.length || unread.length
+          ? { items: [], end: index + 1 }
+          : readList(index + 1, system);
+      listEnd = end;
       statements.set(index, {
         colours: [...colours, ...items.flatMap((item) => item.colours)],
         unread: [...unread, ...items.flatMap((item) => item.unread)],
