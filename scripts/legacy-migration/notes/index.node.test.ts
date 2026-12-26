@@ -3,14 +3,28 @@ import { describe, expect, it } from "vite-plus/test";
 import { extractNoteFacts, legacyNoteToMarkdown, parseDateStatement, parseNoteDate } from ".";
 import { nameKey } from "../transform";
 import { catalogue } from "./catalogue.fixture";
+import { manufacturerColourSystem } from "./colours";
 
-function extract(notes: string | null, vendors: Array<string> = []) {
+function extract(
+  notes: string | null,
+  vendors: Array<string> = [],
+  {
+    manufacturer = null,
+    colorway = "Example",
+  }: { manufacturer?: string | null; colorway?: string } = {},
+) {
   return extractNoteFacts({
     notes,
     vendorKeys: vendors.map((vendor) => [nameKey(vendor)]),
     colourCatalogue: catalogue,
+    defaultColourSystem: manufacturerColourSystem({ manufacturer, material: null }),
+    colorway,
     nameKey,
   });
+}
+
+function assignedColours(facts: ReturnType<typeof extract>) {
+  return facts.colours.map((colour) => `${colour.system_name} ${colour.color_code}`);
 }
 
 describe("parseNoteDate", () => {
@@ -127,28 +141,106 @@ describe("extractNoteFacts", () => {
     expect(facts.issues.map((issue) => issue.reason)).toStrictEqual(["legacy_note_new_colours"]);
   });
 
-  it("raises one issue for the colour lines it cannot read", () => {
-    const facts = extract(
-      "GMK colors: RO2, CR, metallic gold\nGMK Colours:\nWS1, CR\nColors: GMK WS1",
-    );
-    expect(facts.colours).toStrictEqual([{ system_name: "GMK ABS", color_code: "WS1" }]);
-    expect(facts.notes).toBe("GMK colors: RO2, CR, metallic gold\nGMK Colours:\nWS1, CR");
-    expect(facts.issues).toStrictEqual([
-      {
-        reason: "legacy_note_colours_unread",
-        details:
-          'The colours in "GMK colors: RO2, CR, metallic gold", "GMK Colours:" stayed in the note because the import could not read them. Assign them to the keyset by hand.',
-      },
+  it.each([
+    ["GMK colors: Alphas WS1(CR), Mods/Mono N9(CR)", ["GMK ABS WS1", "GMK ABS CR", "GMK ABS N9"]],
+    ["SP colors: GTL/WA alphas", ["Signature Plastics ABS GTL", "Signature Plastics ABS WA"]],
+    [
+      "SP colors WA (purple) and GTL (green)",
+      ["Signature Plastics ABS WA", "Signature Plastics ABS GTL"],
+    ],
+    ["GMK PBT colors: XW1 white", ["GMK PBT XW1"]],
+    [
+      "RAL colors: 9010-P Pure White & 000 90 00 (legends)",
+      ["RAL Classic 9010", "RAL Design 000 90 00"],
+    ],
+    ["Pantone 533C blue", ["Pantone 533 C"]],
+    ["GMK colors: WS1, CR (aka SP GTL)", ["GMK ABS WS1", "GMK ABS CR"]],
+    ["Colors same as R1: GMK WS1; RAL 9010 mods", ["GMK ABS WS1", "RAL Classic 9010"]],
+  ])("assigns the codes described in %j, which stays in the note", (line, expected) => {
+    const facts = extract(line);
+    expect(assignedColours(facts)).toStrictEqual(expected);
+    expect(facts.notes).toBe(line);
+    expect(facts.issues).toStrictEqual([]);
+  });
+
+  it.each(["Stock colors: WS1, CR", "Colors WS1, CR", "Alpha color is WS1 on CR"])(
+    "reads %j in the default manufacturer's system",
+    (line) => {
+      const facts = extract(line, [], { manufacturer: "GMK" });
+      expect(assignedColours(facts)).toStrictEqual(["GMK ABS WS1", "GMK ABS CR"]);
+      expect(facts.issues).toStrictEqual([]);
+    },
+  );
+
+  it("reads a list under a heading, up to a line without codes", () => {
+    const notes = "GMK Colours:\n• Beige (Dark): WS1, CR\nN9\nRAL 9010\nGB ran in 2021\nCR";
+    const facts = extract(notes);
+    expect(assignedColours(facts)).toStrictEqual([
+      "GMK ABS WS1",
+      "GMK ABS CR",
+      "GMK ABS N9",
+      "RAL Classic 9010",
+    ]);
+    expect(facts.notes).toBe(notes);
+    expect(facts.issues).toStrictEqual([]);
+  });
+
+  it("reads only the keyset's own colours in a note listing several sets", () => {
+    const facts = extract("GMK colors:\nDay+ R2 = WS1 on N9\nNight = CR", [], {
+      colorway: "Day+",
+    });
+    expect(assignedColours(facts)).toStrictEqual(["GMK ABS WS1", "GMK ABS N9"]);
+  });
+
+  it("reads colours after a date on the same line", () => {
+    const facts = extract("Shipped June 2025; SP colors GTL, WA legends");
+    expect(facts.shipDate).toStrictEqual({ date: "2025-06-01", precision: "month" });
+    expect(assignedColours(facts)).toStrictEqual([
+      "Signature Plastics ABS GTL",
+      "Signature Plastics ABS WA",
     ]);
   });
 
   it.each([
-    "Keycap colors: Base/Legend",
-    "Three GMK colors: RO1, 2B, and N5",
-    "Colorway inspired by dusk",
-  ])("raises no issue for %j, which is not labelled as colours", (line) => {
-    expect(extract(line).issues).toStrictEqual([]);
+    ["GMK colors: WS1, CR, metallic gold", ["GMK ABS WS1", "GMK ABS CR"], "metallic"],
+    ["Colors: GMK WS1; custom purple #8e71a2", ["GMK ABS WS1"], "custom, #8e71a2"],
+    ["Pantone colors: 533C, 6C", ["Pantone 533 C"], "6C"],
+    ["Colors: GMK CR base; Pantone's Rhodamine Red", ["GMK ABS CR"], "Rhodamine Red"],
+    ["GMK colors: CR alphas, ZZ9 mods", ["GMK ABS CR"], "ZZ9"],
+  ])(
+    "assigns the codes it can read in %j and raises an issue for the rest",
+    (line, expected, unread) => {
+      const facts = extract(line);
+      expect(assignedColours(facts)).toStrictEqual(expected);
+      expect(facts.issues).toStrictEqual([
+        {
+          reason: "legacy_note_colours_unread",
+          details: `The import assigned the colour codes it recognised in the note, but could not read part of "${line}" (${unread}). Assign any missing colours to the keyset by hand.`,
+        },
+      ]);
+    },
+  );
+
+  it("raises one issue for the colour lines it does not assign", () => {
+    const facts = extract(
+      "Matching SP colors: WA, GTL\nColors similar to Pantone 533c\nGMK Colours:\nColors: GMK WS1",
+    );
+    expect(assignedColours(facts)).toStrictEqual(["GMK ABS WS1"]);
+    expect(facts.issues).toStrictEqual([
+      {
+        reason: "legacy_note_colours_unread",
+        details:
+          'The colours in "Matching SP colors: WA, GTL", "Colors similar to Pantone 533c", "GMK Colours:" stayed in the note because the import could not read them. Assign them to the keyset by hand.',
+      },
+    ]);
   });
+
+  it.each(["Keycap colors: Base/Legend", "Colorway inspired by dusk"])(
+    "raises no issue for %j, which gives no colours",
+    (line) => {
+      expect(extract(line).issues).toStrictEqual([]);
+    },
+  );
 
   it("puts a date naming several vendors on each of their listings", () => {
     const facts = extract("Shipped Jan 2021 - CannonKeys & Desk[H]ero", [
