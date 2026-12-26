@@ -94,7 +94,7 @@ export const Default = meta.story({
 export const Vendor = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Sort" }));
-    await userEvent.click(canvas.getByRole("combobox", { name: "Sort by" }));
+    await userEvent.click(await canvas.findByRole("combobox", { name: "Sort by" }));
     await userEvent.click(canvas.getByRole("option", { name: "Vendor" }));
     const grouping = canvas.getByRole("combobox", { name: "Group by" });
     await expect(grouping).toHaveValue("Vendor");
