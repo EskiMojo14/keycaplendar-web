@@ -62,7 +62,8 @@ export function LazyContent<T>(props: LazyContentProps<T>) {
 }
 
 function LoadedContent<T>({ module, children }: LazyContentProps<T>) {
-  return children(module.loaded() ?? use(module.load()));
+  // Always call `use`: React reports an error if a retry skips it.
+  return children(use(module.load()));
 }
 
 function LoadError({ reset }: ErrorComponentProps) {

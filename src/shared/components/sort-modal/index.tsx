@@ -38,12 +38,16 @@ export function SortModal<Value extends string, GroupValue extends string = stri
   // The controls bring in the autocomplete field, so they load apart from the trigger.
   // Until the popover opens they render only once loaded, so it never opens on an earlier failure.
   const [prepared, setPrepared] = useState(false);
-  const prepare = () => sortControls.preload(() => setPrepared(true));
+  const prepare = async () => {
+    if (await sortControls.preload()) setPrepared(true);
+  };
 
   // A tap gives no warning before opening, so the controls also load once the page is idle.
   useEffect(() => {
     if (prepared) return undefined;
-    return onPageIdle(() => sortControls.preload(() => setPrepared(true)));
+    return onPageIdle(async () => {
+      if (await sortControls.preload()) setPrepared(true);
+    });
   }, [prepared]);
 
   return (
