@@ -564,10 +564,10 @@ the legacy import use the same rules.
 | RAL Design             | Hue, lightness and chroma, such as `010 80 20`                                | `RAL 0108020`, `010.80.20`            |
 
 Pantone codes need one of the suffixes `C`, `U`, `CP`, `UP`, `XGC`, `TCX`,
-`TPX` or `TPG`, after a name of one of these forms: a three- to five-digit
-number such as `100` or `10393`, a textile number such as `19-4052`, a Pantone
-Plus number such as `P 100-1`, or words with an optional number such as
-`Cool Gray 11`. Rules are matched by system name, so a renamed system loses
+`TPX`, `TPG` or `TN`, after a name of one of these forms: a three- to
+five-digit number such as `100` or `10393`, a textile number such as `19-4052`,
+a Pantone Plus number such as `P 100-1`, or words with an optional number such
+as `Cool Gray 11`. `Grey` is stored as `Gray`, as Pantone spells it. Rules are matched by system name, so a renamed system loses
 its rules. Codes in other systems only have their whitespace trimmed and
 collapsed. The database does not apply these rules: it only rejects a code that
 differs from another in the same system by case or spacing.
