@@ -24,7 +24,8 @@ const pantonePrefix = /^(?:(?:PMS|Pantone)\s*)?(?:PQ-?)?/i;
  * A name and a suffix such as `C` or `TCX`, right after a digit, as in `100C`,
  * or after a space, as in `Process Blue C`.
  */
-const pantoneCode = /^(.*\d) ?(XGC|TCX|TPX|TPG|CP|UP|C|U)$|^(.+) (XGC|TCX|TPX|TPG|CP|UP|C|U)$/i;
+const pantoneCode =
+  /^(.*\d) ?(XGC|TCX|TPX|TPG|TN|CP|UP|C|U)$|^(.+) (XGC|TCX|TPX|TPG|TN|CP|UP|C|U)$/i;
 const hasDigit = /\d/;
 /**
  * The names a Pantone code can have before its suffix: a number such as `100`
@@ -41,8 +42,8 @@ const pantoneNames = [
 const pantonePlus = /^P ?(?=\d)/i;
 
 /**
- * `cool gray 11` becomes `Cool Gray 11` and `p100-1` becomes `P 100-1`;
- * numbers such as `19-4052` keep their form.
+ * `cool grey 11` becomes `Cool Gray 11`, as Pantone spells it, and `p100-1`
+ * becomes `P 100-1`; numbers such as `19-4052` keep their form.
  */
 function pantoneName(name: string) {
   return name
@@ -53,7 +54,8 @@ function pantoneName(name: string) {
         ? word.toUpperCase()
         : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
     )
-    .join(" ");
+    .join(" ")
+    .replace(/\bGrey\b/g, "Gray");
 }
 
 const ralPrefix = /^RAL\s*/i;
