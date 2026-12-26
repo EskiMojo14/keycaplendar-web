@@ -92,5 +92,5 @@ export function lazyDialog<Props extends LazyDialogProps>(
     return Dialog && <Dialog {...props} />;
   }
 
-  return Object.assign(LazyDialog, { preload: () => module.preload(), load });
+  return Object.assign(LazyDialog, { preload: () => void module.preload(), load });
 }
