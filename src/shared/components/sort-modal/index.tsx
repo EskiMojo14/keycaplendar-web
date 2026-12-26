@@ -36,11 +36,15 @@ export function SortModal<Value extends string, GroupValue extends string = stri
   ...controls
 }: SortModalProps<Value, GroupValue>) {
   // The controls bring in the autocomplete field, so they load apart from the trigger.
+  // Until the popover opens they render only once loaded, so it never opens on an earlier failure.
   const [prepared, setPrepared] = useState(false);
-  const prepare = () => setPrepared(true);
+  const prepare = () => sortControls.preload(() => setPrepared(true));
 
   // A tap gives no warning before opening, so the controls also load once the page is idle.
-  useEffect(() => (prepared ? undefined : onPageIdle(() => setPrepared(true))), [prepared]);
+  useEffect(() => {
+    if (prepared) return undefined;
+    return onPageIdle(() => sortControls.preload(() => setPrepared(true)));
+  }, [prepared]);
 
   return (
     <MenuSheet
@@ -49,7 +53,7 @@ export function SortModal<Value extends string, GroupValue extends string = stri
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="group"
       aria-label={label}
-      onOpenChange={prepare}
+      onOpenChange={() => setPrepared(true)}
       // MenuSheet calls this render prop; it is not a nested React component.
       // oxlint-disable-next-line react/no-unstable-nested-components
       trigger={(props) => (

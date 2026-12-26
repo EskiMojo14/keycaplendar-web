@@ -36,6 +36,7 @@ export const Failed = meta.story({
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
       "Could not load these controls.",
     );
+    await expect(canvas.getByRole("button", { name: "Reload page" })).toBeVisible();
   },
 });
 
