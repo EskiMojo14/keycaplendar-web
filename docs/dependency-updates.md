@@ -14,7 +14,8 @@ passes.
   ago and opens or updates the `chore/bump-pnpm` or `chore/bump-vite-plus`
   pull request. Dependabot ignores `@types/node`, which follows
   `.node-version`, and the Vite+, Vite, and Vitest packages, which
-  `vp migrate` keeps aligned.
+  `vp migrate` keeps aligned. The Vite+ bump also updates the section of
+  `AGENTS.md` that Vite+ manages.
 
 The bump workflows create pull requests with the `BOT_GH_TOKEN` repository
 secret, because pull requests opened with the default `GITHUB_TOKEN` do not

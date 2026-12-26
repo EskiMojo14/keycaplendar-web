@@ -46,6 +46,11 @@ jobs:
         if: steps.pick.outputs.version != ''
         run: vp install
 
+      # `vp install` skips the `prepare` script when `vp migrate` has already installed everything.
+      - name: Update agent instructions
+        if: steps.pick.outputs.version != ''
+        run: vp config --no-hooks
+
       - name: Create Pull Request
         id: cpr
         if: steps.pick.outputs.version != ''
@@ -64,7 +69,7 @@ jobs:
             - Cooldown: at least 24 hours old
             - Channel: stable releases only
 
-            The workflow ran `vp upgrade`, `vp migrate --no-interactive`, and `vp install`. The pull request's CI runs the project builds, checks, and tests.
+            The workflow ran `vp upgrade`, `vp migrate --no-interactive`, `vp install`, and `vp config --no-hooks`. The pull request's CI runs the project builds, checks, and tests.
           branch: chore/bump-vite-plus
           delete-branch: true
 
