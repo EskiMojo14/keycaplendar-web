@@ -1,7 +1,7 @@
 import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import type { SortSelection } from "#/shared/components/sort-modal";
-import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
+import { keysetQueryRoots } from "#/shared/lib/keysets/query-keys";
 import type { AppSupabaseClient } from "#types/supabase";
 
 import type { SearchSortBy } from "./-sort-constants";

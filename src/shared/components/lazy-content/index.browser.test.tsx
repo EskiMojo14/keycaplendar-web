@@ -2,8 +2,8 @@ import { Activity, useState } from "react";
 import { expect, onTestFinished, test, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
-import { lazyModule } from "#/shared/lib/lazy-module";
-import type { LazyModule } from "#/shared/lib/lazy-module";
+import { lazyModule } from "#/shared/lib/loading/lazy-module";
+import type { LazyModule } from "#/shared/lib/loading/lazy-module";
 
 import { LazyContent } from ".";
 import * as copy from "./copy";

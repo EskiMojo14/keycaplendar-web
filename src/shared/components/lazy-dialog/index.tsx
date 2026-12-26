@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import type { ComponentType } from "react";
 
-import { lazyModule } from "#/shared/lib/lazy-module";
+import { lazyModule } from "#/shared/lib/loading/lazy-module";
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 

@@ -4,7 +4,7 @@ import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import { Badge, BadgedBox } from "#/shared/components/badge";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
-import { onPageIdle } from "#/shared/lib/on-page-idle";
+import { onPageIdle } from "#/shared/lib/loading/on-page-idle";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import {
   modalPrepared,

@@ -3,7 +3,7 @@ import {
   downloadColourHexLookup,
   findColourHex,
   indexColourHexLookup,
-} from "#/shared/lib/colour-hex-lookup.server";
+} from "#/shared/lib/colour-codes/hex-lookup.server";
 import type { AppSupabaseClient } from "#types/supabase";
 
 /** How long a server instance reuses the stored lookup before reading it again. */

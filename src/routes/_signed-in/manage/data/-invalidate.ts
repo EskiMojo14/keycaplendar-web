@@ -1,6 +1,6 @@
 import { matchQuery, type QueryClient, type QueryKey } from "@tanstack/react-query";
 
-import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
+import { isKeysetFamilyQuery } from "#/shared/lib/keysets/query-keys";
 
 interface InvalidateCatalogueDataOptions {
   /** The edited data's own queries, such as its list and catalogue filter options. */

@@ -171,7 +171,7 @@ disabled states, and dragged appearance.
 `KeysetCard` from `#/routes/(keysets)/-components/keyset-card` composes the shared card
 surface for Explore, Search and My Sets. It accepts a `keyset` with `profile`,
 `colorway`, `thumbnail`, `details`, and group-buy dates and precision, including a complete
-`Keyset` from `src/shared/lib/keysets.ts`. Its required `designers` array contains
+`Keyset` from `src/shared/lib/keysets/index.ts`. Its required `designers` array contains
 at least one designer name as a string. It does not fetch catalogue data or own
 navigation and collection membership.
 

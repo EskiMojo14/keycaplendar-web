@@ -25,6 +25,10 @@ export const serverFns = {
     "resetUserProfileFn": serverFnRef<typeof import("#/shared/lib/auth/profile.ts")["resetUserProfileFn"]>("*/_serverFn/2908dbcc4718f90c3a2ca7acff6b366a5475111234805c263c3fae86f25f5eec"),
     "updateProfileFn": serverFnRef<typeof import("#/shared/lib/auth/profile.ts")["updateProfileFn"]>("*/_serverFn/40f5f35c0faa7a4463b3c09b68e3f6ed6ac4e67e307c5d3430e46a9f14b77d58"),
   },
+  "src/shared/lib/keysets/saved.ts": {
+    "addUserKeyset": serverFnRef<typeof import("#/shared/lib/keysets/saved.ts")["addUserKeyset"]>("*/_serverFn/267f08e46b5a58c8424670737e990d9905783765245467feeb41bf5c22f474e0"),
+    "removeUserKeyset": serverFnRef<typeof import("#/shared/lib/keysets/saved.ts")["removeUserKeyset"]>("*/_serverFn/0bc2f7b87c97b57c9e56db61d74189c517aec24e657d9ee8c21bae24856be5ae"),
+  },
   "src/shared/lib/preferences.ts": {
     "getPreferencesFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["getPreferencesFn"]>("*/_serverFn/181cbb489a127035075ea587ee9864ab723fa033b8e115a255585de90fdfc7d3"),
     "setContrastPreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setContrastPreferenceFn"]>("*/_serverFn/59c7ff0e10cb86ed91d9cc0996218c7d4907fa3a4c074a647091581390cdc227"),
@@ -34,9 +38,5 @@ export const serverFns = {
     "setSoundPreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setSoundPreferenceFn"]>("*/_serverFn/3231ce1875559e2613904f73dab4f07cd3c4efa45c36a0000474912e720c714b"),
     "setThemePreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setThemePreferenceFn"]>("*/_serverFn/37710a89a2dd3896d9a666a7e23fd79c148575f84ae8fe49babc90eeb80d71c7"),
     "setViewPreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setViewPreferenceFn"]>("*/_serverFn/412f8b66aedaa15adfe40322b2c74cf6a30a5a8652bd35e15474c0d01c394395"),
-  },
-  "src/shared/lib/user-keysets.ts": {
-    "addUserKeyset": serverFnRef<typeof import("#/shared/lib/user-keysets.ts")["addUserKeyset"]>("*/_serverFn/79471d1ee5c3b5d9690d45bc47e91fba2b6ce3d5065d1748ef46d6e73263c19a"),
-    "removeUserKeyset": serverFnRef<typeof import("#/shared/lib/user-keysets.ts")["removeUserKeyset"]>("*/_serverFn/d073e7cddc90cf09a7798ca362174b91c26c9737b53ef355cf476837213234ea"),
   },
 };

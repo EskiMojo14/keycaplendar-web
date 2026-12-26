@@ -544,7 +544,7 @@ themselves are not deleted.
 ### Colour codes
 
 `normalizeColourCode` in
-[`src/shared/lib/colour-codes.ts`](../src/shared/lib/colour-codes.ts) gives each
+[`src/shared/lib/colour-codes/index.ts`](../src/shared/lib/colour-codes/index.ts) gives each
 seeded system's codes one standard form, so variants such as `100c` and
 `PMS 100 C` are stored as one colour. The colour dialog tidies the code when the
 code field is left or the system changes, rejects codes that do not fit the
@@ -690,7 +690,7 @@ memberships; signed-out visitors have no access. Deleting a user or keyset
 removes the corresponding memberships, and renaming a keyset preserves them.
 
 The request-scoped server functions in
-[`user-keysets.ts`](../src/shared/lib/user-keysets.ts) verify the caller and
+[`saved.ts`](../src/shared/lib/keysets/saved.ts) verify the caller and
 return private, non-cacheable responses.
 
 ```ts

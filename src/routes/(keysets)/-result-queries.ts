@@ -12,7 +12,7 @@ import * as copy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import type { SearchSortBy } from "#/routes/(keysets)/search/-sort-constants";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { keysetColumns } from "#/shared/lib/keysets";
-import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import type { UserKeysetCategory } from "#/shared/lib/keysets/saved";
 import type { AppSupabaseClient } from "#types/supabase";
 
 export interface KeysetResultPage {

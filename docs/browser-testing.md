@@ -53,7 +53,7 @@ Use the [E2E helper](e2e-testing.md#server-function-requests) for Playwright.
 
 Tests and stories can import `katLich` and `wsMizu` from
 `#test/common/fixtures/keysets`. Both use the query-inferred `Keyset` type from
-`src/shared/lib/keysets.ts`, including embedded designers: eskimojo for KAT Lich
+`src/shared/lib/keysets/index.ts`, including embedded designers: eskimojo for KAT Lich
 and Rensuya for WS Mizu. They are based on the local seeds, including their legacy
 identifiers and `thumbs` image URLs. Timestamps are fixed for deterministic
 examples rather than copied from a particular database reset. Local thumbnail

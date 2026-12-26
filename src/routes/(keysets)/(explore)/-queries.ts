@@ -5,10 +5,10 @@ import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import type { SortSelection } from "#/shared/components/sort-modal";
-import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
+import { keysetQueryRoots } from "#/shared/lib/keysets/query-keys";
+import type { UserKeysetCategory } from "#/shared/lib/keysets/saved";
 import { sortByRainbow } from "#/shared/lib/palette/rainbow";
-import { batchQuery } from "#/shared/lib/supabase-pagination";
-import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import { batchQuery } from "#/shared/lib/supabase/pagination";
 import type { AppSupabaseClient } from "#types/supabase";
 
 export type { KeysetResultPage as ExploreKeysetPage } from "#/routes/(keysets)/-result-queries";

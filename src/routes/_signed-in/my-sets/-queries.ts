@@ -2,8 +2,8 @@ import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import type { SortSelection } from "#/shared/components/sort-modal";
-import { savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
-import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import type { UserKeysetCategory } from "#/shared/lib/keysets/saved";
+import { savedSetsAccountKey } from "#/shared/lib/keysets/saved-queries";
 import type { AppSupabaseClient } from "#types/supabase";
 
 interface SavedSetsOptions {

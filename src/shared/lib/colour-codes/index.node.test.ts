@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { colourCodeExample, normalizeColourCode } from "./colour-codes";
+import { colourCodeExample, normalizeColourCode } from ".";
 
 describe("normalizeColourCode", () => {
   it.each([

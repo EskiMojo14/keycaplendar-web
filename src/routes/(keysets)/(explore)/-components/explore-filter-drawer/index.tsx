@@ -2,7 +2,7 @@ import type { ExploreFilterControlsProps } from "#/routes/(keysets)/(explore)/-c
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import { LazyContent } from "#/shared/components/lazy-content";
 import { SideSheet } from "#/shared/components/side-sheet";
-import { lazyModule } from "#/shared/lib/lazy-module";
+import { lazyModule } from "#/shared/lib/loading/lazy-module";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import { modalClosed, modalOpened, selectModalOpen, selectModalPrepared } from "#/shared/store/ui";
 

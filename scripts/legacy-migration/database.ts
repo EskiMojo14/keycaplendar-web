@@ -2,7 +2,7 @@ import {
   keysetImageBucket,
   keysetImageCacheControl,
 } from "#/routes/_signed-in/manage/keysets/-image-paths";
-import { batchQuery } from "#/shared/lib/supabase-pagination";
+import { batchQuery } from "#/shared/lib/supabase/pagination";
 import { promiseAllKeyed } from "#/utils";
 import type { DatabaseClient } from "#e2e/fixtures/database";
 import type { AppSupabaseClient, TablesInsert } from "#types/supabase";

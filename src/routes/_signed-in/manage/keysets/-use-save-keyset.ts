@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 
 import { catalogueFilterOptionsKey } from "#/routes/(keysets)/(explore)/-queries";
-import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
+import { isKeysetFamilyQuery } from "#/shared/lib/keysets/query-keys";
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 

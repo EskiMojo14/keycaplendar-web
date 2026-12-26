@@ -1,8 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 
-import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
 import { keysetDetailQuery } from "#/shared/lib/keysets";
+import { keysetQueryRoots } from "#/shared/lib/keysets/query-keys";
 import type { AppSupabaseClient } from "#types/supabase";
 
 export function keysetDetailOptions(supabase: AppSupabaseClient, id: string) {

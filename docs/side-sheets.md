@@ -52,7 +52,7 @@ animation. Set `preload` to render it beforehand, hidden and at low priority.
 Statistics does so when the user reaches for the filters button. Explore doesn't
 wait for that, because a tap gives no warning: it prepares its filter controls
 once the page has loaded and the browser is idle, using `onPageIdle` from
-`src/shared/lib/on-page-idle.ts`. Each visit to Explore therefore also requests
+`src/shared/lib/loading/on-page-idle.ts`. Each visit to Explore therefore also requests
 the filter options. `FilterBoundary` retries options that failed while the sheet
 was hidden when it opens; failures while it is open wait for the user to retry. Don't start those queries in the route loader instead: they
 would stream with the page and nearly double its compressed size, which made a

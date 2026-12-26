@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
 
-import { keysetPalette } from "./keysets";
+import { keysetPalette } from ".";
 
 describe("keyset palettes", () => {
   it("uses the selected primary and accent colours", () => {

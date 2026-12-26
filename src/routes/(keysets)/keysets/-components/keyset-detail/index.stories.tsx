@@ -14,7 +14,7 @@ import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { SeedColorContext } from "#/shared/components/prefs/context";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { keysetPalette } from "#/shared/lib/keysets";
-import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import type { UserKeysetCategory } from "#/shared/lib/keysets/saved";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import katLichPortrait from "#test/common/fixtures/kat-lich-portrait.png?url";

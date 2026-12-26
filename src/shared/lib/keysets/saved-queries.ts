@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
-import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import { keysetQueryRoots } from "#/shared/lib/keysets/query-keys";
+import type { UserKeysetCategory } from "#/shared/lib/keysets/saved";
 import type { AppSupabaseClient } from "#types/supabase";
 
 export interface SavedSetToggle {
