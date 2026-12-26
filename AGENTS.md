@@ -99,6 +99,23 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   [docs/README.md](docs/README.md). Leave task-specific or provisional findings
   in `/notes`.
 
+## Grouping related files
+
+- When you split code out of a file, keep the new file with the original. If
+  only that file uses it, put it in the same folder. If the original is a loose
+  file in a shared folder, such as `src/shared/lib`, move both into a folder
+  named after what they do, rather than adding another loose file.
+- Before adding a file to a shared folder, look for an existing file or folder
+  on the same subject and group it with that. A shared name prefix, such as
+  `supabase.ts` and `supabase-pagination.ts`, is a sign that they need a folder.
+- In a new folder, make the main module `index.ts` so its import path stays the
+  same, move tests with their files, and drop the prefix the folder now
+  supplies, as in `supabase/pagination.ts`. If no file is the main one, as in
+  `loading/`, leave out `index.ts` rather than adding one that only re-exports.
+- Group by subject, not by kind: don't create catch-all folders such as
+  `helpers/` or `dom/`. Leave a file loose when nothing else relates to it, and
+  keep a helper with a single consumer beside that consumer.
+
 ## Library selection
 
 - Use native features or existing dependencies when they meet the requirements.
