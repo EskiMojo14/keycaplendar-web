@@ -22,7 +22,6 @@ import {
   type Profile,
 } from "#/routes/_signed-in/manage/data/profiles/-query";
 import { Button } from "#/shared/components/buttons/button";
-import { Fab } from "#/shared/components/buttons/fab";
 import { Checkbox } from "#/shared/components/checkbox";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { FieldRequirements, RequiredFieldsKey } from "#/shared/components/field-requirements";
@@ -30,7 +29,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import { resetFailedQuery } from "#/shared/lib/query";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
+import { modalClosed, selectModalProps } from "#/shared/store/ui";
 import { promiseAllKeyed } from "#/utils";
 
 const routeApi = getRouteApi("/_signed-in/manage");
@@ -42,19 +41,6 @@ const formSchema = v.object({
   default_material: v.string(),
   default_sculpt: v.string(),
 });
-
-export function CreateProfileFab() {
-  const dispatch = useAppDispatch();
-  return (
-    <Fab
-      color="tertiary-container"
-      size="medium"
-      icon={<MdSymbol>add</MdSymbol>}
-      tooltip={copy.create}
-      onClick={() => dispatch(modalOpened("profile"))}
-    />
-  );
-}
 
 interface ProfileFormProps {
   original?: Profile;

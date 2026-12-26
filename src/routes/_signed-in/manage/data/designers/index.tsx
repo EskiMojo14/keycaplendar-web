@@ -11,10 +11,8 @@ import {
   useDataSearch,
 } from "#/routes/_signed-in/manage/data/-components/search/query";
 import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
-import {
-  CreateDesignerFab,
-  DesignerDialogs,
-} from "#/routes/_signed-in/manage/data/designers/-components/form";
+import { CreateDesignerFab } from "#/routes/_signed-in/manage/data/designers/-components/create-fab";
+import { DesignerDialogs } from "#/routes/_signed-in/manage/data/designers/-components/form";
 import { DesignerList } from "#/routes/_signed-in/manage/data/designers/-components/list";
 import { deleteDesigner, getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { useConfirm } from "#/shared/components/confirm/context";

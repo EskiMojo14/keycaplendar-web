@@ -11,31 +11,17 @@ import {
   type Material,
 } from "#/routes/_signed-in/manage/data/materials/-query";
 import { Button } from "#/shared/components/buttons/button";
-import { Fab } from "#/shared/components/buttons/fab";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { FieldRequirements } from "#/shared/components/field-requirements";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextField } from "#/shared/components/text-field";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
-import { modalClosed, modalOpened, selectModalProps } from "#/shared/store/ui";
+import { modalClosed, selectModalProps } from "#/shared/store/ui";
 
 const routeApi = getRouteApi("/_signed-in/manage");
 const formSchema = v.object({
   name: v.pipe(v.string(), v.trim(), v.minLength(1, copy.nameRequired)),
 });
-
-export function CreateMaterialFab() {
-  const dispatch = useAppDispatch();
-  return (
-    <Fab
-      color="tertiary-container"
-      size="medium"
-      icon={<MdSymbol>add</MdSymbol>}
-      tooltip={copy.create}
-      onClick={() => dispatch(modalOpened("material"))}
-    />
-  );
-}
 
 interface MaterialFormProps {
   original?: Material;

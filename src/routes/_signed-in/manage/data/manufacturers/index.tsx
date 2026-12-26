@@ -11,10 +11,8 @@ import {
   useDataSearch,
 } from "#/routes/_signed-in/manage/data/-components/search/query";
 import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
-import {
-  CreateManufacturerFab,
-  ManufacturerDialogs,
-} from "#/routes/_signed-in/manage/data/manufacturers/-components/form";
+import { CreateManufacturerFab } from "#/routes/_signed-in/manage/data/manufacturers/-components/create-fab";
+import { ManufacturerDialogs } from "#/routes/_signed-in/manage/data/manufacturers/-components/form";
 import { ManufacturerList } from "#/routes/_signed-in/manage/data/manufacturers/-components/list";
 import {
   deleteManufacturer,

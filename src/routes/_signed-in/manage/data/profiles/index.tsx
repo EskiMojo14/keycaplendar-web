@@ -13,10 +13,8 @@ import {
 import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
 import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
-import {
-  CreateProfileFab,
-  ProfileDialogs,
-} from "#/routes/_signed-in/manage/data/profiles/-components/form";
+import { CreateProfileFab } from "#/routes/_signed-in/manage/data/profiles/-components/create-fab";
+import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
 import { ProfileList } from "#/routes/_signed-in/manage/data/profiles/-components/list";
 import {
   getAllProfiles,

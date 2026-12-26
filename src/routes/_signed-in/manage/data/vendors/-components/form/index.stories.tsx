@@ -13,6 +13,7 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { CreateVendorFab } from "#/routes/_signed-in/manage/data/vendors/-components/create-fab";
 import { VendorList } from "#/routes/_signed-in/manage/data/vendors/-components/list";
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -22,7 +23,7 @@ import { modalOpened } from "#/shared/store/ui";
 import preview from "#storybook/preview";
 import type { Database } from "#types/supabase";
 
-import { CreateVendorFab, VendorDialogs } from ".";
+import { VendorDialogs } from ".";
 
 import "#/routes/_signed-in/manage/data/-styles.css";
 
