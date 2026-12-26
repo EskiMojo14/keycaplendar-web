@@ -7,7 +7,7 @@ import { promiseAllKeyed } from "#/utils";
 import type { DatabaseClient } from "#e2e/fixtures/database";
 import type { AppSupabaseClient, TablesInsert } from "#types/supabase";
 
-import type { KeysetColour } from "./notes";
+import type { KeysetColour } from "./notes/colours";
 import type { CurrentKeyset, KeysetWrite } from "./plan";
 import type { HeldSavedSet } from "./saved-sets";
 import { combineIssues, type ProfileDefaults, type ReviewIssue } from "./transform";

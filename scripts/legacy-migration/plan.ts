@@ -5,7 +5,7 @@ import type { KeysetImageKind } from "#/routes/_signed-in/manage/keysets/-image-
 import { unsafeKeys } from "#/utils";
 import type { Tables } from "#types/supabase";
 
-import type { KeysetColour } from "./notes";
+import type { KeysetColour } from "./notes/colours";
 import {
   type ImportedKeyset,
   type KeysetColumns,
