@@ -285,7 +285,6 @@ const config = defineConfig(({ command }) => ({
       process.env.STORYBOOK !== "true" &&
       serverFnRegistry(new URL("./e2e/fixtures/server-fns.gen.ts", import.meta.url)),
     process.env.VITEST !== "true" &&
-      process.env.STORYBOOK !== "true" &&
       contentCollections({ configPath: "config/content-collections.ts" }),
     // Storybook compiles its own docs MDX, so this only handles the application's.
     {
