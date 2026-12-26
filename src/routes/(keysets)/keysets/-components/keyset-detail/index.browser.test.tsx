@@ -10,8 +10,8 @@ import {
   SavedSetButtons,
 } from "#/routes/(keysets)/keysets/-components/detail-actions";
 import { SnackbarHost } from "#/shared/components/snackbar";
-import { savedSetMembershipKey } from "#/shared/lib/user-keyset-queries";
-import type { UserKeysetCategory } from "#/shared/lib/user-keysets";
+import type { UserKeysetCategory } from "#/shared/lib/keysets/saved";
+import { savedSetMembershipKey } from "#/shared/lib/keysets/saved-queries";
 import { PreferencesAction } from "#test/browser/preferences-action";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich as katLichFixture } from "#test/common/fixtures/keysets";

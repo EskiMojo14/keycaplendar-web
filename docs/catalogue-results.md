@@ -182,7 +182,7 @@ can shift offsets; this is not a snapshot of the catalogue. Mutations invalidate
 affected queries so loaded pages are refreshed.
 
 Catalogue-management mutations share the query-family predicate in
-`src/shared/lib/keyset-query-keys.ts`. Its roots also identify the Explore,
+`src/shared/lib/keysets/query-keys.ts`. Its roots also identify the Explore,
 Search, My Sets and detail queries, so changes to those keys remain aligned
 with invalidation.
 

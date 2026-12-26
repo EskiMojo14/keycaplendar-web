@@ -1,6 +1,6 @@
 import { expect, fn } from "storybook/test";
 
-import { lazyModule } from "#/shared/lib/lazy-module";
+import { lazyModule } from "#/shared/lib/loading/lazy-module";
 import preview from "#storybook/preview";
 
 import { LazyContent } from ".";

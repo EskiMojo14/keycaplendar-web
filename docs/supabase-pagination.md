@@ -1,7 +1,7 @@
 # Supabase pagination
 
 The Data API limits the number of rows returned by an individual request.
-[`batchQuery` and `iterateQuery`](../src/shared/lib/supabase-pagination.ts) fetch results
+[`batchQuery` and `iterateQuery`](../src/shared/lib/supabase/pagination.ts) fetch results
 in successive 1,000-row ranges. Use `batchQuery` when a query needs the full
 result as an array; use `iterateQuery` to process rows as they are fetched.
 

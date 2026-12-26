@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 
-import { batchQuery, iterateQuery } from "./supabase";
+import { batchQuery, iterateQuery } from ".";
 
 function createBatchQuery<T>(pages: Array<Array<T> | Error>) {
   const ranges: Array<[number, number]> = [];

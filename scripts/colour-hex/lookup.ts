@@ -2,14 +2,17 @@ import * as fs from "node:fs/promises";
 
 import * as v from "valibot";
 
-import { colourHexLookupSchema, type ColourHexLookup } from "#/shared/lib/colour-hex-lookup.server";
+import {
+  colourHexLookupSchema,
+  type ColourHexLookup,
+} from "#/shared/lib/colour-codes/hex-lookup.server";
 import type { DatabaseClient } from "#e2e/fixtures/database";
 
 export {
   type ColourHexLookup,
   downloadColourHexLookup,
   uploadColourHexLookup,
-} from "#/shared/lib/colour-hex-lookup.server";
+} from "#/shared/lib/colour-codes/hex-lookup.server";
 
 /** Where `build-lookup.ts` writes the lookup by default. It is not committed. */
 export const defaultLookupPath = "colour-hex.json.local";

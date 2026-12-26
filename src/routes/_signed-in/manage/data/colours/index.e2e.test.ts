@@ -5,7 +5,7 @@ import { http, HttpResponse } from "msw";
 import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
 import * as requirementCopy from "#/shared/components/field-requirements/copy";
 import { joinRequirementText } from "#/shared/components/field-requirements/requirement-text";
-import { uploadColourHexLookup } from "#/shared/lib/colour-hex-lookup.server";
+import { uploadColourHexLookup } from "#/shared/lib/colour-codes/hex-lookup.server";
 import {
   adminFixtures,
   authenticationFixtures,

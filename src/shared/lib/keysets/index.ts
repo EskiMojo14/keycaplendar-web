@@ -1,8 +1,7 @@
 import type { QueryData } from "@supabase/supabase-js";
 
+import { isNeutralColor } from "#/shared/lib/palette/neutral";
 import type { AppSupabaseClient } from "#types/supabase";
-
-import { isNeutralColor } from "./palette/neutral";
 
 const keysetBaseColumns = "*, ...designers(designers:username)";
 export const keysetColumns = `${keysetBaseColumns}, keyset_colors(system_name, color_code, is_primary, is_accent, ...colors(hex))`;

@@ -13,10 +13,10 @@ import type { SingleLineTextFieldProps } from "#/shared/components/text-field";
 import { withTooltip } from "#/shared/components/tooltip";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
-import { focusFirstInvalid } from "#/shared/lib/forms";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import * as copy from "./copy";
+import { focusFirstInvalid } from "./focus-first-invalid";
 import { formatTime, parseTime } from "./lib";
 import type { ParsedTime, TimeValue } from "./lib";
 

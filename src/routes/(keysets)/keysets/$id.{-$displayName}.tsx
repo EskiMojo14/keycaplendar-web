@@ -6,8 +6,8 @@ import { keysetShareUrl } from "#/routes/(keysets)/-keyset-share-url";
 import { Wordmark } from "#/shared/components/wordmark";
 import { canEditKeysets } from "#/shared/lib/auth/account";
 import { keysetPalette } from "#/shared/lib/keysets";
+import { savedSetMembershipOptions } from "#/shared/lib/keysets/saved-queries";
 import { pageMetadata } from "#/shared/lib/metadata";
-import { savedSetMembershipOptions } from "#/shared/lib/user-keyset-queries";
 import { promiseAllKeyed } from "#/utils";
 
 import { DetailActions, PublicDetailActions } from "./-components/detail-actions";

@@ -9,8 +9,8 @@ import {
 import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
 import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
 import { statisticsYearBoundsOptions } from "#/routes/statistics/-queries";
-import { isKeysetFamilyQuery } from "#/shared/lib/keyset-query-keys";
-import { savedSetMembershipKey, savedSetsAccountKey } from "#/shared/lib/user-keyset-queries";
+import { isKeysetFamilyQuery } from "#/shared/lib/keysets/query-keys";
+import { savedSetMembershipKey, savedSetsAccountKey } from "#/shared/lib/keysets/saved-queries";
 import type { Database } from "#types/supabase";
 
 test("catalogue changes invalidate all keyset results without invalidating unrelated data", async () => {

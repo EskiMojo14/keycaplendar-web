@@ -26,7 +26,11 @@ import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { useSeedColorTransition } from "#/shared/components/prefs/use-seed-color-transition";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Toolbar } from "#/shared/components/toolbar";
-import { showSnackbar } from "#/shared/lib/snackbar";
+import {
+  addUserKeyset,
+  removeUserKeyset,
+  type UserKeysetCategory,
+} from "#/shared/lib/keysets/saved";
 import {
   savedSetMembershipOptions,
   isSavedSetToggle,
@@ -34,12 +38,8 @@ import {
   savedSetMutationScope,
   savedSetsAccountKey,
   type SavedSetToggle,
-} from "#/shared/lib/user-keyset-queries";
-import {
-  addUserKeyset,
-  removeUserKeyset,
-  type UserKeysetCategory,
-} from "#/shared/lib/user-keysets";
+} from "#/shared/lib/keysets/saved-queries";
+import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient } from "#types/supabase";

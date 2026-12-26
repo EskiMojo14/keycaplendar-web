@@ -5,7 +5,7 @@ import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
 import { CircularProgress } from "#/shared/components/progress";
-import type { LazyModule } from "#/shared/lib/lazy-module";
+import type { LazyModule } from "#/shared/lib/loading/lazy-module";
 
 import * as copy from "./copy";
 

@@ -975,7 +975,7 @@ authenticatedTest(
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
     network.use(
-      mockServerFn(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset, async () => {
+      mockServerFn(serverFns["src/shared/lib/keysets/saved.ts"].addUserKeyset, async () => {
         await response.promise;
         throw new Error("Save unavailable");
       }),
@@ -998,11 +998,11 @@ authenticatedTest(
     const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     let saves = 0;
     network.use(
-      http.post(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url, () => {
+      http.post(serverFns["src/shared/lib/keysets/saved.ts"].addUserKeyset.url, () => {
         saves += 1;
         return passthrough();
       }),
-      http.post(serverFns["src/shared/lib/user-keysets.ts"].removeUserKeyset.url, () => {
+      http.post(serverFns["src/shared/lib/keysets/saved.ts"].removeUserKeyset.url, () => {
         saves += 1;
         return passthrough();
       }),
@@ -1044,11 +1044,11 @@ authenticatedTest(
     const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     let saves = 0;
     network.use(
-      http.post(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url, () => {
+      http.post(serverFns["src/shared/lib/keysets/saved.ts"].addUserKeyset.url, () => {
         saves += 1;
         return passthrough();
       }),
-      http.post(serverFns["src/shared/lib/user-keysets.ts"].removeUserKeyset.url, () => {
+      http.post(serverFns["src/shared/lib/keysets/saved.ts"].removeUserKeyset.url, () => {
         saves += 1;
         return passthrough();
       }),
@@ -1084,7 +1084,7 @@ authenticatedTest(
     const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
     const started = Promise.withResolvers<void>();
     network.use(
-      http.post(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url, () => {
+      http.post(serverFns["src/shared/lib/keysets/saved.ts"].addUserKeyset.url, () => {
         started.resolve();
         return passthrough();
       }),
@@ -1119,7 +1119,7 @@ authenticatedTest(
     let removeStarted = false;
     let addCount = 0;
     network.use(
-      http.post(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url, async () => {
+      http.post(serverFns["src/shared/lib/keysets/saved.ts"].addUserKeyset.url, async () => {
         addCount += 1;
         if (addCount === 1) {
           started.resolve();
@@ -1127,7 +1127,7 @@ authenticatedTest(
         }
         return passthrough();
       }),
-      http.post(serverFns["src/shared/lib/user-keysets.ts"].removeUserKeyset.url, () => {
+      http.post(serverFns["src/shared/lib/keysets/saved.ts"].removeUserKeyset.url, () => {
         removeStarted = true;
         return passthrough();
       }),
@@ -1188,7 +1188,7 @@ authenticatedTest(
     using response = createDisposablePromise();
     network.use(
       http.post(
-        serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset.url,
+        serverFns["src/shared/lib/keysets/saved.ts"].addUserKeyset.url,
         async () => {
           started.resolve();
           await response.promise;
@@ -1196,7 +1196,7 @@ authenticatedTest(
         },
         { once: true },
       ),
-      mockServerFn(serverFns["src/shared/lib/user-keysets.ts"].removeUserKeyset, () => {
+      mockServerFn(serverFns["src/shared/lib/keysets/saved.ts"].removeUserKeyset, () => {
         throw new Error("Save unavailable");
       }),
     );
@@ -1224,7 +1224,7 @@ authenticatedTest(
     using latestResponse = createDisposablePromise();
     let attempts = 0;
     network.use(
-      mockServerFn(serverFns["src/shared/lib/user-keysets.ts"].addUserKeyset, async () => {
+      mockServerFn(serverFns["src/shared/lib/keysets/saved.ts"].addUserKeyset, async () => {
         attempts += 1;
         if (attempts === 1) {
           firstStarted.resolve();

@@ -1,7 +1,7 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
 import * as keysetName from "#/routes/(keysets)/-keyset-name-copy";
-import { batchQuery } from "#/shared/lib/supabase-pagination";
+import { batchQuery } from "#/shared/lib/supabase/pagination";
 import type { AppSupabaseClient, TablesInsert } from "#types/supabase";
 
 const keysetColumns = "id, profile, non_default_material, colorway, revision, thumbnail";

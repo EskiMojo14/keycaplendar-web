@@ -41,7 +41,7 @@ everything those options import.
 
 A button in the app shell or in `staticData` is needed at once, but what it
 opens is not. Two components load that part separately. Both use `lazyModule`
-from `src/shared/lib/lazy-module.ts`, which can retry a failed load instead of
+from `src/shared/lib/loading/lazy-module.ts`, which can retry a failed load instead of
 remembering it as `React.lazy` does. Retrying can't help an open tab once a
 deployment has replaced the file, so both also offer to reload the page.
 
@@ -75,7 +75,7 @@ list.
 
 A pointer moving to a button gives time to load what it opens, but a tap gives
 none. When the first open would noticeably wait, prepare the content with
-`onPageIdle` from `src/shared/lib/on-page-idle.ts`, as Explore's filters and
+`onPageIdle` from `src/shared/lib/loading/on-page-idle.ts`, as Explore's filters and
 `SortModal` do. It waits for the page to load and the browser to be idle. Every
 visit then pays for that work, so use it for common actions, and leave rare
 ones, such as account dialogs, to `preload`.

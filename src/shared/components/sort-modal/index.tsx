@@ -7,8 +7,8 @@ import { LazyContent } from "#/shared/components/lazy-content";
 import { MenuSheet } from "#/shared/components/menu";
 import type { SortControlsProps } from "#/shared/components/sort-controls";
 import { MdSymbol } from "#/shared/components/symbol";
-import { lazyModule } from "#/shared/lib/lazy-module";
-import { onPageIdle } from "#/shared/lib/on-page-idle";
+import { lazyModule } from "#/shared/lib/loading/lazy-module";
+import { onPageIdle } from "#/shared/lib/loading/on-page-idle";
 
 import * as copy from "./copy";
 

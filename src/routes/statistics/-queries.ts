@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { keysetQueryRoots } from "#/shared/lib/keyset-query-keys";
-import { batchQuery } from "#/shared/lib/supabase-pagination";
+import { keysetQueryRoots } from "#/shared/lib/keysets/query-keys";
+import { batchQuery } from "#/shared/lib/supabase/pagination";
 import type { AppSupabaseClient, Database } from "#types/supabase";
 
 import type {

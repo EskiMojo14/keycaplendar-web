@@ -1,7 +1,7 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
 
 import { htmlCacheMiddleware } from "#/shared/lib/html-cache";
-import { formatServerTiming } from "#/shared/lib/server-timing";
+import { formatServerTiming } from "#/shared/lib/supabase/server-timing";
 
 let isFirstRequest = true;
 

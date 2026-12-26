@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { findColourHex, indexColourHexLookup } from "./colour-hex-lookup.server";
+import { findColourHex, indexColourHexLookup } from "./hex-lookup.server";
 
 const index = indexColourHexLookup({
   "GMK ABS": { WS1: "#f6f1e7" },

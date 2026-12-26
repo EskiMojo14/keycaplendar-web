@@ -8,12 +8,12 @@ import {
 } from "@tanstack/react-start";
 import { getCookies, setCookie, setResponseHeader } from "@tanstack/react-start/server";
 
+import { sharedEnv, getServerEnv } from "#/shared/lib/env";
 import type { Database } from "#types/supabase";
 
-import { sharedEnv, getServerEnv } from "./env";
 import { timedFetch } from "./server-timing";
 
-export { batchQuery, iterateQuery } from "./supabase-pagination";
+export { batchQuery, iterateQuery } from "./pagination";
 
 export function retryTransactionRollback(failureCount: number, error: Error) {
   return (
