@@ -1,12 +1,12 @@
-import { QueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
-import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
+import { useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import {
   CatalogueFilter,
   CatalogueFilterList,
-  FilterError,
+  FilterBoundary,
   ProfileFilter,
   ShippingFilter,
 } from "#/routes/(keysets)/-components/catalogue-filter";
@@ -50,24 +50,10 @@ interface YearsFieldProps {
 
 function YearsField(props: YearsFieldProps) {
   return (
-    <QueryErrorResetBoundary>
-      {() => (
-        <CatchBoundary
-          getResetKey={() => "years"}
-          errorComponent={YearsError}
-          onCatch={(error) => console.error("Could not load statistics years.", error)}
-        >
-          <Suspense fallback={<p>{filterCopy.loading(copy.filters.years.heading)}</p>}>
-            <YearsFieldData {...props} />
-          </Suspense>
-        </CatchBoundary>
-      )}
-    </QueryErrorResetBoundary>
+    <FilterBoundary label={copy.filters.years.heading}>
+      <YearsFieldData {...props} />
+    </FilterBoundary>
   );
-}
-
-function YearsError({ reset }: ErrorComponentProps) {
-  return <FilterError reset={reset} label={copy.filters.years.heading} />;
 }
 
 function YearsFieldData({ years, onYearsChange }: YearsFieldProps) {

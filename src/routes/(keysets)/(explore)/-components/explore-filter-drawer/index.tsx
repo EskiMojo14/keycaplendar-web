@@ -1,6 +1,6 @@
-import { QueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
-import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useEffect } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
+import { useEffect } from "react";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
@@ -14,7 +14,7 @@ import {
 import {
   CatalogueFilter,
   CatalogueFilterList,
-  FilterError,
+  FilterBoundary,
   ProfileFilter,
   ShippingFilter,
   type ProfileSelection,
@@ -311,24 +311,10 @@ type ColourFilterProps = Pick<
 
 function ColourFilter(props: ColourFilterProps) {
   return (
-    <QueryErrorResetBoundary>
-      {() => (
-        <CatchBoundary
-          getResetKey={() => "colours"}
-          errorComponent={ColoursError}
-          onCatch={(error) => console.error("Could not load colour filters.", error)}
-        >
-          <Suspense fallback={<p>{filterCopy.loading(copy.filters.filter.colours)}</p>}>
-            <ColourFilterData {...props} />
-          </Suspense>
-        </CatchBoundary>
-      )}
-    </QueryErrorResetBoundary>
+    <FilterBoundary label={copy.filters.filter.colours}>
+      <ColourFilterData {...props} />
+    </FilterBoundary>
   );
-}
-
-function ColoursError({ reset }: ErrorComponentProps) {
-  return <FilterError reset={reset} label={copy.filters.filter.colours} />;
 }
 
 function ColourFilterData({

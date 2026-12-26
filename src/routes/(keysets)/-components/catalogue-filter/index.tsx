@@ -4,7 +4,15 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, type ReactNode } from "react";
+import {
+  createContext,
+  Suspense,
+  useContext,
+  useEffect,
+  useRef,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import BEMHelper from "react-bem-helper";
 
 import { catalogueFilterOptions, type FilterKind } from "#/routes/(keysets)/(explore)/-queries";
@@ -58,14 +66,76 @@ export function ShippingFilter({ shipped, onShippedChange }: ShippingFilterProps
   );
 }
 
-const filterErrors: Record<FilterKind, (props: ErrorComponentProps) => ReactNode> = {
-  designers: (props) => <FilterError {...props} label={copy.kind.designers} />,
-  manufacturers: (props) => <FilterError {...props} label={copy.kind.manufacturers} />,
-  materials: (props) => <FilterError {...props} label={copy.kind.materials} />,
-  profiles: (props) => <FilterError {...props} label={copy.kind.profiles} />,
-  regions: (props) => <FilterError {...props} label={copy.kind.regions} />,
-  vendors: (props) => <FilterError {...props} label={copy.kind.vendors} />,
-};
+interface FilterBoundaryContextValue {
+  label: string;
+  revealed: RefObject<boolean>;
+}
+
+const FilterBoundaryContext = createContext<FilterBoundaryContextValue | null>(null);
+
+export interface FilterBoundaryProps {
+  label: string;
+  children: ReactNode;
+}
+
+/**
+ * Shows a filter's loading and error states. A sheet can load its filters while hidden, so a
+ * failure from then is retried once when the sheet opens, rather than greeting the user with it.
+ */
+export function FilterBoundary({ label, children }: FilterBoundaryProps) {
+  // A hidden sheet disconnects effects, so this is only true while the filter can be seen.
+  const revealed = useRef(false);
+  useEffect(() => {
+    revealed.current = true;
+    return () => {
+      revealed.current = false;
+    };
+  }, []);
+
+  return (
+    <FilterBoundaryContext value={{ label, revealed }}>
+      <QueryErrorResetBoundary>
+        {() => (
+          <CatchBoundary
+            getResetKey={() => label}
+            errorComponent={FilterError}
+            onCatch={(error) => console.error(copy.error(label), error)}
+          >
+            <Suspense fallback={<p>{copy.loading(label)}</p>}>{children}</Suspense>
+          </CatchBoundary>
+        )}
+      </QueryErrorResetBoundary>
+    </FilterBoundaryContext>
+  );
+}
+
+function FilterError({ reset }: ErrorComponentProps) {
+  const boundary = useContext(FilterBoundaryContext);
+  if (!boundary) throw new Error("FilterError must be rendered by FilterBoundary.");
+  const { label, revealed } = boundary;
+  const queryReset = useQueryErrorResetBoundary();
+  const retry = () => {
+    queryReset.reset();
+    reset();
+  };
+
+  useEffect(() => {
+    // Runs before the boundary's own effect when both are revealed together, so an error that
+    // appears while the filter is already visible is left for the user to retry.
+    if (revealed.current) return;
+    queryReset.reset();
+    reset();
+  }, [queryReset, reset, revealed]);
+
+  return (
+    <div>
+      <p>{copy.error(label)}</p>
+      <Button color="text" onClick={retry}>
+        {copy.retry}
+      </Button>
+    </div>
+  );
+}
 
 export interface CatalogueFilterProps {
   kind: FilterKind;
@@ -84,21 +154,10 @@ export interface CatalogueFilterProps {
  * Pass `onExcludeChange` to offer excluding the selection instead.
  */
 export function CatalogueFilter(props: CatalogueFilterProps) {
-  const label = copy.kind[props.kind];
   return (
-    <QueryErrorResetBoundary>
-      {() => (
-        <CatchBoundary
-          getResetKey={() => props.kind}
-          errorComponent={filterErrors[props.kind]}
-          onCatch={(error) => console.error(`Could not load ${props.kind} filters.`, error)}
-        >
-          <Suspense fallback={<p>{copy.loading(label)}</p>}>
-            <CatalogueFilterData {...props} />
-          </Suspense>
-        </CatchBoundary>
-      )}
-    </QueryErrorResetBoundary>
+    <FilterBoundary label={copy.kind[props.kind]}>
+      <CatalogueFilterData {...props} />
+    </FilterBoundary>
   );
 }
 
@@ -150,29 +209,6 @@ export function ProfileFilter({ profiles, excludeProfiles, cherry, onChange }: P
       }
       icon={<MdSymbol>keyboard_keys</MdSymbol>}
     />
-  );
-}
-
-export interface FilterErrorProps {
-  reset: () => void;
-  label: string;
-}
-
-export function FilterError({ reset, label }: FilterErrorProps) {
-  const queryReset = useQueryErrorResetBoundary();
-  return (
-    <div>
-      <p>{copy.error(label)}</p>
-      <Button
-        color="text"
-        onClick={() => {
-          queryReset.reset();
-          reset();
-        }}
-      >
-        {copy.retry}
-      </Button>
-    </div>
   );
 }
 
