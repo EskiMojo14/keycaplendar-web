@@ -1,3 +1,6 @@
+import { trackPromise } from "./track-promise";
+import type { TrackedPromise } from "./track-promise";
+
 export interface LazyModule<T> {
   /** Loads the module, or returns the existing load, so rendering can wait for it with `use`. */
   load: () => Promise<T>;
@@ -18,27 +21,16 @@ export interface LazyModule<T> {
  * replaced the file, only reloading helps, so also offer that when reporting a failure.
  */
 export function lazyModule<T>(importModule: () => Promise<T>): LazyModule<T> {
-  let loaded: T | undefined;
-  let loading: Promise<T> | undefined;
-
-  function start() {
-    const promise: Promise<T> = importModule().then((module) => {
-      loaded = module;
-      // React's `use` reads these fields. Without them, a loaded module would still suspend once and
-      // flash its fallback.
-      void Object.assign(promise, { status: "fulfilled", value: module });
-      return module;
-    });
-    return promise;
-  }
+  let loading: TrackedPromise<T> | undefined;
 
   function load() {
-    loading ??= start();
+    // Tracked so that rendering a loaded module doesn't suspend once and flash its fallback.
+    loading ??= trackPromise(importModule());
     return loading;
   }
 
   function reset() {
-    if (loaded === undefined) loading = undefined;
+    if (loading?.status !== "fulfilled") loading = undefined;
   }
 
   return {
@@ -54,6 +46,6 @@ export function lazyModule<T>(importModule: () => Promise<T>): LazyModule<T> {
         return false;
       }
     },
-    loaded: () => loaded,
+    loaded: () => (loading?.status === "fulfilled" ? loading.value : undefined),
   };
 }
