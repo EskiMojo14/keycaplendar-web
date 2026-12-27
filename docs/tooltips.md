@@ -69,9 +69,13 @@ below if neither inline side fits, keeping the trigger unobscured.
 
 Hints remain hoverable and close 1.5 seconds after leaving the trigger and
 hint. Escape and outside presses dismiss them, and opening another hint closes
-the previous one without dismissing an enclosing popover. In a
-[lightbox](dialogs.md#lightbox), Escape closes the viewer too. Switching hints skips
-the previous hint's exit animation so two hints are never displayed together.
+the previous one without dismissing an enclosing popover. For a trigger directly
+inside a modal dialog or side sheet, one Escape press closes the modal as well.
+The tooltip handles this, so don't add Escape listeners to modals to work around an
+open hint. When testing Escape in a modal, wait for its close button's tooltip first:
+focus shows it at a slightly different time on each run.
+Switching hints skips the previous hint's exit animation so two hints are never
+displayed together.
 Touch long-press reveals the hint without also activating the control on release;
 ordinary taps retain their normal action.
 
