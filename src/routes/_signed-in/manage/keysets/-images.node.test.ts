@@ -2,6 +2,7 @@ import sharp from "sharp";
 import { expect, test } from "vite-plus/test";
 
 import {
+  encodeSalesImage,
   encodeThumbnail,
   extractThumbnailSeed,
   KeysetImageValidationError,
@@ -90,6 +91,42 @@ test("keeps animated thumbnail frames when resizing and encoding", async () => {
   expect(metadata.pages).toBe(2);
   expect(metadata.width).toBe(480);
   expect(metadata.pageHeight).toBe(270);
+});
+
+test("stores a flat sales graph as lossless WebP at its original size", async () => {
+  const bar = await sharp({
+    create: { width: 300, height: 40, channels: 3, background: "#4285f4" },
+  })
+    .png()
+    .toBuffer();
+  const source = await sharp({
+    create: { width: 1449, height: 600, channels: 3, background: "#ffffff" },
+  })
+    .composite([{ input: bar, left: 100, top: 100 }])
+    .png()
+    .toBuffer();
+  const image = await readKeysetImage(new File([source], "graph.png"), AbortSignal.timeout(1000));
+  const stored = await encodeSalesImage(image);
+  expect(stored).toMatchObject({ type: "image/webp", extension: "webp" });
+  expect(stored.bytes.length).toBeLessThan(source.length);
+  const pixels = await sharp(stored.bytes).ensureAlpha().raw().toBuffer();
+  expect(pixels.equals(await sharp(source).ensureAlpha().raw().toBuffer())).toBe(true);
+});
+
+test("keeps a sales image that is already smaller than its WebP encodings", async () => {
+  const source = await sharp("test/common/fixtures/kat-lich.png").jpeg({ quality: 10 }).toBuffer();
+  const image = await readKeysetImage(new File([source], "graph.jpg"), AbortSignal.timeout(1000));
+  await expect(encodeSalesImage(image)).resolves.toBe(image);
+});
+
+test("keeps a sales image too tall for WebP", async () => {
+  const source = await sharp({
+    create: { width: 10, height: 16_384, channels: 3, background: "#4285f4" },
+  })
+    .png()
+    .toBuffer();
+  const image = await readKeysetImage(new File([source], "graph.png"), AbortSignal.timeout(1000));
+  await expect(encodeSalesImage(image)).resolves.toBe(image);
 });
 
 test("does not create a seed from a fully transparent thumbnail", async () => {

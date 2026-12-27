@@ -81,7 +81,10 @@ the minimum dimensions instead of offering a colour-extraction retry. The form
 previews the crop; supplemental and sales images retain their original resolution.
 Unchanged existing thumbnails remain unchanged.
 
-New thumbnails are stored as WebP. Every stored keyset image is cached for a
+New thumbnails are stored as WebP. Sales images are too, using whichever of
+lossless and quality 90 encoding is smaller, unless a non-PNG original is
+already smaller or the image is too large for WebP. Supplemental images are
+stored as uploaded. Every stored keyset image is cached for a
 year, through `keysetImageCacheControl` in
 `src/routes/_signed-in/manage/keysets/-image-paths.ts`. Pass it to every upload
 to the bucket, and never replace the bytes at an existing path: give a changed

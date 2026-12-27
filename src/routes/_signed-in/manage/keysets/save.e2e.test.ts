@@ -222,7 +222,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   expect(count).toBe(1);
   expect(created.sculpt).toBe("R-1 / R2--R3");
   expect(storedPath(created.thumbnail)).toMatch(/^thumbnails\/[^/]+\.webp$/);
-  expect(storedPath(created.sales_graph ?? "")).toMatch(/^sales-graphs\//);
+  expect(storedPath(created.sales_graph ?? "")).toMatch(/^sales-graphs\/[^/]+\.webp$/);
   expect(created.supplemental_images.map(storedPath)).toEqual([
     expect.stringMatching(/^supplemental-images\//),
   ]);
@@ -234,13 +234,18 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   const imageBytes = await image.body();
   const metadata = await sharp(imageBytes).metadata();
   expect([metadata.width, metadata.height]).toEqual([480, 270]);
-  expect(created.sales_graph).not.toBeNull();
   expect(created.supplemental_images).toHaveLength(1);
-  for (const url of [created.sales_graph, ...created.supplemental_images]) {
-    if (url === null) throw new Error("Missing supporting image");
-    const supportingImage = await request.get(url);
-    expect(await supportingImage.body()).toEqual(largeImage);
+  for (const url of created.supplemental_images) {
+    const supplementalImage = await request.get(url);
+    expect(await supplementalImage.body()).toEqual(largeImage);
   }
+  if (created.sales_graph === null) throw new Error("Missing sales image");
+  const salesImage = await request.get(created.sales_graph);
+  expect(salesImage.headers()["content-type"]).toBe("image/webp");
+  const salesImageBytes = await salesImage.body();
+  expect(salesImageBytes.length).toBeLessThan(largeImage.length);
+  const salesMetadata = await sharp(salesImageBytes).metadata();
+  expect([salesMetadata.width, salesMetadata.height]).toEqual([960, 960]);
 
   await page.getByRole("link", { name: "Edit keyset" }).click();
   await expect(page.getByRole("textbox", { name: "Sculpt" })).toHaveValue("R-1 / R2--R3");
@@ -268,7 +273,6 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     const { error } = await bucket.remove([path]);
     if (error) throw error;
   });
-  if (created.sales_graph === null) throw new Error("Missing sales image");
   await page.getByRole("link", { name: "Edit keyset" }).click();
   await page.getByRole("textbox", { name: "Keyset image" }).fill(created.sales_graph);
   await save.click();
@@ -285,7 +289,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   const replacementMetadata = await sharp(await replacement.body()).metadata();
   expect([replacementMetadata.width, replacementMetadata.height]).toEqual([480, 270]);
   const unchangedSales = await request.get(created.sales_graph);
-  expect(await unchangedSales.body()).toEqual(largeImage);
+  expect(await unchangedSales.body()).toEqual(salesImageBytes);
 
   await page.getByRole("link", { name: "Edit keyset" }).click();
   await page.clock.install();

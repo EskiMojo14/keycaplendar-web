@@ -192,8 +192,9 @@ keyset's ID cannot be changed. Each run:
   with a name-based (version 5) UUID of its legacy URL; the form names uploads
   with random version 4 UUIDs. An image that is already its legacy URL's copy
   in the right folder needs no new copy, unless it is a thumbnail that is not
-  WebP: the import stores thumbnails as WebP, so it copies those from before it
-  did again, keeping their seed colours, and keeps the old copy if that fails.
+  WebP or a sales graph that is PNG: the import encodes both as WebP, so it
+  copies those from before it did again, keeping thumbnails' seed colours, and
+  keeps the old copy if that fails.
   A copy that no keyset uses as a
   thumbnail, sales graph or supplemental image any more is removed, including
   copies made at the bucket root before the folders existed. Failed copies

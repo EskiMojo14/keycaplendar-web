@@ -6,7 +6,7 @@ import * as https from "node:https";
 import * as net from "node:net";
 
 import { imageToSeedColors } from "#/shared/lib/palette/image-palette";
-import { assert } from "#/utils";
+import { assert, promiseAllKeyed } from "#/utils";
 
 const imageLimit = 8 * 1024 * 1024;
 export class KeysetImageValidationError extends Error {}
@@ -171,6 +171,8 @@ export async function readKeysetImage(source: File | string, signal: AbortSignal
   return { bytes, ...format };
 }
 
+type KeysetImage = Awaited<ReturnType<typeof readKeysetImage>>;
+
 export class ThumbnailTooSmallError extends Error {
   constructor() {
     super("Thumbnail must be at least 480 by 270 pixels.");
@@ -216,6 +218,35 @@ export async function encodeThumbnail(bytes: Buffer) {
     .webp({ quality: 80, smartSubsample: true, effort: 6 })
     .toBuffer();
   return { bytes: encoded, type: "image/webp", extension: thumbnailExtension };
+}
+
+/** The largest width or height WebP can store. */
+const webpDimensionLimit = 16_383;
+
+/**
+ * Encodes a sales image for storage at its original resolution, keeping any animation. Flat graphs
+ * are smallest as lossless WebP and photographic ones as lossy, so this keeps the smaller of the
+ * two. A PNG always becomes WebP, so the legacy import can tell which copies predate this. Other
+ * formats are kept when they are already smaller, as is any image WebP can't hold.
+ */
+export async function encodeSalesImage(image: KeysetImage) {
+  const sharp = await loadSharp();
+  const options = { limitInputPixels: 40_000_000 };
+  const { width, height, pages = 1 } = await sharp(image.bytes, options).metadata();
+  if (
+    Math.max(width, height) > webpDimensionLimit ||
+    width * height * pages > options.limitInputPixels
+  ) {
+    return image;
+  }
+  const source = sharp(image.bytes, { ...options, animated: true }).rotate();
+  const { lossless, lossy } = await promiseAllKeyed({
+    lossless: source.clone().webp({ lossless: true, effort: 4 }).toBuffer(),
+    lossy: source.clone().webp({ quality: 90, smartSubsample: true, effort: 4 }).toBuffer(),
+  });
+  const bytes = lossless.length <= lossy.length ? lossless : lossy;
+  if (image.type !== "image/png" && image.bytes.length <= bytes.length) return image;
+  return { bytes, type: "image/webp", extension: "webp" };
 }
 
 export async function extractThumbnailSeed(bytes: Buffer) {
