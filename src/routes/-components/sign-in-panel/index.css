@@ -2,19 +2,35 @@
   min-block-size: 100%;
   justify-content: safe center;
 
+  /* The form is wider than the empty state's text, which keeps its usual line length. */
+  & .empty-state__body {
+    inline-size: min(100%, 360px);
+  }
+
+  & .empty-state__action {
+    inline-size: 100%;
+  }
+
+  & .empty-state__supporting {
+    max-inline-size: min(100%, 32ch);
+  }
+
   &__methods,
   &__form {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
-    inline-size: min(100vw - 48px, 360px);
-    max-inline-size: 100%;
+    inline-size: 100%;
   }
 
   /* The empty state centres its text, but field supporting text aligns with the input. */
   &__form {
     text-align: start;
+
+    > .text-field {
+      inline-size: 100%;
+    }
   }
 
   &__separator {
