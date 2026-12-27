@@ -593,7 +593,7 @@ function reviewIssue({ id, reason, vendor }: { id: number; reason: string; vendo
 interface ReviewQueueOptions {
   issues: ReadonlyArray<ReturnType<typeof reviewIssue>>;
   initialEntry?: string;
-  /** Answers each dismissal, after the issues it deletes have been removed. */
+  /** Answers each dismissal. The issues stay in the queue until it settles. */
   onDismiss?: (ids: ReadonlyArray<number>) => Promise<void> | void;
 }
 
@@ -609,9 +609,9 @@ async function renderReviewQueue({
     http.delete("*/rest/v1/catalog_review_issues", async ({ request }) => {
       const filter = new URL(request.url).searchParams.get("id") ?? "";
       const ids = (/^in\.\((.*)\)$/.exec(filter)?.[1] ?? "").split(",").map(Number);
+      await onDismiss?.(ids);
       const deleted = remaining.filter((issue) => ids.includes(issue.id));
       remaining = remaining.filter((issue) => !ids.includes(issue.id));
-      await onDismiss?.(ids);
       return HttpResponse.json(deleted.map(({ id }) => ({ id })));
     }),
   );
@@ -705,6 +705,8 @@ test("dismissing an issue again while its dismissal is pending sends nothing mor
   const dismissals: Array<ReadonlyArray<number>> = [];
   const firstDismissal = Promise.withResolvers<void>();
   using cleanup = new DisposableStack();
+  // Disabling the network mock waits for held requests, so a failure must release this one too.
+  cleanup.defer(() => firstDismissal.resolve());
   cleanup.use(
     await renderReviewQueue({
       initialEntry: "/manage/review/keyset/kat-lich",
