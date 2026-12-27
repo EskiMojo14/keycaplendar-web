@@ -64,6 +64,8 @@ export const Empty = meta.story({
     await userEvent.click(clear);
     await expect(args.onChange).toHaveBeenLastCalledWith(undefined);
     await expect(field).toHaveValue("Any");
+    await expect(field).toHaveFocus();
+    await expect(field).toHaveAttribute("aria-expanded", "false");
   },
 });
 

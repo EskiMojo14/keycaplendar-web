@@ -49,14 +49,6 @@
     display: grid;
     gap: 12px;
     min-inline-size: 0;
-
-    > .autocomplete-field {
-      inline-size: 100%;
-    }
-
-    > .button {
-      justify-self: start;
-    }
   }
 
   &__colour-swatch {

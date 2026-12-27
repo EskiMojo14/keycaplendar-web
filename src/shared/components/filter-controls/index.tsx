@@ -1,6 +1,8 @@
+import { useRef } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { Button } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { MdSymbol } from "#/shared/components/symbol";
 import {
   AutocompleteField,
   type AutocompleteFieldOption,
@@ -30,9 +32,11 @@ export function FilterControls<Value extends string>({
   emptyText = copy.any,
   icon,
 }: FilterControlsProps<Value>) {
+  const inputRef = useRef<HTMLInputElement>(null);
   return (
     <div {...bem()}>
       <AutocompleteField
+        ref={inputRef}
         variant="outlined"
         label={label}
         leadingIcon={icon}
@@ -47,16 +51,18 @@ export function FilterControls<Value extends string>({
           return `${labels.join(", ")}${remaining > 0 ? `, ${copy.more(remaining)}` : ""}`;
         }}
       />
-      <Button
+      <IconButton
         type="button"
-        size="small"
-        color="text"
-        aria-label={copy.clearSelection(label)}
+        color="standard"
+        tooltip={copy.clearSelection(label)}
+        icon={<MdSymbol>cancel</MdSymbol>}
         disabled={!value.length}
-        onClick={() => onChange(undefined)}
-      >
-        {copy.clear}
-      </Button>
+        onClick={() => {
+          // Clearing disables this button, which would otherwise drop keyboard focus.
+          inputRef.current?.focus();
+          onChange(undefined);
+        }}
+      />
     </div>
   );
 }
