@@ -141,7 +141,7 @@ export function planKeysetWrites({
   current,
   importedIds,
   isStoredCopy,
-  isCurrentFormat = () => true,
+  isCurrentCopy = () => true,
   regionalVendors = new Map(),
   generateId = generateShortId,
 }: {
@@ -153,8 +153,8 @@ export function planKeysetWrites({
   importedIds: ReadonlySet<string>;
   /** Whether an image URL is the stored copy of a legacy image of that kind. */
   isStoredCopy: (url: string, source: string, kind: KeysetImageKind) => boolean;
-  /** Whether a stored copy is in the format new copies use, rather than needing another copy. */
-  isCurrentFormat?: (url: string, kind: KeysetImageKind) => boolean;
+  /** Whether a stored copy is encoded as new copies are, rather than needing another copy. */
+  isCurrentCopy?: (url: string, source: string, kind: KeysetImageKind) => boolean;
   generateId?: () => string;
 }): KeysetPlan {
   const shortIds = new Map(Array.from(current.values(), (keyset) => [keyset.short_id, keyset.id]));
@@ -176,7 +176,7 @@ export function planKeysetWrites({
       const stored = existing?.[column];
       if (stored != null && isStoredCopy(stored, source, imageColumns[column])) {
         columns[column] = stored;
-        if (!isCurrentFormat(stored, imageColumns[column])) imageSources[column] = source;
+        if (!isCurrentCopy(stored, source, imageColumns[column])) imageSources[column] = source;
       } else imageSources[column] = source;
     }
     // An editor may have picked the seed colour, so another copy of the same thumbnail keeps it.

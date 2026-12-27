@@ -191,10 +191,13 @@ keyset's ID cannot be changed. Each run:
   copies; most sales graphs are on third-party image hosts. Each copy is named
   with a name-based (version 5) UUID of its legacy URL; the form names uploads
   with random version 4 UUIDs. An image that is already its legacy URL's copy
-  in the right folder needs no new copy, unless it is a thumbnail that is not
-  WebP or a sales graph that is PNG: the import encodes both as WebP, so it
-  copies those from before it did again, keeping thumbnails' seed colours, and
-  keeps the old copy if that fails.
+  in the right folder needs no new copy, unless it predates the import encoding
+  images for the web: a thumbnail that is not WebP, or a sales graph without the
+  separate name that encoded ones have. The import copies those again, keeping
+  thumbnails' seed colours, and keeps the old copy if that fails. It reuses or
+  encodes a sales graph's stored copy when a keyset has one, and only downloads
+  the legacy URL otherwise, since image hosts can replace a deleted image with a
+  placeholder.
   A copy that no keyset uses as a
   thumbnail, sales graph or supplemental image any more is removed, including
   copies made at the bucket root before the folders existed. Failed copies

@@ -258,7 +258,7 @@ describe("planKeysetWrites", () => {
       current: new Map([["legacy-one", current(keyset)]]),
       importedIds: new Set(["legacy-one"]),
       isStoredCopy,
-      isCurrentFormat: (_url, kind) => kind !== "thumbnail",
+      isCurrentCopy: (_url, _source, kind) => kind !== "thumbnail",
     });
     expect(plan.writes).toEqual([
       expect.objectContaining({
