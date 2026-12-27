@@ -1,4 +1,5 @@
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
+import { SearchPage } from "#/routes/(keysets)/search/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import {
   authenticationFixtures,
@@ -15,6 +16,7 @@ import { NotFoundPage } from "./__root.e2e.model";
 const test = createTest({
   notFoundPage: NotFoundPage,
   explorePage: ExplorePage,
+  searchPage: SearchPage,
   appBar: AppBar,
 }).extend(supabaseFixtures);
 const authenticatedTest = test.extend(authenticationFixtures);
@@ -71,7 +73,7 @@ authenticatedTest(
 for (const role of ["editor", "admin"] as const) {
   roleTest(
     `catalogue FABs follow the ${role} role and responsive layout`,
-    async ({ page, localDatabase, testUser, supabaseAdmin, testStack }) => {
+    async ({ page, searchPage, localDatabase, testUser, supabaseAdmin, testStack }) => {
       const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
       async function revoke() {
         await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = ${role}`;
@@ -91,6 +93,8 @@ for (const role of ["editor", "admin"] as const) {
         true,
       );
       await expect(add).toHaveAttribute("href", "/manage/keysets/create");
+      // Search takes focus once it opens, which would otherwise move it off the link.
+      await expect(searchPage.search).toBeFocused();
       await add.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL("/manage/keysets/create");

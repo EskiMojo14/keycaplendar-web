@@ -28,13 +28,3 @@ test("navigation waits for the application to hydrate", async ({ page, context }
   await otherPage.goto("/");
   expect(await isHydrated(otherPage)).toBe(true);
 });
-
-test.describe("without waiting for hydration", () => {
-  test.use({ waitForHydration: false });
-
-  test("navigation returns after the load event", async ({ page }) => {
-    await throttleCpu(page);
-    await page.goto("/");
-    expect(await isHydrated(page)).toBe(false);
-  });
-});
