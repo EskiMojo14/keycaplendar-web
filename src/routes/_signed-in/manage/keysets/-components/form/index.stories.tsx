@@ -1448,6 +1448,17 @@ export const SupplementalImageUrl = Edit.extend({
         expect.objectContaining({ supplemental_images: ["https://example.com/image.png"] }),
       );
     });
+
+    await userEvent.click(canvas.getByRole("button", { name: "Edit image.png" }));
+    const editDialog = within(canvas.getByRole("dialog", { name: "Edit image" }));
+    const url = editDialog.getByRole("textbox", { name: "Image" });
+    await userEvent.clear(url);
+    await userEvent.type(url, "https://example.com/other.png");
+    await userEvent.click(editDialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(await canvas.findByText("other.png")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
+    await expect(await canvas.findByText("image.png")).toBeVisible();
   },
 });
 
