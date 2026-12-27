@@ -226,6 +226,10 @@ export function StatisticsFilterSheet({
             kind="materials"
             value={filters.materials}
             onChange={(materials) => onFiltersChange({ materials: materials && [...materials] })}
+            exclude={filters.excludeMaterials}
+            onExcludeChange={(exclude) =>
+              onFiltersChange({ excludeMaterials: exclude || undefined })
+            }
             icon={<MdSymbol>texture</MdSymbol>}
           />
           <hr aria-hidden="true" />

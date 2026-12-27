@@ -26,6 +26,7 @@ export class StatisticsFilterSheet {
   readonly profiles;
   readonly excludeProfiles;
   readonly anyCherry;
+  readonly excludeMaterials;
   readonly manufacturers;
 
   constructor(page: Page) {
@@ -40,6 +41,9 @@ export class StatisticsFilterSheet {
       name: filterCopy.excludeMode(filterCopy.kind.profiles),
     });
     this.anyCherry = this.root.getByRole("button", { name: filterCopy.anyCherry });
+    this.excludeMaterials = this.root.getByRole("button", {
+      name: filterCopy.excludeMode(filterCopy.kind.materials),
+    });
     this.manufacturers = new AutocompleteField(
       this.root.getByRole("combobox", { name: filterCopy.kind.manufacturers }),
     );

@@ -230,7 +230,7 @@ export const NoCherryProfiles = meta.story({
       "aria-pressed",
       "true",
     );
-    await expect(profiles).toHaveValue("None selected");
+    await expect(profiles).toHaveValue("None");
 
     // Choosing a profile excludes only that one, not every other profile.
     await userEvent.click(profiles);

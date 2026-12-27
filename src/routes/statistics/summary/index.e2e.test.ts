@@ -76,7 +76,7 @@ test("the summary totals the filtered sets and links to each view with the filte
   expect(new URL(page.url()).searchParams.get("profiles")).toBe(JSON.stringify([profile]));
 });
 
-test("the summary can leave out Cherry profiles or a named one", async ({
+test("the summary can leave out Cherry profiles, a named one, or a material", async ({
   page,
   supabaseAdmin,
   testStack,
@@ -113,6 +113,7 @@ test("the summary can leave out Cherry profiles or a named one", async ({
       thumbnail: "",
       details: "",
       designers: [designer],
+      material: profile === cherry ? "PBT" : "ABS",
     })),
   );
 
@@ -131,6 +132,15 @@ test("the summary can leave out Cherry profiles or a named one", async ({
     excludeProfiles: true,
   });
   await expect(summaryPage.getFigureValues("sets")).toHaveText(["1"]);
+
+  await summaryPage.gotoFiltered({ designers: [designer], materials: ["PBT"] });
+  await expect(summaryPage.getFigureValues("sets")).toHaveText(["1"]);
+  await summaryPage.openFilters();
+  await summaryPage.filterSheet.excludeMaterials.click();
+  await expect(page).toHaveURL(
+    ({ searchParams }) => searchParams.get("excludeMaterials") === "true",
+  );
+  await expect(summaryPage.getFigureValues("sets")).toHaveText(["2"]);
 });
 
 test("the summary neither counts nor resets a grouping it doesn't offer", async ({

@@ -37,6 +37,7 @@ export interface ExploreResultsProps {
   excludeProfiles?: boolean;
   cherry?: boolean;
   materials?: ReadonlyArray<string>;
+  excludeMaterials?: boolean;
   regions?: ReadonlyArray<string>;
   excludeRegions?: boolean;
   vendors?: ReadonlyArray<string>;
@@ -65,6 +66,7 @@ export function ExploreResults(props: ExploreResultsProps) {
               props.excludeProfiles,
               props.cherry,
               props.materials,
+              props.excludeMaterials,
               props.regions,
               props.excludeRegions,
               props.vendors,
@@ -126,6 +128,7 @@ function ResultsData({
   excludeProfiles,
   cherry,
   materials,
+  excludeMaterials,
   regions,
   excludeRegions,
   vendors,
@@ -155,6 +158,7 @@ function ResultsData({
       cherry,
       savedCategories,
       excludeProfiles,
+      excludeMaterials,
       excludeDesigners,
       excludeRegions,
       excludeVendors,

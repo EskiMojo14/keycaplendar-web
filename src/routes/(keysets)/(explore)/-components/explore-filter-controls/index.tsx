@@ -49,6 +49,8 @@ export interface ExploreFilterControlsProps extends SortSelection<KeysetSortBy> 
   onProfilesChange: (selection: ProfileSelection) => void;
   materials?: ReadonlyArray<string>;
   onMaterialsChange: (materials: ReadonlyArray<string> | undefined) => void;
+  excludeMaterials?: boolean;
+  onExcludeMaterialsChange: (exclude: boolean) => void;
   regions?: ReadonlyArray<string>;
   onRegionsChange: (regions: ReadonlyArray<string> | undefined) => void;
   excludeRegions?: boolean;
@@ -87,6 +89,8 @@ export function ExploreFilterControls({
   onProfilesChange,
   materials,
   onMaterialsChange,
+  excludeMaterials,
+  onExcludeMaterialsChange,
   regions,
   onRegionsChange,
   excludeRegions,
@@ -185,6 +189,8 @@ export function ExploreFilterControls({
             kind="materials"
             value={materials}
             onChange={onMaterialsChange}
+            exclude={excludeMaterials}
+            onExcludeChange={onExcludeMaterialsChange}
             icon={<MdSymbol>texture</MdSymbol>}
           />
           <hr aria-hidden="true" />

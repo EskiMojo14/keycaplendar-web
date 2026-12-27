@@ -19,7 +19,11 @@ import type { StatisticsFilters, StatisticsSelection } from "./-queries";
 
 const filterSelectionSchema = v.pipe(
   v.array(v.string()),
-  v.transform((values) => [...new Set(values.filter((value) => value.trim().length > 0))]),
+  v.transform((values) => {
+    const selection = [...new Set(values.filter((value) => value.trim().length > 0))];
+    // Nothing chosen is no filter, rather than one that matches no sets.
+    return selection.length ? selection : undefined;
+  }),
 );
 const yearSchema = v.pipe(v.number(), v.integer());
 
@@ -50,6 +54,7 @@ export const statisticsSearchSchema = v.looseObject({
   excludeProfiles: v.fallback(v.optional(v.literal(true)), undefined),
   cherry: v.fallback(v.optional(v.boolean()), undefined),
   materials: v.fallback(v.optional(filterSelectionSchema), undefined),
+  excludeMaterials: v.fallback(v.optional(v.literal(true)), undefined),
   manufacturers: v.fallback(v.optional(filterSelectionSchema), undefined),
   regions: v.fallback(v.optional(filterSelectionSchema), undefined),
   excludeRegions: v.fallback(v.optional(v.literal(true)), undefined),
@@ -68,6 +73,7 @@ export function filtersFromSearch(search: StatisticsSearch): StatisticsFilters {
     excludeProfiles: search.excludeProfiles,
     cherry: search.cherry,
     materials: search.materials,
+    excludeMaterials: search.excludeMaterials,
     manufacturers: search.manufacturers,
     regions: search.regions,
     excludeRegions: search.excludeRegions,
@@ -107,7 +113,7 @@ export function isModified(search: StatisticsSearch, tab: Tab | undefined) {
 
 interface GroupFilterKeys {
   values: "profiles" | "designers" | "vendors" | "manufacturers" | "materials";
-  exclude?: "excludeProfiles" | "excludeDesigners" | "excludeVendors";
+  exclude?: "excludeProfiles" | "excludeDesigners" | "excludeVendors" | "excludeMaterials";
 }
 
 const groupFilterKeys: Record<StatisticsGroupBy, GroupFilterKeys> = {
@@ -115,7 +121,7 @@ const groupFilterKeys: Record<StatisticsGroupBy, GroupFilterKeys> = {
   designer: { values: "designers", exclude: "excludeDesigners" },
   vendor: { values: "vendors", exclude: "excludeVendors" },
   manufacturer: { values: "manufacturers" },
-  material: { values: "materials" },
+  material: { values: "materials", exclude: "excludeMaterials" },
 };
 
 /** The groups the filters include for a grouping. Excluding groups includes none by name. */

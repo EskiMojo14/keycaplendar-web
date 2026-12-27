@@ -36,7 +36,11 @@ const paramsSchema = v.object({
 const parseExploreParams = parseParams(paramsSchema);
 const filterSelectionSchema = v.pipe(
   v.array(v.string()),
-  v.transform((values) => [...new Set(values.filter((value) => value.trim().length > 0))]),
+  v.transform((values) => {
+    const selection = [...new Set(values.filter((value) => value.trim().length > 0))];
+    // Nothing chosen is no filter, rather than one that matches no sets.
+    return selection.length ? selection : undefined;
+  }),
 );
 const colourSelectionSchema = v.pipe(
   v.array(
@@ -56,6 +60,7 @@ const searchSchema = v.looseObject({
   excludeProfiles: v.fallback(v.optional(v.literal(true)), undefined),
   cherry: v.fallback(v.optional(v.boolean()), undefined),
   materials: v.fallback(v.optional(filterSelectionSchema), undefined),
+  excludeMaterials: v.fallback(v.optional(v.literal(true)), undefined),
   regions: v.fallback(v.optional(filterSelectionSchema), undefined),
   excludeRegions: v.fallback(v.optional(v.literal(true)), undefined),
   vendors: v.fallback(v.optional(filterSelectionSchema), undefined),
@@ -82,6 +87,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     excludeProfiles: search.excludeProfiles,
     cherry: search.cherry,
     materials: search.materials,
+    excludeMaterials: search.excludeMaterials,
     regions: search.regions,
     excludeRegions: search.excludeRegions,
     vendors: search.vendors,
@@ -114,6 +120,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
       cherry: deps.cherry,
       savedCategories,
       excludeProfiles: deps.excludeProfiles,
+      excludeMaterials: deps.excludeMaterials,
       excludeDesigners: deps.excludeDesigners,
       excludeRegions: deps.excludeRegions,
       excludeVendors: deps.excludeVendors,
@@ -237,6 +244,7 @@ function ExploreFilters() {
     excludeProfiles,
     cherry,
     materials,
+    excludeMaterials,
     regions,
     excludeRegions,
     vendors,
@@ -257,6 +265,7 @@ function ExploreFilters() {
     vendors !== undefined ||
     designers !== undefined ||
     excludeProfiles !== undefined ||
+    excludeMaterials !== undefined ||
     excludeRegions !== undefined ||
     excludeVendors !== undefined ||
     excludeDesigners !== undefined ||
@@ -276,6 +285,7 @@ function RouteComponent() {
     excludeProfiles,
     cherry,
     materials,
+    excludeMaterials,
     regions,
     excludeRegions,
     vendors,
@@ -296,6 +306,7 @@ function RouteComponent() {
       excludeProfiles={excludeProfiles}
       cherry={cherry}
       materials={materials}
+      excludeMaterials={excludeMaterials}
       regions={regions}
       excludeRegions={excludeRegions}
       vendors={vendors}
@@ -359,6 +370,19 @@ function RouteComponent() {
           resetScroll: false,
           viewTransition: false,
         }).catch((error: unknown) => console.error("Could not update material filters.", error));
+      }}
+      onExcludeMaterialsChange={(next) => {
+        void navigate({
+          search: (previous) => ({
+            ...previous,
+            excludeMaterials: next ? true : undefined,
+          }),
+          replace: true,
+          resetScroll: false,
+          viewTransition: false,
+        }).catch((error: unknown) =>
+          console.error("Could not update material filter mode.", error),
+        );
       }}
       onRegionsChange={(next) => {
         void navigate({
