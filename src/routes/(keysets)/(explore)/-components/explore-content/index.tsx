@@ -59,7 +59,7 @@ export function ExploreContent({ tab, ...filters }: ExploreFilterDrawerProps) {
                 shipped={filters.shipped}
                 savedCategories={filters.savedCategories}
                 colours={filters.colours}
-                everyColour={filters.everyColour}
+                colourMatch={filters.colourMatch}
               />
             </div>
           </div>

@@ -7,6 +7,7 @@ import {
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
 import { Suspense, useMemo } from "react";
 
+import type { ColourMatch } from "#/routes/(keysets)/(explore)/-colour-filter";
 import type { Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import { exploreKeysetsOptions } from "#/routes/(keysets)/(explore)/-queries";
@@ -47,7 +48,7 @@ export interface ExploreResultsProps {
   shipped?: boolean;
   savedCategories?: ReadonlyArray<ExploreSavedCategory>;
   colours?: ReadonlyArray<string>;
-  everyColour?: boolean;
+  colourMatch?: ColourMatch;
 }
 
 export function ExploreResults(props: ExploreResultsProps) {
@@ -76,7 +77,7 @@ export function ExploreResults(props: ExploreResultsProps) {
               props.shipped,
               props.savedCategories,
               props.colours,
-              props.everyColour,
+              props.colourMatch,
             ])
           }
           errorComponent={ResultsError}
@@ -138,7 +139,7 @@ function ResultsData({
   shipped,
   savedCategories,
   colours,
-  everyColour,
+  colourMatch,
 }: ExploreResultsProps) {
   const { supabase, account } = rootRouteApi.useRouteContext();
   const accountId = account?.id ?? null;
@@ -163,7 +164,7 @@ function ResultsData({
       excludeRegions,
       excludeVendors,
       colours,
-      everyColour,
+      colourMatch,
     }),
   );
   const entries = useMemo(

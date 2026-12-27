@@ -43,6 +43,14 @@
   &__mode-group {
     display: grid;
     justify-items: start;
+    container-type: inline-size;
+
+    /* Three labels only fit a small phone's drawer without their icons. */
+    @container (inline-size < 320px) {
+      .button__icon {
+        display: none;
+      }
+    }
   }
 
   &__colour-filter {

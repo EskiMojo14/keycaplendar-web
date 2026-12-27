@@ -57,7 +57,7 @@ interface ResultRequest {
   p_cherry?: boolean;
   p_saved_categories?: Array<"favorites" | "bought">;
   p_colours?: Array<[string, string]>;
-  p_every_colour?: boolean;
+  p_colour_match?: "some" | "every" | "exclude";
 }
 type ResultExample = (typeof examples)[number] & { group_value: string | null };
 const listings = [
@@ -73,6 +73,11 @@ function matchesSelection(
   if (selection === undefined) return true;
   const matches = selection.some((value) => options.includes(value));
   return exclude ? selection.length > 0 && !matches : matches;
+}
+
+function matchesColours(matches: Array<boolean>, colourMatch: ResultRequest["p_colour_match"]) {
+  if (colourMatch === "every") return matches.every(Boolean);
+  return matches.some(Boolean) === (colourMatch !== "exclude");
 }
 
 function ExploreStory(args: ExploreStoryProps) {
@@ -94,7 +99,7 @@ function ExploreStory(args: ExploreStoryProps) {
     shipped: args.shipped,
     savedCategories: args.savedCategories,
     colours: args.colours,
-    everyColour: args.everyColour,
+    colourMatch: args.colourMatch,
   });
   const defaults = exploreSortDefaults[args.tab];
   const modified =
@@ -123,7 +128,7 @@ function ExploreStory(args: ExploreStoryProps) {
               selection.shipped !== undefined ||
               Boolean(selection.savedCategories?.length) ||
               Boolean(selection.colours?.length) ||
-              Boolean(selection.everyColour)
+              (selection.colourMatch ?? "some") !== "some"
             }
           />
         }
@@ -199,9 +204,9 @@ function ExploreStory(args: ExploreStoryProps) {
           setSelection((previous) => ({ ...previous, colours }));
           args.onColoursChange(colours);
         }}
-        onEveryColourChange={(everyColour) => {
-          setSelection((previous) => ({ ...previous, everyColour }));
-          args.onEveryColourChange(everyColour);
+        onColourMatchChange={(colourMatch) => {
+          setSelection((previous) => ({ ...previous, colourMatch }));
+          args.onColourMatchChange(colourMatch);
         }}
         onSavedCategoryToggle={(category) => {
           setSelection((previous) => {
@@ -242,7 +247,7 @@ const meta = preview.meta({
     onShippedChange: fn(),
     onSavedCategoryToggle: fn(),
     onColoursChange: fn(),
-    onEveryColourChange: fn(),
+    onColourMatchChange: fn(),
   },
   render: (args) => <ExploreStory {...args} />,
   parameters: {
@@ -285,17 +290,20 @@ const meta = preview.meta({
           p_cherry: cherry,
           p_saved_categories: savedCategories,
           p_colours: colours,
-          p_every_colour: everyColour,
+          p_colour_match: colourMatch,
         } = await request.json();
         const matching = examples.filter(
           (item) =>
             (!colours?.length ||
-              (everyColour ? colours.every.bind(colours) : colours.some.bind(colours))(
-                ([system, code]) =>
-                  (item.id === katLich.id &&
-                    system === "Generic" &&
-                    ["Purple", "Yellow"].includes(code)) ||
-                  (item.id === wsMizu.id && system === "Generic" && code === "Blue"),
+              matchesColours(
+                colours.map(
+                  ([system, code]) =>
+                    (item.id === katLich.id &&
+                      system === "Generic" &&
+                      ["Purple", "Yellow"].includes(code)) ||
+                    (item.id === wsMizu.id && system === "Generic" && code === "Blue"),
+                ),
+                colourMatch,
               )) &&
             (cherry === undefined || (item.profile === "WS") === cherry) &&
             (savedCategories === undefined ||
@@ -356,7 +364,7 @@ const meta = preview.meta({
 });
 
 export const ColourFiltering = meta.story({
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
     const field = await canvas.findByRole("combobox", { name: "Colours" });
@@ -370,6 +378,16 @@ export const ColourFiltering = meta.story({
     await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Match every selected colour" }));
     await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Exclude selected colours" }));
+    await expect(args.onColourMatchChange).toHaveBeenLastCalledWith("exclude");
+    await userEvent.click(field);
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "Generic" })).getByRole("option", { name: "Blue" }),
+    );
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
+    await expect(canvas.queryByRole("article", { name: "KAT Lich" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Clear Colours" }));
     await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
   },
