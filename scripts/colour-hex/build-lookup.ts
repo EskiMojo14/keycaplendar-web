@@ -18,11 +18,12 @@ const usage = `Usage: vpx ./scripts/colour-hex/build-lookup.ts [--output <file>]
 
 Downloads GMK ABS, Signature Plastics ABS, Pantone, RAL Classic and RAL Design
 hex approximations from third-party charts, adds the GMK and Signature Plastics
-colours in manufacturer-colours.json, and writes a local lookup file
-(${defaultLookupPath} by default). Do not commit or publish it. --upload also
-stores it in the private colour-hex bucket of local Supabase, or with --remote
-of the project named by SUPABASE_URL, SUPABASE_SECRET_KEY and DATABASE_URL,
-asked for when unset, for imports that run without the file.`;
+colours in manufacturer-colours.json, which take precedence over the charts, and
+writes a local lookup file (${defaultLookupPath} by default). Do not commit or
+publish it. --upload also stores it in the private colour-hex bucket of local
+Supabase, or with --remote of the project named by SUPABASE_URL,
+SUPABASE_SECRET_KEY and DATABASE_URL, asked for when unset, for imports that run
+without the file.`;
 
 const { values: options } = util.parseArgs({
   options: {
@@ -67,7 +68,7 @@ const lookup: ColourHexLookup = { ...manufacturerColours };
 for (const [system, colours] of Object.entries(sources)) {
   if (!colours.size)
     throw new Error(`No ${system} colours were read; the source may have changed.`);
-  lookup[system] = { ...lookup[system], ...Object.fromEntries(colours) };
+  lookup[system] = { ...Object.fromEntries(colours), ...lookup[system] };
 }
 for (const [system, colours] of Object.entries(lookup)) {
   console.log(`${system}: ${Object.keys(colours).length} colours`);

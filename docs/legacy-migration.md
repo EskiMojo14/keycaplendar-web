@@ -39,10 +39,12 @@ vpx ./scripts/legacy-migration/index.ts --colour-hex colour-hex.json.local
 ```
 
 `manufacturer-colours.json` is a committed, hand-compiled list of GMK and
-Signature Plastics colours the charts lack, including every PBT colour. The GMK
-PBT values were sampled from zFrontier's palette, so they are less precise.
-A chart's value is used when both have a code. The import also uses the list to
-recognise Signature Plastics' PBT codes.
+Signature Plastics colours, including every PBT colour. Its value is used when a
+chart has the same code. Signature Plastics values come from the colour charts on
+its [ABS](https://spkeyboards.com/collections/abs-colors) and
+[PBT](https://spkeyboards.com/collections/pbt-colors) pages where they list the
+code. The GMK PBT values were sampled from zFrontier's palette, so they are less
+precise. The import also uses the list to recognise Signature Plastics' PBT codes.
 
 The built lookup also holds approximations downloaded from charts that do not
 grant reuse, so it is gitignored and must not be committed or published. Only
