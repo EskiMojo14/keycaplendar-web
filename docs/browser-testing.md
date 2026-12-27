@@ -104,6 +104,18 @@ the cause rather than raising a timeout.
   component loads on demand. Otherwise the first story to open it has to load it
   within Testing Library's one-second lookup.
 
+## Story accessibility checks
+
+Story tests also run axe through `addonA11y()`, registered in
+`.storybook/preview.tsx`; listing the addon in `.storybook/main.ts` alone doesn't
+run its checks. Violations are warnings by default, and fail the run for stories
+with `parameters: { a11y: { test: "error" } }`. The preview loads the icon font
+before each story, because axe otherwise reads icon names as visible text.
+
+While Storybook is running, `vpx storybook tools test run` uses its test process.
+After changing Storybook's configuration or dependencies, restart Storybook if
+runs fail with `Failed to import test file` or time out connecting to the browser.
+
 ## Assertions
 
 Test user-visible behaviour and accessibility, not styling. Do not assert

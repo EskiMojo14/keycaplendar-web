@@ -1,3 +1,4 @@
+import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/tanstack-react";
 import addonMsw from "msw-storybook-addon";
@@ -107,9 +108,13 @@ export default definePreview({
       return network;
     }),
     addonDocs(),
+    addonA11y(),
   ],
   beforeAll: loadBrowserPolyfills,
   beforeEach: async () => {
+    // Nothing has requested the icon font before the first story renders, so `ready` alone doesn't
+    // wait for it. Without it, accessibility checks read icon names as visible text.
+    await Promise.allSettled([document.fonts.load('24px "Material Symbols Rounded"')]);
     await document.fonts.ready;
   },
   globalTypes: {
