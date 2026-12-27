@@ -50,6 +50,18 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   especially for related or optional values. Keep short, obvious signatures
   positional when that is clearer.
 
+## Breaking changes
+
+- The application has not launched and has no users, so breaking changes are
+  fine until this section says otherwise. Rename or remove routes, search
+  parameters, stored preferences, server functions, and database functions or
+  columns outright. Don't add redirects, aliases, fallbacks for old values, or
+  deprecation periods, and don't flag their absence in reviews.
+- This doesn't cover data: migrations must still preserve the catalogue and
+  other stored data, and the legacy data migration must keep working.
+- Update every caller in the same change. For migrations, see
+  [Ordering with deploys](docs/database-migrations.md#ordering-with-deploys).
+
 ## Git
 
 - Do not push without explicit permission. Do not rebase, force push, or
