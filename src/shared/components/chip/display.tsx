@@ -6,32 +6,35 @@ import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness"
 
 const bem = BEMHelper("chip");
 
-export interface StatusChipProps extends Omit<ComponentPropsWithRef<"span">, "children" | "color"> {
+export interface DisplayChipProps extends Omit<
+  ComponentPropsWithRef<"span">,
+  "children" | "color"
+> {
   children: string;
   color?: ExtendedColor;
   icon?: ReactNode;
 }
 
-export function StatusChip({
+export function DisplayChip({
   children,
   color = "blue-grey",
   icon,
   className,
   style,
   ...props
-}: StatusChipProps) {
+}: DisplayChipProps) {
   // Status colours are semantic, so they follow the surrounding palette's hue.
   const foreground = `--md-extended-color-${color}-harmonized-on-color-container`;
   const colorStyle = {
-    "--chip-status-background": `var(--md-extended-color-${color}-harmonized-color-container)`,
-    "--chip-status-foreground": `var(${foreground})`,
-    "--chip-status-foreground-is-light": schemeLightnessValue(foreground),
+    "--chip-display-background": `var(--md-extended-color-${color}-harmonized-color-container)`,
+    "--chip-display-foreground": `var(${foreground})`,
+    "--chip-display-foreground-is-light": schemeLightnessValue(foreground),
   };
 
   return (
     <span
       {...props}
-      {...bem({ modifiers: ["status", ...(icon ? ["with-icon"] : [])], extra: className })}
+      {...bem({ modifiers: ["display", ...(icon ? ["with-icon"] : [])], extra: className })}
       style={{ ...colorStyle, ...style }}
     >
       {icon && (

@@ -43,15 +43,15 @@ Each component has `ExternalLink` and `InternalLink` prefixes:
 <InternalLinkFilterChip to="/">Home</InternalLinkFilterChip>
 ```
 
-## Non-interactive status labels
+## Non-interactive labels
 
-Use `StatusChip` for information that has no action, such as a keyset's
+Use `DisplayChip` for information that has no action, such as a keyset's
 shipping status. This is a project extension to the supported MD3 action-chip
 families: it reuses their geometry and typography without pretending the label
 is a disabled button.
 
 ```tsx
-<StatusChip color="green">Shipped</StatusChip>
+<DisplayChip color="green">Shipped</DisplayChip>
 ```
 
 It renders a plain `span`, accepts a string label, an optional decorative
@@ -63,7 +63,7 @@ of hiding status information. Its colours are semantic, so it uses the
 container and on-container roles, which follow the surrounding palette, theme
 and contrast; forced colours preserve a
 visible boundary. Always convey meaning through the text, not colour alone.
-Keep interactive content out of status labels and use an action-chip family
+Keep interactive content out of display chips and use an action-chip family
 when the user can act on the label.
 
 `ColourChip` is a non-interactive label for a colour code. Pass a text label
@@ -152,7 +152,7 @@ Long labels truncate while keeping the close action visible.
 
 Expressive filter and input chips use medium (12px) corners when unselected
 and full corners when selected. Input chips with avatars are fully rounded in
-both states. Status chips keep the small (8px) corner.
+both states. Display chips keep the small (8px) corner.
 Flat outlines use `outline-variant`, selected containers use
 `secondary-container`, and elevated containers use `surface-container-low`.
 Unselected filter icons use `on-surface-variant`. Selected filter checkmarks use

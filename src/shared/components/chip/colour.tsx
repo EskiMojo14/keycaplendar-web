@@ -3,7 +3,7 @@ import BEMHelper from "react-bem-helper";
 
 import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 
-import { StatusChip } from "./status";
+import { DisplayChip } from "./display";
 
 export interface ColourChipProps extends Omit<ComponentPropsWithRef<"span">, "children" | "color"> {
   children: string;
@@ -43,20 +43,20 @@ export function ColourChip({
         href={`/extended-colors/v1/${paletteHex}.css`}
         precedence={suspendPalette ? "extended-color" : undefined}
       />
-      <StatusChip
+      <DisplayChip
         {...props}
         {...bem({ extra: className })}
         data-extended-color={paletteHex}
         style={{
-          "--chip-status-background": `var(--md-extended-color-${tonalRolePrefix}color-container)`,
-          "--chip-status-foreground": `var(${foreground})`,
-          "--chip-status-foreground-is-light": schemeLightnessValue(foreground),
+          "--chip-display-background": `var(--md-extended-color-${tonalRolePrefix}color-container)`,
+          "--chip-display-foreground": `var(${foreground})`,
+          "--chip-display-foreground-is-light": schemeLightnessValue(foreground),
           ...style,
         }}
         icon={<span {...bem("swatch")} style={{ backgroundColor: hex }} />}
       >
         {children}
-      </StatusChip>
+      </DisplayChip>
     </>
   );
 }

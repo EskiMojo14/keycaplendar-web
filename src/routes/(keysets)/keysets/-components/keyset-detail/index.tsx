@@ -12,7 +12,7 @@ import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { ExternalLinkButton } from "#/shared/components/buttons/button";
-import { StatusChip } from "#/shared/components/chip";
+import { DisplayChip } from "#/shared/components/chip";
 import { MarkdownPreview } from "#/shared/components/markdown/preview";
 import { MdSymbol } from "#/shared/components/symbol";
 import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
@@ -156,22 +156,22 @@ export function KeysetDetail({ keyset, actions, suspendPalette = false }: Keyset
                   transitionName={`${transitionName}-live`}
                 />
               ) : (
-                <StatusChip
+                <DisplayChip
                   icon={<MdSymbol registered>{copy.statusLabels[keyset.status].icon}</MdSymbol>}
                   color={keysetStatusColors[keyset.status]}
                 >
                   {copy.statusLabels[keyset.status].label}
-                </StatusChip>
+                </DisplayChip>
               )}
               {keyset.shipped && (
-                <StatusChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
+                <DisplayChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
                   {copy.shipped}
-                </StatusChip>
+                </DisplayChip>
               )}
               {keyset.status === "closed" && keyset.shipped === false && (
-                <StatusChip color="red" icon={<ShippingOffSymbol />}>
+                <DisplayChip color="red" icon={<ShippingOffSymbol />}>
                   {copy.notShipped}
-                </StatusChip>
+                </DisplayChip>
               )}
               <ExternalLinkButton
                 {...bem("details")}

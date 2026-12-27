@@ -60,7 +60,7 @@
     --chip-container-corner: var(--md-sys-shape-medium);
   }
 
-  &--status {
+  &--display {
     --chip-outline-color: transparent;
     --chip-icon-color: currentColor;
 
@@ -68,8 +68,8 @@
     gap: 8px;
     min-block-size: var(--chip-container-height);
     padding: 4px var(--chip-padding-end) 4px var(--chip-padding-start);
-    background: var(--chip-status-background);
-    color: var(--chip-status-foreground);
+    background: var(--chip-display-background);
+    color: var(--chip-display-foreground);
     white-space: normal;
     overflow-wrap: anywhere;
 
@@ -364,7 +364,7 @@
   .chip {
     --chip-outline-color: ButtonText;
 
-    &--status {
+    &--display {
       --chip-outline-color: CanvasText;
 
       background: Canvas;

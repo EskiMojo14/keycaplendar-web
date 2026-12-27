@@ -1,6 +1,6 @@
 import BEMHelper from "react-bem-helper";
 
-import { ColourChip, StatusChip } from "#/shared/components/chip";
+import { ColourChip, DisplayChip } from "#/shared/components/chip";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { KeysetDetailData } from "#/shared/lib/keysets";
 
@@ -34,12 +34,12 @@ export function KeysetColours({ colours, suspendPalette = false }: KeysetColours
                     {colour.color_code}
                   </ColourChip>
                 ) : (
-                  <StatusChip
+                  <DisplayChip
                     {...bem("unknown-colour")}
                     icon={<MdSymbol>format_color_fill</MdSymbol>}
                   >
                     {colour.color_code}
-                  </StatusChip>
+                  </DisplayChip>
                 )}
               </li>
             ))}
