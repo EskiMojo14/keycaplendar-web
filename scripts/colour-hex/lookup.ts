@@ -27,7 +27,7 @@ export interface ColourHex {
   system_name: string;
   code: string;
   hex: string;
-  /** Whether readers may copy the hex: only a manufacturer's value, not a chart's. */
+  /** Whether filling the hex turns copying on: only for a manufacturer's value, not a chart's. */
   allow_copy: boolean;
 }
 
@@ -53,8 +53,9 @@ export function matchMissingHex(
 
 /**
  * Gives catalogue colours without a hex the lookup's value. Colours that
- * already have one keep it. Manufacturers' values are made copyable. Without
- * `apply`, reports what it would fill.
+ * already have one keep it. Manufacturers' values are made copyable, and a
+ * colour an editor already allowed copying stays copyable whatever fills it.
+ * Without `apply`, reports what it would fill.
  */
 export async function fillMissingHex(
   db: DatabaseClient,
