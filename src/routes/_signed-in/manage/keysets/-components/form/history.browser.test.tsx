@@ -16,9 +16,16 @@ function Form() {
     },
   });
   const history = useKeysetHistory(form);
+  const rows = f.useFieldArray(form, { path: ["supplemental_images"] });
+  const imagesField = f.useField(form, { path: ["supplemental_images"] });
   return (
     <>
       <p>{reading}</p>
+      <ol aria-label="Images">
+        {rows.items.map((id, index) => (
+          <li key={id}>{JSON.stringify(imagesField.input?.[index])}</li>
+        ))}
+      </ol>
       <button
         onClick={() => {
           const images = f.getInput(form, { path: ["supplemental_images"] }) ?? [];
@@ -42,6 +49,23 @@ function Form() {
       </button>
       <button onClick={() => f.remove(form, { path: ["supplemental_images"], at: 0 })}>
         Remove first
+      </button>
+      <button
+        onClick={() =>
+          f.move(form, { path: ["supplemental_images"], from: 0, to: rows.items.length - 1 })
+        }
+      >
+        Move first to end
+      </button>
+      <button
+        onClick={() =>
+          f.insert(form, {
+            path: ["supplemental_images"],
+            initialInput: "https://example.com/added",
+          })
+        }
+      >
+        Add
       </button>
       <button disabled={!history.canUndo} onClick={history.undo}>
         Undo
@@ -84,6 +108,44 @@ test("undoing array edits restores their values and the original dirty baseline"
   await expect
     .element(page.getByText("Changed: https://example.com/edited, https://example.com/second"))
     .toBeVisible();
+});
+
+test("undo and redo keep each image in its own row", async () => {
+  await page.renderWithProviders(<Form />);
+  const firstUrl = "https://example.com/first";
+  const secondUrl = "https://example.com/second";
+  const list = page.getByRole("list", { name: "Images" });
+  const undo = page.getByRole("button", { name: "Undo" });
+  const redo = page.getByRole("button", { name: "Redo" });
+  const first = list.getByText(JSON.stringify(firstUrl)).element();
+  const added = "https://example.com/added";
+  const contents = () =>
+    [...list.element().children].map((row) => JSON.parse(row.textContent) as unknown);
+
+  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("button", { name: "Move first to end" }).click();
+  await page.getByRole("button", { name: "Remove first" }).click();
+  await expect.poll(contents).toEqual([added, firstUrl]);
+
+  await undo.click();
+  await expect.poll(contents).toEqual([secondUrl, added, firstUrl]);
+  expect(list.element().lastElementChild).toBe(first);
+  await page.getByRole("button", { name: "Inspect" }).click();
+  await expect.element(page.getByText(/^Changed: /)).toBeVisible();
+
+  await undo.click();
+  await expect.poll(contents).toEqual([firstUrl, secondUrl, added]);
+  expect(list.element().firstElementChild).toBe(first);
+
+  await undo.click();
+  await expect.poll(contents).toEqual([firstUrl, secondUrl]);
+  await page.getByRole("button", { name: "Inspect" }).click();
+  await expect.element(page.getByText(/^Unchanged: /)).toBeVisible();
+
+  await redo.click();
+  await redo.click();
+  await expect.poll(contents).toEqual([secondUrl, added, firstUrl]);
+  expect(list.element().lastElementChild).toBe(first);
 });
 
 test("history is scoped to the current form session", async () => {
