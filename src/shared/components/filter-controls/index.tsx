@@ -58,7 +58,7 @@ export function FilterControls<Value extends string>({
         tooltip={copy.clear}
         tooltipAsLabel={false}
         aria-label={copy.clearSelection(label)}
-        icon={<MdSymbol>cancel</MdSymbol>}
+        icon={<MdSymbol fill={value.length > 0}>cancel</MdSymbol>}
         disabled={!value.length}
         onClick={() => {
           // Clearing disables this button, which would otherwise drop keyboard focus.
