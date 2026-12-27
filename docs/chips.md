@@ -63,10 +63,11 @@ of hiding status information. Its colours are semantic, so it uses the
 container and on-container roles, which follow the surrounding palette, theme
 and contrast; forced colours preserve a
 visible boundary. Always convey meaning through the text, not colour alone.
-Keep interactive content out of display chips and use an action-chip family
-when the user can act on the label.
+Pass a trailing control, such as a copy button, as `action`. Keep other
+interactive content out of display chips, and use an action-chip family when
+the user can act on the label itself.
 
-`ColourChip` is a non-interactive label for a colour code. Pass a text label
+`ColourChip` is a label for a colour code, non-interactive by default. Pass a text label
 and an opaque lowercase `#rrggbb` hex value:
 
 ```tsx
@@ -78,6 +79,13 @@ extended-colour roles, following the active theme and contrast. The component
 loads the cacheable extended-colour stylesheet, and invalid hex values throw
 `RangeError`. The swatch is decorative, so the text must identify the colour
 without relying on its appearance.
+
+Pass `copyable` to add a **Copy #rrggbb** button at the end of the chip, which
+copies the hex and reports the outcome in a snackbar. It needs the application's
+Redux provider. The button's 48px target extends above and below the chip, so
+leave a row gap of at least `calc(16px - var(--md-density-px))` between wrapped
+rows. Keyset details add the button to colours whose record allows it. See
+[Keyset colours](data-authorization.md#keyset-colours).
 
 ## Selection and navigation
 

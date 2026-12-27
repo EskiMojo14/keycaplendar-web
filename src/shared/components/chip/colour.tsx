@@ -1,13 +1,19 @@
 import type { ComponentPropsWithRef } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import { MdSymbol } from "#/shared/components/symbol";
+import { useCopyText } from "#/shared/hooks/use-copy-text";
 import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 
+import * as copy from "./copy";
 import { DisplayChip } from "./display";
 
 export interface ColourChipProps extends Omit<ComponentPropsWithRef<"span">, "children" | "color"> {
   children: string;
   hex: string;
+  /** Adds a button that copies the hex. */
+  copyable?: boolean;
   suspendPalette?: boolean;
   tonal?: boolean;
 }
@@ -23,9 +29,27 @@ function getPaletteHex(hex: string) {
   return hex.slice(1);
 }
 
+function CopyHexButton({ hex }: Pick<ColourChipProps, "hex">) {
+  const copyText = useCopyText();
+
+  return (
+    <IconButton
+      {...bem("copy")}
+      color="standard"
+      size="extra-small"
+      tooltip={copy.copyHex(hex)}
+      icon={<MdSymbol>content_copy</MdSymbol>}
+      onClick={() =>
+        void copyText(hex, { copied: copy.hexCopied(hex), error: copy.copyHexError(hex) })
+      }
+    />
+  );
+}
+
 export function ColourChip({
   children,
   hex,
+  copyable = false,
   suspendPalette = false,
   tonal = false,
   className,
@@ -54,6 +78,7 @@ export function ColourChip({
           ...style,
         }}
         icon={<span {...bem("swatch")} style={{ backgroundColor: hex }} />}
+        action={copyable && <CopyHexButton hex={hex} />}
       >
         {children}
       </DisplayChip>
