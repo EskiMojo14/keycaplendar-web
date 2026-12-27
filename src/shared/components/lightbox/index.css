@@ -55,9 +55,23 @@
     letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
   }
 
-  &__body {
+  &__stage {
+    position: relative;
     display: flex;
     min-block-size: 0;
+    flex: 1 1 auto;
+
+    /* Phones overlay the arrows instead, to keep the image's full width. */
+    @media (min-width: 600px) {
+      &--navigable .lightbox__body {
+        padding-inline: 5rem;
+      }
+    }
+  }
+
+  &__body {
+    display: flex;
+    min-inline-size: 0;
     flex: 1 1 auto;
     align-items: center;
     justify-content: center;
@@ -71,6 +85,36 @@
     max-inline-size: 100%;
     max-block-size: 100%;
     object-fit: contain;
+  }
+
+  & &__arrow {
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+    background-color: color-mix(in srgb, var(--md-sys-color-scrim) 60%, transparent);
+
+    &--previous {
+      inset-inline-start: 1rem;
+    }
+
+    &--next {
+      inset-inline-end: 1rem;
+    }
+
+    /* Also shown at the first and last images, where the unavailable arrow keeps focus. */
+    &:focus-visible {
+      outline: 2px solid var(--md-sys-color-on-surface);
+      outline-offset: 3px;
+    }
+  }
+
+  &__status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   &__error {
