@@ -23,8 +23,8 @@ interface KitPricesProps {
 export function KitPrices({ form, onEdit }: KitPricesProps) {
   const addRef = useRef<HTMLButtonElement>(null);
   const fieldArray = f.useFieldArray(form, { path: ["kit_prices"] });
-  const prices = f.getInput(form, { path: ["kit_prices"] }) ?? [];
-  const listings = f.getInput(form, { path: ["listings"] }) ?? [];
+  const prices = f.useField(form, { path: ["kit_prices"] }).input ?? [];
+  const listings = f.useField(form, { path: ["listings"] }).input ?? [];
 
   return (
     <section className="keyset-form__section" aria-label={copy.fields.kitPrices}>

@@ -4,6 +4,15 @@ Application forms use [Formisch](https://formisch.dev/), which owns form state,
 schema validation, submission and reset. Shared fields fit into that model in
 two ways.
 
+## Reading values
+
+Read values that a component renders from `f.useField(form, { path }).input`, or
+from `<f.Field>` where a hook can't be called. Don't use `f.getInput` for them:
+React Compiler can cache its result against `form`, which never changes, and
+leave the old value on screen. Use `f.getInput` in event handlers and other code
+that runs outside render, or for a value needed only when a component mounts,
+such as a dialog's initial input.
+
 ## Native inputs
 
 Text fields, checkboxes, radio buttons, switches and `FileInput` wrap a real
