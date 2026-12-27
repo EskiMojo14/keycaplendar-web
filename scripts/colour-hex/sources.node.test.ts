@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { code } from "#/utils";
 
 import { matchMissingHex } from "./lookup";
+import manufacturerColours from "./manufacturer-colours.json" with { type: "json" };
 import {
   readGmkChart,
   readPantoneChart,
@@ -110,11 +111,26 @@ describe("matchMissingHex", () => {
         { system_name: "RAL Design", code: "010 40 53" },
       ]),
     ).toEqual({
-      found: [{ system_name: "Pantone", code: "100 C", hex: "#f6eb61" }],
+      found: [{ system_name: "Pantone", code: "100 C", hex: "#f6eb61", allow_copy: false }],
       missing: [
         { system_name: "Pantone", code: "9999 C" },
         { system_name: "RAL Design", code: "010 40 53" },
       ],
     });
+  });
+
+  it("allows copying only hexes that are the manufacturer's current value", () => {
+    const system_name = "Signature Plastics ABS";
+    const { BFU } = manufacturerColours[system_name];
+    const lookup = { [system_name]: { BFU, BED: "#000000" } };
+    expect(
+      matchMissingHex(lookup, [
+        { system_name, code: "BFU" },
+        { system_name, code: "BED" },
+      ]).found,
+    ).toEqual([
+      { system_name, code: "BFU", hex: BFU, allow_copy: true },
+      { system_name, code: "BED", hex: "#000000", allow_copy: false },
+    ]);
   });
 });

@@ -14,8 +14,8 @@ const usage = `Usage: vpx ./scripts/colour-hex/fill.ts [--apply] [--remote] [--l
 
 Gives catalogue colours without a hex the value from a lookup file
 (${defaultLookupPath} by default), or with --stored the lookup uploaded to the
-target, keeping hex values already set. Without --apply, reports what would
-change. Targets local Supabase unless --remote is given, which reads
+target, keeping hex values already set. Values in manufacturer-colours.json are
+made copyable. Without --apply, reports what would change. Targets local Supabase unless --remote is given, which reads
 SUPABASE_URL, SUPABASE_SECRET_KEY and DATABASE_URL, or asks for them when unset.`;
 
 const { values: options } = util.parseArgs({
