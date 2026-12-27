@@ -65,6 +65,8 @@ It doesn't create its own loading lifecycle or Suspense boundary.
   with a slow six-second rotation. Preference changes are handled while mounted.
 - Motion remains clockwise in RTL. Forced-colors mode uses system colors.
 
+`LazyContent` uses this indicator while a popover's or sheet's code loads.
+
 Styles load through the shared stylesheet. Storybook's
 **Components / Loading indicator** includes both configurations and size limits.
 Existing `Button` and `IconButton` loading states continue to use trackless
