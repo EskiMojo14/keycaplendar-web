@@ -197,7 +197,8 @@ a {
 }
 
 .root-fallback--not-found {
-  --empty-state-icon-size: 176;
+  /* The artwork fills more of its box than empty.webp, so 144px looks the same size as 176px there. */
+  --empty-state-icon-size: 144;
 
   padding: 0;
 }
