@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
 
+import { useCopyText } from "#/shared/hooks/use-copy-text";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 
@@ -16,6 +17,7 @@ function subscribeToShareSupport() {
  */
 export function useShare(url: string) {
   const dispatch = useAppDispatch();
+  const copyText = useCopyText();
   const [sharing, setSharing] = useState(false);
   const nativeShare = useSyncExternalStore(
     subscribeToShareSupport,
@@ -26,23 +28,17 @@ export function useShare(url: string) {
   );
 
   async function share() {
-    setSharing(nativeShare);
+    if (!nativeShare) {
+      await copyText(url, { copied: copy.linkCopied, error: copy.copyError });
+      return;
+    }
+    setSharing(true);
     try {
-      if (nativeShare) {
-        await navigator.share({ url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        dispatch(showSnackbar(copy.linkCopied));
-      }
+      await navigator.share({ url });
     } catch (error) {
-      if (nativeShare && error instanceof DOMException && error.name === "AbortError") return;
-      console.error(nativeShare ? "Could not share link." : "Could not copy link.", error);
-      dispatch(
-        showSnackbar({
-          message: nativeShare ? copy.shareError : copy.copyError,
-          sound: "error",
-        }),
-      );
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      console.error("Could not share link.", error);
+      dispatch(showSnackbar({ message: copy.shareError, sound: "error" }));
     } finally {
       setSharing(false);
     }
