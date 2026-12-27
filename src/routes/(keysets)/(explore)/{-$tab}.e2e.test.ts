@@ -1,5 +1,6 @@
 import * as crypto from "node:crypto";
 
+import { SearchPage } from "#/routes/(keysets)/search/index.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
@@ -18,6 +19,7 @@ import { ExplorePage } from "./{-$tab}.e2e.model";
 
 const test = createTest({
   explorePage: ExplorePage,
+  searchPage: SearchPage,
   navigationBar: NavigationBar,
   appBar: AppBar,
 });
@@ -1330,12 +1332,19 @@ test("the filters sheet closes with Escape on smaller screens", async ({
   await expect(filters).toBeFocused();
 });
 
-test("leaving Explore closes the filters sheet", async ({ explorePage, navigationBar, page }) => {
+test("leaving Explore closes the filters sheet", async ({
+  explorePage,
+  navigationBar,
+  page,
+  searchPage,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await explorePage.goto();
   await page.getByRole("button", { name: "Sort and filter" }).click();
   await expect(page.getByRole("dialog", { name: "Sort and filter" })).toBeVisible();
   await navigationBar.getLink("Search").click();
+  // Returning before Search opens cancels the navigation, which rightly keeps the sheet open.
+  await expect(searchPage.search).toBeFocused();
   await navigationBar.getLink("Explore").click();
   await expect(page.getByRole("dialog", { name: "Sort and filter" })).toBeHidden();
   await expect(page.getByRole("button", { name: "Sort and filter" })).not.toBeExpanded();
