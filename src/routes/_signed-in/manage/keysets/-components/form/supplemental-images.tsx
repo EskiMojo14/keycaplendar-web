@@ -34,7 +34,8 @@ interface SupplementalImagesProps {
 export function SupplementalImages({ form, onEdit }: SupplementalImagesProps) {
   const addRef = useRef<HTMLButtonElement>(null);
   const fieldArray = f.useFieldArray(form, { path: ["supplemental_images"] });
-  const values = f.getInput(form, { path: ["supplemental_images"] }) ?? [];
+  // React Compiler would cache `getInput(form)`, as an edited image changes neither form nor items.
+  const values = f.useField(form, { path: ["supplemental_images"] }).input ?? [];
   const items = fieldArray.items.map((id, index) => {
     const value = values[index];
     if (value === undefined) throw new Error("Supplemental image is missing.");
