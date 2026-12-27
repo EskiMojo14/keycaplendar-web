@@ -2,10 +2,13 @@ import { Accessibility } from "@dnd-kit/dom";
 import { DragDropProvider } from "@dnd-kit/react";
 import type { DragEndEvent, DragOverEvent, DragStartEvent } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
+import type { UseSortableInput } from "@dnd-kit/react/sortable";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { MdSymbol } from "#/shared/components/symbol";
+import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
 import * as copy from "./copy";
 
@@ -23,24 +26,40 @@ export interface DraggableListProps<T> {
   children: (item: T, index: number) => ReactNode;
 }
 
+type RowTransition = NonNullable<UseSortableInput["transition"]>;
+
 /** Rows also slide to their new places when the order changes without a drag, such as from a menu. */
-const rowTransition = { idle: true };
+const defaultRowTransition: RowTransition = { idle: true };
+
+/** Slides rows with the default spatial spring, as dnd-kit takes values rather than CSS tokens. */
+function springRowTransition(list: HTMLElement): RowTransition {
+  const style = getComputedStyle(list);
+  const easing = style.getPropertyValue("--md-sys-motion-spring-default-spatial").trim();
+  // `animate` throws for easing the browser can't parse, such as `linear()` in older ones.
+  if (!CSS.supports("animation-timing-function", easing)) return defaultRowTransition;
+  return {
+    ...defaultRowTransition,
+    duration: durationInMilliseconds(style, "--md-sys-motion-spring-default-spatial-duration"),
+    easing,
+  };
+}
 
 interface SortableRowProps {
   id: string | number;
   text: string;
   index: number;
   disabled?: boolean;
+  transition: RowTransition;
   children: ReactNode;
 }
 
-function SortableRow({ id, text, index, disabled, children }: SortableRowProps) {
+function SortableRow({ id, text, index, disabled, transition, children }: SortableRowProps) {
   const { ref, handleRef, isDragging } = useSortable({
     id,
     index,
     disabled,
     data: { text },
-    transition: rowTransition,
+    transition,
   });
   return (
     <li ref={ref} {...itemBem()} data-dragging={isDragging || undefined}>
@@ -69,6 +88,11 @@ export function DraggableList<T>({
   disabled,
   children,
 }: DraggableListProps<T>) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const [rowTransition, setRowTransition] = useState(defaultRowTransition);
+  useLayoutEffect(() => {
+    if (listRef.current) setRowTransition(springRowTransition(listRef.current));
+  }, []);
   return (
     <DragDropProvider
       plugins={(defaults) => [
@@ -104,11 +128,22 @@ export function DraggableList<T>({
         onMove(source.initialIndex, source.index);
       }}
     >
-      <ol {...listBem({ modifiers: "segmented", extra: "draggable-list" })} aria-label={label}>
+      <ol
+        ref={listRef}
+        {...listBem({ modifiers: "segmented", extra: "draggable-list" })}
+        aria-label={label}
+      >
         {items.map((item, index) => {
           const id = getKey(item);
           return (
-            <SortableRow key={id} id={id} text={getText(item)} index={index} disabled={disabled}>
+            <SortableRow
+              key={id}
+              id={id}
+              text={getText(item)}
+              index={index}
+              disabled={disabled}
+              transition={rowTransition}
+            >
               {children(item, index)}
             </SortableRow>
           );

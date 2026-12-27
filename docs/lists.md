@@ -45,9 +45,9 @@ the rest of each row. Provide a non-dragging pointer alternative to reordering
 where the order matters, such as a position control in an edit dialog.
 
 The dragged item uses the tertiary container and elevation tokens, with a
-subtle placeholder marking its destination. Rows slide to their new places after
-any change of order, including moves and removals made outside a drag, unless
-reduced motion is preferred. The component does not persist order.
+subtle placeholder marking its destination. Rows slide to their new places with
+the default spatial spring after any change of order, including moves and
+removals made outside a drag, unless reduced motion is preferred. The component does not persist order.
 
 ## Description lists
 
