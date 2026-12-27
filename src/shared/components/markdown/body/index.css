@@ -6,6 +6,13 @@
   font: var(--md-sys-typescale-body-large);
   letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
 
+  /* Inset, because the body clips anything outside its edges. */
+  &:focus-visible,
+  pre:focus-visible {
+    outline: 2px solid var(--md-sys-color-secondary);
+    outline-offset: -2px;
+  }
+
   > :first-child {
     margin-block-start: 0;
   }
