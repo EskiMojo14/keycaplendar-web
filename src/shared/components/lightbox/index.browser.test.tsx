@@ -48,6 +48,30 @@ test("opens an image, offers the original, and restores focus after Escape", asy
   await expect.element(trigger).toHaveFocus();
 });
 
+test("closes with one Escape press while a focused or hovered button shows its tooltip", async () => {
+  const result = await page.renderWithProviders(<LightboxHarness />);
+  const trigger = result.getByRole("button", { name: "View image" });
+  await userEvent.tab();
+  await userEvent.keyboard("{Enter}");
+  const dialog = result.getByRole("dialog", { name: "KAT Lich" }).element();
+  const close = result.getByRole("button", { name: "Close" });
+  const tooltip = result.getByRole("tooltip", { name: "Close" });
+  await expect.element(close).toHaveFocus();
+  await expect.element(tooltip).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(dialog).not.toBeVisible();
+  await expect.element(trigger).toHaveFocus();
+
+  await trigger.click();
+  await result.getByRole("img", { name: "KAT Lich keycaps" }).click();
+  await expect.element(close).not.toHaveFocus();
+  await close.hover();
+  await expect.element(tooltip).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(dialog).not.toBeVisible();
+  await expect.element(trigger).toHaveFocus();
+});
+
 test("reports an unavailable image while retaining the original link", async () => {
   const src = "data:image/png;base64,invalid";
   const result = await page.renderWithProviders(<LightboxHarness src={src} />);

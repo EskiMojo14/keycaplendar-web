@@ -1,3 +1,4 @@
+import { radEventListeners } from "rad-event-listeners";
 import { useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
@@ -39,6 +40,17 @@ export function Lightbox({ open, onClose, title, src, alt }: LightboxProps) {
       {({ close }) => (
         <div
           {...bem("surface")}
+          ref={(surface) => {
+            if (!surface) return undefined;
+            // On document, because focus can be outside the dialog after pressing its image.
+            // TanStack Hotkeys doesn't handle Escape while a native dialog is open.
+            return radEventListeners(surface.ownerDocument, {
+              keydown(event) {
+                // An open tooltip prevents Escape's default, which stops the dialog closing natively.
+                if (event.key === "Escape" && event.defaultPrevented) close();
+              },
+            });
+          }}
           data-lightbox-scrim=""
           onPointerDown={(event) => {
             scrimPress.current =
