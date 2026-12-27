@@ -30,6 +30,7 @@ test("groups non-generic colours and keeps codes without a hex", async () => {
     system_name: "Other generic system",
     color_code: "Purple",
     hex: "#800080",
+    allow_copy: false,
     is_primary: false,
     is_accent: false,
     is_generic: true,

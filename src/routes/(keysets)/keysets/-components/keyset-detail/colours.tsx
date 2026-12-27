@@ -26,11 +26,19 @@ export function KeysetColours({ colours, suspendPalette = false }: KeysetColours
       {Array.from(groups, ([system, systemColours]) => (
         <section key={system} {...bem("colour-group")}>
           <h3 {...bem("colour-system")}>{system}</h3>
-          <ul {...bem("colours")}>
+          <ul
+            {...bem("colours", {
+              copyable: systemColours.some((colour) => colour.allow_copy && colour.hex),
+            })}
+          >
             {systemColours.map((colour) => (
               <li key={colour.color_code}>
                 {colour.hex ? (
-                  <ColourChip hex={colour.hex} suspendPalette={suspendPalette}>
+                  <ColourChip
+                    hex={colour.hex}
+                    copyable={colour.allow_copy}
+                    suspendPalette={suspendPalette}
+                  >
                     {colour.color_code}
                   </ColourChip>
                 ) : (

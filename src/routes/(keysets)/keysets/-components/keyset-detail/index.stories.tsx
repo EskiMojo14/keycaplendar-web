@@ -79,6 +79,7 @@ export const ColourSystems = meta.story({
           hex: "#ecece7",
           is_primary: false,
           is_accent: false,
+          allow_copy: false,
           is_generic: false,
         },
         {
@@ -87,6 +88,7 @@ export const ColourSystems = meta.story({
           hex: null,
           is_primary: false,
           is_accent: false,
+          allow_copy: false,
           is_generic: false,
         },
         {
@@ -95,11 +97,54 @@ export const ColourSystems = meta.story({
           hex: "#800080",
           is_primary: false,
           is_accent: false,
+          allow_copy: false,
           is_generic: true,
         },
       ],
     },
   },
+});
+
+export const CopyableColours = meta.story({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      keyset_colors: [
+        ...katLich.keyset_colors.map((colour) => ({ ...colour, allow_copy: true })),
+        {
+          system_name: "Pantone",
+          color_code: "Not copyable",
+          hex: "#ecece7",
+          allow_copy: false,
+          is_primary: false,
+          is_accent: false,
+          is_generic: false,
+        },
+        {
+          system_name: "Pantone",
+          color_code: "Unknown hex",
+          hex: null,
+          allow_copy: true,
+          is_primary: false,
+          is_accent: false,
+          is_generic: false,
+        },
+      ],
+    },
+  },
+  play: async ({ canvas }) => {
+    const copyButtons = canvas.getAllByRole("button", { name: /^Copy #/ });
+    await expect(copyButtons.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Copy #dfcde7",
+      "Copy #eec06e",
+    ]);
+  },
+});
+
+export const CopyableColoursOnPhone = CopyableColours.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  play: undefined,
 });
 
 export const ColourSystemsOnPhone = ColourSystems.extend({

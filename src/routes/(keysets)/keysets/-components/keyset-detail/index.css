@@ -263,6 +263,11 @@
     margin: 0;
     padding: 0;
     list-style: none;
+
+    /* Keep the copy buttons' 48px targets apart on neighbouring rows. */
+    &--copyable {
+      row-gap: max(8px, calc(16px - var(--md-density-px)));
+    }
   }
 
   &__unknown-colour.chip--display {

@@ -12,6 +12,7 @@ import {
   type ColourSystem,
 } from "#/routes/_signed-in/manage/data/colours/-query";
 import { Button } from "#/shared/components/buttons/button";
+import { Checkbox } from "#/shared/components/checkbox";
 import { ColorField } from "#/shared/components/color-picker";
 import { normalizeHex } from "#/shared/components/color-picker/hct";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
@@ -36,6 +37,7 @@ const colourFields = v.object({
     v.regex(/^$|^#?(?:[\da-f]{3}|[\da-f]{6})$/i, copy.invalidHex),
     v.transform((value) => (value ? normalizeHex(value) : value)),
   ),
+  allow_copy: v.boolean(),
 });
 
 // Codes are saved in their system's standard form, so `100c` and `100 C` are one colour.
@@ -172,6 +174,7 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
       system_name: original?.system_name ?? "",
       code: original?.code ?? "",
       hex: original?.hex ?? "",
+      allow_copy: original?.allow_copy ?? false,
     },
   });
   const mutation = useMutation({
@@ -303,6 +306,18 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
                     />
                   );
                 }}
+              </f.Field>
+              <f.Field of={form} path={["allow_copy"]}>
+                {(field) => (
+                  <Checkbox
+                    name="allow_copy"
+                    checked={field.input}
+                    disabled={mutation.isPending}
+                    onChange={field.props.onChange}
+                  >
+                    {copy.allowCopy}
+                  </Checkbox>
+                )}
               </f.Field>
             </f.Form>
           </FieldRequirements>

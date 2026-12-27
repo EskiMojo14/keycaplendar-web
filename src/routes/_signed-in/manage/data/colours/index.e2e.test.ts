@@ -2,6 +2,7 @@ import * as crypto from "node:crypto";
 
 import { http, HttpResponse } from "msw";
 
+import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName}.e2e.model";
 import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
 import * as requirementCopy from "#/shared/components/field-requirements/copy";
 import { joinRequirementText } from "#/shared/components/field-requirements/requirement-text";
@@ -19,7 +20,11 @@ import {
 import * as copy from "./-copy";
 import { ColoursPage } from "./index.e2e.model";
 
-const test = createTest({ coloursPage: ColoursPage, managePage: ManagePage })
+const test = createTest({
+  coloursPage: ColoursPage,
+  keysetDetailPages: KeysetDetailPages,
+  managePage: ManagePage,
+})
   .extend(authenticationFixtures)
   .extend(databaseFixtures)
   .extend(adminFixtures)
@@ -34,6 +39,7 @@ const lookupSystem = "E2E colour chart";
 test("manages colour systems and colours while preserving keyset links until deletion", async ({
   localDatabase,
   coloursPage,
+  keysetDetailPages,
   managePage,
 }) => {
   const suffix = crypto.randomUUID();
@@ -89,11 +95,23 @@ test("manages colour systems and colours while preserving keyset links until del
   await expect(createColour.hex).toHaveValue("123456");
   await createColour.hex.fill("ABCDEF");
   await expect(createColour.hex).toHaveValue("ABCDEF");
+  await createColour.allowCopy.check();
   await createColour.submit.click();
   await expect(coloursPage.getEditColourButton(system, code)).toBeVisible();
   await expect(coloursPage.getSystemTab(system)).toBeVisible();
   await localDatabase.sql`INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
     VALUES (${keysetId}, ${system}, ${code})`;
+
+  const detailPage = keysetDetailPages.getKeyset({
+    id: keysetId,
+    profile,
+    colorway: "Example",
+    revision: null,
+  });
+  await detailPage.goto();
+  await expect(detailPage.getCopyHexButton("#abcdef")).toBeVisible();
+  await coloursPage.goto();
+  await coloursPage.search.fill(suffix);
 
   await coloursPage.getEditSystemButton(system).click();
   const editSystem = coloursPage.editSystemDialog;
@@ -103,6 +121,7 @@ test("manages colour systems and colours while preserving keyset links until del
   await coloursPage.getEditColourButton(renamedSystem, code).click();
   const editColour = coloursPage.editColourDialog;
   await expect(editColour.hex).toHaveValue("abcdef");
+  await expect(editColour.allowCopy).toBeChecked();
   await editColour.code.fill(renamedCode);
   await editColour.hex.clear();
   await editColour.submit.click();

@@ -58,6 +58,7 @@ export interface ColourInput {
   system_name: string;
   code: string;
   hex: string | null;
+  allow_copy: boolean;
 }
 
 export function saveColour(supabase: AppSupabaseClient, original?: Colour) {
