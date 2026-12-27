@@ -190,3 +190,20 @@ test("preloads only the following image in the direction of travel", async () =>
   await result.getByRole("button", { name: "Next image" }).click();
   await expect.poll(() => [...requested]).toEqual(["first", "second", "third"]);
 });
+
+test("shows an image again when going back before it has faded out", async () => {
+  const result = await page.renderWithProviders(
+    <LightboxHarness
+      images={[
+        { title: "First", src: image, alt: "First keycaps" },
+        { title: "Second", src: portrait, alt: "Second keycaps" },
+      ]}
+    />,
+  );
+  await result.getByRole("button", { name: "View image" }).click();
+  await expect.element(result.getByRole("img", { name: "First keycaps" })).toBeVisible();
+  await userEvent.keyboard("{ArrowRight}{ArrowLeft}");
+  await expect.element(result.getByRole("dialog")).toHaveAccessibleName("First");
+  await expect.element(result.getByRole("img", { name: "First keycaps" })).toBeVisible();
+  await expect.element(result.getByRole("img")).toHaveLength(1);
+});
