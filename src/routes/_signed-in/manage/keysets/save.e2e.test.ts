@@ -47,7 +47,10 @@ test("the keyset form recovers when an option list fails to load once", async ({
   });
   let requests = 0;
   network.use(
-    http.get("*/rest/v1/materials", () => {
+    http.get("*/rest/v1/materials", ({ request }) => {
+      // Explore's filters read the same table once the page is idle, without the usage counts.
+      const select = new URL(request.url).searchParams.get("select");
+      if (!select?.includes("keysets(count)")) return passthrough();
       requests += 1;
       return requests === 1
         ? HttpResponse.json({ message: "Unavailable" }, { status: 500 })
