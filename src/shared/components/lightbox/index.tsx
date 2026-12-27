@@ -1,17 +1,21 @@
 import type { PayloadAction } from "@reduxjs/toolkit";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { radEventListeners } from "rad-event-listeners";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import BEMHelper from "react-bem-helper";
 import { useLocalSlice } from "use-local-slice";
 
 import { ExternalLinkIconButton, IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog } from "#/shared/components/dialog";
+import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import * as copy from "./copy";
 
 const bem = BEMHelper("lightbox");
+
+/** Shorter waits need no indicator, so the previous image stays instead. */
+const indicatorDelay = 200;
 
 function isScrim(target: EventTarget | null) {
   return target instanceof HTMLElement && target.hasAttribute("data-lightbox-scrim");
@@ -41,8 +45,10 @@ interface ImageTransitionState {
   settled: SettledImage | null;
   /** The direction of the last move, or null until the first one. */
   direction: -1 | 1 | null;
-  /** The previous image, which stays until the current one can crossfade with it. */
+  /** The previous image, which stays until the current one or the indicator can replace it. */
   outgoingIndex: number | null;
+  /** The loading indicator, which stays mounted while it transitions out. */
+  indicator: "hidden" | "shown" | "leaving";
 }
 
 interface ImageMove {
@@ -54,10 +60,15 @@ const initialImageTransitionState: ImageTransitionState = {
   settled: null,
   direction: null,
   outgoingIndex: null,
+  indicator: "hidden",
 };
 
 function getStatus({ settled }: ImageTransitionState, index: number) {
   return settled?.index === index ? settled.status : "loading";
+}
+
+function hideIndicator(state: ImageTransitionState) {
+  if (state.indicator === "shown") state.indicator = "leaving";
 }
 
 const imageTransitionSlice = {
@@ -70,11 +81,19 @@ const imageTransitionSlice = {
       state.direction = to > from ? 1 : -1;
       state.settled = isReturning ? { index: to, status: "loaded" } : null;
       if (status === "loaded") state.outgoingIndex = from;
-      // While an image is still loading, the one before it is still showing.
+      // While an image is still loading, the one before it can still be showing.
       else if (status === "failed" || isReturning) state.outgoingIndex = null;
+      if (isReturning) hideIndicator(state);
     },
     imageSettled(state: ImageTransitionState, action: PayloadAction<SettledImage>) {
       state.settled = action.payload;
+      hideIndicator(state);
+    },
+    loadingDelayed(state: ImageTransitionState) {
+      state.indicator = "shown";
+    },
+    indicatorHidden(state: ImageTransitionState) {
+      state.indicator = "hidden";
     },
     outgoingHidden(state: ImageTransitionState) {
       state.outgoingIndex = null;
@@ -85,11 +104,33 @@ const imageTransitionSlice = {
 
 export function Lightbox({ open, onClose, images, index, onIndexChange }: LightboxProps) {
   const [transition, transitionActions] = useLocalSlice(imageTransitionSlice);
-  const { direction, outgoingIndex } = transition;
+  const { direction, outgoingIndex, indicator } = transition;
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
   const scrimPress = useRef<number | null>(null);
   const hasMultiple = images.length > 1;
   const status = getStatus(transition, index);
+  // Moving to another image restarts the delay.
+  const loadingIndex = open && status === "loading" ? index : null;
+
+  useEffect(() => {
+    if (loadingIndex === null) return undefined;
+    const timeout = setTimeout(() => transitionActions.loadingDelayed(), indicatorDelay);
+    return () => clearTimeout(timeout);
+  }, [loadingIndex, transitionActions]);
+
+  useEffect(() => {
+    if (indicator !== "leaving") return undefined;
+    let cancelled = false;
+    // Not transitionend, which never fires if the image loads before the indicator's first frame.
+    const animations = indicatorRef.current?.getAnimations() ?? [];
+    void Promise.allSettled(animations.map(({ finished }) => finished)).then(() => {
+      if (!cancelled) transitionActions.indicatorHidden();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [indicator, transitionActions]);
 
   function navigate(offset: -1 | 1) {
     const nextIndex = index + offset;
@@ -128,7 +169,8 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
   const image = images[index];
   if (!image) return null;
   const { title, src } = image;
-  const isLeaving = status !== "loading";
+  const isLeaving = status !== "loading" || indicator === "shown";
+  const directionModifiers = { forward: direction === 1, backward: direction === -1 };
   // In a stable order, because moving an element would restart its transition.
   const shownImages = images
     .map((shown, shownIndex) => ({ ...shown, shownIndex, isCurrent: shownIndex === index }))
@@ -206,9 +248,9 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
                     key={shownIndex}
                     {...bem("image", {
                       entering: isCurrent && direction !== null,
-                      loading: isCurrent && direction !== null && status === "loading",
+                      loading: isCurrent && status === "loading",
                       leaving: !isCurrent && isLeaving,
-                      backward: direction === -1,
+                      ...directionModifiers,
                     })}
                     src={shown.src}
                     alt={isCurrent ? shown.alt : ""}
@@ -225,6 +267,17 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
                     }}
                   />
                 ))}
+              {open && indicator !== "hidden" && (
+                <LoadingIndicator
+                  ref={indicatorRef}
+                  label={copy.loading}
+                  {...bem("indicator", {
+                    entering: true,
+                    leaving: indicator === "leaving",
+                    ...directionModifiers,
+                  })}
+                />
+              )}
               {status === "failed" && (
                 <p {...bem("error")} role="alert">
                   {copy.imageUnavailable}

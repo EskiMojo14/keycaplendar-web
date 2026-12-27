@@ -4,6 +4,7 @@ import { network } from "virtual:msw";
 import { expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { createDisposablePromise } from "#test/common/disposable-promise";
 import portrait from "#test/common/fixtures/kat-lich-portrait.png";
 import image from "#test/common/fixtures/kat-lich.png";
 
@@ -189,6 +190,40 @@ test("preloads only the following image in the direction of travel", async () =>
   await expect.poll(() => [...requested]).toEqual(["first"]);
   await result.getByRole("button", { name: "Next image" }).click();
   await expect.poll(() => [...requested]).toEqual(["first", "second", "third"]);
+});
+
+test("replaces the previous image with an indicator while the next one is slow to load", async () => {
+  const response = await fetch(portrait);
+  const blob = await response.blob();
+  using gate = createDisposablePromise();
+  network.use(
+    http.get("*/lightbox-slow", async () => {
+      await gate.promise;
+      return new HttpResponse(blob, { headers: { "Content-Type": "image/png" } });
+    }),
+  );
+  const result = await page.renderWithProviders(
+    <LightboxHarness
+      images={[
+        { title: "First", src: image, alt: "First keycaps" },
+        { title: "Slow", src: "/lightbox-slow", alt: "Slow keycaps" },
+      ]}
+    />,
+  );
+  const indicator = result.getByRole("progressbar", { name: "Loading image" });
+  // The outgoing image is decorative, so it has no img role.
+  const images = result.getByRole("dialog").getByRole("img").or(result.getByRole("presentation"));
+  await result.getByRole("button", { name: "View image" }).click();
+  await expect.element(result.getByRole("img", { name: "First keycaps" })).toBeVisible();
+  await expect.element(indicator).not.toBeInTheDocument();
+
+  await result.getByRole("button", { name: "Next image" }).click();
+  await expect.element(indicator).toBeInTheDocument();
+  await expect.element(images).toHaveLength(1);
+
+  gate.resolve();
+  await expect.element(result.getByRole("img", { name: "Slow keycaps" })).toBeVisible();
+  await expect.element(indicator).not.toBeInTheDocument();
 });
 
 test("shows an image again when going back before it has faded out", async () => {

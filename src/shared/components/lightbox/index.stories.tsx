@@ -1,3 +1,4 @@
+import { delay, http } from "msw";
 import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
 
@@ -53,7 +54,9 @@ export const Landscape = meta.story({
     await userEvent.click(trigger);
     const dialog = canvas.getByRole("dialog", { name: "KAT Lich" });
     await waitFor(() => expect(dialog).toBeVisible());
-    await expect(canvas.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible(),
+    );
     await expect(canvas.getByRole("link", { name: "Open original" })).toHaveAttribute(
       "href",
       landscape,
@@ -76,6 +79,33 @@ export const Unavailable = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "View image" }));
     await expect(canvas.getByRole("alert")).toHaveTextContent("The image could not be loaded.");
+  },
+});
+
+export const Loading = meta.story({
+  args: {
+    images: [
+      { title: "KAT Lich", src: landscape, alt: "KAT Lich keycaps" },
+      { title: "KAT Lich loading", src: "/lightbox-loading", alt: "KAT Lich loading" },
+      { title: "KAT Lich portrait", src: portrait, alt: "KAT Lich keycaps in portrait" },
+    ],
+  },
+  beforeEach({ msw }) {
+    msw.use(
+      http.get("*/lightbox-loading", async () => {
+        await delay("infinite");
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "View image" }));
+    await waitFor(() =>
+      expect(canvas.getByRole("img", { name: "KAT Lich keycaps" })).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Next image" }));
+    await expect(
+      await canvas.findByRole("progressbar", { name: "Loading image" }),
+    ).toBeInTheDocument();
   },
 });
 

@@ -23,8 +23,11 @@ keys move between them, stopping at the first and last. An unavailable arrow
 uses `aria-disabled` so that it keeps focus. Each move announces the image's
 title and position. The previous image stays until the new one has loaded, then
 they crossfade while sliding in the direction of travel; reduced motion keeps
-only the crossfade. The lightbox then
-preloads the following image in that direction. Pass only images that belong to one sequence: a keyset's
+only the crossfade. If loading takes longer than 200ms, a loading indicator
+slides in to replace the previous image, then gives way to the new one in the
+same way. The first image and its indicator fade in without sliding. Once an
+image reached by moving has loaded, the lightbox preloads the following image in
+that direction. Pass only images that belong to one sequence: a keyset's
 sales image opens on its own, apart from its supplemental images.
 
 Provide a separate text alternative for complex charts where their data is
