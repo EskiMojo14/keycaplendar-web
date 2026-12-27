@@ -31,7 +31,7 @@ export function UpdatePost({
     <article {...updatePostBem()}>
       <header>
         <div {...updatePostBem({ element: "author" })}>
-          <Avatar name={author.username} src={author.avatar} size="small" aria-hidden="true" />
+          <Avatar name={author.username} src={author.avatar} aria-hidden="true" />
           <span
             {...updatePostBem({ element: "username" })}
             style={updateTransitionStyle(slug, "author")}
