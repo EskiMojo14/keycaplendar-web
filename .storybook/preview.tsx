@@ -114,7 +114,8 @@ export default definePreview({
   beforeEach: async () => {
     // Nothing has requested the icon font before the first story renders, so `ready` alone doesn't
     // wait for it. Without it, accessibility checks read icon names as visible text.
-    await Promise.allSettled([document.fonts.load('24px "Material Symbols Rounded"')]);
+    // A failed load, such as when offline, shouldn't stop stories rendering.
+    await document.fonts.load('24px "Material Symbols Rounded"').catch(() => {});
     await document.fonts.ready;
   },
   globalTypes: {
