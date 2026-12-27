@@ -8,4 +8,9 @@
     flex: 1;
     min-inline-size: 0;
   }
+
+  /* A single long name can still be wider than the field. */
+  .autocomplete-field input {
+    text-overflow: ellipsis;
+  }
 }

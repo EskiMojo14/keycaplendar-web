@@ -45,10 +45,10 @@ export function FilterControls<Value extends string>({
         value={value}
         onValueChange={(next) => onChange(next.length ? next : undefined)}
         formatSelection={(items) => {
-          if (items.length === 0) return emptyText;
-          const labels = items.slice(0, 2).map((item) => item.label);
-          const remaining = items.length - labels.length;
-          return `${labels.join(", ")}${remaining > 0 ? `, ${copy.more(remaining)}` : ""}`;
+          const [first, ...rest] = items;
+          if (!first) return emptyText;
+          // The field is too narrow for a second name as well as the count.
+          return rest.length ? `${first.label}, ${copy.more(rest.length)}` : first.label;
         }}
       />
       <IconButton

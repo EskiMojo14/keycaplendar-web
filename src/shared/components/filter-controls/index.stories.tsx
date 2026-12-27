@@ -59,7 +59,7 @@ export const Empty = meta.story({
     }
     await userEvent.keyboard("{Escape}");
     await expect(args.onChange).toHaveBeenLastCalledWith(["Cherry", "KAT", "SA"]);
-    await expect(field).toHaveValue("Cherry, KAT, +1 more");
+    await expect(field).toHaveValue("Cherry, +2 more");
 
     await userEvent.click(clear);
     await expect(args.onChange).toHaveBeenLastCalledWith(undefined);
