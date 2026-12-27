@@ -192,6 +192,10 @@ a {
   padding: 24px;
 }
 
+.root-fallback {
+  --empty-state-icon-size: 72;
+}
+
 .root-fallback--not-found {
   --empty-state-icon-size: 176;
 
