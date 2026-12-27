@@ -11,6 +11,7 @@ const meta = preview.meta({
   argTypes: {
     children: { control: "text" },
     icon: { control: false },
+    action: { control: false },
     color: {
       control: "select",
       options: ["purple", "amber", "green", "grey", "red", "blue-grey"],

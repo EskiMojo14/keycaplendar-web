@@ -13,9 +13,12 @@ export interface DisplayChipProps extends Omit<
   children: string;
   color?: ExtendedColor;
   icon?: ReactNode;
+  /** A trailing control, such as a copy button. */
+  action?: ReactNode;
 }
 
 export function DisplayChip({
+  action,
   children,
   color = "blue-grey",
   icon,
@@ -43,6 +46,7 @@ export function DisplayChip({
         </span>
       )}
       <span {...bem("label")}>{children}</span>
+      {action}
     </span>
   );
 }
