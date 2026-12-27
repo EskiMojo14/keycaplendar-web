@@ -54,7 +54,9 @@ export function FilterControls<Value extends string>({
       <IconButton
         type="button"
         color="standard"
-        tooltip={copy.clearSelection(label)}
+        tooltip={copy.clear}
+        tooltipAsLabel={false}
+        aria-label={copy.clearSelection(label)}
         icon={<MdSymbol>cancel</MdSymbol>}
         disabled={!value.length}
         onClick={() => {
