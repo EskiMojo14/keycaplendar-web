@@ -90,8 +90,17 @@
     max-inline-size: 100%;
     max-block-size: 100%;
     object-fit: contain;
+  }
 
-    --lightbox-slide-direction: 1;
+  & &__indicator {
+    color: var(--md-sys-color-on-surface);
+    pointer-events: none;
+  }
+
+  &__image,
+  &__indicator {
+    /* The first image and its indicator only fade. */
+    --lightbox-slide-direction: 0;
     --lightbox-writing-direction: 1;
     --lightbox-slide-offset: calc(
       var(--lightbox-slide-distance) * var(--lightbox-slide-direction) *
@@ -109,11 +118,15 @@
       --lightbox-writing-direction: -1;
     }
 
+    &--forward {
+      --lightbox-slide-direction: 1;
+    }
+
     &--backward {
       --lightbox-slide-direction: -1;
     }
 
-    /* The outgoing image would otherwise jump while it's still visible. */
+    /* Outgoing content would otherwise jump while it's still visible. */
     @media (prefers-reduced-motion: reduce) {
       --lightbox-slide-offset: 0px;
     }
