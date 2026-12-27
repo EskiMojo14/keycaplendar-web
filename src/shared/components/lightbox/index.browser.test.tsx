@@ -1,4 +1,6 @@
+import { http, HttpResponse } from "msw";
 import { useState } from "react";
+import { network } from "virtual:msw";
 import { expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -162,4 +164,29 @@ test("moves between images with the arrow buttons and keys, stopping at each end
 
   await userEvent.keyboard("{Escape}");
   await expect.element(trigger).toHaveFocus();
+});
+
+test("preloads only the following image in the direction of travel", async () => {
+  const response = await fetch(image);
+  const blob = await response.blob();
+  const requested = new Set<string>();
+  network.use(
+    http.get("*/lightbox-:name", ({ params }) => {
+      requested.add(String(params["name"]));
+      return new HttpResponse(blob, { headers: { "Content-Type": "image/png" } });
+    }),
+  );
+  const result = await page.renderWithProviders(
+    <LightboxHarness
+      images={["first", "second", "third", "fourth"].map((name) => ({
+        title: name,
+        src: `/lightbox-${name}`,
+        alt: name,
+      }))}
+    />,
+  );
+  await result.getByRole("button", { name: "View image" }).click();
+  await expect.poll(() => [...requested]).toEqual(["first"]);
+  await result.getByRole("button", { name: "Next image" }).click();
+  await expect.poll(() => [...requested]).toEqual(["first", "second", "third"]);
 });
