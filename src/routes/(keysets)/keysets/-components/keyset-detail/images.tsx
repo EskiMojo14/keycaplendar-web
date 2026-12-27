@@ -33,19 +33,20 @@ interface SalesImageProps {
 
 function SalesImage({ src, name, onOpen }: SalesImageProps) {
   const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
+  const statusText = {
+    loading: copy.imageLoading,
+    loaded: undefined,
+    failed: copy.imageUnavailable,
+  }[status];
 
   return (
     <button
       {...bem("sales-image")}
       type="button"
-      aria-label={copy.openSalesImage(name)}
+      aria-label={copy.openSalesImage(name, statusText)}
       onClick={onOpen}
     >
-      {status !== "loaded" && (
-        <span {...bem("sales-image-status")}>
-          {status === "loading" ? copy.imageLoading : copy.imageUnavailable}
-        </span>
-      )}
+      {statusText && <span {...bem("sales-image-status")}>{statusText}</span>}
       {status !== "failed" && (
         <img
           src={src}
