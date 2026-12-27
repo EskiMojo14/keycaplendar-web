@@ -220,6 +220,10 @@
     letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
   }
 
+  &__details {
+    margin-block-start: 24px;
+  }
+
   &__notes {
     margin: 16px 0 0;
   }

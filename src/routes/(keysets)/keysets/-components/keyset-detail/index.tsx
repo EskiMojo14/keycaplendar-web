@@ -173,18 +173,18 @@ export function KeysetDetail({ keyset, actions, suspendPalette = false }: Keyset
                   {copy.notShipped}
                 </DisplayChip>
               )}
-              <ExternalLinkButton
-                {...bem("details")}
-                color="outlined"
-                href={keyset.details}
-                target="_blank"
-                rel="noopener noreferrer"
-                icon={<MdSymbol>open_in_new</MdSymbol>}
-                size="extra-small"
-              >
-                {copy.openPage}
-              </ExternalLinkButton>
             </div>
+            <ExternalLinkButton
+              {...bem("details")}
+              color="tonal"
+              href={keyset.details}
+              target="_blank"
+              rel="noopener noreferrer"
+              icon={<MdSymbol>open_in_new</MdSymbol>}
+              size="medium"
+            >
+              {copy.openPage}
+            </ExternalLinkButton>
           </div>
           <div
             {...bem("media")}
