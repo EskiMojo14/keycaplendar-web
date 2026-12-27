@@ -1,7 +1,9 @@
+import type { PayloadAction } from "@reduxjs/toolkit";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { radEventListeners } from "rad-event-listeners";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import BEMHelper from "react-bem-helper";
+import { useLocalSlice } from "use-local-slice";
 
 import { ExternalLinkIconButton, IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog } from "#/shared/components/dialog";
@@ -21,11 +23,6 @@ export interface LightboxImage {
   alt: string;
 }
 
-interface ImageResult {
-  index: number;
-  status: "loaded" | "failed";
-}
-
 export interface LightboxProps {
   open: boolean;
   onClose: () => void;
@@ -34,31 +31,72 @@ export interface LightboxProps {
   onIndexChange: (index: number) => void;
 }
 
-export function Lightbox({ open, onClose, images, index, onIndexChange }: LightboxProps) {
-  const [result, setResult] = useState<ImageResult | null>(null);
+interface SettledImage {
+  index: number;
+  status: "loaded" | "failed";
+}
+
+interface ImageTransitionState {
+  /** The last image to finish loading. Any other current image is still loading. */
+  settled: SettledImage | null;
   /** The direction of the last move, or null until the first one. */
-  const [direction, setDirection] = useState<-1 | 1 | null>(null);
+  direction: -1 | 1 | null;
   /** The previous image, which stays until the current one can crossfade with it. */
-  const [outgoingIndex, setOutgoingIndex] = useState<number | null>(null);
+  outgoingIndex: number | null;
+}
+
+interface ImageMove {
+  from: number;
+  to: number;
+}
+
+const initialImageTransitionState: ImageTransitionState = {
+  settled: null,
+  direction: null,
+  outgoingIndex: null,
+};
+
+function getStatus({ settled }: ImageTransitionState, index: number) {
+  return settled?.index === index ? settled.status : "loading";
+}
+
+const imageTransitionSlice = {
+  initialState: initialImageTransitionState,
+  reducers: {
+    moved(state: ImageTransitionState, { payload: { from, to } }: PayloadAction<ImageMove>) {
+      const status = getStatus(state, from);
+      // The outgoing image is still mounted, so it won't load again.
+      const isReturning = to === state.outgoingIndex;
+      state.direction = to > from ? 1 : -1;
+      state.settled = isReturning ? { index: to, status: "loaded" } : null;
+      if (status === "loaded") state.outgoingIndex = from;
+      // While an image is still loading, the one before it is still showing.
+      else if (status === "failed" || isReturning) state.outgoingIndex = null;
+    },
+    imageSettled(state: ImageTransitionState, action: PayloadAction<SettledImage>) {
+      state.settled = action.payload;
+    },
+    outgoingHidden(state: ImageTransitionState) {
+      state.outgoingIndex = null;
+    },
+    closed: () => initialImageTransitionState,
+  },
+};
+
+export function Lightbox({ open, onClose, images, index, onIndexChange }: LightboxProps) {
+  const [transition, transitionActions] = useLocalSlice(imageTransitionSlice);
+  const { direction, outgoingIndex } = transition;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const scrimPress = useRef<number | null>(null);
   const hasMultiple = images.length > 1;
-  const status = result?.index === index ? result.status : "loading";
+  const status = getStatus(transition, index);
 
   function navigate(offset: -1 | 1) {
     const nextIndex = index + offset;
     if (nextIndex < 0 || nextIndex >= images.length) return;
-    setDirection(offset);
-    // While the current image is still loading, the one before it is still showing.
-    if (status !== "loading") setOutgoingIndex(status === "loaded" ? index : null);
-    if (nextIndex === outgoingIndex) {
-      // Its element is still here, so it won't load again.
-      setResult({ index: nextIndex, status: "loaded" });
-      if (status === "loading") setOutgoingIndex(null);
-      preload(nextIndex + offset);
-    } else {
-      setResult(null);
-    }
+    transitionActions.moved({ from: index, to: nextIndex });
+    // Returning to the outgoing image doesn't load it again, so nothing else would preload.
+    if (nextIndex === outgoingIndex) preload(nextIndex + offset);
     onIndexChange(nextIndex);
   }
 
@@ -67,8 +105,8 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
     if (upcoming) new Image().src = upcoming.src;
   }
 
-  function finishLoading(finished: ImageResult["status"]) {
-    setResult({ index, status: finished });
+  function finishLoading(finished: SettledImage["status"]) {
+    transitionActions.imageSettled({ index, status: finished });
     // Wait for the current image, so that the next one doesn't compete with it.
     if (direction) preload(index + direction);
   }
@@ -103,9 +141,7 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
       ref={dialogRef}
       open={open}
       onClose={() => {
-        setResult(null);
-        setDirection(null);
-        setOutgoingIndex(null);
+        transitionActions.closed();
         onClose();
       }}
       closedby="closerequest"
@@ -184,7 +220,7 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
                     }}
                     onTransitionEnd={(event) => {
                       if (!isCurrent && isLeaving && event.propertyName === "opacity") {
-                        setOutgoingIndex(null);
+                        transitionActions.outgoingHidden();
                       }
                     }}
                   />
