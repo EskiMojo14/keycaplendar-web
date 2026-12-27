@@ -30,8 +30,8 @@ export function Listings({ form, onEdit, onAddVendor, addVendorRef }: ListingsPr
   const addRef = useRef<HTMLButtonElement>(null);
   const [conflictReference, setConflictReference] = useState<string | null>(null);
   const fieldArray = f.useFieldArray(form, { path: ["listings"] });
-  const listings = f.getInput(form, { path: ["listings"] }) ?? [];
-  const prices = f.getInput(form, { path: ["kit_prices"] }) ?? [];
+  const listings = f.useField(form, { path: ["listings"] }).input ?? [];
+  const prices = f.useField(form, { path: ["kit_prices"] }).input ?? [];
   const hasConflict = (reference: string) =>
     prices.some(
       (price) =>

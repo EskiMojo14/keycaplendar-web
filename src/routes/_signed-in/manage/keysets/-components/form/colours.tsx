@@ -35,7 +35,7 @@ export function Colours({
 }: ColoursProps) {
   const addRef = useRef<HTMLButtonElement>(null);
   const fieldArray = f.useFieldArray(form, { path: ["keyset_colors"] });
-  const colours = f.getInput(form, { path: ["keyset_colors"] }) ?? [];
+  const colours = f.useField(form, { path: ["keyset_colors"] }).input ?? [];
 
   function paletteSelector(role: "is_primary" | "is_accent", label: string) {
     const options = colours.map((colour) => {
