@@ -33,6 +33,7 @@ import preview from "#storybook/preview";
 import type { Database } from "#types/supabase";
 
 import { KeysetForm, type Props } from ".";
+import { creatableRows } from "./creatable-rows";
 
 import "#/routes/_signed-in/manage/data/-styles.css";
 import "#/shared/components/navigation-rail/index.css";
@@ -81,6 +82,9 @@ const manufacturerRows = [
 const materialRows = [
   { name: "PBT", created_at: "2026-01-01", keysets: [{ count: 0 }], profiles: [{ count: 0 }] },
 ];
+const vendorRows: Array<Vendor> = [
+  { name: "Example Vendor", country: null, created_at: "2026-01-01", listings: [] },
+];
 const designerRows = ["Alice", "Bob"].map((username) => ({
   username,
   created_at: "2026-01-01T00:00:00Z",
@@ -127,9 +131,7 @@ function KeysetFormStory(props: Props) {
     ]);
     client.setQueryData(getColours(supabase).queryKey, colourRows);
     client.setQueryData(getColourSystems(supabase).queryKey, colourSystems);
-    client.setQueryData(getAllVendors(supabase).queryKey, [
-      { name: "Example Vendor", country: null, created_at: "2026-01-01", listings: [] },
-    ]);
+    client.setQueryData(getAllVendors(supabase).queryKey, vendorRows);
     client.setQueryData(catalogueFilterOptions(supabase, "regions").queryKey, [
       { value: "Europe", label: "Europe" },
     ]);
@@ -196,9 +198,7 @@ const meta = preview.meta({
       ),
       http.post(designerListEndpoint, () => HttpResponse.json(designerRows)),
       http.get("https://keysets.storybook.test/rest/v1/vendors", () =>
-        HttpResponse.json([
-          { name: "Example Vendor", country: null, created_at: "2026-01-01", listings: [] },
-        ]),
+        HttpResponse.json(vendorRows),
       ),
       http.post("https://keysets.storybook.test/rest/v1/rpc/listing_regions", () =>
         HttpResponse.json(["Europe"]),
@@ -496,34 +496,15 @@ export const Colours = Edit.extend({
     },
   },
   beforeEach({ msw }) {
-    let rows = [...colourRows];
     msw.use(
-      http.get("https://keysets.storybook.test/rest/v1/colors", () => HttpResponse.json(rows)),
-      http.post("https://keysets.storybook.test/rest/v1/colors", async ({ request }) => {
-        const colour = await request.json();
-        if (
-          typeof colour !== "object" ||
-          colour === null ||
-          !("system_name" in colour) ||
-          !("code" in colour) ||
-          !("hex" in colour) ||
-          typeof colour.system_name !== "string" ||
-          typeof colour.code !== "string" ||
-          typeof colour.hex !== "string"
-        ) {
-          return new HttpResponse(null, { status: 400 });
-        }
-        rows = [
-          ...rows,
-          {
-            system_name: colour.system_name,
-            code: colour.code,
-            hex: colour.hex,
-            allow_copy: false,
-            created_at: "2026-01-01",
-          },
-        ];
-        return new HttpResponse(null, { status: 201 });
+      ...creatableRows({
+        url: "https://keysets.storybook.test/rest/v1/colors",
+        rows: colourRows,
+        toRow: (colour: { system_name: string; code: string; hex: string }) => ({
+          ...colour,
+          allow_copy: false,
+          created_at: "2026-01-01",
+        }),
       }),
       http.post(
         "https://keysets.storybook.test/rest/v1/color_systems",
@@ -2049,22 +2030,18 @@ export const RequiredIcDate = meta.story({
 export const AddDesigner = meta.story({
   args: { onSubmit: fn() },
   beforeEach({ msw }) {
-    const rows = [...designerRows];
     msw.use(
-      http.post(designerListEndpoint, () => HttpResponse.json(rows)),
-      http.post<Record<string, string>, { username: string }>(
-        designerEndpoint,
-        async ({ request }) => {
-          const designer = await request.json();
-          rows.push({
-            ...designer,
-            created_at: "2026-01-01T00:00:00Z",
-            keyset_count: 0,
-            can_delete: true,
-          });
-          return new HttpResponse(null, { status: 201 });
-        },
-      ),
+      ...creatableRows({
+        url: designerEndpoint,
+        listRpcUrl: designerListEndpoint,
+        rows: designerRows,
+        toRow: (designer: { username: string }) => ({
+          ...designer,
+          created_at: "2026-01-01T00:00:00Z",
+          keyset_count: 0,
+          can_delete: true,
+        }),
+      }),
     );
   },
   play: async ({ canvas, userEvent, args }) => {
@@ -2092,20 +2069,16 @@ export const AddDesigner = meta.story({
 export const AddVendor = meta.story({
   args: { onSubmit: fn() },
   beforeEach({ msw }) {
-    const rows: Array<Vendor> = [
-      { name: "Example Vendor", country: null, created_at: "2026-01-01", listings: [] },
-    ];
-    const vendorEndpoint = "https://keysets.storybook.test/rest/v1/vendors";
     msw.use(
-      http.get(vendorEndpoint, () => HttpResponse.json(rows)),
-      http.post<Record<string, string>, { name: string; country: string | null }>(
-        vendorEndpoint,
-        async ({ request }) => {
-          const vendor = await request.json();
-          rows.push({ ...vendor, created_at: "2026-01-01", listings: [] });
-          return new HttpResponse(null, { status: 201 });
-        },
-      ),
+      ...creatableRows({
+        url: "https://keysets.storybook.test/rest/v1/vendors",
+        rows: vendorRows,
+        toRow: (vendor: { name: string; country: string | null }) => ({
+          ...vendor,
+          created_at: "2026-01-01",
+          listings: [],
+        }),
+      }),
     );
   },
   play: async ({ canvas, userEvent, args }) => {
@@ -2135,25 +2108,17 @@ export const AddVendor = meta.story({
 export const AddManufacturer = meta.story({
   args: { onSubmit: fn() },
   beforeEach({ msw }) {
-    const rows: Array<
-      Omit<(typeof manufacturerRows)[number], "country"> & { country: string | null }
-    > = [...manufacturerRows];
-    const manufacturerEndpoint = "https://keysets.storybook.test/rest/v1/manufacturers";
     msw.use(
-      http.get(manufacturerEndpoint, () => HttpResponse.json(rows)),
-      http.post<Record<string, string>, { name: string; country: string | null }>(
-        manufacturerEndpoint,
-        async ({ request }) => {
-          const manufacturer = await request.json();
-          rows.push({
-            ...manufacturer,
-            created_at: "2026-01-01",
-            keysets: [{ count: 0 }],
-            profiles: [{ count: 0 }],
-          });
-          return new HttpResponse(null, { status: 201 });
-        },
-      ),
+      ...creatableRows({
+        url: "https://keysets.storybook.test/rest/v1/manufacturers",
+        rows: manufacturerRows,
+        toRow: (manufacturer: { name: string; country: string | null }) => ({
+          ...manufacturer,
+          created_at: "2026-01-01",
+          keysets: [{ count: 0 }],
+          profiles: [{ count: 0 }],
+        }),
+      }),
     );
   },
   play: async ({ canvas, userEvent, args }) => {
@@ -2181,19 +2146,16 @@ export const AddManufacturer = meta.story({
 export const AddMaterial = meta.story({
   args: { onSubmit: fn() },
   beforeEach({ msw }) {
-    const rows = [...materialRows];
-    const materialEndpoint = "https://keysets.storybook.test/rest/v1/materials";
     msw.use(
-      http.get(materialEndpoint, () => HttpResponse.json(rows)),
-      http.post<Record<string, string>, { name: string }>(materialEndpoint, async ({ request }) => {
-        const material = await request.json();
-        rows.push({
+      ...creatableRows({
+        url: "https://keysets.storybook.test/rest/v1/materials",
+        rows: materialRows,
+        toRow: (material: { name: string }) => ({
           ...material,
           created_at: "2026-01-01",
           keysets: [{ count: 0 }],
           profiles: [{ count: 0 }],
-        });
-        return new HttpResponse(null, { status: 201 });
+        }),
       }),
     );
   },
@@ -2222,17 +2184,12 @@ export const AddMaterial = meta.story({
 export const AddProfile = meta.story({
   args: { onSubmit: fn() },
   beforeEach({ msw }) {
-    const rows = [...profileRows];
     msw.use(
-      http.get(endpoint, () => HttpResponse.json(rows)),
-      http.post<Record<string, string>, (typeof profileRows)[number]>(
-        endpoint,
-        async ({ request }) => {
-          const profile = await request.json();
-          rows.push(profile);
-          return new HttpResponse(null, { status: 201 });
-        },
-      ),
+      ...creatableRows({
+        url: endpoint,
+        rows: profileRows,
+        toRow: (profile: (typeof profileRows)[number]) => profile,
+      }),
     );
   },
   play: async ({ canvas, userEvent, args }) => {
