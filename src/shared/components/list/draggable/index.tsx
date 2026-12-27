@@ -23,6 +23,9 @@ export interface DraggableListProps<T> {
   children: (item: T, index: number) => ReactNode;
 }
 
+/** Rows also slide to their new places when the order changes without a drag, such as from a menu. */
+const rowTransition = { idle: true };
+
 interface SortableRowProps {
   id: string | number;
   text: string;
@@ -32,7 +35,13 @@ interface SortableRowProps {
 }
 
 function SortableRow({ id, text, index, disabled, children }: SortableRowProps) {
-  const { ref, handleRef, isDragging } = useSortable({ id, index, disabled, data: { text } });
+  const { ref, handleRef, isDragging } = useSortable({
+    id,
+    index,
+    disabled,
+    data: { text },
+    transition: rowTransition,
+  });
   return (
     <li ref={ref} {...itemBem()} data-dragging={isDragging || undefined}>
       <div {...draggableBem({ element: "row" })}>
