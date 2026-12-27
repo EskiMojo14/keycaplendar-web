@@ -510,7 +510,9 @@ hex value has been recorded. `allow_copy`, off by default, adds a button to the
 colour's chip on keyset details that copies its hex. Editors set it with a
 checkbox in the colour dialog; it has no effect while the colour has no hex.
 The legacy import turns it on when it fills a hex from the
-[manufacturer colours](legacy-migration.md#colour-hex-values).
+[manufacturer colours](legacy-migration.md#colour-hex-values), and never turns
+it off: a colour an editor has already allowed copying stays copyable even when
+the import fills its hex with an approximate value.
 
 The migration seeds the generic colours Red, Pink, Purple, Blue, Cyan, Teal,
 Green, Yellow, Orange, Brown, Grey, Black, White, and Beige. Their initial hex
