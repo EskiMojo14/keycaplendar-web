@@ -407,6 +407,12 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 - Put compile-time-only contract tests in `*.test-d.ts` or `*.test-d.tsx`
   files, separate from runtime tests. See [Type testing](docs/type-testing.md).
 
+## Running tests locally
+
+- Run only the tests relevant to your change, such as `vp test <file>`, and
+  leave full runs to CI. This overrides the unfiltered `vp test` in the Vite+
+  review checklist.
+
 ## Running end-to-end tests
 
 - Read [End-to-end testing](docs/e2e-testing.md) before running them. Pass

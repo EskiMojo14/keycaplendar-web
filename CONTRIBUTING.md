@@ -90,10 +90,11 @@ and secret do not authenticate the Admin SDK.
 
 ## Validation
 
-Run the project tests and checks before handing off changes:
+Run the tests relevant to your change and the project checks before handing off
+changes. CI runs the full test suite, so you don't need to run it locally:
 
 ```bash
-vp test
+vp test <file>
 vp check
 ```
 
@@ -105,7 +106,7 @@ before running Playwright end-to-end tests:
 
 ```bash
 pnpm exec playwright install chromium
-pnpm test:e2e
+pnpm test:e2e <file>
 ```
 
 See [end-to-end testing](docs/e2e-testing.md) for the Playwright setup.
