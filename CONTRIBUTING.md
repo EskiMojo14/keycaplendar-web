@@ -17,7 +17,7 @@ The Supabase CLI is pinned as a project dev dependency. Start Docker, then run
 the local Supabase stack:
 
 ```bash
-vpr supabase:start
+vpr supabase:current start
 vpr supabase:current status
 ```
 
@@ -32,7 +32,7 @@ The CLI's managed stacks, enabled in `supabase/config.jsonc`, tie a stack to
 the Git branch it was started on, so on another branch `supabase start` would
 create a second, empty stack on the same ports. `vpr supabase:current` runs any
 CLI command against the development stack on any branch, so one stack serves
-every branch; the other project scripts, such as `supabase:start` and the
+every branch; the other project scripts, such as `supabase:gen-types` and the
 production data pull, find it the same way.
 
 `vpr` prints the command it runs before the output. To save or pipe the output,
