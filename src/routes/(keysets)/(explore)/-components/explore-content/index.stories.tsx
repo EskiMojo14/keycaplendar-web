@@ -23,6 +23,10 @@ import type { Database } from "#types/supabase";
 
 import { ExploreContent } from ".";
 
+// The filter sheet loads its controls on demand. Load them with the stories, so whichever opens
+// the sheet first isn't timed on it.
+import "#/routes/(keysets)/(explore)/-components/explore-filter-controls";
+
 import "./index.css";
 import "#/routes/(keysets)/(explore)/-components/explore-filter-drawer/index.css";
 import "#/routes/(keysets)/-components/catalogue-filter/index.css";
