@@ -56,13 +56,15 @@ test("switches between standard and modal without losing content", async () => {
   await expect.element(notes).toHaveFocus();
 });
 
-test("modal Escape closes the sheet and restores focus", async () => {
+test("one Escape press closes the modal sheet and restores focus while a tooltip shows", async () => {
   await page.viewport(390, 800);
   const result = await page.render(<Example />);
   const trigger = result.getByRole("button", { name: "Show details" });
   await trigger.click();
   const sheet = result.getByRole("dialog", { name: "Details" }).element();
   expect(sheet.matches(":modal")).toBe(true);
+  // Opening the sheet focuses its close button, which shows the button's tooltip.
+  await expect.element(result.getByRole("tooltip", { name: copy.close })).toBeVisible();
   await userEvent.keyboard("{Escape}");
   await expect.element(sheet).not.toBeVisible();
   await expect.element(trigger).toHaveFocus();

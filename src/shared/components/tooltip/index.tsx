@@ -148,8 +148,9 @@ export function withTooltip<P extends TriggerProps>(
 
       const dismiss = (event: KeyboardEvent) => {
         if (event.key !== "Escape" || event.defaultPrevented || !isOpen(hint)) return;
-        // Consume Escape so it cannot also close an enclosing popover.
-        event.preventDefault();
+        // Consume Escape so it cannot also close an enclosing popover. A modal still closes, because
+        // it often shows its close button's hint on opening, which would cost a second press.
+        if (!trigger.closest("dialog, [popover]")?.matches(":modal")) event.preventDefault();
         hint.hidePopover();
       };
       const outsidePress = (event: PointerEvent) => {
