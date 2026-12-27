@@ -2,6 +2,7 @@ import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { SnackbarHost } from "#/shared/components/snackbar";
+import { selectSnackbars, showSnackbar } from "#/shared/lib/snackbar";
 
 import { ColourChip } from ".";
 
@@ -59,5 +60,37 @@ test("a failed hex copy shows an error", async () => {
     .element(page.getByText("Could not copy #f44336. Please try again.", { exact: true }))
     .toBeVisible();
   expect(write).toHaveBeenCalledWith("#f44336");
+  expect(log).toHaveBeenCalled();
+});
+
+test("copying another colour replaces the previous copy's message", async () => {
+  using write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+  using log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const { store } = await page.renderWithProviders(
+    <>
+      <ColourChip hex="#f44336" copyable>
+        Red
+      </ColourChip>
+      <ColourChip hex="#0067b9" copyable>
+        Blue
+      </ColourChip>
+      <SnackbarHost />
+    </>,
+  );
+  store.dispatch(showSnackbar({ message: "Changes saved.", duration: null }));
+  const copyRed = page.getByRole("button", { name: "Copy #f44336", exact: true });
+  const copyBlue = page.getByRole("button", { name: "Copy #0067b9", exact: true });
+
+  await copyRed.click();
+  await copyBlue.click();
+  await expect
+    .poll(() => selectSnackbars(store.getState()).map(({ message }) => message))
+    .toEqual(["Changes saved.", "#0067b9 copied to clipboard."]);
+
+  write.mockRejectedValue(new Error("Clipboard denied"));
+  await copyRed.click();
+  await expect
+    .poll(() => selectSnackbars(store.getState()).map(({ message }) => message))
+    .toEqual(["Changes saved.", "Could not copy #f44336. Please try again."]);
   expect(log).toHaveBeenCalled();
 });

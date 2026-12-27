@@ -76,6 +76,10 @@ while the message is hovered or focused, the tab is hidden, or a native modal
 dialog is open. Dismiss an individual queued message with
 `snackbarDismissed(id)` or clear the queue with `snackbarsCleared()`.
 
+Copy controls use [`useCopyText`](../src/shared/hooks/use-copy-text.ts), which
+dismisses the previous copy's message before showing the next, so outdated
+confirmations don't queue up.
+
 Each message plays a [sound](sounds.md) once, when it is first shown. `sound`
 defaults to `"notification"`; use `"error"` for failures or `"none"` when
 another sound already provides feedback. `flashSnackbar`
