@@ -109,6 +109,9 @@ test("opens the sales image below vendors and restores focus on close", async ()
   const lightbox = page.getByRole("dialog", { name: "KAT Lich sales" });
   await expect.element(lightbox).toBeVisible();
   await expect
+    .element(lightbox.getByRole("button", { name: "Next image" }))
+    .not.toBeInTheDocument();
+  await expect
     .element(lightbox.getByRole("img", { name: "KAT Lich sales" }))
     .toHaveAttribute("src", wsMizuThumbnail);
   await expect
@@ -218,6 +221,10 @@ test("browses supporting images separately from the main thumbnail", async () =>
   await expect
     .element(lightbox.getByRole("link", { name: "Open original" }))
     .toHaveAttribute("href", wsMizuThumbnail);
+  await userEvent.keyboard("{ArrowRight}");
+  await expect
+    .element(page.getByRole("dialog").getByRole("img", { name: "KAT Lich image 3" }))
+    .toHaveAttribute("src", katLichThumbnail);
   await userEvent.keyboard("{Escape}");
   await expect.element(image).toHaveFocus();
   page.getByRole("button", { name: "Next item" }).element().focus();

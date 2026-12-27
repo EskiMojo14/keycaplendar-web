@@ -9,15 +9,22 @@ import landscape from "#test/common/fixtures/kat-lich.png";
 import { Lightbox } from ".";
 import type { LightboxProps } from ".";
 
-type LightboxDemoProps = Pick<LightboxProps, "title" | "src" | "alt">;
+type LightboxDemoProps = Pick<LightboxProps, "images">;
 
-function LightboxDemo({ title, src, alt }: LightboxDemoProps) {
+function LightboxDemo({ images }: LightboxDemoProps) {
   const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
 
   return (
     <>
       <Button onClick={() => setOpen(true)}>View image</Button>
-      <Lightbox open={open} onClose={() => setOpen(false)} title={title} src={src} alt={alt} />
+      <Lightbox
+        open={open}
+        onClose={() => setOpen(false)}
+        images={images}
+        index={index}
+        onIndexChange={setIndex}
+      />
     </>
   );
 }
@@ -26,16 +33,15 @@ const meta = preview.meta({
   title: "Components/Lightbox",
   component: LightboxDemo,
   args: {
-    title: "KAT Lich",
-    src: landscape,
-    alt: "KAT Lich keycaps",
+    images: [{ title: "KAT Lich", src: landscape, alt: "KAT Lich keycaps" }],
   },
   parameters: {
     layout: "centered",
-    controls: { include: ["title", "src", "alt"] },
+    controls: { include: ["images"] },
     docs: {
       description: {
-        component: "A modal image viewer with a link to the original image.",
+        component:
+          "A modal image viewer with a link to the original image. With several images, arrow buttons and the left and right arrow keys move between them.",
       },
     },
   },
@@ -56,7 +62,7 @@ export const Landscape = meta.story({
 });
 
 export const Portrait = meta.story({
-  args: { src: portrait },
+  args: { images: [{ title: "KAT Lich", src: portrait, alt: "KAT Lich keycaps" }] },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "View image" }));
     await waitFor(() => expect(canvas.getByRole("dialog", { name: "KAT Lich" })).toBeVisible());
@@ -64,9 +70,35 @@ export const Portrait = meta.story({
 });
 
 export const Unavailable = meta.story({
-  args: { src: "data:image/png;base64,invalid" },
+  args: {
+    images: [{ title: "KAT Lich", src: "data:image/png;base64,invalid", alt: "KAT Lich keycaps" }],
+  },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "View image" }));
     await expect(canvas.getByRole("alert")).toHaveTextContent("The image could not be loaded.");
   },
+});
+
+export const MultipleImages = meta.story({
+  args: {
+    images: [
+      { title: "KAT Lich", src: landscape, alt: "KAT Lich keycaps" },
+      { title: "KAT Lich portrait", src: portrait, alt: "KAT Lich keycaps in portrait" },
+      {
+        title: "KAT Lich unavailable",
+        src: "data:image/png;base64,invalid",
+        alt: "KAT Lich unavailable",
+      },
+    ],
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "View image" }));
+    await waitFor(() => expect(canvas.getByRole("dialog", { name: "KAT Lich" })).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Next image" }));
+    await expect(canvas.getByRole("dialog", { name: "KAT Lich portrait" })).toBeVisible();
+  },
+});
+
+export const MultipleImagesOnPhone = MultipleImages.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
 });

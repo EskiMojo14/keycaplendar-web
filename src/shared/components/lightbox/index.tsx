@@ -1,3 +1,4 @@
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { radEventListeners } from "rad-event-listeners";
 import { useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
@@ -14,23 +15,60 @@ function isScrim(target: EventTarget | null) {
   return target instanceof HTMLElement && target.hasAttribute("data-lightbox-scrim");
 }
 
-export interface LightboxProps {
-  open: boolean;
-  onClose: () => void;
+export interface LightboxImage {
   title: string;
   src: string;
   alt: string;
 }
 
-export function Lightbox({ open, onClose, title, src, alt }: LightboxProps) {
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+export interface LightboxProps {
+  open: boolean;
+  onClose: () => void;
+  images: ReadonlyArray<LightboxImage>;
+  index: number;
+  onIndexChange: (index: number) => void;
+}
+
+export function Lightbox({ open, onClose, images, index, onIndexChange }: LightboxProps) {
+  const [failedIndex, setFailedIndex] = useState<number | null>(null);
+  const [hasNavigated, setHasNavigated] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const scrimPress = useRef<number | null>(null);
+  const hasMultiple = images.length > 1;
+
+  function navigate(offset: -1 | 1) {
+    const nextIndex = index + offset;
+    if (nextIndex < 0 || nextIndex >= images.length) return;
+    setFailedIndex(null);
+    setHasNavigated(true);
+    onIndexChange(nextIndex);
+  }
+
+  function navigateTowards(side: "left" | "right") {
+    const rtl = !!dialogRef.current && getComputedStyle(dialogRef.current).direction === "rtl";
+    navigate((side === "left") === rtl ? 1 : -1);
+  }
+
+  // On document, because focus can be outside the dialog after pressing its image.
+  useHotkeys(
+    [
+      { hotkey: "ArrowLeft", callback: () => navigateTowards("left") },
+      { hotkey: "ArrowRight", callback: () => navigateTowards("right") },
+    ],
+    { enabled: open && hasMultiple },
+  );
+
+  const image = images[index];
+  if (!image) return null;
+  const { title, src, alt } = image;
 
   return (
     <Dialog
+      ref={dialogRef}
       open={open}
       onClose={() => {
-        setFailedSrc(null);
+        setFailedIndex(null);
+        setHasNavigated(false);
         onClose();
       }}
       closedby="closerequest"
@@ -87,15 +125,47 @@ export function Lightbox({ open, onClose, title, src, alt }: LightboxProps) {
               tooltip={copy.openOriginal}
             />
           </header>
-          <div {...bem("body")} data-lightbox-scrim="">
-            {failedSrc === src ? (
-              <p {...bem("error")} role="alert">
-                {copy.imageUnavailable}
-              </p>
-            ) : (
-              open && (
-                <img {...bem("image")} src={src} alt={alt} onError={() => setFailedSrc(src)} />
-              )
+          <div {...bem("stage", { navigable: hasMultiple })}>
+            <div {...bem("body")} data-lightbox-scrim="">
+              {failedIndex === index ? (
+                <p {...bem("error")} role="alert">
+                  {copy.imageUnavailable}
+                </p>
+              ) : (
+                open && (
+                  <img
+                    // A new element, so the previous image doesn't linger while this one loads.
+                    key={index}
+                    {...bem("image")}
+                    src={src}
+                    alt={alt}
+                    onError={() => setFailedIndex(index)}
+                  />
+                )
+              )}
+            </div>
+            {hasMultiple && (
+              <>
+                <IconButton
+                  {...bem("arrow", "previous")}
+                  aria-disabled={index === 0}
+                  color="standard"
+                  icon={<MdSymbol flipRtl>arrow_back</MdSymbol>}
+                  tooltip={copy.previous}
+                  onClick={() => navigate(-1)}
+                />
+                <IconButton
+                  {...bem("arrow", "next")}
+                  aria-disabled={index === images.length - 1}
+                  color="standard"
+                  icon={<MdSymbol flipRtl>arrow_forward</MdSymbol>}
+                  tooltip={copy.next}
+                  onClick={() => navigate(1)}
+                />
+                <output {...bem("status")} aria-live="polite">
+                  {hasNavigated ? copy.imagePosition(title, index, images.length) : ""}
+                </output>
+              </>
             )}
           </div>
         </div>

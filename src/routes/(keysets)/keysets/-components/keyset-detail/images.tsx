@@ -3,6 +3,7 @@ import BEMHelper from "react-bem-helper";
 
 import { Carousel } from "#/shared/components/carousel";
 import { Lightbox } from "#/shared/components/lightbox";
+import type { LightboxProps } from "#/shared/components/lightbox";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { Keyset } from "#/shared/lib/keysets";
 
@@ -22,10 +23,7 @@ interface SupplementalImageProps {
   onDimensions: (src: string, image: HTMLImageElement) => void;
 }
 
-interface SelectedImage {
-  src: string;
-  title: string;
-}
+type OpenImages = Pick<LightboxProps, "images" | "index">;
 
 interface SalesImageProps {
   src: string;
@@ -110,7 +108,7 @@ export function KeysetImages({
   supplementalImages,
 }: KeysetImagesProps) {
   const [imageRatios, setImageRatios] = useState<ReadonlyMap<string, number>>(() => new Map());
-  const [selectedImage, setSelectedImage] = useState<SelectedImage | null>(null);
+  const [openImages, setOpenImages] = useState<OpenImages | null>(null);
   const handleImageDimensions = useCallback((src: string, image: HTMLImageElement) => {
     if (image.naturalWidth === 0 || image.naturalHeight === 0) return;
     const ratio = image.naturalWidth / image.naturalHeight;
@@ -132,7 +130,10 @@ export function KeysetImages({
             key={salesImage}
             src={salesImage}
             name={name}
-            onOpen={() => setSelectedImage({ src: salesImage, title: copy.salesImage(name) })}
+            onOpen={() => {
+              const title = copy.salesImage(name);
+              setOpenImages({ images: [{ src: salesImage, title, alt: title }], index: 0 });
+            }}
           />
           {salesImageThirdParty !== true && (
             <p {...bem("sales-attribution")}>{copy.createdByDvorcol}</p>
@@ -150,20 +151,26 @@ export function KeysetImages({
               id: `${index}:${url}`,
               label: copy.openAdditionalImage(name, index),
               onClick: () =>
-                setSelectedImage({ src: url, title: copy.additionalImage(name, index) }),
+                setOpenImages({
+                  images: supplementalImages.map((src, imageIndex) => {
+                    const title = copy.additionalImage(name, imageIndex);
+                    return { src, title, alt: title };
+                  }),
+                  index,
+                }),
               aspectRatio: imageRatios.get(url),
               content: <SupplementalImage src={url} onDimensions={handleImageDimensions} />,
             }))}
           />
         </div>
       )}
-      {selectedImage && (
+      {openImages && (
         <Lightbox
           open
-          onClose={() => setSelectedImage(null)}
-          title={selectedImage.title}
-          src={selectedImage.src}
-          alt={selectedImage.title}
+          onClose={() => setOpenImages(null)}
+          images={openImages.images}
+          index={openImages.index}
+          onIndexChange={(index) => setOpenImages({ ...openImages, index })}
         />
       )}
     </>

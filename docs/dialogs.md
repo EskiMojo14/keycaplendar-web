@@ -8,14 +8,22 @@ when the user must take an explicit action.
 
 ## Lightbox
 
-`Lightbox` displays one image over a full-screen scrim. Supply `open`,
-`onClose`, a descriptive `title`, the image `src`, and meaningful `alt` text.
-The caller owns the trigger and open state. The image fits without cropping or
+`Lightbox` displays images one at a time over a full-screen scrim. Supply
+`open`, `onClose`, `images`, the current `index`, and `onIndexChange`. Give each
+image a descriptive `title`, its `src`, and meaningful `alt` text. The caller
+owns the trigger, open state, and index. The image fits without cropping or
 enlargement beyond its native size; Close, Escape, and clicking the scrim
 return focus to the trigger. Scrim dismissal requires both press and release
 outside the image, so dragging across it does not close the viewer.
 One Escape press closes the viewer even while a tooltip inside it is showing.
 The original image opens in a new tab, and remains available if loading fails.
+
+With several images, arrow buttons at the edges and the left and right arrow
+keys move between them, stopping at the first and last. An unavailable arrow
+uses `aria-disabled` so that it keeps focus. Each move announces the image's
+title and position. Pass only images that belong to one sequence: a keyset's
+sales image opens on its own, apart from its supplemental images.
+
 Provide a separate text alternative for complex charts where their data is
 available; an image description alone cannot convey detailed data.
 

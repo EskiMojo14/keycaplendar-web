@@ -2,16 +2,19 @@ import { useState } from "react";
 import { expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import portrait from "#test/common/fixtures/kat-lich-portrait.png";
 import image from "#test/common/fixtures/kat-lich.png";
 
 import { Lightbox } from ".";
+import type { LightboxProps } from ".";
 
-interface LightboxHarnessProps {
-  src?: string;
-}
+type LightboxHarnessProps = Partial<Pick<LightboxProps, "images">>;
 
-function LightboxHarness({ src = image }: LightboxHarnessProps) {
+const singleImage = [{ title: "KAT Lich", src: image, alt: "KAT Lich keycaps" }];
+
+function LightboxHarness({ images = singleImage }: LightboxHarnessProps) {
   const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
 
   return (
     <>
@@ -19,9 +22,9 @@ function LightboxHarness({ src = image }: LightboxHarnessProps) {
       <Lightbox
         open={open}
         onClose={() => setOpen(false)}
-        title="KAT Lich"
-        src={src}
-        alt="KAT Lich keycaps"
+        images={images}
+        index={index}
+        onIndexChange={setIndex}
       />
     </>
   );
@@ -74,7 +77,9 @@ test("closes with one Escape press while a focused or hovered button shows its t
 
 test("reports an unavailable image while retaining the original link", async () => {
   const src = "data:image/png;base64,invalid";
-  const result = await page.renderWithProviders(<LightboxHarness src={src} />);
+  const result = await page.renderWithProviders(
+    <LightboxHarness images={[{ title: "KAT Lich", src, alt: "KAT Lich keycaps" }]} />,
+  );
   await result.getByRole("button", { name: "View image" }).click();
   await expect
     .element(result.getByRole("alert"))
@@ -107,5 +112,54 @@ test("closes on a scrim click without closing when a drag crosses the image", as
   await userEvent.pointer({ keys: "[MouseLeft>]", coords: scrimPoint });
   await userEvent.pointer("[/MouseLeft]");
   await expect.element(dialog).not.toBeVisible();
+  await expect.element(trigger).toHaveFocus();
+});
+
+test("moves between images with the arrow buttons and keys, stopping at each end", async () => {
+  const unavailable = "data:image/png;base64,invalid";
+  const result = await page.renderWithProviders(
+    <LightboxHarness
+      images={[
+        { title: "First", src: image, alt: "First keycaps" },
+        { title: "Second", src: unavailable, alt: "Second keycaps" },
+        { title: "Third", src: portrait, alt: "Third keycaps" },
+      ]}
+    />,
+  );
+  const trigger = result.getByRole("button", { name: "View image" });
+  const dialog = result.getByRole("dialog");
+  const original = result.getByRole("link", { name: "Open original" });
+  const previous = result.getByRole("button", { name: "Previous image" });
+  const next = result.getByRole("button", { name: "Next image" });
+  const status = result.getByRole("status");
+  await trigger.click();
+  await expect.element(dialog).toHaveAccessibleName("First");
+  await expect.element(previous).toHaveAttribute("aria-disabled", "true");
+  await expect.element(status).toBeEmptyDOMElement();
+
+  // Playwright refuses to click an aria-disabled button.
+  await previous.click({ force: true });
+  await expect.element(dialog).toHaveAccessibleName("First");
+
+  await next.click();
+  await expect.element(dialog).toHaveAccessibleName("Second");
+  await expect.element(result.getByRole("alert")).toBeVisible();
+  await expect.element(status).toHaveTextContent("Second, 2 of 3");
+
+  await next.click();
+  await expect.element(result.getByRole("img", { name: "Third keycaps" })).toBeVisible();
+  await expect.element(original).toHaveAttribute("href", portrait);
+  await expect.element(next).toHaveAttribute("aria-disabled", "true");
+  await expect.element(next).toHaveFocus();
+
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(dialog).toHaveAccessibleName("Third");
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect.element(dialog).toHaveAccessibleName("Second");
+  await expect.element(next).toHaveFocus();
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(dialog).toHaveAccessibleName("Third");
+
+  await userEvent.keyboard("{Escape}");
   await expect.element(trigger).toHaveFocus();
 });
