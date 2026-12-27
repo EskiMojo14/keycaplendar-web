@@ -60,8 +60,10 @@ export function salesImage(name: string) {
   return `${name} sales`;
 }
 
-export function openSalesImage(name: string) {
-  return `Open ${salesImage(name)}`;
+/** `status` is the text shown in place of the image, if any. */
+export function openSalesImage(name: string, status?: string) {
+  const label = `Open ${salesImage(name)}`;
+  return status ? `${label}: ${status}` : label;
 }
 
 export function openVendorListing(vendorName: string) {

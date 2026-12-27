@@ -165,7 +165,7 @@ test("keeps the sales image accessible when the preview fails", async () => {
     />,
   );
   await expect.element(page.getByText("Image unavailable")).toBeVisible();
-  await page.getByRole("button", { name: "Open KAT Lich sales" }).click();
+  await page.getByRole("button", { name: "Open KAT Lich sales: Image unavailable" }).click();
   await expect.element(page.getByRole("dialog", { name: "KAT Lich sales" })).toBeVisible();
   await expect
     .element(page.getByRole("link", { name: "Open original" }))
