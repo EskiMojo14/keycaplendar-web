@@ -64,12 +64,17 @@
     /* Phones overlay the arrows instead, to keep the image's full width. */
     @media (min-width: 600px) {
       &--navigable .lightbox__body {
+        --lightbox-slide-distance: 2rem;
+
         padding-inline: 5rem;
       }
     }
   }
 
   &__body {
+    /* No more than the inline padding, so that sliding images don't cause scrolling. */
+    --lightbox-slide-distance: 1rem;
+
     display: flex;
     min-inline-size: 0;
     flex: 1 1 auto;
@@ -85,6 +90,34 @@
     max-inline-size: 100%;
     max-block-size: 100%;
     object-fit: contain;
+
+    &--entering {
+      --lightbox-slide-direction: 1;
+
+      &:dir(rtl) {
+        --lightbox-slide-direction: -1;
+      }
+
+      &:not(.lightbox__image--loaded) {
+        opacity: 0;
+      }
+    }
+
+    &--backward {
+      --lightbox-slide-direction: -1;
+
+      &:dir(rtl) {
+        --lightbox-slide-direction: 1;
+      }
+    }
+
+    &--entering.lightbox__image--loaded {
+      animation:
+        lightbox-slide-in var(--md-sys-motion-spring-default-spatial-duration)
+          var(--md-sys-motion-spring-default-spatial),
+        lightbox-fade-in var(--md-sys-motion-spring-default-effects-duration)
+          var(--md-sys-motion-spring-default-effects);
+    }
   }
 
   & &__arrow {
@@ -120,5 +153,17 @@
   &__error {
     font: var(--md-sys-typescale-body-medium);
     letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+}
+
+@keyframes lightbox-slide-in {
+  from {
+    translate: calc(var(--lightbox-slide-distance) * var(--lightbox-slide-direction)) 0;
+  }
+}
+
+@keyframes lightbox-fade-in {
+  from {
+    opacity: 0;
   }
 }

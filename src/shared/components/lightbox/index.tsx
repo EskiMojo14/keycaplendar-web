@@ -21,6 +21,11 @@ export interface LightboxImage {
   alt: string;
 }
 
+interface ImageResult {
+  index: number;
+  status: "loaded" | "failed";
+}
+
 export interface LightboxProps {
   open: boolean;
   onClose: () => void;
@@ -30,18 +35,27 @@ export interface LightboxProps {
 }
 
 export function Lightbox({ open, onClose, images, index, onIndexChange }: LightboxProps) {
-  const [failedIndex, setFailedIndex] = useState<number | null>(null);
-  const [hasNavigated, setHasNavigated] = useState(false);
+  const [result, setResult] = useState<ImageResult | null>(null);
+  /** The direction of the last move, or null until the first one. */
+  const [direction, setDirection] = useState<-1 | 1 | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const scrimPress = useRef<number | null>(null);
   const hasMultiple = images.length > 1;
+  const status = result?.index === index ? result.status : "loading";
 
   function navigate(offset: -1 | 1) {
     const nextIndex = index + offset;
     if (nextIndex < 0 || nextIndex >= images.length) return;
-    setFailedIndex(null);
-    setHasNavigated(true);
+    setResult(null);
+    setDirection(offset);
     onIndexChange(nextIndex);
+  }
+
+  function finishLoading(finished: ImageResult["status"]) {
+    setResult({ index, status: finished });
+    // Wait for the current image, so that the next one doesn't compete with it.
+    const upcoming = direction && images[index + direction];
+    if (upcoming) new Image().src = upcoming.src;
   }
 
   function navigateTowards(side: "left" | "right") {
@@ -67,8 +81,8 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
       ref={dialogRef}
       open={open}
       onClose={() => {
-        setFailedIndex(null);
-        setHasNavigated(false);
+        setResult(null);
+        setDirection(null);
         onClose();
       }}
       closedby="closerequest"
@@ -127,7 +141,7 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
           </header>
           <div {...bem("stage", { navigable: hasMultiple })}>
             <div {...bem("body")} data-lightbox-scrim="">
-              {failedIndex === index ? (
+              {status === "failed" ? (
                 <p {...bem("error")} role="alert">
                   {copy.imageUnavailable}
                 </p>
@@ -136,10 +150,15 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
                   <img
                     // A new element, so the previous image doesn't linger while this one loads.
                     key={index}
-                    {...bem("image")}
+                    {...bem("image", {
+                      entering: direction !== null,
+                      backward: direction === -1,
+                      loaded: status === "loaded",
+                    })}
                     src={src}
                     alt={alt}
-                    onError={() => setFailedIndex(index)}
+                    onLoad={() => finishLoading("loaded")}
+                    onError={() => finishLoading("failed")}
                   />
                 )
               )}
@@ -163,7 +182,7 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
                   onClick={() => navigate(1)}
                 />
                 <output {...bem("status")} aria-live="polite">
-                  {hasNavigated ? copy.imagePosition(title, index, images.length) : ""}
+                  {direction !== null ? copy.imagePosition(title, index, images.length) : ""}
                 </output>
               </>
             )}
