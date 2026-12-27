@@ -289,7 +289,7 @@ launch dates respect their stored precision. When both group-buy dates are
 missing, the card and detail page show the interest-check date as
 “IC posted” instead, using the same transition between the two views.
 Status and shipping information are not shown on `KeysetCard`; use the reusable
-`StatusChip` component in views that need those indicators.
+`DisplayChip` component in views that need those indicators.
 The shared surface owns colours, focus, ripple and reduced-motion behaviour.
 An optional `keyset.seed_color` applies the stored thumbnail palette without
 decoding the image again. Otherwise, once the thumbnail has loaded,
