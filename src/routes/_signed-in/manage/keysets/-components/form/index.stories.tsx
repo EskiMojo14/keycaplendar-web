@@ -59,8 +59,14 @@ const profileRows = [
   },
 ];
 const colourRows = [
-  { system_name: "Example", code: "Blue", hex: "#123456", created_at: "2026-01-01" },
-  { system_name: "Example", code: "White", hex: null, created_at: "2026-01-01" },
+  {
+    system_name: "Example",
+    code: "Blue",
+    hex: "#123456",
+    allow_copy: false,
+    created_at: "2026-01-01",
+  },
+  { system_name: "Example", code: "White", hex: null, allow_copy: false, created_at: "2026-01-01" },
 ];
 const colourSystems = [{ name: "Example", is_generic: false, created_at: "2026-01-01" }];
 const manufacturerRows = [
@@ -513,6 +519,7 @@ export const Colours = Edit.extend({
             system_name: colour.system_name,
             code: colour.code,
             hex: colour.hex,
+            allow_copy: false,
             created_at: "2026-01-01",
           },
         ];

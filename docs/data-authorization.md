@@ -506,7 +506,9 @@ a paint-fill icon instead of a swatch; generic colours remain available for
 other catalogue features. An empty set of links means no colours have been
 recorded, not necessarily that the set has no colours. A colour can have an
 optional opaque sRGB `hex` value in lowercase `#rrggbb` format; null means no
-hex value has been recorded.
+hex value has been recorded. `allow_copy`, off by default, adds a button to the
+colour's chip on keyset details that copies its hex. Editors set it with a
+checkbox in the colour dialog; it has no effect while the colour has no hex.
 
 The migration seeds the generic colours Red, Pink, Purple, Blue, Cyan, Teal,
 Green, Yellow, Orange, Brown, Grey, Black, White, and Beige. Their initial hex

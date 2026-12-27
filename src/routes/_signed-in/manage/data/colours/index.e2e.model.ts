@@ -9,6 +9,7 @@ class ColourDialog extends DataDialog {
   system: AutocompleteField;
   code: Locator;
   hex: Locator;
+  allowCopy: Locator;
   picker: Locator;
 
   constructor(root: Locator, submitLabel: string) {
@@ -16,6 +17,7 @@ class ColourDialog extends DataDialog {
     this.system = new AutocompleteField(root.getByRole("combobox", { name: copy.system }));
     this.code = root.getByRole("textbox", { name: copy.code });
     this.hex = root.getByRole("textbox", { name: copy.hex });
+    this.allowCopy = root.getByRole("checkbox", { name: copy.allowCopy });
     this.picker = root.getByLabel("Choose colour");
   }
 }

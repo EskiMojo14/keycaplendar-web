@@ -18,6 +18,7 @@ export const hex = "Hex colour";
 export const hexHint = "e.g. abc or ff0000";
 export const hexSuggestedHint = (systemName: string) =>
   `Approximated from a ${systemName} colour chart`;
+export const allowCopy = "Allow copying the hex";
 export const required = "This field is required";
 export const invalidHex = "Enter a three- or six-digit hex colour, such as abc or ff0000";
 export const cancel = "Cancel";

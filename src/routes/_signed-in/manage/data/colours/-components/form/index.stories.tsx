@@ -34,6 +34,7 @@ const colour = {
   system_name: "Example",
   code: "Blue",
   hex: "#123456",
+  allow_copy: false,
   created_at: system.created_at,
 };
 

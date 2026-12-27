@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import * as rootCopy from "#/routes/-copy";
+import { copyHex } from "#/shared/components/chip/copy";
 import type { Keyset } from "#/shared/lib/keysets";
 import { pageTitle } from "#/shared/lib/metadata/copy";
 import { promiseAllKeyed } from "#/utils";
@@ -45,6 +46,10 @@ export class KeysetDetailPage extends PageObjectModel {
         .getByRole("link", { name: rootCopy.navigation.addKeyset })
         .evaluate(tertiaryContainer),
     });
+  }
+
+  getCopyHexButton(hex: string) {
+    return this.page.getByRole("button", { name: copyHex(hex), exact: true });
   }
 
   /** Detail URLs end with a descriptive display name, which the page corrects. */

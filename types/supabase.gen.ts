@@ -194,6 +194,7 @@ export type Database = {
       };
       colors: {
         Row: {
+          allow_copy: boolean;
           code: string;
           created_at: string;
           hex: string | null;
@@ -201,12 +202,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          allow_copy?: boolean;
           code: string;
           created_at?: string;
           hex?: string | null;
           system_name: string;
         };
         Update: {
+          allow_copy?: boolean;
           code?: string;
           created_at?: string;
           hex?: string | null;
