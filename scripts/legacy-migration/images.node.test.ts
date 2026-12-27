@@ -1,6 +1,17 @@
+import sharp from "sharp";
 import { describe, expect, it } from "vite-plus/test";
 
-import { importedImagePath, isCurrentFormat, isStoredCopy, legacyImageId } from "./images";
+import type { KeysetImageKind } from "#/routes/_signed-in/manage/keysets/-image-paths";
+
+import {
+  copyImages,
+  imageCopyId,
+  importedImagePath,
+  isCurrentCopy,
+  isStoredCopy,
+  legacyImageId,
+  storedSalesGraphs,
+} from "./images";
 
 const publicRoot = "https://project.supabase.co/storage/v1/object/public/keyset-images/";
 const source =
@@ -34,14 +45,67 @@ describe("importedImagePath", () => {
   });
 });
 
-describe("isCurrentFormat", () => {
-  it("accepts only WebP thumbnails, and sales graphs in any format but PNG", () => {
+describe("isCurrentCopy", () => {
+  it("accepts WebP thumbnails, and sales graphs with an encoded copy's name", () => {
+    const isCurrent = (path: string, kind: KeysetImageKind) =>
+      isCurrentCopy({ url: `${publicRoot}${path}`, source, kind, publicRoot });
     const id = legacyImageId(source);
-    expect(isCurrentFormat(`${publicRoot}thumbnails/${id}.webp`, "thumbnail")).toBe(true);
-    expect(isCurrentFormat(`${publicRoot}thumbnails/${id}.jpg`, "thumbnail")).toBe(false);
-    expect(isCurrentFormat(`${publicRoot}sales-graphs/${id}.webp`, "salesGraph")).toBe(true);
-    expect(isCurrentFormat(`${publicRoot}sales-graphs/${id}.jpg`, "salesGraph")).toBe(true);
-    expect(isCurrentFormat(`${publicRoot}sales-graphs/${id}.png`, "salesGraph")).toBe(false);
+    expect(isCurrent(`thumbnails/${id}.webp`, "thumbnail")).toBe(true);
+    expect(isCurrent(`thumbnails/${id}.jpg`, "thumbnail")).toBe(false);
+    const encodedId = imageCopyId(source, "salesGraph");
+    expect(isCurrent(`sales-graphs/${encodedId}.webp`, "salesGraph")).toBe(true);
+    expect(isCurrent(`sales-graphs/${encodedId}.png`, "salesGraph")).toBe(true);
+    expect(isCurrent(`sales-graphs/${id}.webp`, "salesGraph")).toBe(false);
+  });
+});
+
+describe("copyImages", () => {
+  async function copySalesGraph(storedPath: string) {
+    const graph = await sharp({
+      create: { width: 600, height: 300, channels: 3, background: "#4285f4" },
+    })
+      .webp({ quality: 100, effort: 0 })
+      .toBuffer();
+    const downloaded: Array<string> = [];
+    const uploaded: Array<string> = [];
+    const copies = await copyImages({
+      kind: "salesGraph",
+      // Downloading this would fail, as its host is not public.
+      sources: new Map([["keyset", privateSource]]),
+      findStoredSalesGraph: storedSalesGraphs([null, `${publicRoot}${storedPath}`], publicRoot),
+      download: async (path) => {
+        downloaded.push(path);
+        return new Blob([new Uint8Array(graph)]);
+      },
+      upload: async (path) => {
+        uploaded.push(path);
+        return `${publicRoot}${path}`;
+      },
+      onProgress: () => {},
+    });
+    return { copy: copies.get("keyset"), downloaded, uploaded };
+  }
+  const privateSource = "http://127.0.0.1/graph.webp";
+  const encodedId = imageCopyId(privateSource, "salesGraph");
+
+  it.each(["sales-graphs/", ""])(
+    "encodes a sales graph from its stored copy in %s under a new name",
+    async (folder) => {
+      const storedPath = `${folder}${legacyImageId(privateSource)}.webp`;
+      const { copy, downloaded, uploaded } = await copySalesGraph(storedPath);
+      const path = `sales-graphs/${encodedId}.webp`;
+      expect(copy).toEqual({ success: true, url: `${publicRoot}${path}`, seed: null });
+      expect(downloaded).toEqual([storedPath]);
+      expect(uploaded).toEqual([path]);
+    },
+  );
+
+  it("reuses a sales graph that is already encoded", async () => {
+    const storedPath = `sales-graphs/${encodedId}.webp`;
+    const { copy, downloaded, uploaded } = await copySalesGraph(storedPath);
+    expect(copy).toEqual({ success: true, url: `${publicRoot}${storedPath}`, seed: null });
+    expect(downloaded).toEqual([]);
+    expect(uploaded).toEqual([]);
   });
 });
 
@@ -49,6 +113,8 @@ describe("isStoredCopy", () => {
   it("matches the copy of the same legacy image of the same kind only", () => {
     const url = `${publicRoot}sales-graphs/${legacyImageId(source)}.png`;
     expect(isStoredCopy({ url, source, kind: "salesGraph", publicRoot })).toBe(true);
+    const encodedUrl = `${publicRoot}sales-graphs/${imageCopyId(source, "salesGraph")}.webp`;
+    expect(isStoredCopy({ url: encodedUrl, source, kind: "salesGraph", publicRoot })).toBe(true);
     expect(isStoredCopy({ url, source, kind: "thumbnail", publicRoot })).toBe(false);
     expect(isStoredCopy({ url, source: `${source}?v=2`, kind: "salesGraph", publicRoot })).toBe(
       false,

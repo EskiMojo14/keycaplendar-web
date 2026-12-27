@@ -503,6 +503,13 @@ export function keysetImagesRoot(supabase: AppSupabaseClient) {
   return supabase.storage.from(keysetImageBucket).getPublicUrl("").data.publicUrl;
 }
 
+/** Reads a stored image. */
+export async function downloadImage(supabase: AppSupabaseClient, path: string) {
+  const { data, error } = await supabase.storage.from(keysetImageBucket).download(path);
+  if (error) throw error;
+  return data;
+}
+
 /** Stores an image copy, replacing an earlier upload of the same copy. */
 export async function uploadImage(
   supabase: AppSupabaseClient,

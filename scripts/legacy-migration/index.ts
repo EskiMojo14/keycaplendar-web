@@ -17,6 +17,7 @@ import {
   deleteEmptyProfiles,
   deleteKeysets,
   deleteUnusedVendors,
+  downloadImage,
   keysetImagesRoot,
   readCurrentState,
   readImportedIds,
@@ -30,8 +31,9 @@ import {
   copyImages,
   type ImageCopy,
   importedImagePath,
-  isCurrentFormat,
+  isCurrentCopy,
   isStoredCopy,
+  storedSalesGraphs,
 } from "./images";
 import { readLegacyData, type RejectedSource } from "./legacy-source";
 import {
@@ -127,7 +129,7 @@ const plan = planKeysetWrites({
   current: current.keysets,
   importedIds: current.importedIds,
   isStoredCopy: (url, source, kind) => isStoredCopy({ url, source, kind, publicRoot }),
-  isCurrentFormat,
+  isCurrentCopy: (url, source, kind) => isCurrentCopy({ url, source, kind, publicRoot }),
   regionalVendors: transformed.regionalVendors,
 });
 const deletions = planDeletions({
@@ -264,6 +266,10 @@ const imageLabels = {
   sales_graph: { plural: "sales graphs", unavailable: "legacy_sales_graph_unavailable" },
 } satisfies Record<ImageColumn, { plural: string; unavailable: string }>;
 
+const findStoredSalesGraph = storedSalesGraphs(
+  Array.from(current.keysets.values(), (keyset) => keyset.sales_graph),
+  publicRoot,
+);
 const copies = new Map<ImageColumn, Map<string, ImageCopy>>();
 for (const column of unsafeKeys(imageColumns)) {
   const sources = new Map(
@@ -279,6 +285,8 @@ for (const column of unsafeKeys(imageColumns)) {
     await copyImages({
       kind: imageColumns[column],
       sources,
+      findStoredSalesGraph,
+      download: (path) => downloadImage(supabase, path),
       upload: (path, bytes, contentType) => uploadImage(supabase, path, bytes, contentType),
       onProgress: (done) => {
         if (done % 250 === 0) console.log(`  ${done} / ${unique}`);
