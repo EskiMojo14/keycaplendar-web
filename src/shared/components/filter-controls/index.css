@@ -1,10 +1,11 @@
 .filter-controls {
-  display: grid;
+  display: flex;
   gap: 8px;
-  justify-items: start;
+  align-items: center;
   min-inline-size: 0;
 
   .autocomplete-field {
-    inline-size: 100%;
+    flex: 1;
+    min-inline-size: 0;
   }
 }

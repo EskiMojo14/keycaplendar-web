@@ -91,10 +91,11 @@ systems are distinct. Some matches at least one selection and Every matches all
 selections. No selected colours leaves results unrestricted in either mode.
 Selection and mode are URL-backed and applied before group counts and pagination.
 The shared `FilterControls` combines a multiple-selection autocomplete with
-a Clear button. Its controlled `value` is the chosen values, or `undefined` when
+a Clear icon button beside it, which moves focus to the field. Its controlled `value` is the chosen values, or `undefined` when
 nothing is chosen; it never reports an empty array. While nothing is chosen the
-field shows `emptyText`: "Any" by default, or "None" in Exclude mode. Explore
-renders these controls inline in its filter drawer.
+field shows `emptyText`: "Any" by default, or "None" in Exclude mode. The
+colour filter uses it too. Explore renders these controls inline in its filter
+drawer.
 On wide screens the drawer remains alongside the catalogue while its controls
 scroll independently; on smaller screens it is a scrollable modal sheet.
 

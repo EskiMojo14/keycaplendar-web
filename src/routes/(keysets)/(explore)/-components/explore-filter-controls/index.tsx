@@ -29,10 +29,9 @@ import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { FilterChip } from "#/shared/components/chip";
-import * as controlsCopy from "#/shared/components/filter-controls/copy";
+import { FilterControls } from "#/shared/components/filter-controls";
 import { SortControls, type SortSelection } from "#/shared/components/sort-controls";
 import { MdSymbol } from "#/shared/components/symbol";
-import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
 
 const bem = BEMHelper("explore-filter-drawer");
 const rootRouteApi = getRouteApi("__root__");
@@ -306,24 +305,12 @@ function ColourFilterData({
           </Button>
         </ButtonGroup>
       </div>
-      <AutocompleteField
-        variant="outlined"
+      <FilterControls
         label={copy.filters.filter.colours}
         options={options}
-        multiple
         value={colours}
-        onValueChange={onColoursChange}
+        onChange={(next) => onColoursChange(next ?? [])}
       />
-      <Button
-        type="button"
-        size="small"
-        color="text"
-        aria-label={controlsCopy.clearSelection(copy.filters.filter.colours)}
-        disabled={!colours.length}
-        onClick={() => onColoursChange([])}
-      >
-        {controlsCopy.clear}
-      </Button>
     </div>
   );
 }
