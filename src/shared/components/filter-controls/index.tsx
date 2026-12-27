@@ -54,6 +54,7 @@ export function FilterControls<Value extends string>({
       <IconButton
         type="button"
         color="standard"
+        width="narrow"
         tooltip={copy.clear}
         tooltipAsLabel={false}
         aria-label={copy.clearSelection(label)}
