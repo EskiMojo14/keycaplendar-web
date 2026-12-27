@@ -216,6 +216,8 @@
   }
 
   &__list {
+    /* Stay in the middle row when the FAB is hidden, as on error and not-found pages. */
+    grid-row: 2;
     display: flex;
     flex-direction: column;
     gap: 4px;
