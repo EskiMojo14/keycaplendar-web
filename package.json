@@ -33,7 +33,7 @@
     "supabase:current": "vpx ./scripts/supabase.ts",
     "supabase:pull-prod-data": "vpx ./scripts/pull-prod-data.ts",
     "supabase:promote-local-admin": "vpx ./e2e/promote-local-admin.ts",
-    "supabase:gen-types": "vpx ./scripts/supabase.ts gen types typescript > node_modules/supabase.gen.ts && mv node_modules/supabase.gen.ts types/supabase.gen.ts && vp fmt types/supabase.gen.ts"
+    "supabase:gen-types": "vpx ./scripts/supabase.ts gen types typescript > types/supabase.gen.ts && vp fmt types/supabase.gen.ts"
   },
   "dependencies": {
     "@dnd-kit/dom": "^0.5.4",
