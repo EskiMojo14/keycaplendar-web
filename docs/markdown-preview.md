@@ -41,7 +41,8 @@ underlines and visible keyboard focus. Quotes and separators use
 outline-variant, while code and table headers use surface-container. GFM task
 markers use the shared disabled `Checkbox` component. Tables, task lists, images
 and code blocks are styled for readable, responsive display, including
-horizontal overflow for wide content.
+horizontal overflow for wide content. The body and its code blocks are focusable
+while they overflow, so keyboard users can scroll them in every browser.
 
 `MarkdownBody` from `#/shared/components/markdown/body` owns these styles. Use it
 directly for content that is already rendered, such as the compiled MDX of
