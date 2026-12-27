@@ -908,5 +908,5 @@ ownership, the keyset creation RPC, role escalation boundaries, settings
 ownership, profile updates, and account deletion, including last-admin protection and cascades. Run them with the local Supabase stack:
 
 ```bash
-vpx supabase test db
+vpr supabase:current test db
 ```

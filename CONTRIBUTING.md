@@ -18,7 +18,7 @@ the local Supabase stack:
 
 ```bash
 vpr supabase:start
-vpx supabase status
+vpr supabase:current status
 ```
 
 The first start downloads the local service images. The tracked `.env` contains
@@ -30,26 +30,28 @@ Supabase Studio at <http://127.0.0.1:54323>.
 
 The CLI's managed stacks, enabled in `supabase/config.jsonc`, tie a stack to
 the Git branch it was started on, so on another branch `supabase start` would
-create a second, empty stack on the same ports. `supabase:start` finds the
-development stack on any branch and starts it by ID, so one stack serves every
-branch; project scripts, such as `supabase:promote-local-admin` and the
-production data pull, find it the same way. For other CLI commands on another
-branch, pass `--stack` with its ID prefix from `vpx supabase stack list`, or
-set `SUPABASE_STACK` to it in your shell.
+create a second, empty stack on the same ports. `vpr supabase:current` runs any
+CLI command against the development stack on any branch, so one stack serves
+every branch; the other project scripts, such as `supabase:start` and the
+production data pull, find it the same way.
+
+`vpr` prints the command it runs before the output. To save or pipe the output,
+run `vpx ./scripts/supabase.ts` with the same arguments instead.
 
 Stop the local services when you're done:
 
 ```bash
-vpx supabase stop
+vpr supabase:current stop
 ```
 
 Schema changes should be tracked as migrations. Create migration files with
 `vpx supabase migration new <name>`, then verify the local database with
-`vpx supabase db reset`. Reset recreates the local database from its
+`vpr supabase:current db reset`. Reset recreates the local database from its
 migrations and seed files. The repository migrations create the catalog schema
 and its row-level authorization rules. Run database policy tests with
-`vpx supabase test db`; both reset and tests require the local Supabase
-containers. If applying these migrations to a hosted project that already has
+`vpr supabase:current test db`; both reset and tests require the local Supabase
+containers. After a schema change, run `vpr supabase:gen-types` to update
+`types/supabase.gen.ts`. If applying these migrations to a hosted project that already has
 the catalog schema, establish its migration baseline separately before
 applying them; linking or pulling a hosted project can record migration
 metadata remotely. See [data authorization](docs/data-authorization.md) for
