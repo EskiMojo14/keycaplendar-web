@@ -87,8 +87,9 @@ system, colours follow the rainbow order described for colour management in
 [Tabs](tabs.md); `sortByRainbow` in `src/shared/lib/palette/rainbow.ts` implements it. Each option shows its hex swatch, or a paint-fill icon when it
 has no hex.
 Each selection identifies both its system and code; identical codes in different
-systems are distinct. Some matches at least one selection and Every matches all
-selections. No selected colours leaves results unrestricted in either mode.
+systems are distinct. Some matches at least one selection, Every matches all
+selections, and Exclude leaves out sets with any of them, keeping sets with no
+recorded colours. No selected colours leaves results unrestricted in every mode.
 Selection and mode are URL-backed and applied before group counts and pagination.
 The shared `FilterControls` combines a multiple-selection autocomplete with
 a Clear icon button beside it, which moves focus to the field. Its controlled `value` is the chosen values, or `undefined` when

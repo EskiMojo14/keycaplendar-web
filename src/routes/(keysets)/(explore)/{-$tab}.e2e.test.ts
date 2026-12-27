@@ -282,6 +282,74 @@ catalogueTest(
   },
 );
 
+catalogueTest(
+  "colours can be excluded, keeping sets with no recorded colours",
+  async ({ explorePage, page, supabaseAdmin, testStack }) => {
+    const suffix = crypto.randomUUID();
+    const profile = `Colour exclusion ${suffix}`;
+    const system = `System ${suffix}`;
+    const code = `Red ${suffix}`;
+    const matchingId = `matching-${suffix}`;
+    const unrecordedId = `unrecorded-${suffix}`;
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin.from("color_systems").delete().eq("name", system).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin
+        .from("keysets")
+        .delete()
+        .in("id", [matchingId, unrecordedId])
+        .throwOnError();
+    });
+    await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
+    await supabaseAdmin.from("color_systems").insert({ name: system }).throwOnError();
+    await supabaseAdmin.from("colors").insert({ system_name: system, code }).throwOnError();
+    await seedKeysets(
+      [
+        { id: matchingId, colorway: "Matching" },
+        { id: unrecordedId, colorway: "Unrecorded" },
+      ].map((keyset) => ({
+        ...keyset,
+        profile,
+        ic_date: "2020-01-01",
+        thumbnail: "",
+        details: "",
+        designers: testDesigners,
+      })),
+    );
+    await supabaseAdmin
+      .from("keyset_colors")
+      .insert({ keyset_id: matchingId, system_name: system, color_code: code })
+      .throwOnError();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const search = new URLSearchParams({ profiles: JSON.stringify([profile]) });
+    await page.goto(`/archive?${search}`);
+    const matching = explorePage.main.getByRole("heading", { name: `${profile} Matching` });
+    const unrecorded = explorePage.main.getByRole("heading", { name: `${profile} Unrecorded` });
+    await expect(unrecorded).toBeVisible();
+
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    await explorePage.coloursField.choose(code);
+    await page.keyboard.press("Escape");
+    await expect(matching).toBeVisible();
+    await expect(unrecorded).toBeHidden();
+
+    await explorePage.excludeColoursButton.click();
+    await expect(page).toHaveURL((url) => url.searchParams.get("colourMatch") === "exclude");
+    await expect(unrecorded).toBeVisible();
+    await expect(matching).toBeHidden();
+
+    await page.reload();
+    await expect(unrecorded).toBeVisible();
+    await expect(matching).toBeHidden();
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    await expect(explorePage.excludeColoursButton).toBePressed();
+  },
+);
+
 test("tab transitions work when the current URL has search parameters", async ({
   page,
   explorePage,

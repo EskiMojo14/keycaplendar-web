@@ -70,7 +70,7 @@ const searchSchema = v.looseObject({
   shipped: v.fallback(v.optional(v.boolean()), undefined),
   saved: v.fallback(v.optional(v.array(v.picklist(["favorites", "bought"]))), undefined),
   colours: v.fallback(v.optional(colourSelectionSchema), undefined),
-  everyColour: v.fallback(v.optional(v.literal(true)), undefined),
+  colourMatch: v.fallback(v.optional(v.picklist(["every", "exclude"])), undefined),
 });
 
 export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
@@ -97,7 +97,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     shipped: search.shipped,
     saved: search.saved,
     colours: search.colours,
-    everyColour: search.everyColour,
+    colourMatch: search.colourMatch,
   }),
   loader: async ({ context: { queryClient, supabase, account }, params, deps, preload }) => {
     const tab = params.tab ?? "calendar";
@@ -125,7 +125,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
       excludeRegions: deps.excludeRegions,
       excludeVendors: deps.excludeVendors,
       colours: deps.colours,
-      everyColour: deps.everyColour,
+      colourMatch: deps.colourMatch,
     });
     // Navigations adopt in-flight preloads, so browser loads must not wait for results.
     // The results boundary shows its loading indicator instead of keeping the previous tab visible.
@@ -254,7 +254,7 @@ function ExploreFilters() {
     shipped,
     saved,
     colours,
-    everyColour,
+    colourMatch,
   } = Route.useSearch();
   const { account } = Route.useRouteContext();
   const filtersModified =
@@ -271,7 +271,7 @@ function ExploreFilters() {
     excludeDesigners !== undefined ||
     shipped !== undefined ||
     Boolean(colours?.length) ||
-    everyColour !== undefined ||
+    colourMatch !== undefined ||
     (Boolean(account) && Boolean(saved?.length));
   return <ExploreFiltersAction modified={modified} filtersModified={filtersModified} />;
 }
@@ -295,7 +295,7 @@ function RouteComponent() {
     shipped,
     saved,
     colours,
-    everyColour,
+    colourMatch,
   } = Route.useSearch();
   const { account } = Route.useRouteContext();
 
@@ -315,7 +315,7 @@ function RouteComponent() {
       excludeDesigners={excludeDesigners}
       shipped={shipped}
       colours={colours}
-      everyColour={everyColour}
+      colourMatch={colourMatch}
       onColoursChange={(next) => {
         void navigate({
           search: (previous) => ({ ...previous, colours: next.length ? [...next] : undefined }),
@@ -324,9 +324,9 @@ function RouteComponent() {
           viewTransition: false,
         }).catch((error: unknown) => console.error("Could not update colour filters.", error));
       }}
-      onEveryColourChange={(next) => {
+      onColourMatchChange={(next) => {
         void navigate({
-          search: (previous) => ({ ...previous, everyColour: next ? true : undefined }),
+          search: (previous) => ({ ...previous, colourMatch: next === "some" ? undefined : next }),
           replace: true,
           resetScroll: false,
           viewTransition: false,

@@ -1,5 +1,6 @@
 import { queryOptions, type Query } from "@tanstack/react-query";
 
+import type { ColourMatch } from "#/routes/(keysets)/(explore)/-colour-filter";
 import type { Tab } from "#/routes/(keysets)/(explore)/-constants";
 import type { KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
@@ -135,7 +136,7 @@ interface ExploreKeysetsOptions {
   excludeRegions?: boolean;
   excludeVendors?: boolean;
   colours?: ReadonlyArray<string>;
-  everyColour?: boolean;
+  colourMatch?: ColourMatch;
 }
 
 export function exploreKeysetsOptions({

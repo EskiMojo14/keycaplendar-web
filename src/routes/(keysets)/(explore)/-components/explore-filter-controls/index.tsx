@@ -3,7 +3,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import BEMHelper from "react-bem-helper";
 import * as v from "valibot";
 
-import { colourValueSchema } from "#/routes/(keysets)/(explore)/-colour-filter";
+import { colourValueSchema, type ColourMatch } from "#/routes/(keysets)/(explore)/-colour-filter";
 import { exploreSortDefaults, type Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import {
@@ -30,6 +30,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { FilterChip } from "#/shared/components/chip";
 import { FilterControls } from "#/shared/components/filter-controls";
+import * as controlsCopy from "#/shared/components/filter-controls/copy";
 import { SortControls, type SortSelection } from "#/shared/components/sort-controls";
 import { MdSymbol } from "#/shared/components/symbol";
 
@@ -69,8 +70,8 @@ export interface ExploreFilterControlsProps extends SortSelection<KeysetSortBy> 
   onSavedCategoryToggle: (category: ExploreSavedCategory) => void;
   colours?: ReadonlyArray<string>;
   onColoursChange: (colours: ReadonlyArray<string>) => void;
-  everyColour?: boolean;
-  onEveryColourChange: (every: boolean) => void;
+  colourMatch?: ColourMatch;
+  onColourMatchChange: (match: ColourMatch) => void;
 }
 
 /** The filter sheet's content. It loads apart from the page; see `ExploreFilterDrawer`. */
@@ -109,8 +110,8 @@ export function ExploreFilterControls({
   onSavedCategoryToggle,
   colours,
   onColoursChange,
-  everyColour,
-  onEveryColourChange,
+  colourMatch,
+  onColourMatchChange,
 }: ExploreFilterControlsProps) {
   const { account } = rootRouteApi.useRouteContext();
 
@@ -197,8 +198,8 @@ export function ExploreFilterControls({
           <ColourFilter
             colours={colours}
             onColoursChange={onColoursChange}
-            everyColour={everyColour}
-            onEveryColourChange={onEveryColourChange}
+            colourMatch={colourMatch}
+            onColourMatchChange={onColourMatchChange}
           />
           <hr aria-hidden="true" />
           <ShippingFilter shipped={shipped} onShippedChange={onShippedChange} />
@@ -237,7 +238,7 @@ export function ExploreFilterControls({
 
 type ColourFilterProps = Pick<
   ExploreFilterControlsProps,
-  "colours" | "onColoursChange" | "everyColour" | "onEveryColourChange"
+  "colours" | "onColoursChange" | "colourMatch" | "onColourMatchChange"
 >;
 
 function ColourFilter(props: ColourFilterProps) {
@@ -251,8 +252,8 @@ function ColourFilter(props: ColourFilterProps) {
 function ColourFilterData({
   colours = [],
   onColoursChange,
-  everyColour = false,
-  onEveryColourChange,
+  colourMatch = "some",
+  onColourMatchChange,
 }: ColourFilterProps) {
   const { supabase } = rootRouteApi.useRouteContext();
   const result = useSuspenseQuery(catalogueColourOptions(supabase));
@@ -287,9 +288,9 @@ function ColourFilterData({
             type="button"
             color="tonal"
             icon={<MdSymbol>indeterminate_check_box</MdSymbol>}
-            selected={!everyColour}
+            selected={colourMatch === "some"}
             aria-label={copy.filters.filter.someColoursLabel}
-            onClick={() => onEveryColourChange(false)}
+            onClick={() => onColourMatchChange("some")}
           >
             {copy.filters.filter.someColours}
           </Button>
@@ -297,11 +298,21 @@ function ColourFilterData({
             type="button"
             color="tonal"
             icon={<MdSymbol>check_box</MdSymbol>}
-            selected={everyColour}
+            selected={colourMatch === "every"}
             aria-label={copy.filters.filter.everyColourLabel}
-            onClick={() => onEveryColourChange(true)}
+            onClick={() => onColourMatchChange("every")}
           >
             {copy.filters.filter.everyColour}
+          </Button>
+          <Button
+            type="button"
+            color="tonal"
+            icon={<MdSymbol>block</MdSymbol>}
+            selected={colourMatch === "exclude"}
+            aria-label={copy.filters.filter.excludeColoursLabel}
+            onClick={() => onColourMatchChange("exclude")}
+          >
+            {copy.filters.filter.excludeColours}
           </Button>
         </ButtonGroup>
       </div>
@@ -310,6 +321,7 @@ function ColourFilterData({
         options={options}
         value={colours}
         onChange={(next) => onColoursChange(next ?? [])}
+        emptyText={colourMatch === "exclude" ? controlsCopy.none : controlsCopy.any}
       />
     </div>
   );

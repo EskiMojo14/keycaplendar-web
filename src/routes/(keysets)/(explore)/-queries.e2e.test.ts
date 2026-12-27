@@ -241,10 +241,20 @@ test("colour filters match exact systems before counting and pagination", async 
     keysetResultsOptions(supabase, ["colour-test", null], {
       ...selection,
       colours: [firstRed, secondBlue],
-      everyColour: true,
+      colourMatch: "every",
     }),
   );
   expect(every.pages[0]?.entries.map(({ keyset }) => keyset.id)).toEqual([ids[0]]);
+  // Sets without recorded colours are kept.
+  const excluded = await client.infiniteQuery(
+    keysetResultsOptions(supabase, ["colour-test", null], {
+      ...selection,
+      colours: [firstRed],
+      colourMatch: "exclude",
+    }),
+  );
+  expect(excluded.pages[0]?.entries.map(({ keyset }) => keyset.id)).toEqual([ids[2], ids[3]]);
+  expect(excluded.pages[0]?.entries.every(({ groupCount }) => groupCount === 2)).toBe(true);
   const exact = await client.infiniteQuery(
     keysetResultsOptions(supabase, ["colour-test", null], {
       ...selection,
@@ -256,7 +266,7 @@ test("colour filters match exact systems before counting and pagination", async 
     keysetResultsOptions(supabase, ["colour-test", null], {
       ...selection,
       colours: [],
-      everyColour: true,
+      colourMatch: "every",
     }),
   );
   expect(cleared.pages[0]?.entries.map(({ keyset }) => keyset.id)).toEqual(ids);

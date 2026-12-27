@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 import * as rootCopy from "#/routes/-copy";
 import { paneSelector } from "#/shared/components/pane";
+import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import { pageTitle } from "#/shared/lib/metadata/copy";
 import { expect } from "#e2e/fixtures";
 import { PageObjectModel, TabObjectModel } from "#e2e/fixtures/base";
@@ -49,6 +50,13 @@ export class ExplorePage extends PageObjectModel {
   addKeysetLink = this.page.getByRole("link", { name: rootCopy.navigation.addKeyset });
   /** Scrolls the results on its own from 905px, beside the filter sheet. */
   resultsPane = this.page.locator(paneSelector);
+
+  coloursField = new AutocompleteField(
+    this.page.getByRole("combobox", { name: copy.filters.filter.colours }),
+  );
+  excludeColoursButton = this.page.getByRole("button", {
+    name: copy.filters.filter.excludeColoursLabel,
+  });
 
   getTab(tab: Tab) {
     return new ExploreTab(this.page, this, tab);
