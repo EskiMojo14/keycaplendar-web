@@ -36,6 +36,38 @@ function snapshotField<T>(field: FieldValue<T>, reset?: () => void): HistoryFiel
   };
 }
 
+/**
+ * Restores the images so that each row ID stays with its image, as rows slide to follow their IDs.
+ * Setting the whole array instead would put the images into whichever IDs are already there.
+ */
+function snapshotSupplementalImages(form: KeysetFormStore, reset: () => void): HistoryField {
+  const path = ["supplemental_images"] as const;
+  const array = f.useFieldArray(form, { path });
+  const value = f.useField(form, { path }).input;
+  const ids = array.items;
+  return {
+    value,
+    restore: () => {
+      // Brings back the initial IDs, including those of images removed since.
+      reset();
+      for (let at = array.items.length - 1; at >= 0; at--) {
+        const id = array.items[at];
+        if (id !== undefined && !ids.includes(id)) f.remove(form, { path, at });
+      }
+      for (const [index, id] of ids.entries()) {
+        const input = value?.[index];
+        const from = array.items.indexOf(id);
+        // Images added since the form opened get a new ID, as Formisch can't restore theirs.
+        if (from === -1) f.insert(form, { path, at: index, initialInput: input });
+        else f.move(form, { path, from, to: index });
+        if (input !== undefined && f.getInput(form, { path: [...path, index] }) !== input) {
+          f.setInput(form, { path: [...path, index], input });
+        }
+      }
+    },
+  };
+}
+
 function equalInput(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
   if (Array.isArray(a) && Array.isArray(b)) {
@@ -80,7 +112,7 @@ function useSnapshot(form: KeysetFormStore): Snapshot {
     details: snapshotField(f.useField(form, { path: ["details"] })),
     thumbnail: snapshotField(f.useField(form, { path: ["thumbnail"] })),
     seed_color: snapshotField(f.useField(form, { path: ["seed_color"] })),
-    supplemental_images: snapshotField(f.useField(form, { path: ["supplemental_images"] }), () =>
+    supplemental_images: snapshotSupplementalImages(form, () =>
       resetArray(["supplemental_images"]),
     ),
     keyset_colors: snapshotField(f.useField(form, { path: ["keyset_colors"] }), () =>
