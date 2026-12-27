@@ -75,11 +75,11 @@
     /* No more than the inline padding, so that sliding images don't cause scrolling. */
     --lightbox-slide-distance: 1rem;
 
-    display: flex;
+    display: grid;
     min-inline-size: 0;
     flex: 1 1 auto;
-    align-items: center;
-    justify-content: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
     overflow: auto;
     padding: 1rem;
     overscroll-behavior: contain;
@@ -91,32 +91,49 @@
     max-block-size: 100%;
     object-fit: contain;
 
-    &--entering {
-      --lightbox-slide-direction: 1;
+    --lightbox-slide-direction: 1;
+    --lightbox-writing-direction: 1;
+    --lightbox-slide-offset: calc(
+      var(--lightbox-slide-distance) * var(--lightbox-slide-direction) *
+        var(--lightbox-writing-direction)
+    );
 
-      &:dir(rtl) {
-        --lightbox-slide-direction: -1;
-      }
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects),
+      translate var(--md-sys-motion-spring-default-spatial-duration)
+        var(--md-sys-motion-spring-default-spatial);
 
-      &:not(.lightbox__image--loaded) {
-        opacity: 0;
-      }
+    &:dir(rtl) {
+      --lightbox-writing-direction: -1;
     }
 
     &--backward {
       --lightbox-slide-direction: -1;
-
-      &:dir(rtl) {
-        --lightbox-slide-direction: 1;
-      }
     }
 
-    &--entering.lightbox__image--loaded {
-      animation:
-        lightbox-slide-in var(--md-sys-motion-spring-default-spatial-duration)
-          var(--md-sys-motion-spring-default-spatial),
-        lightbox-fade-in var(--md-sys-motion-spring-default-effects-duration)
-          var(--md-sys-motion-spring-default-effects);
+    /* The outgoing image would otherwise jump while it's still visible. */
+    @media (prefers-reduced-motion: reduce) {
+      --lightbox-slide-offset: 0px;
+    }
+
+    &--loading {
+      opacity: 0;
+      translate: var(--lightbox-slide-offset) 0;
+    }
+
+    &--leaving {
+      opacity: 0;
+      translate: calc(var(--lightbox-slide-offset) * -1) 0;
+    }
+
+    /* A cached image can load before its first frame. */
+    &--entering {
+      @starting-style {
+        opacity: 0;
+        translate: var(--lightbox-slide-offset) 0;
+      }
     }
   }
 
@@ -151,19 +168,8 @@
   }
 
   &__error {
+    grid-area: 1 / 1;
     font: var(--md-sys-typescale-body-medium);
     letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
-  }
-}
-
-@keyframes lightbox-slide-in {
-  from {
-    translate: calc(var(--lightbox-slide-distance) * var(--lightbox-slide-direction)) 0;
-  }
-}
-
-@keyframes lightbox-fade-in {
-  from {
-    opacity: 0;
   }
 }

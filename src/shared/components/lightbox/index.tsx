@@ -38,6 +38,8 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
   const [result, setResult] = useState<ImageResult | null>(null);
   /** The direction of the last move, or null until the first one. */
   const [direction, setDirection] = useState<-1 | 1 | null>(null);
+  /** The previous image, which stays until the current one can crossfade with it. */
+  const [outgoingIndex, setOutgoingIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const scrimPress = useRef<number | null>(null);
   const hasMultiple = images.length > 1;
@@ -46,16 +48,29 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
   function navigate(offset: -1 | 1) {
     const nextIndex = index + offset;
     if (nextIndex < 0 || nextIndex >= images.length) return;
-    setResult(null);
     setDirection(offset);
+    // While the current image is still loading, the one before it is still showing.
+    if (status !== "loading") setOutgoingIndex(status === "loaded" ? index : null);
+    if (nextIndex === outgoingIndex) {
+      // Its element is still here, so it won't load again.
+      setResult({ index: nextIndex, status: "loaded" });
+      if (status === "loading") setOutgoingIndex(null);
+      preload(nextIndex + offset);
+    } else {
+      setResult(null);
+    }
     onIndexChange(nextIndex);
+  }
+
+  function preload(imageIndex: number) {
+    const upcoming = images[imageIndex];
+    if (upcoming) new Image().src = upcoming.src;
   }
 
   function finishLoading(finished: ImageResult["status"]) {
     setResult({ index, status: finished });
     // Wait for the current image, so that the next one doesn't compete with it.
-    const upcoming = direction && images[index + direction];
-    if (upcoming) new Image().src = upcoming.src;
+    if (direction) preload(index + direction);
   }
 
   function navigateTowards(side: "left" | "right") {
@@ -74,7 +89,14 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
 
   const image = images[index];
   if (!image) return null;
-  const { title, src, alt } = image;
+  const { title, src } = image;
+  const isLeaving = status !== "loading";
+  // In a stable order, because moving an element would restart its transition.
+  const shownImages = images
+    .map((shown, shownIndex) => ({ ...shown, shownIndex, isCurrent: shownIndex === index }))
+    .filter(({ shownIndex, isCurrent }) =>
+      isCurrent ? status !== "failed" : shownIndex === outgoingIndex,
+    );
 
   return (
     <Dialog
@@ -83,6 +105,7 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
       onClose={() => {
         setResult(null);
         setDirection(null);
+        setOutgoingIndex(null);
         onClose();
       }}
       closedby="closerequest"
@@ -141,26 +164,35 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
           </header>
           <div {...bem("stage", { navigable: hasMultiple })}>
             <div {...bem("body")} data-lightbox-scrim="">
-              {status === "failed" ? (
+              {open &&
+                shownImages.map(({ shownIndex, isCurrent, ...shown }) => (
+                  <img
+                    key={shownIndex}
+                    {...bem("image", {
+                      entering: isCurrent && direction !== null,
+                      loading: isCurrent && direction !== null && status === "loading",
+                      leaving: !isCurrent && isLeaving,
+                      backward: direction === -1,
+                    })}
+                    src={shown.src}
+                    alt={isCurrent ? shown.alt : ""}
+                    onLoad={() => {
+                      if (isCurrent) finishLoading("loaded");
+                    }}
+                    onError={() => {
+                      if (isCurrent) finishLoading("failed");
+                    }}
+                    onTransitionEnd={(event) => {
+                      if (!isCurrent && isLeaving && event.propertyName === "opacity") {
+                        setOutgoingIndex(null);
+                      }
+                    }}
+                  />
+                ))}
+              {status === "failed" && (
                 <p {...bem("error")} role="alert">
                   {copy.imageUnavailable}
                 </p>
-              ) : (
-                open && (
-                  <img
-                    // A new element, so the previous image doesn't linger while this one loads.
-                    key={index}
-                    {...bem("image", {
-                      entering: direction !== null,
-                      backward: direction === -1,
-                      loaded: status === "loaded",
-                    })}
-                    src={src}
-                    alt={alt}
-                    onLoad={() => finishLoading("loaded")}
-                    onError={() => finishLoading("failed")}
-                  />
-                )
               )}
             </div>
             {hasMultiple && (

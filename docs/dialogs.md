@@ -21,8 +21,9 @@ The original image opens in a new tab, and remains available if loading fails.
 With several images, arrow buttons at the edges and the left and right arrow
 keys move between them, stopping at the first and last. An unavailable arrow
 uses `aria-disabled` so that it keeps focus. Each move announces the image's
-title and position. Once loaded, the new image slides in from the direction of
-travel and fades in; reduced motion keeps only the fade. The lightbox then
+title and position. The previous image stays until the new one has loaded, then
+they crossfade while sliding in the direction of travel; reduced motion keeps
+only the crossfade. The lightbox then
 preloads the following image in that direction. Pass only images that belong to one sequence: a keyset's
 sales image opens on its own, apart from its supplemental images.
 
