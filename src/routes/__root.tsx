@@ -295,7 +295,7 @@ function RootError({ reset }: ErrorComponentProps) {
         headingLevel={1}
         supporting={<span role="alert">{copy.fallback.error.message}</span>}
         action={
-          <Button color="outlined" onClick={retry}>
+          <Button color="outlined" size="medium" onClick={retry}>
             {copy.fallback.error.retry}
           </Button>
         }
@@ -317,7 +317,12 @@ function RootNotFound() {
         headingLevel={1}
         supporting={copy.fallback.notFound.message}
         action={
-          <InternalLinkButton to="/{-$tab}" params={{ tab: undefined }} color="outlined">
+          <InternalLinkButton
+            to="/{-$tab}"
+            params={{ tab: undefined }}
+            color="outlined"
+            size="medium"
+          >
             {copy.fallback.notFound.goHome}
           </InternalLinkButton>
         }

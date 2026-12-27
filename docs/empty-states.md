@@ -37,7 +37,9 @@ because the title conveys the state. Use `MdSymbol`, an SVG, or an image; do not
 put controls or essential information in this slot.
 For larger illustrations, set `--empty-state-icon-size` to a unitless pixel size
 (for example, `176`). The slot and Material Symbols scale together, while images
-and SVGs fit the slot. The root not-found page uses this for its 404 artwork.
+and SVGs fit the slot. The root not-found page uses this for its 404 artwork, and the
+root error page for a 72px symbol. Both use medium action buttons, because the
+action is the only one on the page.
 
 Always give a symbol a backdrop shape. Pass a Material polygon as `backdrop`
 to place the decorative shape behind it. Do not use a backdrop for a custom
