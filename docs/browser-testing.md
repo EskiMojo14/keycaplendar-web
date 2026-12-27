@@ -68,7 +68,7 @@ import { katLich } from "#test/common/fixtures/keysets";
 const withoutSalesGraph = { ...katLich, sales_graph: null };
 ```
 
-## Spies and assertions
+## Spies and cleanup
 
 Strongly prefer explicit resource management with `using` or `await using` for
 test cleanup, creating reusable disposable wrappers when useful. If that is
@@ -87,6 +87,24 @@ fake-timer scopes.
 For pending void-valued work, `using gate = createDisposablePromise()` from
 `#test/common/disposable-promise` provides a promise and its resolvers, and
 resolves it on scope exit so waiting work is released even after a failure.
+
+## Timing
+
+A test must not depend on how quickly something loads or renders. When one fails
+only sometimes, add a delay before the failing step to find the race, then remove
+the cause rather than raising a timeout.
+
+- **Held responses:** apply a mock's change, such as deleting a record, after the
+  promise that holds its response. Otherwise a refetch by another request sees the
+  change while the first still looks pending.
+- **Failures while holding a response:** release it on scope exit, as
+  `createDisposablePromise` does. Disabling the network mock waits for held
+  requests, so one left pending also times out the shared `afterAll` hook.
+- **Lazily loaded content:** in stories that open it, import the module the
+  component loads on demand. Otherwise the first story to open it has to load it
+  within Testing Library's one-second lookup.
+
+## Assertions
 
 Test user-visible behaviour and accessibility, not styling. Do not assert
 computed styles, CSS classes or style values; verify visual appearance through

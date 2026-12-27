@@ -179,11 +179,14 @@ application never hydrates, such as static fixtures, with
 `test.use({ waitForHydration: false })`.
 
 Key presses after `focus()` and direct DOM changes do not wait for actionable
-state. Before pressing keys on a control that starts disabled, such as a
-saved-set toggle, assert `toBeEnabled()`. Do not insert or change nodes in
-server-rendered markup: a Suspense boundary may hydrate later, such as when a
-click reaches it, and the mismatch makes React replace its content. Seed the
-data the scenario needs instead.
+state. Navigation moves focus once the new page opens, so before focusing a
+control that is on both pages, such as a FAB, wait for the new page to take
+focus: Search focuses its search box, and other pages their heading. Before
+pressing keys on a control that starts disabled, such as a saved-set toggle,
+assert `toBeEnabled()`. Do not insert or change nodes in server-rendered markup:
+a Suspense boundary may hydrate later, such as when a click reaches it, and the
+mismatch makes React replace its content. Seed the data the scenario needs
+instead.
 
 Tests can request the `network` fixture from `test` or `createTest` to register
 MSW handlers with `network.use()`. It uses the official `@msw/playwright`
@@ -203,6 +206,20 @@ test("handles a service failure", async ({ network, page }) => {
     ),
   );
   await page.goto("/");
+});
+```
+
+Match only the request under test, especially when failing the first request or
+counting them. Pages load optional data once idle, and several features read the
+same table, so a path such as `*/rest/v1/materials` also matches Explore's filter
+options. Check the request's search parameters or body, and pass the others
+through:
+
+```ts
+http.get("*/rest/v1/materials", ({ request }) => {
+  const select = new URL(request.url).searchParams.get("select");
+  if (!select?.includes("keysets(count)")) return passthrough();
+  return HttpResponse.json({ message: "Unavailable" }, { status: 500 });
 });
 ```
 

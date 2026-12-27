@@ -399,6 +399,11 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   cover the rules, not the application using them.
 - Before finishing, list the boundaries the change crosses and the test that
   covers each, and mention any that are left uncovered.
+- Don't let tests depend on timing. Match mocks to the exact request, wait for
+  the new page to take focus before focusing a control after navigation, and fix
+  the race behind an intermittent failure rather than raising its timeout. See
+  [Timing](docs/browser-testing.md#timing) and
+  [End-to-end testing](docs/e2e-testing.md#setup-and-run).
 - Put compile-time-only contract tests in `*.test-d.ts` or `*.test-d.tsx`
   files, separate from runtime tests. See [Type testing](docs/type-testing.md).
 
