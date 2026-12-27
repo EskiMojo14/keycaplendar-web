@@ -29,6 +29,7 @@ import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { FilterChip } from "#/shared/components/chip";
+import * as controlsCopy from "#/shared/components/filter-controls/copy";
 import { SortControls, type SortSelection } from "#/shared/components/sort-controls";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
@@ -317,10 +318,11 @@ function ColourFilterData({
         type="button"
         size="small"
         color="text"
+        aria-label={controlsCopy.clearSelection(copy.filters.filter.colours)}
         disabled={!colours.length}
         onClick={() => onColoursChange([])}
       >
-        {copy.filters.filter.clearColours}
+        {controlsCopy.clear}
       </Button>
     </div>
   );

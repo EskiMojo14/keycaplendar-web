@@ -370,7 +370,7 @@ export const ColourFiltering = meta.story({
     await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Match every selected colour" }));
     await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Clear colours" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Clear Colours" }));
     await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
   },
 });
