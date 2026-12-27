@@ -47,8 +47,11 @@ where the order matters, such as a position control in an edit dialog.
 The dragged item uses the tertiary container and elevation tokens, with a
 subtle placeholder marking its destination. Rows slide to their new places with
 the default spatial spring after any change of order, including moves and
-removals made outside a drag, unless reduced motion is preferred. The dragged
-row uses the same spring when moved by keyboard and when dropped. The component does not persist order.
+removals made outside a drag, unless reduced motion is preferred. Rows are
+matched by key, so a key must stay with its item when the order changes. The
+dragged row uses the same spring when moved by keyboard, but settles with
+the fast spatial spring when dropped, because another row can't be picked up
+until the drop finishes. The component does not persist order.
 
 ## Description lists
 

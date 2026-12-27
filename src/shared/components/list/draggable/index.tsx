@@ -30,14 +30,14 @@ interface SpringTiming {
   easing: string;
 }
 
-/** The default spatial spring, read from the page as dnd-kit takes values rather than CSS tokens. */
-function getSpringTiming(list: HTMLElement): SpringTiming | undefined {
+/** A spatial spring, read from the page as dnd-kit takes values rather than CSS tokens. */
+function getSpringTiming(list: HTMLElement, speed: "default" | "fast"): SpringTiming | undefined {
   const style = getComputedStyle(list);
-  const easing = style.getPropertyValue("--md-sys-motion-spring-default-spatial").trim();
+  const easing = style.getPropertyValue(`--md-sys-motion-spring-${speed}-spatial`).trim();
   // `animate` throws for easing the browser can't parse, such as `linear()` in older ones.
   if (!CSS.supports("animation-timing-function", easing)) return undefined;
   return {
-    duration: durationInMilliseconds(style, "--md-sys-motion-spring-default-spatial-duration"),
+    duration: durationInMilliseconds(style, `--md-sys-motion-spring-${speed}-spatial-duration`),
     easing,
   };
 }
@@ -90,8 +90,11 @@ export function DraggableList<T>({
 }: DraggableListProps<T>) {
   const listRef = useRef<HTMLOListElement>(null);
   const [spring, setSpring] = useState<SpringTiming>();
+  const [dropSpring, setDropSpring] = useState<SpringTiming>();
   useLayoutEffect(() => {
-    if (listRef.current) setSpring(getSpringTiming(listRef.current));
+    if (!listRef.current) return;
+    setSpring(getSpringTiming(listRef.current, "default"));
+    setDropSpring(getSpringTiming(listRef.current, "fast"));
   }, []);
   return (
     <DragDropProvider
@@ -121,8 +124,9 @@ export function DraggableList<T>({
             },
           },
         }),
-        // The dragged row moves by keyboard, and settles when dropped, like the rows around it.
-        Feedback.configure({ dropAnimation: spring, keyboardTransition: spring }),
+        // The dragged row moves by keyboard like the rows around it. Drops are faster, as dnd-kit
+        // ignores attempts to pick up another row until the drop finishes.
+        Feedback.configure({ dropAnimation: dropSpring, keyboardTransition: spring }),
       ]}
       onDragEnd={(event) => {
         const { source } = event.operation;
