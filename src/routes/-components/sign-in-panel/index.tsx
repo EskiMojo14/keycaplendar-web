@@ -148,6 +148,7 @@ export function SignInPanel({
           <div {...panelBem({ element: "methods" })}>
             <Button
               color="filled"
+              size="medium"
               loading={verifying || redirecting}
               icon={<MdSymbol>login</MdSymbol>}
               onClick={() => handleLink(verifyLink)}
@@ -205,6 +206,7 @@ export function SignInPanel({
               <Button
                 type="submit"
                 color="filled"
+                size="medium"
                 loading={verifying || redirecting}
                 icon={<MdSymbol>login</MdSymbol>}
               >
@@ -260,6 +262,7 @@ export function SignInPanel({
               <Button
                 type="submit"
                 color="filled"
+                size="medium"
                 loading={sending}
                 disabled={githubBusy}
                 icon={<MdSymbol>send</MdSymbol>}
@@ -271,6 +274,7 @@ export function SignInPanel({
           <p {...panelBem({ element: "separator" })}>{copy.signIn.separator}</p>
           <Button
             color="outlined"
+            size="medium"
             loading={githubBusy}
             disabled={sending}
             onClick={handleGithub}
