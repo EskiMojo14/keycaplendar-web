@@ -9,6 +9,7 @@ import {
   parseStoredImageUrl,
 } from "#/routes/_signed-in/manage/keysets/-image-paths";
 import {
+  encodeSalesImage,
   encodeThumbnail,
   extractThumbnailSeed,
   readKeysetImage,
@@ -48,11 +49,13 @@ export function isStoredCopy({
 }
 
 /**
- * Whether a stored copy is in the format the import now stores. Thumbnails copied before the
- * import encoded them keep their legacy format until they are copied again.
+ * Whether a stored copy is in the format the import now stores. Thumbnails are always WebP. Sales
+ * graphs can keep another format when it is smaller, but a PNG is always encoded, so one stored as
+ * PNG predates that and needs copying again.
  */
 export function isCurrentFormat(url: string, kind: KeysetImageKind) {
-  return kind !== "thumbnail" || url.endsWith(`.${thumbnailExtension}`);
+  if (kind === "thumbnail") return url.endsWith(`.${thumbnailExtension}`);
+  return kind !== "salesGraph" || !url.endsWith(".png");
 }
 
 export type ImageCopy =
@@ -64,7 +67,7 @@ const concurrency = 8;
 
 /**
  * Copies legacy images of one kind to storage, a few at a time, retrying
- * failures once. Thumbnails are encoded for the web, and have their seed
+ * failures once. Images are encoded for the web, and thumbnails have their seed
  * colours extracted from the legacy image. Keysets sharing an image share one
  * copy.
  */
@@ -85,7 +88,9 @@ export async function copyImages({
   async function copy(source: string): Promise<ImageCopy> {
     try {
       const image = await readKeysetImage(source, AbortSignal.timeout(downloadTimeout));
-      const stored = kind === "thumbnail" ? await encodeThumbnail(image.bytes) : image;
+      let stored = image;
+      if (kind === "thumbnail") stored = await encodeThumbnail(image.bytes);
+      else if (kind === "salesGraph") stored = await encodeSalesImage(image);
       const path = keysetImagePath({
         kind,
         id: legacyImageId(source),

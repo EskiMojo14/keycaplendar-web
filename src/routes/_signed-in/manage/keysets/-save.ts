@@ -17,6 +17,7 @@ import {
 import {
   fingerprintCreateRequest,
   fingerprintImage,
+  encodeSalesImage,
   encodeThumbnail,
   normaliseThumbnail,
   readKeysetImage,
@@ -151,10 +152,14 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       }
 
       const image = await readKeysetImage(input, AbortSignal.timeout(15_000));
-      const stored =
-        kind === "thumbnail"
-          ? await encodeThumbnail(unchanged ? image.bytes : await normaliseThumbnail(image.bytes))
-          : image;
+      let stored = image;
+      if (kind === "thumbnail") {
+        stored = await encodeThumbnail(
+          unchanged ? image.bytes : await normaliseThumbnail(image.bytes),
+        );
+      } else if (kind === "salesGraph") {
+        stored = await encodeSalesImage(image);
+      }
       const path = keysetImagePath({
         kind,
         id: crypto.randomUUID(),

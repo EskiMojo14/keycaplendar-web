@@ -35,11 +35,13 @@ describe("importedImagePath", () => {
 });
 
 describe("isCurrentFormat", () => {
-  it("accepts any sales graph, but only WebP thumbnails", () => {
+  it("accepts only WebP thumbnails, and sales graphs in any format but PNG", () => {
     const id = legacyImageId(source);
     expect(isCurrentFormat(`${publicRoot}thumbnails/${id}.webp`, "thumbnail")).toBe(true);
     expect(isCurrentFormat(`${publicRoot}thumbnails/${id}.jpg`, "thumbnail")).toBe(false);
+    expect(isCurrentFormat(`${publicRoot}sales-graphs/${id}.webp`, "salesGraph")).toBe(true);
     expect(isCurrentFormat(`${publicRoot}sales-graphs/${id}.jpg`, "salesGraph")).toBe(true);
+    expect(isCurrentFormat(`${publicRoot}sales-graphs/${id}.png`, "salesGraph")).toBe(false);
   });
 });
 
