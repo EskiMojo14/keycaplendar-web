@@ -18,7 +18,6 @@ export const filters = {
     everyColour: "Every",
     someColoursLabel: "Match at least one selected colour",
     everyColourLabel: "Match every selected colour",
-    clearColours: "Clear colours",
     modified: "Filters changed",
     sortAndFilterModified: "Sort settings and filters changed",
     noMatches: "No matching sets",
