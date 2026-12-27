@@ -6,7 +6,7 @@ import * as https from "node:https";
 import * as net from "node:net";
 
 import { imageToSeedColors } from "#/shared/lib/palette/image-palette";
-import { assert, promiseAllKeyed } from "#/utils";
+import { assert } from "#/utils";
 
 const imageLimit = 8 * 1024 * 1024;
 export class KeysetImageValidationError extends Error {}
@@ -224,28 +224,50 @@ export async function encodeThumbnail(bytes: Buffer) {
 const webpDimensionLimit = 16_383;
 
 /**
+ * The most pixels, across all frames, to encode as a sales image. Encoding runs inside the save
+ * request, where a larger image could exhaust the server function's time or memory.
+ */
+const salesImagePixelLimit = 12_000_000;
+
+/** The most pixels to also try as lossless WebP, which costs more than lossy for noisy images. */
+const losslessPixelLimit = 4_000_000;
+
+/** Whether a PNG is animated: its `acTL` chunk must come before the image data. */
+function isAnimatedPng(bytes: Buffer) {
+  // Each chunk is a four-byte length, a four-byte type, the data and a four-byte checksum.
+  for (let offset = 8; offset + 8 <= bytes.length; offset += bytes.readUInt32BE(offset) + 12) {
+    const type = bytes.toString("ascii", offset + 4, offset + 8);
+    if (type === "acTL") return true;
+    if (type === "IDAT") return false;
+  }
+  return false;
+}
+
+/**
  * Encodes a sales image for storage at its original resolution, keeping any animation. Flat graphs
  * are smallest as lossless WebP and photographic ones as lossy, so this keeps the smaller of the
- * two. A PNG always becomes WebP, so the legacy import can tell which copies predate this. Other
- * formats are kept when they are already smaller, as is any image WebP can't hold.
+ * two, trying only lossy for a large image. The original is kept when it is already smaller, too
+ * large to encode, or an animated PNG, of which sharp reads only the first frame.
  */
 export async function encodeSalesImage(image: KeysetImage) {
+  if (image.type === "image/png" && isAnimatedPng(image.bytes)) return image;
   const sharp = await loadSharp();
   const options = { limitInputPixels: 40_000_000 };
   const { width, height, pages = 1 } = await sharp(image.bytes, options).metadata();
-  if (
-    Math.max(width, height) > webpDimensionLimit ||
-    width * height * pages > options.limitInputPixels
-  ) {
-    return image;
-  }
+  const pixels = width * height * pages;
+  if (Math.max(width, height) > webpDimensionLimit || pixels > salesImagePixelLimit) return image;
+
   const source = sharp(image.bytes, { ...options, animated: true }).rotate();
-  const { lossless, lossy } = await promiseAllKeyed({
-    lossless: source.clone().webp({ lossless: true, effort: 4 }).toBuffer(),
-    lossy: source.clone().webp({ quality: 90, smartSubsample: true, effort: 4 }).toBuffer(),
-  });
-  const bytes = lossless.length <= lossy.length ? lossless : lossy;
-  if (image.type !== "image/png" && image.bytes.length <= bytes.length) return image;
+  // Encode one at a time to limit peak memory.
+  let bytes = await source
+    .clone()
+    .webp({ quality: 90, smartSubsample: true, effort: 4 })
+    .toBuffer();
+  if (pixels <= losslessPixelLimit) {
+    const lossless = await source.clone().webp({ lossless: true, effort: 4 }).toBuffer();
+    if (lossless.length <= bytes.length) bytes = lossless;
+  }
+  if (image.bytes.length <= bytes.length) return image;
   return { bytes, type: "image/webp", extension: "webp" };
 }
 
