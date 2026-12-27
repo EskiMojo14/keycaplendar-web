@@ -69,7 +69,8 @@ below if neither inline side fits, keeping the trigger unobscured.
 
 Hints remain hoverable and close 1.5 seconds after leaving the trigger and
 hint. Escape and outside presses dismiss them, and opening another hint closes
-the previous one without dismissing an enclosing popover. Switching hints skips
+the previous one without dismissing an enclosing popover. In a
+[lightbox](dialogs.md#lightbox), Escape closes the viewer too. Switching hints skips
 the previous hint's exit animation so two hints are never displayed together.
 Touch long-press reveals the hint without also activating the control on release;
 ordinary taps retain their normal action.

@@ -14,6 +14,7 @@ The caller owns the trigger and open state. The image fits without cropping or
 enlargement beyond its native size; Close, Escape, and clicking the scrim
 return focus to the trigger. Scrim dismissal requires both press and release
 outside the image, so dragging across it does not close the viewer.
+One Escape press closes the viewer even while a tooltip inside it is showing.
 The original image opens in a new tab, and remains available if loading fails.
 Provide a separate text alternative for complex charts where their data is
 available; an image description alone cannot convey detailed data.
