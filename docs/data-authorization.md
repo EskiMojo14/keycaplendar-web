@@ -509,6 +509,8 @@ optional opaque sRGB `hex` value in lowercase `#rrggbb` format; null means no
 hex value has been recorded. `allow_copy`, off by default, adds a button to the
 colour's chip on keyset details that copies its hex. Editors set it with a
 checkbox in the colour dialog; it has no effect while the colour has no hex.
+The legacy import turns it on when it fills a hex from the
+[manufacturer colours](legacy-migration.md#colour-hex-values).
 
 The migration seeds the generic colours Red, Pink, Purple, Blue, Cyan, Teal,
 Green, Yellow, Orange, Brown, Grey, Black, White, and Beige. Their initial hex
