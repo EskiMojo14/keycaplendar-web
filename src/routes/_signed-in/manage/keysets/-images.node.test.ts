@@ -1,3 +1,5 @@
+import * as zlib from "node:zlib";
+
 import sharp from "sharp";
 import { expect, test } from "vite-plus/test";
 
@@ -125,6 +127,34 @@ test("keeps a sales image too tall for WebP", async () => {
   })
     .png()
     .toBuffer();
+  const image = await readKeysetImage(new File([source], "graph.png"), AbortSignal.timeout(1000));
+  await expect(encodeSalesImage(image)).resolves.toBe(image);
+});
+
+test("keeps a sales image too large to encode while saving", async () => {
+  const source = await sharp({
+    create: { width: 4001, height: 3000, channels: 3, background: "#4285f4" },
+  })
+    .png({ compressionLevel: 0 })
+    .toBuffer();
+  await expect(
+    encodeSalesImage({ bytes: source, type: "image/png", extension: "png" }),
+  ).resolves.toMatchObject({ type: "image/png" });
+});
+
+test("keeps an animated PNG sales image", async () => {
+  const still = await sharp({
+    create: { width: 600, height: 300, channels: 3, background: "#4285f4" },
+  })
+    .png({ compressionLevel: 0 })
+    .toBuffer();
+  const animationControl = Buffer.alloc(20);
+  animationControl.writeUInt32BE(8, 0);
+  animationControl.write("acTL", 4, "ascii");
+  animationControl.writeUInt32BE(1, 8);
+  animationControl.writeUInt32BE(zlib.crc32(animationControl.subarray(4, 16)), 16);
+  // The signature and header chunk take up the first 33 bytes.
+  const source = Buffer.concat([still.subarray(0, 33), animationControl, still.subarray(33)]);
   const image = await readKeysetImage(new File([source], "graph.png"), AbortSignal.timeout(1000));
   await expect(encodeSalesImage(image)).resolves.toBe(image);
 });

@@ -82,8 +82,10 @@ previews the crop; supplemental and sales images retain their original resolutio
 Unchanged existing thumbnails remain unchanged.
 
 New thumbnails are stored as WebP. Sales images are too, using whichever of
-lossless and quality 90 encoding is smaller, unless a non-PNG original is
-already smaller or the image is too large for WebP. Supplemental images are
+lossless and quality 90 encoding is smaller. Lossless is only tried up to
+4 megapixels, to limit the time and memory a save needs. A sales image is stored
+as uploaded if it is already smaller, over 12 megapixels across all its frames,
+over 16,383 pixels on a side, or an animated PNG. Supplemental images are
 stored as uploaded. Every stored keyset image is cached for a
 year, through `keysetImageCacheControl` in
 `src/routes/_signed-in/manage/keysets/-image-paths.ts`. Pass it to every upload
