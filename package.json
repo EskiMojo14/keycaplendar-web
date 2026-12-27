@@ -30,10 +30,11 @@
     "build-storybook": "storybook build",
     "content:generate": "content-collections build --config config/content-collections.ts",
     "prepare": "vp config && content-collections build --config config/content-collections.ts",
-    "supabase:start": "vpx ./scripts/start-supabase.ts",
+    "supabase:current": "vpx ./scripts/supabase.ts",
+    "supabase:start": "vpx ./scripts/supabase.ts start",
     "supabase:pull-prod-data": "vpx ./scripts/pull-prod-data.ts",
     "supabase:promote-local-admin": "vpx ./e2e/promote-local-admin.ts",
-    "supabase:gen-types": "supabase gen types typescript > types/supabase.gen.ts"
+    "supabase:gen-types": "vpx ./scripts/supabase.ts gen types typescript > node_modules/supabase.gen.ts && mv node_modules/supabase.gen.ts types/supabase.gen.ts && vp fmt types/supabase.gen.ts"
   },
   "dependencies": {
     "@dnd-kit/dom": "^0.5.4",
