@@ -66,7 +66,7 @@
       &--navigable .lightbox__body {
         --lightbox-slide-distance: 2rem;
 
-        padding-inline: 5rem;
+        padding-inline: 6rem;
       }
     }
   }
@@ -142,6 +142,13 @@
     inset-block: 0;
     margin-block: auto;
     background-color: color-mix(in srgb, var(--md-sys-color-scrim) 60%, transparent);
+
+    /* The small icon button size, to cover less of the image. */
+    @media (max-width: 599px) {
+      --icon-button-height: calc(40px + var(--md-density-px));
+      --icon-button-default-space: 8px;
+      --icon-button-pressed-corner: var(--md-sys-shape-small);
+    }
 
     &--previous {
       inset-inline-start: 1rem;

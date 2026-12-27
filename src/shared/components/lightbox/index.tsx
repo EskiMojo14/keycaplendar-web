@@ -235,6 +235,7 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
               <>
                 <IconButton
                   {...bem("arrow", "previous")}
+                  size="medium"
                   aria-disabled={index === 0}
                   color="standard"
                   icon={<MdSymbol flipRtl>arrow_back</MdSymbol>}
@@ -243,6 +244,7 @@ export function Lightbox({ open, onClose, images, index, onIndexChange }: Lightb
                 />
                 <IconButton
                   {...bem("arrow", "next")}
+                  size="medium"
                   aria-disabled={index === images.length - 1}
                   color="standard"
                   icon={<MdSymbol flipRtl>arrow_forward</MdSymbol>}
