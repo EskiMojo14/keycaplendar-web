@@ -224,7 +224,7 @@ catalogueTest(
 );
 
 catalogueTest(
-  "material filters match a set's own material or its profile's default",
+  "material filters match or exclude a set's own material or its profile's default",
   async ({ page, supabaseAdmin, testStack }) => {
     const suffix = crypto.randomUUID();
     const profile = `Material filter ${suffix}`;
@@ -267,13 +267,18 @@ catalogueTest(
     await expect(main.getByRole("heading", { name: `${profile} ABS Other` })).toBeVisible();
 
     await page.getByRole("button", { name: "Sort and filter" }).click();
-    await page.getByRole("button", { name: "Select no Materials" }).click();
     await new AutocompleteField(page.getByRole("combobox", { name: "Materials" })).choose("PBT");
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL((url) => url.searchParams.get("materials") === '["PBT"]');
     await expect(main.getByRole("heading", { name: `${profile} Inherited` })).toBeVisible();
     await expect(main.getByRole("heading", { name: `${profile} Own` })).toBeVisible();
     await expect(main.getByRole("heading", { name: `${profile} ABS Other` })).toBeHidden();
+
+    await page.getByRole("button", { name: "Exclude Materials" }).click();
+    await expect(page).toHaveURL((url) => url.searchParams.get("excludeMaterials") === "true");
+    await expect(main.getByRole("heading", { name: `${profile} ABS Other` })).toBeVisible();
+    await expect(main.getByRole("heading", { name: `${profile} Inherited` })).toBeHidden();
+    await expect(main.getByRole("heading", { name: `${profile} Own` })).toBeHidden();
   },
 );
 
@@ -650,7 +655,7 @@ test("filters remain available alongside the explore views", async ({
   await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Group-buy month");
   await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Favourites" })).toHaveCount(0);
-  await expect(sheet.getByRole("combobox", { name: "Profiles" })).toHaveValue("All selected");
+  await expect(sheet.getByRole("combobox", { name: "Profiles" })).toHaveValue("Any");
   await explorePage.getTab("live").select();
   await expect(sheet).toBeVisible();
   await filters.click();
@@ -685,18 +690,15 @@ test("filter options load before the filters are opened", async ({ explorePage, 
 
 test("profile filters persist across tabs and reloads", async ({ explorePage, page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await explorePage.goto();
-  await page.getByRole("button", { name: "Sort and filter" }).click();
-  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
-  await page.getByRole("button", { name: "Select no Profiles" }).click();
+  await page.goto(`/?${new URLSearchParams({ profiles: JSON.stringify(["Old profile"]) })}`);
   await expect(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();
-  await expect(page).toHaveURL((url) => url.searchParams.has("profiles"));
   await explorePage.getTab("archive").select();
   await page.reload();
-  await page.getByRole("button", { name: "Sort and filter" }).click();
-  await expect(sheet.getByRole("combobox", { name: "Profiles" })).toHaveValue("None selected");
   await expect(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();
-  await page.getByRole("button", { name: "Select all Profiles" }).click();
+  await page.getByRole("button", { name: "Sort and filter" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  await expect(sheet.getByRole("combobox", { name: "Profiles" })).toHaveValue("Old profile");
+  await sheet.getByRole("button", { name: "Clear Profiles" }).click();
   await expect(page).toHaveURL((url) => !url.searchParams.has("profiles"));
 });
 
@@ -748,7 +750,6 @@ catalogueTest(
     await page.goto("/archive");
     await page.getByRole("button", { name: "Sort and filter" }).click();
     const sheet = page.getByRole("dialog", { name: "Sort and filter" });
-    await sheet.getByRole("button", { name: "Select no Designers" }).click();
     const designers = sheet.getByRole("combobox", { name: "Designers" });
     await new AutocompleteField(designers).choose(designer);
     await page.keyboard.press("Escape");
@@ -782,6 +783,7 @@ test("stale and malformed filter selections remain editable", async ({ page }) =
     regions: JSON.stringify(["Old region", "", "Old region"]),
     vendors: JSON.stringify(["Old vendor", "", "Old vendor"]),
     designers: JSON.stringify(["Old designer", "", "Old designer"]),
+    materials: "[]",
   });
   await page.goto(`/archive?${search}`);
   await page.getByRole("button", { name: "Sort and filter" }).click();
@@ -795,20 +797,21 @@ test("stale and malformed filter selections remain editable", async ({ page }) =
   await expect(regions).toHaveValue("Old region");
   await expect(vendors).toHaveValue("Old vendor");
   await expect(designers).toHaveValue("Old designer");
+  await expect(sheet.getByRole("combobox", { name: "Materials" })).toHaveValue("Any");
 
   await new AutocompleteField(profiles).choose("Old profile");
   await page.keyboard.press("Escape");
-  await expect(profiles).toHaveValue("None selected");
+  await expect(profiles).toHaveValue("Any");
   await expect(page).toHaveURL(
-    (url) => url.searchParams.get("profiles") === "[]" && !url.searchParams.has("cherry"),
+    (url) => !url.searchParams.has("profiles") && !url.searchParams.has("cherry"),
   );
 
-  await sheet.getByRole("button", { name: "Select all Regions" }).click();
-  await sheet.getByRole("button", { name: "Select all Vendors" }).click();
-  await sheet.getByRole("button", { name: "Select all Designers" }).click();
-  await expect(regions).toHaveValue("All selected");
-  await expect(vendors).toHaveValue("All selected");
-  await expect(designers).toHaveValue("All selected");
+  await sheet.getByRole("button", { name: "Clear Regions" }).click();
+  await sheet.getByRole("button", { name: "Clear Vendors" }).click();
+  await sheet.getByRole("button", { name: "Clear Designers" }).click();
+  await expect(regions).toHaveValue("Any");
+  await expect(vendors).toHaveValue("Any");
+  await expect(designers).toHaveValue("Any");
   await expect(page).toHaveURL(
     (url) =>
       !url.searchParams.has("regions") &&
@@ -817,7 +820,7 @@ test("stale and malformed filter selections remain editable", async ({ page }) =
   );
 });
 
-test("profile, designer, region, and vendor exclusion modes persist across tabs and reloads", async ({
+test("profile, material, designer, region, and vendor exclusion modes persist across tabs and reloads", async ({
   explorePage,
   page,
 }) => {
@@ -831,6 +834,10 @@ test("profile, designer, region, and vendor exclusion modes persist across tabs 
     .getByRole("button", { name: "Exclude" })
     .click();
   await sheet
+    .getByRole("group", { name: "Materials selection mode" })
+    .getByRole("button", { name: "Exclude" })
+    .click();
+  await sheet
     .getByRole("group", { name: "Designers selection mode" })
     .getByRole("button", { name: "Exclude" })
     .click();
@@ -844,9 +851,13 @@ test("profile, designer, region, and vendor exclusion modes persist across tabs 
     .click();
 
   await expect(page).toHaveURL((url) =>
-    ["excludeProfiles", "excludeDesigners", "excludeRegions", "excludeVendors"].every(
-      (key) => url.searchParams.get(key) === "true",
-    ),
+    [
+      "excludeProfiles",
+      "excludeMaterials",
+      "excludeDesigners",
+      "excludeRegions",
+      "excludeVendors",
+    ].every((key) => url.searchParams.get(key) === "true"),
   );
   await explorePage.getTab("live").select();
   await explorePage.getTab("archive").select();
@@ -854,7 +865,7 @@ test("profile, designer, region, and vendor exclusion modes persist across tabs 
   await page.getByRole("button", { name: "Sort and filter" }).click();
 
   const reloadedSheet = page.getByRole("dialog", { name: "Sort and filter" });
-  for (const label of ["Profiles", "Designers", "Regions", "Vendors"]) {
+  for (const label of ["Profiles", "Materials", "Designers", "Regions", "Vendors"]) {
     await expect(
       reloadedSheet
         .getByRole("group", { name: `${label} selection mode` })
@@ -867,6 +878,10 @@ test("profile, designer, region, and vendor exclusion modes persist across tabs 
     .getByRole("button", { name: "Include" })
     .click();
   await reloadedSheet
+    .getByRole("group", { name: "Materials selection mode" })
+    .getByRole("button", { name: "Include" })
+    .click();
+  await reloadedSheet
     .getByRole("group", { name: "Designers selection mode" })
     .getByRole("button", { name: "Include" })
     .click();
@@ -879,13 +894,17 @@ test("profile, designer, region, and vendor exclusion modes persist across tabs 
     .getByRole("button", { name: "Include" })
     .click();
   await expect(page).toHaveURL((url) =>
-    ["excludeProfiles", "excludeDesigners", "excludeRegions", "excludeVendors"].every(
-      (key) => !url.searchParams.has(key),
-    ),
+    [
+      "excludeProfiles",
+      "excludeMaterials",
+      "excludeDesigners",
+      "excludeRegions",
+      "excludeVendors",
+    ].every((key) => !url.searchParams.has(key)),
   );
 });
 
-test("Any Cherry persists across tabs and reloads and can be replaced by a profile selection", async ({
+test("Any Cherry persists across tabs and reloads until turned off", async ({
   explorePage,
   page,
 }) => {
@@ -902,11 +921,8 @@ test("Any Cherry persists across tabs and reloads and can be replaced by a profi
     "aria-pressed",
     "true",
   );
-  await sheet.getByRole("button", { name: "Select no Profiles" }).click();
-  await expect(page).toHaveURL(
-    (url) => !url.searchParams.has("cherry") && url.searchParams.has("profiles"),
-  );
-  await expect(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Any Cherry" }).click();
+  await expect(page).toHaveURL((url) => !url.searchParams.has("cherry"));
 });
 
 catalogueTest(
@@ -1026,22 +1042,20 @@ signedInTest(
 
 test("listing filters persist across tabs and reloads", async ({ explorePage, page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await explorePage.goto();
-  await page.getByRole("button", { name: "Sort and filter" }).click();
-  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
-  await sheet.getByRole("button", { name: "Select no Regions" }).click();
-  await sheet.getByRole("button", { name: "Select no Vendors" }).click();
+  const search = new URLSearchParams({
+    regions: JSON.stringify(["Old region"]),
+    vendors: JSON.stringify(["Old vendor"]),
+  });
+  await page.goto(`/?${search}`);
   await expect(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();
-  await expect(page).toHaveURL(
-    (url) => url.searchParams.has("regions") && url.searchParams.has("vendors"),
-  );
   await explorePage.getTab("archive").select();
   await page.reload();
   await page.getByRole("button", { name: "Sort and filter" }).click();
-  await expect(sheet.getByRole("combobox", { name: "Regions" })).toHaveValue("None selected");
-  await expect(sheet.getByRole("combobox", { name: "Vendors" })).toHaveValue("None selected");
-  await sheet.getByRole("button", { name: "Select all Regions" }).click();
-  await sheet.getByRole("button", { name: "Select all Vendors" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+  await expect(sheet.getByRole("combobox", { name: "Regions" })).toHaveValue("Old region");
+  await expect(sheet.getByRole("combobox", { name: "Vendors" })).toHaveValue("Old vendor");
+  await sheet.getByRole("button", { name: "Clear Regions" }).click();
+  await sheet.getByRole("button", { name: "Clear Vendors" }).click();
   await expect(page).toHaveURL(
     (url) => !url.searchParams.has("regions") && !url.searchParams.has("vendors"),
   );

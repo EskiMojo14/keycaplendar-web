@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(47);
+SELECT plan(48);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.profiles (name, cherry) VALUES ('Statistics Cherry', true);
@@ -404,8 +404,9 @@ SELECT results_eq(
 );
 
 -- Far enough ahead that a window from 2099 holds only this set.
-INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, details)
-VALUES ('stats-cherry', 'Statistics Cherry', 'Future', '2099-01-01', '2099-02-01', 'day', '', '');
+INSERT INTO public.materials (name) VALUES ('Statistics Material');
+INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, details, material)
+VALUES ('stats-cherry', 'Statistics Cherry', 'Future', '2099-01-01', '2099-02-01', 'day', '', '', 'Statistics Material');
 INSERT INTO public.designs (keyset_id, designer_name) VALUES ('stats-cherry', 'stats-one');
 INSERT INTO public.listings (keyset_id, vendor_name, regions)
 VALUES ('stats-cherry', 'Stats Vendor A', ARRAY['Europe']);
@@ -432,29 +433,45 @@ SELECT results_eq(
   'excluding Cherry leaves out sets with a Cherry profile'
 );
 
--- Each statistic passes both exclusions on, so neither leaves a row.
+-- The other sets have no known material.
+SELECT results_eq(
+  $$SELECT id FROM public.statistics_keysets(
+      p_materials => ARRAY['Statistics Material'], p_exclude_materials => true
+    ) WHERE id IN ('stats-cherry', 'stats-closed')$$,
+  ARRAY['stats-closed'],
+  'excluding a material keeps sets without a known material'
+);
+
+-- Each statistic passes every exclusion on, so none leaves a row.
 SELECT is_empty(
-  $$WITH selections(profiles, cherry) AS (
-      VALUES (ARRAY['Statistics Cherry'], NULL::boolean), (NULL, false)
+  $$WITH selections(profiles, cherry, materials) AS (
+      VALUES (ARRAY['Statistics Cherry'], NULL::boolean, NULL::text[]), (NULL, false, NULL),
+        (NULL, NULL, ARRAY['Statistics Material'])
     )
     SELECT 'status' FROM selections, public.statistics_status(
-      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
+      p_materials => materials, p_exclude_materials => true)
     UNION ALL
     SELECT 'timeline' FROM selections, public.statistics_timeline(
-      'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)
+      'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
+      p_materials => materials, p_exclude_materials => true)
     UNION ALL
     SELECT 'durations' FROM selections, public.statistics_durations(
-      'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)
+      'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
+      p_materials => materials, p_exclude_materials => true)
     UNION ALL
     SELECT 'shipped' FROM selections, public.statistics_shipped(
-      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
+      p_materials => materials, p_exclude_materials => true)
     UNION ALL
     SELECT 'regions' FROM selections, public.statistics_regions(
-      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
+      p_materials => materials, p_exclude_materials => true)
     UNION ALL
     SELECT 'vendors' FROM selections, public.statistics_vendors(
-      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry)$$,
-  'every statistic applies the profile and Cherry exclusions'
+      p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
+      p_materials => materials, p_exclude_materials => true)$$,
+  'every statistic applies the profile, Cherry and material exclusions'
 );
 
 SELECT results_eq(

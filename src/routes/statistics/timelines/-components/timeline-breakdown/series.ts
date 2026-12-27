@@ -4,10 +4,7 @@ import type { TimelineGroupMonth, TimelineMonth } from "#/routes/statistics/-que
 /** The most groups a breakdown names; the chart has one colour for each. */
 export const seriesLimit = 8;
 
-/**
- * Whether the breakdown can name every chosen group. More can be chosen than fit, such as when a
- * reader removes one group from a filter that starts with them all.
- */
+/** Whether the breakdown can name every chosen group. More can be chosen than fit. */
 const namesChosen = (chosen: ReadonlyArray<string>) =>
   chosen.length > 0 && chosen.length <= seriesLimit;
 

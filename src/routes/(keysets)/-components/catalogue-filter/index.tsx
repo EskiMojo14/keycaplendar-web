@@ -21,6 +21,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
 import { FilterChip } from "#/shared/components/chip";
 import { FilterControls } from "#/shared/components/filter-controls";
+import * as controlsCopy from "#/shared/components/filter-controls/copy";
 import { MdSymbol } from "#/shared/components/symbol";
 import { CherriesSymbol } from "#/shared/components/symbol/cherries";
 import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
@@ -239,8 +240,6 @@ function CatalogueFilterData({
           .map((option) => option.value)
       : undefined;
   const selected = cherryProfiles ?? value;
-  // Cherry profiles are already the literal selection, so none of them means none selected.
-  const controlSelection = cherryProfiles ?? mapFilterSelection(value, exclude);
   const knownValues = new Set(result.data.map((option) => option.value));
   const unavailable = selected?.filter((item) => !knownValues.has(item)) ?? [];
   const options = [...result.data, ...unavailable.map((item) => ({ value: item, label: item }))];
@@ -276,8 +275,10 @@ function CatalogueFilterData({
       <FilterControls
         label={label}
         options={options}
-        value={controlSelection}
-        onChange={(next) => onChange(mapFilterSelection(next, exclude))}
+        value={selected}
+        onChange={onChange}
+        // Any Cherry can match no profiles, which isn't the same as allowing any of them.
+        emptyText={exclude || cherryProfiles ? controlsCopy.none : controlsCopy.any}
         icon={icon}
       />
       {kind === "profiles" && onCherryChange && (
@@ -294,14 +295,4 @@ function CatalogueFilterData({
       )}
     </>
   );
-}
-
-function mapFilterSelection(
-  selection: ReadonlyArray<string> | undefined,
-  exclude: boolean,
-): ReadonlyArray<string> | undefined {
-  if (!exclude) return selection;
-  if (selection === undefined) return [];
-  if (selection.length === 0) return undefined;
-  return selection;
 }

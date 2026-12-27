@@ -29,6 +29,7 @@ interface KeysetResultSelection {
   profiles?: ReadonlyArray<string>;
   excludeProfiles?: boolean;
   materials?: ReadonlyArray<string>;
+  excludeMaterials?: boolean;
   regions?: ReadonlyArray<string>;
   excludeRegions?: boolean;
   vendors?: ReadonlyArray<string>;
@@ -63,6 +64,7 @@ export function keysetResultsOptions(
         profiles,
         excludeProfiles,
         materials,
+        excludeMaterials,
         regions,
         excludeRegions,
         vendors,
@@ -86,6 +88,7 @@ export function keysetResultsOptions(
           p_profiles: profiles ? [...profiles] : undefined,
           p_exclude_profiles: excludeProfiles,
           p_materials: materials ? [...materials] : undefined,
+          p_exclude_materials: excludeMaterials,
           p_regions: regions ? [...regions] : undefined,
           p_exclude_regions: excludeRegions,
           p_vendors: vendors ? [...vendors] : undefined,

@@ -5,13 +5,14 @@ ordered group occurrences from the invoker-security `keyset_result_entries`
 view. Filtering, grouping and sorting happen before the Data API applies the
 requested page range.
 
-Explore's designer, profile, listing region and vendor filters are applied
-inside the RPC before group totals and pagination. All four have Include and
-Exclude modes, stored in the URL and retained across
-Explore tabs. In Include mode, an omitted selection includes all values,
-including values added later; an empty selection matches no sets. In Exclude
-mode, an omitted selection excludes nothing and an empty selection excludes
-all values. Values within a selection are alternatives; active filters
+Explore's designer, profile, material, listing region and vendor filters are
+applied inside the RPC before group totals and pagination. All five have Include
+and Exclude modes, stored in the URL and retained across Explore tabs. Each
+starts with nothing chosen, which applies no filter in either mode, so values
+added later are included. An empty list in a URL also counts as no filter; the
+RPC itself would match no sets for one, so callers leave it out. Choosing every
+value is still a filter, since it leaves out sets without a value, such as
+unlisted sets. Values within a selection are alternatives; active filters
 combine. When both listing filters are active, one listing must match both.
 Excluding a designer removes sets credited to that designer, except when
 grouping by designer, where only that designer's occurrences are removed.
@@ -25,7 +26,7 @@ Profile, designer, vendor and colour options include only entries linked to at
 least one set; regions come from listings. Material options list every
 catalogue material, since sets also take their profile's default. The material
 filter matches a set's own material or, failing that, its profile's default;
-sets with neither match no selection. These choices cover the whole
+sets with neither match no selection, so excluding a material keeps them. These choices cover the whole
 catalogue, regardless of the current tab or other filters. Paginated queries
 avoid Data API row limits, and regions are read through an invoker-security RPC.
 When grouping by designer, the designer filter retains only the selected
@@ -90,10 +91,10 @@ systems are distinct. Some matches at least one selection and Every matches all
 selections. No selected colours leaves results unrestricted in either mode.
 Selection and mode are URL-backed and applied before group counts and pagination.
 The shared `FilterControls` combines a multiple-selection autocomplete with
-All, None and Invert actions. Its controlled `value` uses `undefined` for all,
-an empty array for none, and an array for a partial selection. Disabled options
-are excluded from bulk actions. Explore renders these controls inline in its
-filter drawer.
+a Clear button. Its controlled `value` is the chosen values, or `undefined` when
+nothing is chosen; it never reports an empty array. While nothing is chosen the
+field shows `emptyText`: "Any" by default, or "None" in Exclude mode. Explore
+renders these controls inline in its filter drawer.
 On wide screens the drawer remains alongside the catalogue while its controls
 scroll independently; on smaller screens it is a scrollable modal sheet.
 

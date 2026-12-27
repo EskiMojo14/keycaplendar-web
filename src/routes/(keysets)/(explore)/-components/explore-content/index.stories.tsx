@@ -46,6 +46,7 @@ interface ResultRequest {
   p_profiles?: Array<string>;
   p_exclude_profiles?: boolean;
   p_materials?: Array<string>;
+  p_exclude_materials?: boolean;
   p_regions?: Array<string>;
   p_exclude_regions?: boolean;
   p_vendors?: Array<string>;
@@ -83,6 +84,7 @@ function ExploreStory(args: ExploreStoryProps) {
     excludeProfiles: args.excludeProfiles,
     cherry: args.cherry,
     materials: args.materials,
+    excludeMaterials: args.excludeMaterials,
     regions: args.regions,
     excludeRegions: args.excludeRegions,
     vendors: args.vendors,
@@ -111,6 +113,7 @@ function ExploreStory(args: ExploreStoryProps) {
               Boolean(selection.excludeProfiles) ||
               selection.cherry !== undefined ||
               selection.materials !== undefined ||
+              Boolean(selection.excludeMaterials) ||
               selection.regions !== undefined ||
               Boolean(selection.excludeRegions) ||
               selection.vendors !== undefined ||
@@ -159,6 +162,10 @@ function ExploreStory(args: ExploreStoryProps) {
         onMaterialsChange={(materials) => {
           setSelection((previous) => ({ ...previous, materials }));
           args.onMaterialsChange(materials);
+        }}
+        onExcludeMaterialsChange={(excludeMaterials) => {
+          setSelection((previous) => ({ ...previous, excludeMaterials }));
+          args.onExcludeMaterialsChange(excludeMaterials);
         }}
         onRegionsChange={(regions) => {
           setSelection((previous) => ({ ...previous, regions }));
@@ -225,6 +232,7 @@ const meta = preview.meta({
     onResetSort: fn(),
     onProfilesChange: fn(),
     onMaterialsChange: fn(),
+    onExcludeMaterialsChange: fn(),
     onRegionsChange: fn(),
     onExcludeRegionsChange: fn(),
     onVendorsChange: fn(),
@@ -266,6 +274,7 @@ const meta = preview.meta({
           p_profiles: profiles,
           p_exclude_profiles: excludeProfiles,
           p_materials: materials,
+          p_exclude_materials: excludeMaterials,
           p_regions: regions,
           p_exclude_regions: excludeRegions,
           p_vendors: vendors,
@@ -294,7 +303,7 @@ const meta = preview.meta({
               (savedCategories.includes("bought") && item.id === wsMizu.id)) &&
             (shipped === undefined || (item.shipped ?? false) === shipped) &&
             matchesSelection([item.profile], profiles, excludeProfiles) &&
-            (materials === undefined || materials.includes(item.material)) &&
+            matchesSelection([item.material], materials, excludeMaterials) &&
             ((regions === undefined && vendors === undefined) ||
               listings.some(
                 (listing) =>
@@ -438,18 +447,6 @@ export const SavedFiltering = meta.story({
 /** Profiles can be left out by name, or all Cherry profiles at once. */
 export const ProfileExclusion = meta.story({
   name: "Profile exclusion",
-  beforeEach({ msw }) {
-    // A third profile, so leaving out two names them rather than excluding every profile.
-    msw.use(
-      http.get("https://explore.storybook.test/rest/v1/profiles", () =>
-        HttpResponse.json([
-          { name: "KAT", cherry: false },
-          { name: "SA", cherry: false },
-          { name: "WS", cherry: true },
-        ]),
-      ),
-    );
-  },
   play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
@@ -492,8 +489,6 @@ export const MaterialFiltering = meta.story({
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
     await waitFor(() => expect(canvas.getByRole("combobox", { name: "Materials" })).toBeVisible());
-    await userEvent.click(canvas.getByRole("button", { name: "Select no Materials" }));
-    await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
     await userEvent.click(canvas.getByRole("combobox", { name: "Materials" }));
     await userEvent.click(canvas.getByRole("option", { name: "PBT" }));
     await userEvent.keyboard("{Escape}");
@@ -502,6 +497,13 @@ export const MaterialFiltering = meta.story({
       expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
     );
     await expect(args.onMaterialsChange).toHaveBeenLastCalledWith(["PBT"]);
+
+    // Excluding keeps the choice, and shows the other sets instead.
+    await userEvent.click(canvas.getByRole("button", { name: "Exclude Materials" }));
+    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument(),
+    );
     await expect(
       canvas.getByRole("button", { name: "Sort and filter" }),
     ).toHaveAccessibleDescription("Filters changed");

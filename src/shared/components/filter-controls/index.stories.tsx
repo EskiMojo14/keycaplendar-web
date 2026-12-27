@@ -39,18 +39,32 @@ const meta = preview.meta({
   render: (args) => <FilterStory {...args} />,
 });
 
-export const All = meta.story({
+/** Nothing is chosen, so there's no filter. Removing the last choice returns here. */
+export const Empty = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     const field = canvas.getByRole("combobox", { name: "Profiles" });
-    await expect(field).toHaveValue("All selected");
-    await userEvent.click(canvas.getByRole("button", { name: "Select no Profiles" }));
-    await expect(field).toHaveValue("None selected");
-    await expect(args.onChange).toHaveBeenLastCalledWith([]);
-    await userEvent.click(canvas.getByRole("button", { name: "Invert Profiles selection" }));
-    await expect(field).toHaveValue("All selected");
+    const clear = canvas.getByRole("button", { name: "Clear Profiles" });
+    await expect(field).toHaveValue("Any");
+    await expect(clear).toBeDisabled();
+
+    await userEvent.click(field);
+    await userEvent.click(canvas.getByRole("option", { name: "KAT" }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(["KAT"]);
+    await userEvent.click(canvas.getByRole("option", { name: "KAT" }));
     await expect(args.onChange).toHaveBeenLastCalledWith(undefined);
+
+    // Choosing every option keeps them chosen, since it leaves out sets without a value.
+    for (const { label } of options) {
+      await userEvent.click(canvas.getByRole("option", { name: label }));
+    }
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onChange).toHaveBeenLastCalledWith(["Cherry", "KAT", "SA"]);
+    await expect(field).toHaveValue("Cherry, KAT, +1 more");
+
+    await userEvent.click(clear);
+    await expect(args.onChange).toHaveBeenLastCalledWith(undefined);
+    await expect(field).toHaveValue("Any");
   },
 });
 
 export const Selected = meta.story({ args: { value: ["KAT"] } });
-export const None = meta.story({ args: { value: [] } });

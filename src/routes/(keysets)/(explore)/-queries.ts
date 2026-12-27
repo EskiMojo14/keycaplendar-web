@@ -130,6 +130,7 @@ interface ExploreKeysetsOptions {
   cherry?: boolean;
   savedCategories?: ReadonlyArray<ExploreSavedCategory>;
   excludeProfiles?: boolean;
+  excludeMaterials?: boolean;
   excludeDesigners?: boolean;
   excludeRegions?: boolean;
   excludeVendors?: boolean;

@@ -1,11 +1,10 @@
 .filter-controls {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  min-inline-size: 0;
+
   .autocomplete-field {
     inline-size: 100%;
-  }
-
-  &__actions {
-    overflow-x: auto;
-    padding: 4px;
-    margin: 8px -4px -4px;
   }
 }
