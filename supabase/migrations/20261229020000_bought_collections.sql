@@ -120,19 +120,37 @@ BEGIN
 END;
 $function$;
 
--- Move existing bought sets, keeping when each was saved.
-WITH created AS (
-  INSERT INTO public.collections (user_id, name, icon)
-  SELECT DISTINCT saved.user_id, 'Bought', 'shopping_cart'::public.collection_icon
+-- Move existing bought sets, keeping when each was saved. As in
+-- add_to_bought_collection, use the oldest "Bought" collection if there is one.
+WITH owners AS (
+  SELECT DISTINCT saved.user_id
   FROM public.user_keysets AS saved
   WHERE saved.category = 'bought'
+), existing AS (
+  SELECT DISTINCT ON (collection.user_id) collection.id, collection.user_id
+  FROM public.collections AS collection
+  JOIN owners ON owners.user_id = collection.user_id
+  WHERE collection.name = 'Bought'
+  ORDER BY collection.user_id, collection.created_at, collection.id
+), created AS (
+  INSERT INTO public.collections (user_id, name, icon)
+  SELECT owners.user_id, 'Bought', 'shopping_cart'::public.collection_icon
+  FROM owners
+  WHERE NOT EXISTS (
+    SELECT 1 FROM existing WHERE existing.user_id = owners.user_id
+  )
   RETURNING id, user_id
+), targets AS (
+  SELECT id, user_id FROM existing
+  UNION ALL
+  SELECT id, user_id FROM created
 )
 INSERT INTO public.collection_keysets (collection_id, keyset_id, created_at)
-SELECT created.id, saved.keyset_id, saved.created_at
-FROM created
-JOIN public.user_keysets AS saved ON saved.user_id = created.user_id
-WHERE saved.category = 'bought';
+SELECT targets.id, saved.keyset_id, saved.created_at
+FROM targets
+JOIN public.user_keysets AS saved ON saved.user_id = targets.user_id
+WHERE saved.category = 'bought'
+ON CONFLICT DO NOTHING;
 
 DELETE FROM public.user_keysets WHERE category = 'bought';
 
