@@ -25,6 +25,7 @@ import { DesignerDialogs } from "#/routes/_signed-in/manage/data/designers/-comp
 import { ManufacturerDialogs } from "#/routes/_signed-in/manage/data/manufacturers/-components/form";
 import { MaterialDialogs } from "#/routes/_signed-in/manage/data/materials/-components/form";
 import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
+import { RegionDialogs } from "#/routes/_signed-in/manage/data/regions/-components/form";
 import { VendorDialogs } from "#/routes/_signed-in/manage/data/vendors/-components/form";
 import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import {
@@ -247,6 +248,7 @@ export function KeysetForm({
   const addManufacturerRef = useRef<HTMLButtonElement>(null);
   const addMaterialRef = useRef<HTMLButtonElement>(null);
   const addVendorRef = useRef<HTMLButtonElement>(null);
+  const addRegionRef = useRef<HTMLButtonElement>(null);
   const createColourRef = useRef<HTMLButtonElement>(null);
   const addColourSystemRef = useRef<HTMLButtonElement>(null);
   const addImageRef = useRef<HTMLButtonElement>(null);
@@ -957,6 +959,8 @@ export function KeysetForm({
             onEdit={setListingDialog}
             onAddVendor={() => dispatch(modalOpened("vendor"))}
             addVendorRef={addVendorRef}
+            onAddRegion={() => dispatch(modalOpened("region"))}
+            addRegionRef={addRegionRef}
           />
           <KitPrices form={form} onEdit={setKitPriceDialog} />
           <Colours
@@ -1087,6 +1091,7 @@ export function KeysetForm({
       />
       <MaterialDialogs onClose={() => queueMicrotask(() => addMaterialRef.current?.focus())} />
       <VendorDialogs onClose={() => queueMicrotask(() => addVendorRef.current?.focus())} />
+      <RegionDialogs onClose={() => queueMicrotask(() => addRegionRef.current?.focus())} />
     </>
   );
 }

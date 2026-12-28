@@ -60,7 +60,7 @@ test("creates and deletes regions, rejecting spacing and case variants", async (
   await expect(regionsPage.getText(name)).toHaveCount(0);
 });
 
-test("renames a region in its listings, which then choose from the known regions", async ({
+test("renames a region in its listings, which can then use one created from the keyset editor", async ({
   editKeysetPage,
   page,
   regionsPage,
@@ -107,7 +107,6 @@ test("renames a region in its listings, which then choose from the known regions
     },
   ]);
   await supabaseAdmin.from("vendors").insert({ name: vendor }).throwOnError();
-  await supabaseAdmin.from("regions").insert({ name: added }).throwOnError();
   const [listingId] = await seedListings(supabaseAdmin, [
     { keyset_id: keysetId, vendor_name: vendor, regions: [original] },
   ]);
@@ -133,6 +132,11 @@ test("renames a region in its listings, which then choose from the known regions
   expect(await listingRegions()).toEqual([renamed]);
 
   await editKeysetPage.gotoKeyset(keysetId);
+  await editKeysetPage.createRegion.click();
+  await editKeysetPage.createRegionDialog.name.fill(added);
+  await editKeysetPage.createRegionDialog.submit.click();
+  await expect(editKeysetPage.createRegionDialog.root).toBeHidden();
+  await expect(editKeysetPage.createRegion).toBeFocused();
   await editKeysetPage.getEditListing(vendor).click();
   const { regions, submit } = editKeysetPage.editListingDialog;
   await expect(regions.combobox).toHaveValue(renamed);

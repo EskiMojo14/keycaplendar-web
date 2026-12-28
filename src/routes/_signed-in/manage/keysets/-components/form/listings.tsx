@@ -24,9 +24,18 @@ interface ListingsProps {
   onEdit: (index: number | "new") => void;
   onAddVendor: () => void;
   addVendorRef: Ref<HTMLButtonElement>;
+  onAddRegion: () => void;
+  addRegionRef: Ref<HTMLButtonElement>;
 }
 
-export function Listings({ form, onEdit, onAddVendor, addVendorRef }: ListingsProps) {
+export function Listings({
+  form,
+  onEdit,
+  onAddVendor,
+  addVendorRef,
+  onAddRegion,
+  addRegionRef,
+}: ListingsProps) {
   const addRef = useRef<HTMLButtonElement>(null);
   const [conflictReference, setConflictReference] = useState<string | null>(null);
   const fieldArray = f.useFieldArray(form, { path: ["listings"] });
@@ -121,6 +130,15 @@ export function Listings({ form, onEdit, onAddVendor, addVendorRef }: ListingsPr
           onClick={onAddVendor}
         >
           {copy.fields.addVendor}
+        </Button>
+        <Button
+          ref={addRegionRef}
+          color="text"
+          icon={<MdSymbol>add</MdSymbol>}
+          disabled={form.isSubmitting}
+          onClick={onAddRegion}
+        >
+          {copy.fields.addRegion}
         </Button>
       </div>
     </section>
