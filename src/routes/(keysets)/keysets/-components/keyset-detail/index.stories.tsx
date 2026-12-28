@@ -4,6 +4,7 @@ import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
 import {
+  CollectionsButton,
   PublicDetailActions,
   SavedSetButtons,
   SavedSetsError,
@@ -517,10 +518,11 @@ export const NativeSharing = SignedOut.extend({
 });
 
 interface InteractiveSavedSetsProps {
+  collectionCount?: number;
   canEdit?: boolean;
 }
 
-function InteractiveSavedSets({ canEdit }: InteractiveSavedSetsProps) {
+function InteractiveSavedSets({ canEdit, collectionCount }: InteractiveSavedSetsProps) {
   const [selected, setSelected] = useState<Array<UserKeysetCategory>>(["bought"]);
   return (
     <SavedSetButtons
@@ -529,6 +531,9 @@ function InteractiveSavedSets({ canEdit }: InteractiveSavedSetsProps) {
       selected={selected}
       seedColor={katLich.seed_color}
       canEdit={canEdit}
+      renderCollectionsButton={({ vertical }) => (
+        <CollectionsButton count={collectionCount} vertical={vertical} onClick={fn()} />
+      )}
       onToggle={({ category, selected: wasSelected }) =>
         setSelected((previous) =>
           wasSelected ? previous.filter((item) => item !== category) : [...previous, category],
@@ -568,6 +573,18 @@ export const SavedSetsOnPhone = meta.story({
     await userEvent.keyboard("{ArrowRight}");
     await expect(canvas.getByRole("button", { name: "Bought" })).toHaveFocus();
   },
+});
+
+export const InCollections = meta.story({
+  args: { actions: <InteractiveSavedSets collectionCount={2} /> },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: copy.collections });
+    await expect(button).toHaveAccessibleDescription("In 2 collections");
+  },
+});
+
+export const InCollectionsOnPhone = InCollections.extend({
+  globals: { viewport: { value: "mobile2", isRotated: false } },
 });
 
 export const EditorActions = meta.story({
@@ -615,6 +632,9 @@ export const SavedSetsWithoutSeedColour = meta.story({
         selected={[]}
         seedColor={null}
         onToggle={fn()}
+        renderCollectionsButton={({ vertical }) => (
+          <CollectionsButton vertical={vertical} onClick={fn()} />
+        )}
       />
     ),
   },

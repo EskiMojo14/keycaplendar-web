@@ -703,10 +703,11 @@ which removes the banner.
 
 `getAccount` in [`account.ts`](../src/shared/lib/auth/account.ts) resolves the
 shown name and picture: the user's choice, then the provider's, then the email.
-The admin users RPC applies the same precedence. Profiles are not yet visible
-to other users. Any future public view, such as a shared collection, must
-expose only the profile through a narrow RPC, never the email address or the
-provider name the user has not confirmed.
+The admin users RPC applies the same precedence. Other people see a profile only
+on a [shared collection](#custom-collections), after its owner has been shown a
+preview. `publicProfile` gives that view of an account, and leaves out the email
+address. Any future public view must also go through a narrow RPC, never expose
+the email address, and preview the profile to the user first.
 
 ## Saved sets
 
@@ -779,13 +780,44 @@ keyset removes its items, while renaming it preserves them.
 Authenticated users can manage only their own collections and items. A
 collection's nullable, unique `share_token` is unset by default, and neither
 anonymous nor other authenticated users can read a collection directly, even
-when it has a token. The tables alone do not provide link-based sharing.
+when it has a token.
 Create a collection and its items in separate statements (which may share a
 transaction): the item policy cannot see a collection created in the same
 statement.
-Any future sharing access path must validate a securely generated, revocable
-token and return only the corresponding collection without exposing private
-collections or built-in saved-set categories.
+
+Each collection has a unique `short_id`, generated in the same way as a keyset's,
+which identifies it in its owner's URLs (`/my-sets/collections/<short ID>`). It
+gives nobody else access.
+
+Owners manage collections at `/my-sets/collections`, and choose which contain a
+keyset from its detail page. There, **Save to collection** looks
+selected when any of them contains the keyset, and opens a list of the
+collections, saving each choice as it is made; **New collection** closes the list
+and opens the form in its place, and the new collection contains the keyset. A
+collection is private unless its owner chooses otherwise. The browser reads and writes the tables directly
+under RLS, through [`collections.ts`](../src/shared/lib/keysets/collections.ts).
+
+A collection is shared at `/collections/<share token>`. Sharing stores a new
+random token of 16 URL-safe characters (96 bits) and **Stop sharing** clears it, so an old link never
+works again, even if the collection is shared later. Anyone with the token can
+read the collection through two RPCs, without signing in:
+
+- `shared_collection(p_token)` returns only the collection's name, keyset IDs,
+  and its creator's current name, picture, and avatar colour. It runs as its owner, because visitors cannot read the tables, and
+  returns nothing for an unknown token.
+- `keyset_results(p_share_token)` uses it to return the collection's
+  [results](catalogue-results.md#access-control).
+
+Only owners who have chosen a display name can share: a trigger refuses a share
+token otherwise, and the app offers **Edit profile** in a snackbar. The sign-in
+provider's name and the email address are never shown. The creator's name and
+picture are read each time, so later edits apply to collections already shared. If
+the name is removed, including by an admin reset, the link still works but names
+"a KeycapLendar user" without a picture. An uploaded picture's URL contains their
+account ID. Before sharing, both the **New collection** form and the
+confirmation for **Create share link** warn the owner and preview what visitors
+will see. Neither RPC exposes the owner's other collections or saved sets. Shared pages are not indexed or
+[cached by the CDN](server-responses.md#document-caching).
 
 ## Initial admin
 

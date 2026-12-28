@@ -11,7 +11,7 @@ import {
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, useCallback, type ReactNode } from "react";
+import { Suspense, useCallback, useState, type ReactNode } from "react";
 
 import {
   exploreKeysetsAccountKey,
@@ -22,10 +22,13 @@ import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
 import { InternalLinkFab } from "#/shared/components/buttons/fab";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { ShareButton } from "#/shared/components/buttons/share-button";
+import { lazyDialog } from "#/shared/components/lazy-dialog";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { useSeedColorTransition } from "#/shared/components/prefs/use-seed-color-transition";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Toolbar } from "#/shared/components/toolbar";
+import type { PublicProfile } from "#/shared/lib/auth/account";
+import { collectionChoicesOptions } from "#/shared/lib/keysets/collections";
 import {
   addUserKeyset,
   removeUserKeyset,
@@ -39,12 +42,18 @@ import {
   savedSetsAccountKey,
   type SavedSetToggle,
 } from "#/shared/lib/keysets/saved-queries";
+import { resetFailedQuery } from "#/shared/lib/query";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient } from "#types/supabase";
 
 import * as copy from "./copy";
+
+const CollectionsDialog = lazyDialog(async () => {
+  const dialog = await import("../collections-dialog");
+  return dialog.CollectionsDialog;
+});
 
 const seedColorShape = materialShape("SoftBurst");
 
@@ -56,6 +65,7 @@ interface PublicDetailActionsProps {
 
 interface DetailActionsProps extends PublicDetailActionsProps {
   accountId: string;
+  creator: PublicProfile;
   keysetId: string;
   supabase: AppSupabaseClient;
   canEdit?: boolean;
@@ -65,6 +75,7 @@ interface SavedSetButtonsProps extends PublicDetailActionsProps {
   keysetId: string;
   selected: Array<UserKeysetCategory>;
   onToggle: (request: SavedSetToggle) => void;
+  renderCollectionsButton: (options: { vertical: boolean }) => ReactNode;
   canEdit?: boolean;
 }
 
@@ -178,6 +189,94 @@ function EditKeysetFab({ keysetId, vertical = false }: EditKeysetFabProps) {
   );
 }
 
+interface CollectionsButtonProps {
+  /** How many of the account's collections contain the keyset. */
+  count?: number;
+  loading?: boolean;
+  onClick: () => void;
+  vertical?: boolean;
+}
+
+export function CollectionsButton({
+  count = 0,
+  loading,
+  onClick,
+  vertical = false,
+}: CollectionsButtonProps) {
+  const saved = count > 0;
+  return (
+    <IconButton
+      tooltip={copy.collections}
+      tooltipOpts={vertical ? { placement: "start" } : undefined}
+      color={saved ? "tonal" : "standard"}
+      shape="round"
+      appearsSelected={saved}
+      aria-description={saved ? copy.inCollections(count) : undefined}
+      aria-haspopup="dialog"
+      loading={loading}
+      icon={<MdSymbol>{saved ? "bookmark" : "bookmark_add"}</MdSymbol>}
+      onPointerEnter={CollectionsDialog.preload}
+      onFocus={CollectionsDialog.preload}
+      onClick={onClick}
+    />
+  );
+}
+
+interface SavedCollectionsButtonProps extends Omit<CollectionsButtonProps, "count"> {
+  supabase: AppSupabaseClient;
+  accountId: string;
+  keysetId: string;
+  dialogOpen: boolean;
+}
+
+/** Marks a keyset that is in a collection once that is known, and works as normal until then. */
+function SavedCollectionsButton({
+  supabase,
+  accountId,
+  keysetId,
+  dialogOpen,
+  loading,
+  onClick,
+  vertical,
+}: SavedCollectionsButtonProps) {
+  // Stable, so that a rerender doesn't replace the button and drop its focus.
+  const errorComponent = useCallback(
+    () => <CollectionsButton loading={loading} onClick={onClick} vertical={vertical} />,
+    [loading, onClick, vertical],
+  );
+  return (
+    <CatchBoundary
+      // The dialog reports the failure and can retry it, so opening or closing it tries again here.
+      getResetKey={() => String(dialogOpen)}
+      errorComponent={errorComponent}
+      onCatch={(error) => console.error("Could not load collections.", error)}
+    >
+      <Suspense
+        fallback={<CollectionsButton loading={loading} onClick={onClick} vertical={vertical} />}
+      >
+        <CountedCollectionsButton
+          loading={loading}
+          onClick={onClick}
+          vertical={vertical}
+          supabase={supabase}
+          accountId={accountId}
+          keysetId={keysetId}
+        />
+      </Suspense>
+    </CatchBoundary>
+  );
+}
+
+function CountedCollectionsButton({
+  supabase,
+  accountId,
+  keysetId,
+  ...props
+}: Omit<SavedCollectionsButtonProps, "dialogOpen">) {
+  const { data } = useSuspenseQuery(collectionChoicesOptions({ supabase, accountId }, keysetId));
+  return <CollectionsButton {...props} count={data.filter(({ selected }) => selected).length} />;
+}
+
 export function SavedSetButtons({
   keysetId,
   selected,
@@ -185,6 +284,7 @@ export function SavedSetButtons({
   seedColor,
   accentColor,
   onToggle,
+  renderCollectionsButton,
   canEdit,
 }: SavedSetButtonsProps) {
   const categories = [
@@ -221,6 +321,7 @@ export function SavedSetButtons({
             onClick={() => onToggle({ category, selected: isSelected })}
           />
         ))}
+        {renderCollectionsButton({ vertical: false })}
         <PublicToolbarButtons shareUrl={shareUrl} seedColor={seedColor} accentColor={accentColor} />
       </Toolbar>
       <Toolbar
@@ -243,6 +344,7 @@ export function SavedSetButtons({
             onClick={() => onToggle({ category, selected: isSelected })}
           />
         ))}
+        {renderCollectionsButton({ vertical: true })}
         <PublicToolbarButtons
           shareUrl={shareUrl}
           seedColor={seedColor}
@@ -369,6 +471,7 @@ export function SavedSetsError({
 function SavedSetsData({
   supabase,
   accountId,
+  creator,
   keysetId,
   shareUrl,
   seedColor,
@@ -493,6 +596,14 @@ function SavedSetsData({
     mutation.mutate(request);
   }
 
+  const [collectionsOpen, setCollectionsOpen] = useState(false);
+  const [collectionsLoading, setCollectionsLoading] = useState(false);
+  function openCollections() {
+    const { queryKey } = collectionChoicesOptions({ supabase, accountId }, keysetId);
+    // Otherwise the dialog would open on the button's failure instead of loading.
+    resetFailedQuery(queryClient, queryKey);
+    setCollectionsOpen(true);
+  }
   const favourites = useSavedSetDebouncer(save);
   const bought = useSavedSetDebouncer(save);
   const hidden = useSavedSetDebouncer(save);
@@ -506,14 +617,36 @@ function SavedSetsData({
   }, memberships.data);
 
   return (
-    <SavedSetButtons
-      keysetId={keysetId}
-      shareUrl={shareUrl}
-      selected={displayedSelection}
-      seedColor={seedColor}
-      accentColor={accentColor}
-      canEdit={canEdit}
-      onToggle={(request) => debouncers[request.category].maybeExecute(request)}
-    />
+    <>
+      <SavedSetButtons
+        keysetId={keysetId}
+        shareUrl={shareUrl}
+        selected={displayedSelection}
+        seedColor={seedColor}
+        accentColor={accentColor}
+        canEdit={canEdit}
+        onToggle={(request) => debouncers[request.category].maybeExecute(request)}
+        renderCollectionsButton={({ vertical }) => (
+          <SavedCollectionsButton
+            supabase={supabase}
+            accountId={accountId}
+            keysetId={keysetId}
+            dialogOpen={collectionsOpen}
+            loading={collectionsLoading}
+            onClick={openCollections}
+            vertical={vertical}
+          />
+        )}
+      />
+      <CollectionsDialog
+        open={collectionsOpen}
+        onClose={() => setCollectionsOpen(false)}
+        onLoadingChange={setCollectionsLoading}
+        supabase={supabase}
+        accountId={accountId}
+        creator={creator}
+        keysetId={keysetId}
+      />
+    </>
   );
 }

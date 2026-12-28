@@ -88,6 +88,26 @@ export function getAccount({ id, email, userMetadata, metadata }: AccountSource)
   return { id, name: email || id, avatarUrl, provider };
 }
 
+/** What other people can see of an account. */
+export interface PublicProfile {
+  /** The name they chose, or `null` if they haven't. Never their sign-in provider's or their email. */
+  name: string | null;
+  avatarUrl?: string;
+  color?: AccountMetadata["avatar_color"];
+}
+
+/** An account's profile as other people see it. Matches the `shared_collection` database function. */
+export function publicProfile({
+  metadata,
+  avatarUrl,
+}: Pick<Account, "metadata" | "avatarUrl">): PublicProfile {
+  return {
+    name: metadata.display_name,
+    avatarUrl,
+    color: metadata.avatar_color,
+  };
+}
+
 /** Whether two reads describe the same signed-in state, including identity details and roles. */
 export function isSameAccount(first: Account | null, second: Account | null): boolean {
   if (first === second) return true;

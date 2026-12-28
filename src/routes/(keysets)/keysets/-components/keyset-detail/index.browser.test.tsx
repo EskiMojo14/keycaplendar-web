@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { QueryClient } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { useState } from "react";
 import { network } from "virtual:msw";
@@ -6,6 +7,7 @@ import { expect, onTestFinished, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import {
+  CollectionsButton,
   DetailActions,
   SavedSetButtons,
 } from "#/routes/(keysets)/keysets/-components/detail-actions";
@@ -730,6 +732,7 @@ test("failed saved-set refetches keep cached controls and report retryable snack
         ? HttpResponse.json({ message: "Unavailable" }, { status: 400 })
         : HttpResponse.json([{ category: "bought" }]);
     }),
+    http.get("*/rest/v1/collections", () => HttpResponse.json([])),
   );
   using log = vi.spyOn(console, "error").mockImplementation(() => {});
   const supabase = createClient<Database>("https://example.test", "test-publishable-key", {
@@ -740,6 +743,7 @@ test("failed saved-set refetches keep cached controls and report retryable snack
     <>
       <DetailActions
         keysetId={katLich.id}
+        creator={{ name: "Alex Morgan" }}
         accountId={accountId}
         supabase={supabase}
         shareUrl={shareUrl}
@@ -771,6 +775,53 @@ test("failed saved-set refetches keep cached controls and report retryable snack
   expect(log).toHaveBeenCalled();
 });
 
+test("collections that fail to load can still be opened, and mark the button once they load", async () => {
+  let failing = true;
+  network.use(
+    http.get("*/rest/v1/user_keysets", () => HttpResponse.json([{ category: "bought" }])),
+    http.get("*/rest/v1/collections", () =>
+      failing
+        ? HttpResponse.json({ message: "Unavailable" }, { status: 400 })
+        : HttpResponse.json([
+            {
+              id: "00000000-0000-4000-8000-000000000002",
+              name: "Wish list",
+              share_token: null,
+              collection_keysets: [{ keyset_id: katLich.id }],
+            },
+          ]),
+    ),
+  );
+  using log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const supabase = createClient<Database>("https://example.test", "test-publishable-key", {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  await page.renderWithProviders(
+    <DetailActions
+      keysetId={katLich.id}
+      creator={{ name: "Alex Morgan" }}
+      accountId="00000000-0000-4000-8000-000000000001"
+      supabase={supabase}
+      shareUrl={shareUrl}
+      seedColor={katLich.seed_color}
+    />,
+    { queryClient },
+  );
+  const button = page.getByRole("button", { name: "Save to collection", exact: true });
+  await expect
+    .poll(() => log.mock.calls)
+    .toContainEqual(["Could not load collections.", expect.anything()]);
+  await expect.element(page.getByRole("button", { name: "Bought", exact: true })).toBePressed();
+  await expect.element(button).toHaveAccessibleDescription("");
+
+  failing = false;
+  await button.click();
+  await expect.element(page.getByRole("option", { name: "Wish list Private" })).toBeVisible();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect.element(button).toHaveAccessibleDescription("In 1 collection");
+});
+
 function SavedSetsExample() {
   const [selected, setSelected] = useState<Array<UserKeysetCategory>>([]);
   return (
@@ -782,6 +833,9 @@ function SavedSetsExample() {
           shareUrl={shareUrl}
           selected={selected}
           seedColor={katLich.seed_color}
+          renderCollectionsButton={({ vertical }) => (
+            <CollectionsButton vertical={vertical} onClick={() => {}} />
+          )}
           onToggle={({ category, selected: wasSelected }) =>
             setSelected((previous) =>
               wasSelected ? previous.filter((item) => item !== category) : [...previous, category],
@@ -840,6 +894,9 @@ test("a keyset without a seed colour cannot change the preference", async () => 
         selected={[]}
         seedColor={null}
         onToggle={() => {}}
+        renderCollectionsButton={({ vertical }) => (
+          <CollectionsButton vertical={vertical} onClick={() => {}} />
+        )}
       />
       <PreferencesAction />
     </>,

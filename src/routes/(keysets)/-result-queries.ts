@@ -26,6 +26,10 @@ interface KeysetResultSelection {
   tab?: Tab;
   query?: string;
   category?: UserKeysetCategory;
+  /** The short ID of one of the account's own collections. */
+  collection?: string;
+  /** The token from a collection's share link. */
+  shareToken?: string;
   profiles?: ReadonlyArray<string>;
   excludeProfiles?: boolean;
   materials?: ReadonlyArray<string>;
@@ -76,6 +80,8 @@ export function keysetResultsOptions(
         tab,
         query,
         category,
+        collection,
+        shareToken,
         profiles,
         excludeProfiles,
         materials,
@@ -100,6 +106,8 @@ export function keysetResultsOptions(
           p_tab: tab,
           p_query: query,
           p_category: category,
+          p_collection: collection,
+          p_share_token: shareToken,
           p_profiles: profiles ? [...profiles] : undefined,
           p_exclude_profiles: excludeProfiles,
           p_materials: materials ? [...materials] : undefined,

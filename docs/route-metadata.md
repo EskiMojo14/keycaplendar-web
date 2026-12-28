@@ -26,7 +26,7 @@ Always return both generated `meta` and `links`. Routes with additional head
 entries must merge them with the generated arrays, as the root and explore
 routes do.
 
-Sign-in, all My Sets tabs, Manage, Users, and the editor's
+Sign-in, all My Sets tabs, own and shared collections, Manage, Users, and the editor's
 `/manage/keysets/create` and `/manage/keysets/edit/$id` pages set
 `noIndex: true`. The [legal pages](legal-pages.md) set it while they are
 placeholders. Layouts without page heads inherit metadata from their children.

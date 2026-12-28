@@ -6,6 +6,7 @@ import * as v from "valibot";
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
+import { savedSetsOptions } from "#/routes/_signed-in/my-sets/-queries";
 import { SignInPage } from "#/routes/sign-in.e2e.model";
 import * as statisticsCopy from "#/routes/statistics/-copy";
 import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
@@ -27,7 +28,6 @@ import { signInWithLocalEmail } from "#e2e/fixtures/local-sign-in";
 import { getE2eSupabase } from "#e2e/fixtures/local-supabase";
 
 import { MySetsPage } from "./$tab.e2e.model";
-import { savedSetsOptions } from "./-queries";
 
 const test = createTest({
   mySetsPage: MySetsPage,
@@ -547,7 +547,7 @@ authenticatedTest(
     await requestStarted.promise;
     await boughtTab.click();
     await expect(page).toHaveURL(/\/my-sets\/bought/);
-    await expect(page.getByRole("progressbar", { name: "Loading saved sets…" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Loading sets…" })).toBeVisible();
     await expect(page.getByRole("link", { name: favourite.name, exact: true })).toHaveCount(0);
     response.resolve();
     await expect(page.getByRole("link", { name: bought.name, exact: true })).toBeVisible();
