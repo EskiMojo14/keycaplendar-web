@@ -1,19 +1,19 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { ReadingPane } from "#/shared/components/pane/reading";
 import { pageMetadata } from "#/shared/lib/metadata";
 
 import { UpdatePost } from "./-components/update-post";
 import { UpdatesBack } from "./-components/updates-back";
-import { UpdatesPane } from "./-components/updates-pane";
 import { getUpdateContent } from "./-content";
 import * as copy from "./-copy";
 import { clearPostReload, reloadOutdatedPost } from "./-outdated";
 import { getUpdate } from "./-query";
 import { useMarkUpdatesSeen } from "./-seen";
 
+import paneStyles from "#/shared/components/pane/reading/index.css?url";
 import postStyles from "./-components/update-post/index.css?url";
-import paneStyles from "./-components/updates-pane/index.css?url";
 
 export const Route = createFileRoute("/updates/$slug")({
   staticData: { appBar: { title: copy.title, navigation: <UpdatesBack /> } },
@@ -54,11 +54,11 @@ function UpdatePage() {
   useMarkUpdatesSeen(update.date);
   const Content = getUpdateContent(slug);
   return (
-    <UpdatesPane>
+    <ReadingPane>
       <UpdatePost update={update}>
         {/* oxlint-disable-next-line react/static-components -- Looks up a component created with its module. */}
         <Content />
       </UpdatePost>
-    </UpdatesPane>
+    </ReadingPane>
   );
 }
