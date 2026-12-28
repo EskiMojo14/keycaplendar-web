@@ -132,6 +132,15 @@ export default function materialSymbols({
 }: Options = {}): Array<Plugin> {
   const usedSymbols = new Set<string>();
 
+  function addSymbolNames(source: string): string {
+    if (!usedSymbols.size) return source;
+
+    // Google Fonts requires alphabetically sorted names.
+    // oxlint-disable-next-line unicorn/no-array-sort
+    const names = [...usedSymbols].sort().join(",");
+    return source.replaceAll(symbolsUrl, `${symbolsUrl}&icon_names=${names}`);
+  }
+
   return [
     {
       name: "used-symbols:collect",
@@ -193,23 +202,17 @@ export default function materialSymbols({
       name: "used-symbols:post",
       enforce: "post",
       apply: "build",
+      // Add names before file names are hashed. Assets are cached as immutable, so a
+      // changed list under an unchanged file name would leave browsers with the old one.
+      renderChunk(code) {
+        if (!usedSymbols.size || !code.includes(symbolsUrl)) return null;
+
+        return { code: addSymbolNames(code), map: null };
+      },
       generateBundle(_options, bundle) {
-        if (!usedSymbols.size) return;
-
-        // Google Fonts requires alphabetically sorted names.
-        // oxlint-disable-next-line unicorn/no-array-sort
-        const names = [...usedSymbols].sort().join(",");
-        const finalUrl = `${symbolsUrl}&icon_names=${names}`;
-
         for (const output of Object.values(bundle)) {
-          if (output.type === "chunk") {
-            output.code = output.code.replaceAll(symbolsUrl, finalUrl);
-            continue;
-          }
-
-          if (typeof output.source === "string" && output.fileName.endsWith(".html")) {
-            output.source = output.source.replaceAll(symbolsUrl, finalUrl);
-          }
+          if (output.type !== "asset" || !output.fileName.endsWith(".html")) continue;
+          if (typeof output.source === "string") output.source = addSymbolNames(output.source);
         }
       },
     },
