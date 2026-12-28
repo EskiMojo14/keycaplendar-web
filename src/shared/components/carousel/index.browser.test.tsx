@@ -396,6 +396,28 @@ test("clicking an item with reduced motion activates it and scrolls to it", asyn
   expect(coast.element().getBoundingClientRect().left).toBeLessThan(left);
 });
 
+test("clicking an item scrolls to it when an earlier press only focused it", async () => {
+  await page.render(
+    <div style={{ width: 320 }}>
+      <Carousel label="Destinations" itemWidth={180} itemHeight={160} items={items} />
+    </div>,
+  );
+
+  await expect
+    .element(page.getByRole("button", { name: "Next item" }))
+    .toHaveAttribute("aria-disabled", "false");
+  const coast = page.getByRole("button", { name: "Coast" });
+  const { left, top } = coast.element().getBoundingClientRect();
+  const coords = { x: left + 20, y: top + 80 };
+  await userEvent.pointer({ coords, keys: "[MouseMiddle]" });
+  await expect.element(coast).toHaveFocus();
+  expect(coast.element().getBoundingClientRect().left).toBeCloseTo(left, 1);
+
+  await userEvent.pointer({ coords, keys: "[MouseLeft]" });
+  await expect.element(page.getByRole("status")).toHaveTextContent("Coast, 2 of 4");
+  expect(coast.element().getBoundingClientRect().left).toBeLessThan(left);
+});
+
 test("dragging an item does not activate it", async () => {
   const openLake = vi.fn<() => void>();
   await page.render(
