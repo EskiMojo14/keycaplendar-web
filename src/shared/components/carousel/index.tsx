@@ -307,8 +307,6 @@ export function Carousel({
   /** Where the viewport was when a press began, until the press has moved focus. */
   const pressRef = useRef<ScrollPosition | null>(null);
   const pressResetRef = useRef<number | undefined>(undefined);
-  /** The item focused by a press, to scroll to once it's clicked. */
-  const pressedIndexRef = useRef<number | null>(null);
   const targetIndexRef = useRef<number | null>(null);
   const interactedRef = useRef(false);
   const lastAnnouncedRef = useRef(0);
@@ -462,12 +460,10 @@ export function Carousel({
     if (index < 0) return;
     if (pressRef.current) {
       // The layout has just scrolled to the item, which would move it from under the pointer
-      // before the click.
+      // before the click. Clicking it scrolls to it instead.
       holdScroll(layout, event.currentTarget, pressRef.current);
-      pressedIndexRef.current = index;
       return;
     }
-    pressedIndexRef.current = null;
     interactedRef.current = true;
     targetIndexRef.current = index;
     setCurrentIndex(index);
@@ -477,7 +473,6 @@ export function Carousel({
   function handleMouseDown(event: MouseEvent<HTMLDivElement>) {
     const { scrollLeft, scrollTop } = event.currentTarget;
     pressRef.current = { scrollLeft, scrollTop };
-    pressedIndexRef.current = null;
     // Focus moves as soon as this event has been dispatched, so any later focus isn't the press's.
     window.clearTimeout(pressResetRef.current);
     pressResetRef.current = window.setTimeout(() => {
@@ -492,9 +487,11 @@ export function Carousel({
       suppressClickRef.current = false;
       return;
     }
-    const index = pressedIndexRef.current;
-    pressedIndexRef.current = null;
-    if (index !== null) moveTo(index);
+    // Not left to focus: an earlier press may have focused the item without clicking it.
+    const { target } = event;
+    if (!(target instanceof Node)) return;
+    const index = layoutRef.current?.items.findIndex((item) => item.contains(target)) ?? -1;
+    if (index >= 0) moveTo(index);
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -537,7 +534,6 @@ export function Carousel({
     if (!drag.dragging) {
       drag.dragging = true;
       targetIndexRef.current = null;
-      pressedIndexRef.current = null;
       rootRef.current?.setAttribute("data-dragging", "");
       viewport.setPointerCapture(event.pointerId);
       if (rootRef.current?.hasAttribute("data-scrolling")) {
