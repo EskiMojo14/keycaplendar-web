@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import * as rootCopy from "#/routes/-copy";
@@ -11,6 +11,7 @@ import { ComponentObjectModel, PageObjectModel } from "#e2e/fixtures/base";
 
 import * as actionsCopy from "./-components/detail-actions/copy";
 import * as detailCopy from "./-components/keyset-detail/copy";
+import * as resultNavigationCopy from "./-components/result-navigation/copy";
 
 type DetailKeyset = Pick<Keyset, "id" | "profile" | "colorway" | "revision"> &
   Partial<Pick<Keyset, "non_default_material">>;
@@ -57,6 +58,35 @@ export class KeysetDetailPage extends PageObjectModel {
         .getByRole("link", { name: rootCopy.navigation.addKeyset })
         .evaluate(tertiaryContainer),
     });
+  }
+
+  /** The link to a neighbouring keyset in the results this one was opened from. */
+  getResultLink(direction: "previous" | "next", keyset: DetailKeyset) {
+    const name = keysetNameCopy.name({ non_default_material: null, ...keyset });
+    const label =
+      direction === "next" ? resultNavigationCopy.next(name) : resultNavigationCopy.previous(name);
+    return this.page
+      .getByRole("navigation", { name: resultNavigationCopy.label })
+      .getByRole("link", { name: label, exact: true });
+  }
+
+  /** Drags one finger from an element with real touch input, so the browser can claim the drag. */
+  async swipe(from: Locator, { x = 0, y = 0 }: { x?: number; y?: number }) {
+    // A view transition covers the page, so it takes any touches.
+    await this.page.waitForFunction(() => !document.activeViewTransition);
+    await from.scrollIntoViewIfNeeded();
+    const box = await from.boundingBox();
+    if (!box) throw new Error("The element to swipe from isn't visible");
+    const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const steps = 10;
+    const client = await this.page.context().newCDPSession(this.page);
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
+    for (let step = 1; step <= steps; step++) {
+      const point = { x: start.x + (x * step) / steps, y: start.y + (y * step) / steps };
+      await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point] });
+    }
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await client.detach();
   }
 
   getCopyHexButton(hex: string) {

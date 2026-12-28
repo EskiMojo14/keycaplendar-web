@@ -522,12 +522,16 @@
       }
     }
 
-    &:has(> .navigation-rail .navigation-rail__fab[data-present]):not(:has(.root-fallback))
+    &:has(> .navigation-rail:not([data-hidden-mobile]) .navigation-rail__fab[data-present]):not(
+        :has(.root-fallback)
+      )
       &__main {
       padding-block-end: 128px;
     }
 
-    &:has(> .navigation-rail .navigation-rail__fab[data-present]):not(:has(.root-fallback))
+    &:has(> .navigation-rail:not([data-hidden-mobile]) .navigation-rail__fab[data-present]):not(
+        :has(.root-fallback)
+      )
       &__content {
       scroll-padding-block-end: 128px;
     }

@@ -40,7 +40,9 @@
 .keyset-detail {
   --keyset-detail-margin: var(--main-margin, 2rem);
 
+  display: flex;
   flex: 1;
+  flex-direction: column;
   background-color: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
 
@@ -48,7 +50,14 @@
     --keyset-detail-margin: var(--main-margin, 1rem);
   }
 
+  &--swipeable {
+    touch-action: pan-y pinch-zoom;
+  }
+
   &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     margin-inline: var(--keyset-detail-margin);
     padding-block: var(--keyset-detail-margin);
 

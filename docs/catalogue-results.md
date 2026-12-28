@@ -214,8 +214,10 @@ date precision, relevance, hidden-set exclusion and large saved collections.
 ## Moving between keysets from their details
 
 On a keyset's details, the left and right arrow keys open the previous and next
-keysets in the results it was opened from, in the order shown. Escape goes back,
-as the app bar's back button does.
+keysets in the results it was opened from, in the order shown. So do swiping on
+a touch screen and the large link buttons below the details, which name each
+keyset and use its palette. A keyset without a palette inherits the page's.
+Escape goes back, as the app bar's back button does.
 
 Cards and list items pass two values in history state when given a `resultsKey`:
 
@@ -228,8 +230,11 @@ Cards and list items pass two values in history state when given a `resultsKey`:
 
 Each move replaces the history entry, so Back returns to the results in one
 step. The page slides towards the next or previous keyset, using the
-`keyset-next` and `keyset-previous` view transition types. Moving past the last loaded result loads the next page. Details opened
-directly, or reloaded, have no loaded results, so the arrow keys do nothing.
+`keyset-next` and `keyset-previous` view transition types. The buttons change
+with the rest of the page, rather than when the navigation starts. Reaching the
+last loaded result loads the next page. Details opened directly, or reloaded,
+have no loaded results, so there are no buttons and the arrow keys and swipes do
+nothing.
 Hiding the open keyset removes it from the results, but its place is kept until
 the user moves away.
 
@@ -246,4 +251,7 @@ in `src/router.tsx` includes the images carousel, to start each keyset at its
 first image.
 
 The keys are ignored while a modal is open, in text fields, and in the images
-carousel and wide notes, which scroll with them.
+carousel and wide notes, which scroll with them. Swipes are ignored there too, in
+overlays and text fields, near the screen's edges, where browsers use them to go
+back and forward, and while the page is zoomed in. The browser also drops swipes
+made during a view transition.
