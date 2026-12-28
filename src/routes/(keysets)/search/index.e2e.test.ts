@@ -463,7 +463,8 @@ catalogueTest(
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(detailPath);
     await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
-    await page.goBack();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(searchPath);
     await expect(page.getByRole("link", { name: keyset.name, exact: true })).toBeVisible();
   },
 );
@@ -476,6 +477,11 @@ catalogueTest(
     const back = page.getByRole("button", { name: "Go back" });
     await back.focus();
     await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/");
+
+    await page.goto(`/keysets/${keyset.id}`);
+    await expect(page.getByRole("heading", { name: keyset.name, level: 1 })).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(page).toHaveURL("/");
   },
 );
