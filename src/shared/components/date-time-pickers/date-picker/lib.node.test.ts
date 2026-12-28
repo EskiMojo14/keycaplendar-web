@@ -2,12 +2,13 @@ import * as childProcess from "node:child_process";
 import * as url from "node:url";
 import * as util from "node:util";
 
-import { expect, test } from "vite-plus/test";
+import { expect, onTestFinished, test, vi } from "vite-plus/test";
 
 import {
   formatInputDate,
   formatYear,
   getDateBounds,
+  getToday,
   isDateUnavailable,
   parseInputDate,
   parseIsoDate,
@@ -194,3 +195,17 @@ test.each([
   },
   15_000,
 );
+
+test("follows the device's time zone when it changes from UTC", () => {
+  onTestFinished(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+  vi.useFakeTimers({ now: new Date("2026-03-01T23:00:00Z"), toFake: ["Date"] });
+
+  vi.stubEnv("TZ", "UTC");
+  expect(getToday().toString()).toBe("2026-03-01");
+
+  vi.stubEnv("TZ", "Asia/Tokyo");
+  expect(getToday().toString()).toBe("2026-03-02");
+});

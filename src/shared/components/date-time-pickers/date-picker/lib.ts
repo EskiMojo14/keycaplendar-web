@@ -1,4 +1,4 @@
-import { CalendarDate, getLocalTimeZone, parseDate, today } from "@internationalized/date";
+import { CalendarDate, parseDate, today } from "@internationalized/date";
 
 import * as copy from "./copy";
 
@@ -25,7 +25,8 @@ export function parseIsoDate(value: IsoDate | null | undefined) {
 }
 
 export function getToday() {
-  return today(getLocalTimeZone());
+  // getLocalTimeZone caches its first result, so a device that starts in UTC would stay in UTC.
+  return today(new Intl.DateTimeFormat().resolvedOptions().timeZone);
 }
 
 export interface DateBounds {
