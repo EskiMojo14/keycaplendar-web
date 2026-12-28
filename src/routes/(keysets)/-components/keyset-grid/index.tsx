@@ -2,11 +2,16 @@ import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { KeysetCard } from "#/routes/(keysets)/-components/keyset-card";
-import type { KeysetGridEntry, KeysetGroupBy } from "#/routes/(keysets)/-components/keyset-group";
+import {
+  keysetOccurrence,
+  type KeysetGridEntry,
+  type KeysetGroupBy,
+} from "#/routes/(keysets)/-components/keyset-group";
 import * as copy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
 import { useKeysetResultEntries } from "#/routes/(keysets)/-components/use-keyset-result-entries";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import type { KeysetResultsKey } from "#/routes/(keysets)/-result-queries";
 import { thumbnailLoadingAt } from "#/routes/(keysets)/-thumbnail-loading";
 import type { Keyset } from "#/shared/lib/keysets";
 import { useAppSelector } from "#/shared/store/hooks";
@@ -19,6 +24,8 @@ export interface KeysetGridProps {
   groupBy?: KeysetGroupBy;
   designerOrder?: "asc" | "desc";
   orderedEntries?: Array<KeysetGridEntry>;
+  /** The query that loaded the results, so details can move to the sets either side. */
+  resultsKey?: KeysetResultsKey;
   suspendPalette?: boolean;
   renderSummary?: (displayedCount: number) => ReactNode;
 }
@@ -28,6 +35,7 @@ export function KeysetGrid({
   groupBy,
   designerOrder,
   orderedEntries,
+  resultsKey,
   suspendPalette = false,
   renderSummary,
 }: KeysetGridProps) {
@@ -35,7 +43,7 @@ export function KeysetGrid({
   const entries = useKeysetResultEntries(keysets, groupBy, designerOrder, orderedEntries);
   const { displayedEntries, displayedGroupBy, gridRef } = useKeysetGridTransition(entries, groupBy);
   const selectedEntry = displayedEntries.find(
-    ({ group, keyset }) => JSON.stringify([group, keyset.id]) === detailSource?.occurrence,
+    (entry) => keysetOccurrence(entry) === detailSource?.occurrence,
   );
   const displayedIds = new Set(displayedEntries.map(({ keyset }) => keyset.id));
   const renderedIds = new Set<string>();
@@ -53,7 +61,7 @@ export function KeysetGrid({
             const previousGroup = displayedEntries[index - 1]?.group;
             const heading = group !== undefined && group !== previousGroup;
             const firstInstance = !renderedIds.has(keyset.id);
-            const occurrence = JSON.stringify([group, keyset.id]);
+            const occurrence = keysetOccurrence({ group, keyset });
             const detailTransitionEnabled =
               selectedEntry?.keyset.id === keyset.id
                 ? occurrence === detailSource?.occurrence
@@ -84,6 +92,7 @@ export function KeysetGrid({
                   suspendPalette={suspendPalette}
                   transitionEnabled={detailTransitionEnabled}
                   transitionOccurrence={occurrence}
+                  resultsKey={resultsKey}
                   thumbnailLoading={thumbnailLoadingAt(index)}
                 />
               </li>,

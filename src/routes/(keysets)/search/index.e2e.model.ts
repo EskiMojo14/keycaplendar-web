@@ -13,6 +13,13 @@ export class SearchPage extends PageObjectModel {
   noResults = this.page.getByRole("heading", { name: copy.noResults.title, level: 1 });
   clear = this.page.getByRole("button", { name: "Clear search" });
 
+  /** A link to a result's details, of which grouped results can have several. */
+  getResultLink(
+    keyset: Pick<Keyset, "profile" | "non_default_material" | "colorway" | "revision">,
+  ) {
+    return this.page.getByRole("link", { name: keysetNameCopy.name(keyset), exact: true });
+  }
+
   /** A result's heading, named as its card names the keyset. */
   getResultHeading(keyset: Pick<Keyset, "profile" | "non_default_material" | "colorway">) {
     return this.page.getByRole("heading", { name: keysetNameCopy.heading(keyset), exact: true });

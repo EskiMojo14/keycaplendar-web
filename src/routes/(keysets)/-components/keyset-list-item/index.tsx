@@ -10,6 +10,7 @@ import { KeysetShareIconButton } from "#/routes/(keysets)/-components/keyset-sha
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import type { KeysetResultsKey } from "#/routes/(keysets)/-result-queries";
 import {
   thumbnailLoadingProps,
   type ThumbnailLoading,
@@ -32,6 +33,7 @@ export interface KeysetListItemProps {
   suspendPalette?: boolean;
   transitionEnabled?: boolean;
   transitionOccurrence?: string;
+  resultsKey?: KeysetResultsKey;
   resultTransitionEnabled?: boolean;
   columnStart?: boolean;
   columnEnd?: boolean;
@@ -44,6 +46,7 @@ export function KeysetListItem({
   suspendPalette = false,
   transitionEnabled = true,
   transitionOccurrence,
+  resultsKey,
   resultTransitionEnabled = true,
   columnStart,
   columnEnd,
@@ -175,6 +178,7 @@ export function KeysetListItem({
           transitionOccurrence
             ? ({ __TSR_key: locationKey }) => ({
                 keysetDetailOrigin: { occurrence: transitionOccurrence, locationKey },
+                keysetResults: resultsKey,
               })
             : undefined
         }

@@ -210,3 +210,28 @@ before emitting occurrences, as vendor grouping does for multiple listings.
 
 Keep the real-database regressions for group boundaries, collaborative sets,
 date precision, relevance, hidden-set exclusion and large saved collections.
+
+## Moving between keysets from their details
+
+On a keyset's details, the left and right arrow keys open the previous and next
+keysets in the results it was opened from, in the order shown. Escape goes back,
+as the app bar's back button does.
+
+Cards and list items pass two values in history state when given a `resultsKey`:
+
+- `keysetResults` is the results' query key. `useResultNavigation` rebuilds the
+  query from it with `keysetResultsOptionsFromKey`, so pass the `queryKey` of
+  the options that loaded the results.
+- `keysetDetailOrigin` identifies the appearance that was opened, because
+  grouped results can show a keyset several times. The return transition uses
+  it too, so it is updated with each move.
+
+Each move replaces the history entry, so Back returns to the results in one
+step. The page slides towards the next or previous keyset, using the
+`keyset-next` and `keyset-previous` view transition types. Moving past the last loaded result loads the next page. Details opened
+directly, or reloaded, have no loaded results, so the arrow keys do nothing.
+Hiding the open keyset removes it from the results, but its place is kept until
+the user moves away.
+
+The keys are ignored while a modal is open, in text fields, and in the images
+carousel, which scrolls with them.

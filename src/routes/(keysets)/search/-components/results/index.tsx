@@ -15,6 +15,7 @@ import type { KeysetGridEntry, KeysetGrouping } from "#/routes/(keysets)/-compon
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
 import { KeysetPagination } from "#/routes/(keysets)/-components/keyset-pagination";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import type { KeysetResultsKey } from "#/routes/(keysets)/-result-queries";
 import { SearchEmptyState } from "#/routes/(keysets)/search/-components/empty-state";
 import * as copy from "#/routes/(keysets)/search/-copy";
 import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
@@ -104,9 +105,8 @@ function SearchResultsError({ reset }: ErrorComponentProps) {
 }
 
 function SearchResultsData({ query, supabase, accountId, sort, groupBy }: SearchResultsProps) {
-  const results = useSuspenseInfiniteQuery(
-    keysetSearchOptions({ supabase, accountId, searchTerm: query, sort, groupBy }),
-  );
+  const options = keysetSearchOptions({ supabase, accountId, searchTerm: query, sort, groupBy });
+  const results = useSuspenseInfiniteQuery(options);
   const entries = useMemo(
     () => results.data.pages.flatMap((page) => page.entries),
     [results.data.pages],
@@ -129,6 +129,7 @@ function SearchResultsData({ query, supabase, accountId, sort, groupBy }: Search
         query={query}
         keysets={keysets}
         entries={entries}
+        resultsKey={options.queryKey}
         sort={sort}
         groupBy={groupBy}
       />
@@ -141,11 +142,12 @@ interface ResultsGridProps {
   query: string;
   keysets: Array<Keyset>;
   entries: Array<KeysetGridEntry>;
+  resultsKey: KeysetResultsKey;
   sort: SortSelection<SearchSortBy>;
   groupBy: KeysetGrouping;
 }
 
-function ResultsGrid({ query, keysets, entries, sort, groupBy }: ResultsGridProps) {
+function ResultsGrid({ query, keysets, entries, resultsKey, sort, groupBy }: ResultsGridProps) {
   const { view } = useView();
   const Results = view === "list" ? KeysetList : KeysetGrid;
   const headingId = useId();
@@ -178,6 +180,7 @@ function ResultsGrid({ query, keysets, entries, sort, groupBy }: ResultsGridProp
         <Results
           keysets={keysets}
           orderedEntries={entries}
+          resultsKey={resultsKey}
           suspendPalette={false}
           groupBy={resolvedGroupBy}
           renderSummary={(displayedCount) => (

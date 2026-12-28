@@ -18,6 +18,7 @@ import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
 import { KeysetPagination } from "#/routes/(keysets)/-components/keyset-pagination";
 import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import type { KeysetResultsKey } from "#/routes/(keysets)/-result-queries";
 import emptyUrl from "#/shared/assets/empty.webp";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
@@ -143,30 +144,29 @@ function ResultsData({
 }: ExploreResultsProps) {
   const { supabase, account } = rootRouteApi.useRouteContext();
   const accountId = account?.id ?? null;
-  const results = useSuspenseInfiniteQuery(
-    exploreKeysetsOptions({
-      supabase,
-      accountId,
-      tab,
-      sort,
-      groupBy,
-      profiles,
-      materials,
-      regions,
-      vendors,
-      designers,
-      shipped,
-      cherry,
-      savedCategories,
-      excludeProfiles,
-      excludeMaterials,
-      excludeDesigners,
-      excludeRegions,
-      excludeVendors,
-      colours,
-      colourMatch,
-    }),
-  );
+  const options = exploreKeysetsOptions({
+    supabase,
+    accountId,
+    tab,
+    sort,
+    groupBy,
+    profiles,
+    materials,
+    regions,
+    vendors,
+    designers,
+    shipped,
+    cherry,
+    savedCategories,
+    excludeProfiles,
+    excludeMaterials,
+    excludeDesigners,
+    excludeRegions,
+    excludeVendors,
+    colours,
+    colourMatch,
+  });
+  const results = useSuspenseInfiniteQuery(options);
   const entries = useMemo(
     () => results.data.pages.flatMap((page) => page.entries),
     [results.data.pages],
@@ -213,7 +213,7 @@ function ResultsData({
       />
     );
   }
-  const listProps = { keysets, entries, groupBy };
+  const listProps = { keysets, entries, groupBy, resultsKey: options.queryKey };
   return (
     <div className="explore-page__results">
       <ResultItems {...listProps} />
@@ -226,15 +226,17 @@ interface ResultItemsProps {
   keysets: Array<Keyset>;
   entries: Array<KeysetGridEntry>;
   groupBy: KeysetGrouping;
+  resultsKey: KeysetResultsKey;
 }
 
-function ResultItems({ keysets, entries, groupBy }: ResultItemsProps) {
+function ResultItems({ keysets, entries, groupBy, resultsKey }: ResultItemsProps) {
   const { view } = useView();
   const Results = view === "list" ? KeysetList : KeysetGrid;
   return (
     <Results
       keysets={keysets}
       orderedEntries={entries}
+      resultsKey={resultsKey}
       groupBy={groupBy === "none" ? undefined : groupBy}
       suspendPalette={false}
     />
