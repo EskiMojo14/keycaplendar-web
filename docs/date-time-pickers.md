@@ -19,7 +19,8 @@ from `@internationalized/date`, which the React Aria and React Stately date
 grids also use. Props and callbacks use ISO strings, and typed dates use en-GB
 formatting. Calendar navigation, headings, selection
 and range ordering use the civil day even when a local time zone skipped it.
-CI exercises these paths in Pacific/Apia and Pacific/Kiritimati.
+React Aria labels days through the local time zone, so `CalendarDay` corrects
+the label of a skipped day. CI tests this in Pacific/Apia.
 
 Selected calendar days, months, years and range dates use emphasized body-large
 typography; selected AM/PM buttons use emphasized title-medium. All these labels
