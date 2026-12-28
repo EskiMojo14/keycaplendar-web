@@ -126,6 +126,11 @@ a {
   }
 }
 
+/* The router focuses headings after navigation to announce them, but they aren't interactive. */
+h1[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 @media (forced-colors: active) {
   a {
     color: LinkText;
