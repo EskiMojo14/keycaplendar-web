@@ -81,6 +81,14 @@
     }
   }
 
+  /*
+   * The dot's scale rounds its position to whole pixels separately from the ring's, which moves it
+   * off centre at half-pixel positions, such as in a centred dialog. Moving both together fixes it.
+   */
+  &--radio .selection-control__indicator {
+    translate: 0 0;
+  }
+
   &--radio .selection-control__indicator::after {
     inline-size: 10px;
     block-size: 10px;
