@@ -114,6 +114,12 @@ instead. The route also links its stylesheets, including the filter sheet's, in
 its `head`. Components and stylesheets used by one view live in its `-components` folder, such as
 [`status/-components`](../src/routes/statistics/status/-components).
 
+When a view has to load its own data, such as after a failed preload, it reads
+the year bounds first, because every other query depends on them, then loads the
+rest together with `useSuspenseQueries`. Separate `useSuspenseQuery` calls would
+each wait for the one before. List each query only once: without filters,
+Summary's filtered and catalogue timelines are the same query.
+
 Charts pass [`chartAnimation`](../src/routes/statistics/-chart-animation.ts) as
 their `svgAnimation`, so a filter or view change tweens bars, lines and boxes to
 the new data rather than crossfading the pane. It uses the page's default
