@@ -1,5 +1,7 @@
 .duration-histogram {
   --duration-histogram-bar: var(--md-sys-color-primary);
+  --duration-histogram-median: var(--md-sys-color-tertiary);
+  --duration-histogram-median-backdrop: var(--md-sys-color-surface);
 
   color: var(--md-sys-color-on-surface-variant);
   font: var(--md-sys-typescale-body-small);

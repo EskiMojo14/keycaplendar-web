@@ -214,6 +214,7 @@ function SummaryData({ filters, years }: SummaryStatisticsProps) {
             measure="ship"
             bins={histogramBins(shipQuery.data.durations)}
             yearRange={yearRange}
+            median={summarise(shipQuery.data.durations)?.median}
           />
         ) : (
           <p>{copy.duration.unmeasurable("ship")}</p>

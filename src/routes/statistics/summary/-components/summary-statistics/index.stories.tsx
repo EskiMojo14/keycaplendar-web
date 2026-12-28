@@ -127,6 +127,34 @@ export const Default = meta.story({
       "href",
       expect.stringContaining("/statistics/shipping"),
     );
+    await expect(canvas.getByRole("img", { name: /^Time to ship, / })).toHaveTextContent(
+      "Median: 8 months",
+    );
+  },
+});
+
+/** Half the sets shipped within two months and half took three or more, so the median's line falls between bars. */
+export const MedianBetweenBars = meta.story({
+  name: "Median between bars",
+  beforeEach({ msw }) {
+    msw.use(
+      http.post<never, { p_measure: string }>(rpc("statistics_durations"), async ({ request }) => {
+        const { p_measure: measure } = await request.json();
+        return HttpResponse.json(
+          measure === "ship"
+            ? [0, 1, 2, 2, 3, 3, 4, 6].map((duration, index) => ({
+                keyset_id: `ship-${index}`,
+                group_value: null,
+                duration,
+              }))
+            : durationRows(measure),
+        );
+      }),
+    );
+  },
+  play: async ({ canvas }) => {
+    const chart = await canvas.findByRole("img", { name: /^Time to ship, / });
+    await expect(chart).toHaveTextContent("Median: 2.5 months");
   },
 });
 
