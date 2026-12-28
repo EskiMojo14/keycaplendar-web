@@ -14,6 +14,10 @@ changes, preserving form content and focus.
 </div>
 ```
 
+The sheet's content is an `aside` named by its title, inside the dialog. Place
+the sheet beside `main` rather than in it, so both are top-level landmarks. The
+`aside` is only exposed while the sheet is open.
+
 Give the parent a definite height, a row layout and `container-type: inline-size`;
 let the main content shrink with `min-inline-size: 0`. The standard sheet takes up to 400px of that row;
 it does not cover or disable the page. The modal sheet uses a native dialog,

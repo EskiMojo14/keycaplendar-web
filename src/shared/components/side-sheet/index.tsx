@@ -272,7 +272,8 @@ export function SideSheet({
         outsidePress.current = null;
       }}
     >
-      <div {...bem({ element: "surface" })}>
+      {/* Inside the dialog, which can't be a landmark itself. It is hidden along with the dialog. */}
+      <aside {...bem({ element: "surface" })} aria-labelledby={titleId}>
         <header {...bem({ element: "header", modifiers: onBack ? "with-back" : undefined })}>
           {onBack && (
             <IconButton
@@ -298,7 +299,7 @@ export function SideSheet({
           )}
         </div>
         {actions && <footer {...bem({ element: "actions" })}>{actions}</footer>}
-      </div>
+      </aside>
     </dialog>
   );
 }
