@@ -2,6 +2,7 @@ import { parseDate } from "@internationalized/date";
 import * as v from "valibot";
 
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
+import { monthYear } from "#/shared/lib/intl/dates";
 import type { Keyset } from "#/shared/lib/keysets";
 
 import type { KeysetSortBy } from "./keyset-sort";
@@ -52,12 +53,6 @@ export function defaultKeysetGrouping(sortBy: KeysetSortBy | "relevance"): Keyse
   return sortBy === "name" ? "profile" : sortBy;
 }
 
-const monthFormatter = new Intl.DateTimeFormat("en-GB", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 export function keysetGroups(keyset: Keyset, groupBy: KeysetGroupBy): Array<string> {
   if (groupBy === "vendor") {
     if (!keyset.vendors) {
@@ -81,5 +76,5 @@ export function keysetGroups(keyset: Keyset, groupBy: KeysetGroupBy): Array<stri
   if (groupBy === "gb_launch" && keyset.gb_launch_precision === "quarter") {
     return [copy.sort.quarter(Math.ceil(parsed.month / 3), parsed.year)];
   }
-  return [monthFormatter.format(parsed.toDate("UTC"))];
+  return [monthYear.format(parsed.toDate("UTC"))];
 }

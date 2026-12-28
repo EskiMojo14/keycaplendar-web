@@ -13,6 +13,8 @@ import {
   type TableOptions,
 } from "@tanstack/react-table";
 
+import { naturalCollator } from "#/shared/lib/intl/collators";
+
 export interface DataTableColumnMeta {
   /** Right-aligns the column, header included, and uses tabular figures. */
   numeric?: boolean;
@@ -27,12 +29,10 @@ export interface DataTableColumnMeta {
 export const dataTablePageSizes = [10, 25, 50, 100] as const;
 export type DataTablePageSize = (typeof dataTablePageSizes)[number];
 
-const collator = new Intl.Collator("en-GB", { numeric: true, sensitivity: "base" });
-
 /** Compares text the way readers expect: locale-aware, with natural number order. */
 const sortFn_collated = constructSortFn({
   ...sortFn_text,
-  sort: (a: string, b: string) => collator.compare(a, b),
+  sort: (a: string, b: string) => naturalCollator.compare(a, b),
 });
 
 export const dataTableFeatures = tableFeatures({

@@ -1,8 +1,5 @@
-const designerNameFormatter = new Intl.ListFormat("en-US", {
-  type: "conjunction",
-  style: "long",
-});
+import { conjunction } from "#/shared/lib/intl/lists";
 
 export function formatKeysetDesigners(designers: ReadonlyArray<string>) {
-  return designers.length ? designerNameFormatter.format(designers) : null;
+  return designers.length ? conjunction.format(designers) : null;
 }

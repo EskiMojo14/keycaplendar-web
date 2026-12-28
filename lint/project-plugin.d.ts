@@ -10,6 +10,7 @@ type ProjectRules = {
   "prefer-node-namespace-imports": Rule;
   "prefer-promise-all-keyed": Rule;
   "prefer-promise-with-resolvers": Rule;
+  "prefer-shared-intl": Rule;
 };
 
 export type PreferPromiseWithResolversOptions = {

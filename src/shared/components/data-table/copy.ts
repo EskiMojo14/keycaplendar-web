@@ -1,6 +1,6 @@
-export const empty = "No data";
+import { integer } from "#/shared/lib/intl/numbers";
 
-const integer = new Intl.NumberFormat("en-GB");
+export const empty = "No data";
 
 export const pagination = {
   label: "Table pages",

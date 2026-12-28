@@ -12,16 +12,12 @@ import { chartAnimation } from "#/routes/statistics/-chart-animation";
 import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import type { StatisticsGroupBy, TimelineCategory } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
+import { monthYear } from "#/shared/lib/intl/dates";
+import { integer } from "#/shared/lib/intl/numbers";
 
 import { otherKey, seriesLabel, type BreakdownPoint, type BreakdownSeries } from "./series";
 
 const bem = BEMHelper("timeline-breakdown");
-
-const monthYear = new Intl.DateTimeFormat("en-GB", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 export type BreakdownView = "bars" | "lines";
 
@@ -37,8 +33,6 @@ export interface TimelineBreakdownProps {
   /** The years shown, as text for the chart's name. */
   yearRange: string;
 }
-
-const integer = new Intl.NumberFormat("en-GB");
 
 /** The colour of each series, by its place among the named groups. */
 function seriesColor(series: ReadonlyArray<BreakdownSeries>) {

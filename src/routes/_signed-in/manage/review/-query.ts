@@ -1,6 +1,7 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 
 import * as keysetName from "#/routes/(keysets)/-keyset-name-copy";
+import { naturalCollator } from "#/shared/lib/intl/collators";
 import { batchQuery } from "#/shared/lib/supabase/pagination";
 import type { AppSupabaseClient, TablesInsert } from "#types/supabase";
 
@@ -100,8 +101,6 @@ function subjectOf(row: ReviewIssueRow): Subject | undefined {
   return undefined;
 }
 
-const nameCollator = new Intl.Collator("en-GB", { sensitivity: "base", numeric: true });
-
 /**
  * Groups review issues by the keyset, vendor or designer they are about. Lists
  * keysets, then vendors, then designers; each by most issues, then by name.
@@ -136,7 +135,7 @@ export function groupReviewSubjects(rows: ReadonlyArray<ReviewIssueRow>) {
       (first, second) =>
         reviewSubjectKinds.indexOf(first.kind) - reviewSubjectKinds.indexOf(second.kind) ||
         second.issues.length - first.issues.length ||
-        nameCollator.compare(first.name, second.name),
+        naturalCollator.compare(first.name, second.name),
     );
 }
 

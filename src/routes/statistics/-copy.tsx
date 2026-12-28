@@ -1,3 +1,5 @@
+import { conjunction } from "#/shared/lib/intl/lists";
+import { decimal, integer, percent } from "#/shared/lib/intl/numbers";
 import { pluralise } from "#/utils";
 
 import type { DurationMeasure, StatisticsGroupBy, Tab, TimelineCategory } from "./-constants";
@@ -72,8 +74,6 @@ export const filters = {
   filter: { heading: "Filters" },
 };
 
-const partList = new Intl.ListFormat("en-US", { style: "long", type: "conjunction" });
-
 export const statusLabels = {
   ic: "Interest check",
   future: "Future",
@@ -93,7 +93,7 @@ export const status = {
     heading: "Sets by status",
     /** The status bar's accessible name: each status with its sets and share, in bar order. */
     bar: (parts: Array<{ status: KeysetStatus; sets: string; share: string }>) =>
-      `Sets by status: ${partList.format(
+      `Sets by status: ${conjunction.format(
         parts.map((part) => `${statusLabels[part.status]} ${part.sets} (${part.share})`),
       )}`,
   },
@@ -132,8 +132,6 @@ const groupNotes: Record<StatisticsGroupBy, string> = {
   manufacturer: "Sets without a known manufacturer are left out.",
   material: "Sets without a known material are left out.",
 };
-
-const integer = new Intl.NumberFormat("en-GB");
 
 const timelineHeadings: Record<TimelineCategory, string> = {
   gb: "Group buys per month",
@@ -237,8 +235,6 @@ const durationSubjects: Record<DurationMeasure, string> = {
   delay: "delays",
   vendors: "vendor counts",
 };
-
-const decimal = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
 
 const units: Record<DurationMeasure, { singular: string; plural: string }> = {
   gb: { singular: "day", plural: "Days" },
@@ -361,8 +357,6 @@ export const duration = {
     outlier: "Outlier",
   },
 };
-
-const percent = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 0 });
 
 export const shipping = {
   loading: "Loading shipping statistics",

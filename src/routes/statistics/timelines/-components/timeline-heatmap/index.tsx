@@ -9,22 +9,16 @@ import { chartAnimation } from "#/routes/statistics/-chart-animation";
 import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import type { TimelineCategory } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
+import { monthShort, monthYear } from "#/shared/lib/intl/dates";
+import { integer } from "#/shared/lib/intl/numbers";
 
 import type { HeatmapCell } from "./cells";
 
 const bem = BEMHelper("timeline-heatmap");
-const integer = new Intl.NumberFormat("en-GB");
 
 const monthNames = Array.from({ length: 12 }, (_, month) =>
-  new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(
-    Date.UTC(2000, month, 1),
-  ),
+  monthShort.format(Date.UTC(2000, month, 1)),
 );
-const monthYear = new Intl.DateTimeFormat("en-GB", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 const emptyStroke = "var(--timeline-heatmap-empty)";
 

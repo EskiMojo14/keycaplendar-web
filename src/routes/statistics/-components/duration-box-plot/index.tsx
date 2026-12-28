@@ -10,9 +10,9 @@ import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip"
 import type { DurationMeasure, StatisticsGroupBy } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 import type { DurationGroup } from "#/routes/statistics/-queries";
+import { integer } from "#/shared/lib/intl/numbers";
 
 const bem = BEMHelper("duration-box-plot");
-const integer = new Intl.NumberFormat("en-GB");
 const rowHeight = 36;
 
 export interface DurationBoxPlotProps {

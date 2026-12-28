@@ -1,5 +1,6 @@
 import * as util from "node:util";
 
+import { conjunction } from "#/shared/lib/intl/lists";
 import type { Enums, Tables } from "#types/supabase";
 
 import type { ColourHexLookup } from "../colour-hex/lookup";
@@ -683,7 +684,7 @@ function combineVendorListings({
       const otherNamed = regions[otherIndex]!;
       const shared = named.filter((region) => otherNamed.includes(region));
       if (!shared.length && (named.length || otherNamed.length)) continue;
-      const from = new Intl.ListFormat("en-US", { type: "conjunction" }).format(
+      const from = conjunction.format(
         [...names[index]!, ...names[otherIndex]!].map((name) => `"${name}"`),
       );
       keyset.issues.push({

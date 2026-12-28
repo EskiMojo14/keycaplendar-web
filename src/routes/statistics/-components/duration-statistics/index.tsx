@@ -34,6 +34,7 @@ import { createDataTableColumnHelper } from "#/shared/components/data-table/tabl
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
+import { decimal, integer } from "#/shared/lib/intl/numbers";
 
 import { histogramBins, summarise, type DurationSummary } from "./summary";
 
@@ -42,8 +43,6 @@ const rootRouteApi = getRouteApi("__root__");
 const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
 
-const integer = new Intl.NumberFormat("en-GB");
-const decimal = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
 const figure = (value: number) => decimal.format(value);
 
 /** The most groups the box plot shows; the table lists every group. */

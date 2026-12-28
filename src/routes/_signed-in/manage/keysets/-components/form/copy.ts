@@ -1,3 +1,4 @@
+import { conjunction } from "#/shared/lib/intl/lists";
 import { pluralise } from "#/utils";
 import type { Database } from "#types/supabase";
 
@@ -132,9 +133,8 @@ export const invalid = {
 export const imageTooLarge = (limit: string) => `Choose an image up to ${limit}.`;
 export const imagesTooLarge = (limit: string) =>
   `New images can total up to ${limit} per save. Remove some, then add them in a later save.`;
-const regionList = new Intl.ListFormat("en-US", { style: "long", type: "conjunction" });
 export const missingRegions = (names: ReadonlyArray<string>) =>
-  pluralise`${regionList.format(names)} no longer ${[names.length, "exists", "exist"]}. Remove ${[names.length, "it", "them"]} to save the keyset.`;
+  pluralise`${conjunction.format(names)} no longer ${[names.length, "exists", "exist"]}. Remove ${[names.length, "it", "them"]} to save the keyset.`;
 export const duplicateKitPrice =
   "A price for this kit and currency already exists for this listing.";
 export const listingPriceConflict =

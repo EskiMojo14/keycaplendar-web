@@ -32,6 +32,7 @@ import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { ExtendedColor } from "#/shared/constants/colors";
 import { keysetStatusColors } from "#/shared/constants/keyset-status";
+import { integer, percentPrecise } from "#/shared/lib/intl/numbers";
 import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import { Constants } from "#types/supabase";
 
@@ -41,8 +42,6 @@ const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
 
 const statuses = Constants.public.Enums.keyset_status;
-const integer = new Intl.NumberFormat("en-GB");
-const percent = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 1 });
 
 export interface StatusStatisticsProps {
   filters: StatisticsFilters;
@@ -145,7 +144,7 @@ function StatusData({ filters, years, groupBy }: StatusStatisticsProps) {
             >
               <dt {...bem({ element: "status" })}>{copy.statusLabels[status]}</dt>
               <dd {...bem({ element: "count" })}>{integer.format(keysets)}</dd>
-              <dd {...bem({ element: "share" })}>{percent.format(keysets / total)}</dd>
+              <dd {...bem({ element: "share" })}>{percentPrecise.format(keysets / total)}</dd>
             </div>
           ))}
         </dl>

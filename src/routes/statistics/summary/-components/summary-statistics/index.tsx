@@ -33,6 +33,7 @@ import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import { keysetStatusChartColor } from "#/shared/constants/keyset-status";
+import { integer, percent } from "#/shared/lib/intl/numbers";
 import { Constants } from "#types/supabase";
 
 const bem = BEMHelper("summary-statistics");
@@ -41,8 +42,6 @@ const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
 
 const statuses = Constants.public.Enums.keyset_status;
-const integer = new Intl.NumberFormat("en-GB");
-const percent = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 0 });
 
 export interface SummaryStatisticsProps {
   filters: StatisticsFilters;

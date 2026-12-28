@@ -1,4 +1,5 @@
 import type { Tab } from "#/routes/_signed-in/my-sets/-constants";
+import { integer } from "#/shared/lib/intl/numbers";
 import { pluralise } from "#/utils";
 
 export const title = "My Sets";
@@ -30,7 +31,7 @@ export const results = {
   refreshError: "Saved sets could not be updated. Showing the last loaded sets.",
   retry: "Retry",
   summary(count: number, field: string, order: string) {
-    const formattedCount = count.toLocaleString("en-GB");
+    const formattedCount = integer.format(count);
     return pluralise`${formattedCount} ${[count, "set"]} · Sorted by ${field}, ${order}`;
   },
 } as const;
