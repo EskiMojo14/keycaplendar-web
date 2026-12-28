@@ -1,6 +1,6 @@
 import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
 import { useId, useState } from "react";
-import type { ReactNode } from "react";
+import type { DOMAttributes, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import {
@@ -77,10 +77,23 @@ interface KeysetDetailProps {
     kit_prices?: KeysetDetailData["kit_prices"];
   };
   actions?: ReactNode;
+  /** Links to other keysets, shown after the details. */
+  navigation?: ReactNode;
+  /** Handles horizontal swipes, leaving vertical scrolling and zooming to the browser. */
+  swipeHandlers?: Pick<
+    DOMAttributes<HTMLElement>,
+    "onPointerDown" | "onPointerUp" | "onPointerCancel"
+  >;
   suspendPalette?: boolean;
 }
 
-export function KeysetDetail({ keyset, actions, suspendPalette = false }: KeysetDetailProps) {
+export function KeysetDetail({
+  keyset,
+  actions,
+  navigation,
+  swipeHandlers,
+  suspendPalette = false,
+}: KeysetDetailProps) {
   const clipId = useId();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const palette = keysetPalette(keyset);
@@ -95,7 +108,11 @@ export function KeysetDetail({ keyset, actions, suspendPalette = false }: Keyset
   });
   const interestCheckDate = formatInterestCheckDate(keyset.ic_date);
   return (
-    <div {...bem()} data-palette={palette?.selector}>
+    <div
+      {...bem({ modifiers: { swipeable: !!swipeHandlers } })}
+      {...swipeHandlers}
+      data-palette={palette?.selector}
+    >
       <svg
         width="0"
         height="0"
@@ -108,126 +125,134 @@ export function KeysetDetail({ keyset, actions, suspendPalette = false }: Keyset
         </clipPath>
       </svg>
       <div {...bem("content")}>
-        <div {...bem("hero")}>
-          <div {...bem("heading")}>
-            {designers && (
-              <p
-                {...bem("designer")}
-                style={{ "--keyset-detail-transition": `${transitionName}-designer` }}
-              >
-                {designers}
-              </p>
-            )}
-            <h1 {...bem("name")} style={{ "--keyset-detail-transition": `${transitionName}-name` }}>
-              <TextPulse token="display-medium" once>
-                {keysetNameCopy.heading(keyset)}
-              </TextPulse>
-              {keyset.revision !== null && (
-                <>
-                  {" "}
-                  <span {...bem("revision")}>{keyset.revision}</span>
-                </>
+        <div>
+          <div {...bem("hero")}>
+            <div {...bem("heading")}>
+              {designers && (
+                <p
+                  {...bem("designer")}
+                  style={{ "--keyset-detail-transition": `${transitionName}-designer` }}
+                >
+                  {designers}
+                </p>
               )}
-            </h1>
-            <p {...bem("periods")}>
-              {period && (
+              <h1
+                {...bem("name")}
+                style={{ "--keyset-detail-transition": `${transitionName}-name` }}
+              >
+                <TextPulse token="display-medium" once>
+                  {keysetNameCopy.heading(keyset)}
+                </TextPulse>
+                {keyset.revision !== null && (
+                  <>
+                    {" "}
+                    <span {...bem("revision")}>{keyset.revision}</span>
+                  </>
+                )}
+              </h1>
+              <p {...bem("periods")}>
+                {period && (
+                  <span
+                    {...bem("period")}
+                    style={{ "--keyset-detail-transition": `${transitionName}-period` }}
+                  >
+                    {period}
+                  </span>
+                )}
+                {period && copy.periodJoiner}
                 <span
                   {...bem("period")}
-                  style={{ "--keyset-detail-transition": `${transitionName}-period` }}
+                  style={
+                    period
+                      ? undefined
+                      : { "--keyset-detail-transition": `${transitionName}-period` }
+                  }
                 >
-                  {period}
+                  {interestCheckDate}
                 </span>
-              )}
-              {period && copy.periodJoiner}
-              <span
-                {...bem("period")}
-                style={
-                  period ? undefined : { "--keyset-detail-transition": `${transitionName}-period` }
-                }
+              </p>
+              <div {...bem("actions")}>
+                {keyset.status === "ongoing" ? (
+                  <KeysetLiveIndicator
+                    {...bem("live")}
+                    keyset={keyset}
+                    transitionName={`${transitionName}-live`}
+                  />
+                ) : (
+                  <DisplayChip
+                    icon={<MdSymbol registered>{copy.statusLabels[keyset.status].icon}</MdSymbol>}
+                    color={keysetStatusColors[keyset.status]}
+                  >
+                    {copy.statusLabels[keyset.status].label}
+                  </DisplayChip>
+                )}
+                {keyset.shipped && (
+                  <DisplayChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
+                    {copy.shipped}
+                  </DisplayChip>
+                )}
+                {keyset.status === "closed" && keyset.shipped === false && (
+                  <DisplayChip color="red" icon={<ShippingOffSymbol />}>
+                    {copy.notShipped}
+                  </DisplayChip>
+                )}
+              </div>
+              <ExternalLinkButton
+                {...bem("details")}
+                color="tonal"
+                href={keyset.details}
+                target="_blank"
+                rel="noopener noreferrer"
+                icon={<MdSymbol>open_in_new</MdSymbol>}
+                size="medium"
               >
-                {interestCheckDate}
-              </span>
-            </p>
-            <div {...bem("actions")}>
-              {keyset.status === "ongoing" ? (
-                <KeysetLiveIndicator
-                  {...bem("live")}
-                  keyset={keyset}
-                  transitionName={`${transitionName}-live`}
-                />
+                {copy.openPage}
+              </ExternalLinkButton>
+            </div>
+            <div
+              {...bem("media")}
+              style={{
+                clipPath: `url(#${clipId})`,
+                "--keyset-detail-transition": `${transitionName}-media`,
+              }}
+            >
+              {imageUnavailable ? (
+                <MdSymbol {...bem("image-symbol")} aria-label={copy.unavailableThumbnail(name)}>
+                  broken_image
+                </MdSymbol>
               ) : (
-                <DisplayChip
-                  icon={<MdSymbol registered>{copy.statusLabels[keyset.status].icon}</MdSymbol>}
-                  color={keysetStatusColors[keyset.status]}
-                >
-                  {copy.statusLabels[keyset.status].label}
-                </DisplayChip>
-              )}
-              {keyset.shipped && (
-                <DisplayChip color="green" icon={<MdSymbol>local_shipping</MdSymbol>}>
-                  {copy.shipped}
-                </DisplayChip>
-              )}
-              {keyset.status === "closed" && keyset.shipped === false && (
-                <DisplayChip color="red" icon={<ShippingOffSymbol />}>
-                  {copy.notShipped}
-                </DisplayChip>
+                <img
+                  {...bem("thumbnail")}
+                  src={keyset.thumbnail}
+                  alt={copy.thumbnailAlt(name)}
+                  fetchPriority="high"
+                  decoding="async"
+                  ref={(image) => {
+                    if (image?.complete && image.naturalWidth === 0) {
+                      setFailedThumbnail(keyset.thumbnail);
+                    }
+                  }}
+                  onError={() => setFailedThumbnail(keyset.thumbnail)}
+                />
               )}
             </div>
-            <ExternalLinkButton
-              {...bem("details")}
-              color="tonal"
-              href={keyset.details}
-              target="_blank"
-              rel="noopener noreferrer"
-              icon={<MdSymbol>open_in_new</MdSymbol>}
-              size="medium"
-            >
-              {copy.openPage}
-            </ExternalLinkButton>
           </div>
-          <div
-            {...bem("media")}
-            style={{
-              clipPath: `url(#${clipId})`,
-              "--keyset-detail-transition": `${transitionName}-media`,
-            }}
-          >
-            {imageUnavailable ? (
-              <MdSymbol {...bem("image-symbol")} aria-label={copy.unavailableThumbnail(name)}>
-                broken_image
-              </MdSymbol>
-            ) : (
-              <img
-                {...bem("thumbnail")}
-                src={keyset.thumbnail}
-                alt={copy.thumbnailAlt(name)}
-                fetchPriority="high"
-                decoding="async"
-                ref={(image) => {
-                  if (image?.complete && image.naturalWidth === 0) {
-                    setFailedThumbnail(keyset.thumbnail);
-                  }
-                }}
-                onError={() => setFailedThumbnail(keyset.thumbnail)}
-              />
-            )}
-          </div>
+          {keyset.notes && <MarkdownPreview value={keyset.notes} {...bem("notes")} />}
+          <KeysetFacts keyset={keyset} />
+          <KeysetColours colours={keyset.keyset_colors} suspendPalette={suspendPalette} />
+          <KeysetListings
+            listings={keyset.listings}
+            kitPrices={keyset.kit_prices}
+            groupBuyEnd={keyset.gb_end}
+          />
+          <KeysetImages
+            name={name}
+            salesImage={keyset.sales_graph}
+            salesImageThirdParty={keyset.sales_graph_third_party}
+            supplementalImages={keyset.supplemental_images}
+          />
         </div>
-        {keyset.notes && <MarkdownPreview value={keyset.notes} {...bem("notes")} />}
-        <KeysetFacts keyset={keyset} />
-        <KeysetColours colours={keyset.keyset_colors} suspendPalette={suspendPalette} />
-        <KeysetListings
-          listings={keyset.listings}
-          kitPrices={keyset.kit_prices}
-          groupBuyEnd={keyset.gb_end}
-        />
-        <KeysetImages
-          name={name}
-          salesImage={keyset.sales_graph}
-          salesImageThirdParty={keyset.sales_graph_third_party}
-          supplementalImages={keyset.supplemental_images}
-        />
+        {navigation}
         {actions && <div {...bem("actions")}>{actions}</div>}
       </div>
     </div>

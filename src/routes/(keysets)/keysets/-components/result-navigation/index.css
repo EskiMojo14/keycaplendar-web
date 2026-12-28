@@ -1,0 +1,42 @@
+.result-navigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  /* Stays above the footer when the details don't fill the page. */
+  margin-block-start: auto;
+  padding-block-start: var(--keyset-detail-margin, 2rem);
+  container-type: inline-size;
+
+  & &__link {
+    justify-content: flex-start;
+    padding-block: 12px;
+    padding-inline: 32px;
+    overflow-wrap: anywhere;
+    text-align: start;
+
+    /* A medium button, with less padding to leave room for names in half of a phone's width. */
+    @container (inline-size < 40rem) {
+      --unselected-font: var(--md-sys-typescale-title-medium);
+      --unselected-font-letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+      --selected-font: var(--md-sys-typescale-emphasized-title-medium);
+      --selected-font-letter-spacing: var(
+        --md-sys-typescale-emphasized-title-medium-letter-spacing
+      );
+      --button-container-height: calc(56px + var(--md-density-px));
+      --button-icon-size: 24;
+      --button-selected-corner: var(--md-sys-shape-large);
+      --button-pressed-corner: var(--md-sys-shape-medium);
+
+      gap: 8px;
+      padding-block: 6px;
+      padding-inline: 16px;
+    }
+  }
+
+  /* Keeps its place when there's nothing before it. */
+  & &__link--next {
+    grid-column: 2;
+    flex-direction: row-reverse;
+    text-align: end;
+  }
+}

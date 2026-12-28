@@ -1,7 +1,7 @@
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { getRouteApi, useLocation, useRouter } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   keysetOccurrence,
@@ -9,24 +9,29 @@ import {
 } from "#/routes/(keysets)/-components/keyset-group";
 import * as paginationCopy from "#/routes/(keysets)/-components/keyset-pagination/copy";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
-import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import {
   keysetResultsOptionsFromKey,
   type KeysetResultsKey,
 } from "#/routes/(keysets)/-result-queries";
 
 import { isInHorizontalScroller } from "./horizontal-scroll";
+import { resultLinkOptions, type ResultDirection, type ResultLink } from "./link-options";
+import { useSwipe } from "./use-swipe";
 
 const routeApi = getRouteApi("/(keysets)/keysets/$id/{-$displayName}");
 
-type Direction = -1 | 1;
-
 /** The nearest entry for a different keyset, as one can end a group and start the next. */
-function findNeighbour(entries: Array<KeysetGridEntry>, index: number, direction: Direction) {
+function findNeighbour(
+  entries: Array<KeysetGridEntry>,
+  occurrence: string | undefined,
+  direction: ResultDirection,
+) {
+  const index = entries.findIndex((entry) => keysetOccurrence(entry) === occurrence);
   const id = entries[index]?.keyset.id;
-  let next = index + direction;
-  while (entries[next]?.keyset.id === id && entries[next]) next += direction;
-  return entries[next];
+  if (id === undefined) return undefined;
+  const others =
+    direction === "next" ? entries.slice(index + 1) : entries.slice(0, index).toReversed();
+  return others.find(({ keyset }) => keyset.id !== id);
 }
 
 /** Focus is where the browser or a modal uses the arrow keys itself. */
@@ -47,14 +52,29 @@ const noResultsKey: KeysetResultsKey = [
   0,
 ];
 
-/** Moves through the results that the details were opened from with the arrow keys. */
+/**
+ * The results that the keyset on screen was opened from, and its place in them. The location changes
+ * as soon as a navigation starts, so keep the last values until the new page replaces this one.
+ */
+function useResultOrigin() {
+  const id = routeApi.useParams({ select: (params) => params.id });
+  const location = useLocation();
+  const [state, setState] = useState(location.state);
+  const isCurrent = location.pathname.startsWith(`/keysets/${encodeURIComponent(id)}/`);
+  if (isCurrent && state !== location.state) setState(location.state);
+  return { resultsKey: state.keysetResults, origin: state.keysetDetailOrigin };
+}
+
+/**
+ * Moves through the results that the details were opened from, with the arrow keys, by swiping, or
+ * with the returned links.
+ */
 export function useResultNavigation() {
-  const openedFrom = useLocation({ select: ({ state }) => state.keysetResults });
+  const { resultsKey: openedFrom, origin } = useResultOrigin();
   const router = useRouter();
   const { supabase, account } = routeApi.useRouteContext();
   // Signing out in another tab leaves these details open, with that account's results in history.
   const resultsKey = openedFrom?.[1] === (account?.id ?? null) ? openedFrom : undefined;
-  const occurrence = useLocation({ select: ({ state }) => state.keysetDetailOrigin?.occurrence });
   // Keeps the loaded results cached and up to date. They're gone after a reload, when there is
   // nothing to move through, so this must not suspend or fetch them then.
   const results = useInfiniteQuery({
@@ -67,7 +87,10 @@ export function useResultNavigation() {
   );
   // Hiding this keyset removes it from the results, so keep its place until moving away.
   const [entries, setEntries] = useState(loaded);
-  if (loaded !== entries && loaded.some((entry) => keysetOccurrence(entry) === occurrence)) {
+  if (
+    loaded !== entries &&
+    loaded.some((entry) => keysetOccurrence(entry) === origin?.occurrence)
+  ) {
     setEntries(loaded);
   }
   useFetchErrorSnackbar({
@@ -78,44 +101,29 @@ export function useResultNavigation() {
     retry: results.isFetchNextPageError ? results.fetchNextPage : results.refetch,
   });
 
-  async function move(direction: Direction) {
-    // The rendered location can lag behind a quick second press.
-    const origin = router.latestLocation.state.keysetDetailOrigin;
-    const index = entries.findIndex((entry) => keysetOccurrence(entry) === origin?.occurrence);
-    const current = entries[index];
-    if (!origin || !current) return;
-
-    let target = findNeighbour(entries, index, direction);
-    // Loading more while the results are out of date would skip any that have changed page.
-    const canLoadMore = results.hasNextPage && !results.isFetching && !results.isRefetchError;
-    if (!target && direction === 1 && canLoadMore) {
-      const pageCount = results.data?.pages.length ?? 0;
-      const { data } = await results.fetchNextPage();
-      const { keysetDetailOrigin } = router.latestLocation.state;
-      if (keysetDetailOrigin?.occurrence !== origin.occurrence) return;
-      target = data?.pages
-        .slice(pageCount)
-        .flatMap((page) => page.entries)
-        .find(({ keyset }) => keyset.id !== current.keyset.id);
-    }
-    if (!target) return;
-
-    await router.navigate({
-      to: "/keysets/$id/{-$displayName}",
-      params: { id: target.keyset.id, displayName: keysetNameCopy.name(target.keyset) },
-      state: {
-        keysetDetailOrigin: { ...origin, occurrence: keysetOccurrence(target) },
-        keysetResults: resultsKey,
-      },
-      // Back returns to the results in one step.
-      replace: true,
-      viewTransition: { types: [direction === 1 ? "keyset-next" : "keyset-previous"] },
-    });
+  function getLink(direction: ResultDirection, from = origin): ResultLink | undefined {
+    const entry = findNeighbour(entries, from?.occurrence, direction);
+    if (!entry || !resultsKey) return undefined;
+    return { direction, entry, resultsKey, locationKey: from?.locationKey };
   }
+
+  const previous = getLink("previous");
+  const next = getLink("next");
+  const { hasNextPage, isFetching, isError, fetchNextPage } = results;
+  // Loading more while the results are out of date would skip any that have changed page.
+  const needsNextPage =
+    !!origin && !!loaded.length && !next && hasNextPage && !isFetching && !isError;
+  useEffect(() => {
+    if (needsNextPage) void fetchNextPage();
+  }, [needsNextPage, fetchNextPage]);
 
   function moveTowards(side: "left" | "right") {
     const rtl = getComputedStyle(document.documentElement).direction === "rtl";
-    void move((side === "left") === rtl ? 1 : -1);
+    // The rendered location can lag behind a quick second press.
+    const { keysetDetailOrigin } = router.latestLocation.state;
+    if (!keysetDetailOrigin) return;
+    const link = getLink((side === "left") === rtl ? "next" : "previous", keysetDetailOrigin);
+    if (link) void router.navigate(resultLinkOptions(link));
   }
 
   useHotkeys(
@@ -132,4 +140,9 @@ export function useResultNavigation() {
       conflictBehavior: "allow",
     },
   );
+
+  // Swiping drags the page, so the next keyset comes from the opposite side.
+  const swipeHandlers = useSwipe((side) => moveTowards(side === "left" ? "right" : "left"));
+
+  return { previous, next, swipeHandlers: resultsKey && swipeHandlers };
 }

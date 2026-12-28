@@ -14,11 +14,13 @@ import { DetailActions, PublicDetailActions } from "./-components/detail-actions
 import { DetailBack } from "./-components/detail-back";
 import { useEscapeBack } from "./-components/detail-back/use-escape-back";
 import { KeysetDetail } from "./-components/keyset-detail";
-import { useResultNavigation } from "./-components/result-navigation";
+import { ResultNavigation } from "./-components/result-navigation";
+import { useResultNavigation } from "./-components/result-navigation/use-result-navigation";
 import * as copy from "./-detail-copy";
 import { keysetDetailOptions } from "./-detail-query";
 
 import detailStyles from "./-components/keyset-detail/index.css?url";
+import navigationStyles from "./-components/result-navigation/index.css?url";
 
 export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
   staticData: {
@@ -85,6 +87,7 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
       links: [
         ...metadata.links,
         { rel: "stylesheet", href: detailStyles },
+        { rel: "stylesheet", href: navigationStyles },
         ...(palette
           ? [
               { rel: "stylesheet", href: palette.href, disabled: false },
@@ -108,7 +111,7 @@ function useKeyset() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   useEscapeBack();
-  useResultNavigation();
+  const { previous, next, swipeHandlers } = useResultNavigation();
   const keyset = useKeyset();
   const loadedKeyset = Route.useLoaderData();
   const palette = keysetPalette(keyset);
@@ -143,7 +146,13 @@ function RouteComponent() {
         </>
       )}
       {/* The key gives each keyset a new heading, which must take focus to be announced. */}
-      <KeysetDetail key={keyset.id} keyset={keyset} actions={actions} />
+      <KeysetDetail
+        key={keyset.id}
+        keyset={keyset}
+        actions={actions}
+        navigation={<ResultNavigation previous={previous} next={next} />}
+        swipeHandlers={swipeHandlers}
+      />
     </>
   );
 }

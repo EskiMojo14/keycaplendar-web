@@ -100,6 +100,99 @@ catalogueTest(
 );
 
 catalogueTest(
+  "links to the neighbouring results move through them",
+  async ({ keysetDetailPages, page, searchPage, supabaseAdmin: admin, testStack }) => {
+    const designers = sameDesigners(3);
+    const { profile, keysets } = await seedResults({ admin, testStack, designers });
+    const [first, second, third] = keysets.map((keyset) => keysetDetailPages.getKeyset(keyset));
+    await page.goto(resultsUrl(profile));
+    await searchPage.getResultLink(keysets[1]!).click();
+    await expectOpen(page, second!);
+
+    await second!.getResultLink("next", keysets[2]!).click();
+    await expectOpen(page, third!);
+    await third!.getResultLink("previous", keysets[1]!).click();
+    await expectOpen(page, second!);
+    await second!.getResultLink("previous", keysets[0]!).click();
+    await expectOpen(page, first!);
+
+    await page.goBack();
+    await expect(page).toHaveURL((url) => searchPage.matchesUrl(url));
+  },
+);
+
+catalogueTest(
+  "links to the neighbouring results change with the rest of the page",
+  async ({ keysetDetailPages, page, searchPage, supabaseAdmin: admin, testStack }) => {
+    const designers = sameDesigners(3);
+    const { profile, keysets } = await seedResults({ admin, testStack, designers });
+    const [first, second] = keysets.map((keyset) => keysetDetailPages.getKeyset(keyset));
+    await page.goto(resultsUrl(profile));
+    await searchPage.getResultLink(keysets[0]!).click();
+    await expectOpen(page, first!);
+
+    const requested = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    await page.route(
+      (url) => url.searchParams.get("id") === `eq.${keysets[1]!.id}`,
+      async (route) => {
+        requested.resolve();
+        await release.promise;
+        await route.continue();
+      },
+    );
+    await page.keyboard.press("ArrowRight");
+    await requested.promise;
+    await expect(page).toHaveURL((url) => second!.matchesUrl(url));
+    await expect(first!.heading).toBeVisible();
+    await expect(first!.getResultLink("next", keysets[1]!)).toBeVisible();
+
+    release.resolve();
+    await expectOpen(page, second!);
+    await expect(second!.getResultLink("next", keysets[2]!)).toBeVisible();
+  },
+);
+
+catalogueTest.describe("on a touch screen", () => {
+  catalogueTest.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  catalogueTest(
+    "swiping moves through the results without taking over scrolling",
+    async ({ keysetDetailPages, page, searchPage, supabaseAdmin: admin, testStack }) => {
+      const designers = sameDesigners(3);
+      const { profile, keysets } = await seedResults({ admin, testStack, designers });
+      await admin
+        .from("keysets")
+        .update({
+          supplemental_images: Array.from(
+            { length: 4 },
+            (_, index) => `https://example.test/${index}.png`,
+          ),
+        })
+        .eq("id", keysets[0]!.id)
+        .throwOnError();
+      const [first, second, third] = keysets.map((keyset) => keysetDetailPages.getKeyset(keyset));
+      await page.goto(resultsUrl(profile));
+      await searchPage.getResultLink(keysets[1]!).click();
+      await expectOpen(page, second!);
+
+      await second!.swipe(second!.heading, { x: -150 });
+      await expectOpen(page, third!);
+      await third!.swipe(third!.heading, { x: 150 });
+      await expectOpen(page, second!);
+      await second!.swipe(second!.heading, { x: 150 });
+      await expectOpen(page, first!);
+
+      // Neither drag moves on, so the last swipe reaches the second set rather than the third.
+      await first!.swipe(first!.getOpenImageButton(0), { x: -150 });
+      await first!.swipe(first!.heading, { x: -70, y: -200 });
+      await first!.swipe(first!.heading, { x: -150 });
+      await expectOpen(page, second!);
+    },
+  );
+});
+
+catalogueTest(
   "arrow keys follow each appearance of a keyset in grouped results",
   async ({ keysetDetailPages, page, searchPage, supabaseAdmin: admin, testStack }) => {
     const suffix = crypto.randomUUID();
@@ -140,7 +233,9 @@ catalogueTest(
     await expect(page.getByRole("article")).toHaveCount(24);
     // Clicking would scroll to the card, which loads the next page.
     await searchPage.getResultLink(keysets[23]!).evaluate((link: HTMLElement) => link.click());
-    await expectOpen(page, keysetDetailPages.getKeyset(keysets[23]!));
+    const lastLoaded = keysetDetailPages.getKeyset(keysets[23]!);
+    await expectOpen(page, lastLoaded);
+    await expect(lastLoaded.getResultLink("next", keysets[24]!)).toBeVisible();
     await page.keyboard.press("ArrowRight");
     await expectOpen(page, keysetDetailPages.getKeyset(keysets[24]!));
     await page.keyboard.press("ArrowRight");
