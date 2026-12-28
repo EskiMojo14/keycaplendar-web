@@ -523,7 +523,7 @@ interface InteractiveSavedSetsProps {
 }
 
 function InteractiveSavedSets({ canEdit, collectionCount }: InteractiveSavedSetsProps) {
-  const [selected, setSelected] = useState<Array<UserKeysetCategory>>(["bought"]);
+  const [selected, setSelected] = useState<Array<UserKeysetCategory>>(["hidden"]);
   return (
     <SavedSetButtons
       keysetId={katLich.id}
@@ -547,19 +547,17 @@ export const SavedSets = meta.story({
   args: { actions: <InteractiveSavedSets /> },
   play: async ({ canvas, userEvent }) => {
     const favourite = canvas.getByRole("button", { name: "Favourite" });
-    const bought = canvas.getByRole("button", { name: "Bought" });
     const hidden = canvas.getByRole("button", { name: "Hidden" });
-    await expect(bought).toHaveAttribute("aria-pressed", "true");
+    await expect(hidden).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(favourite);
     await expect(favourite).toHaveAttribute("aria-pressed", "true");
-    await expect(bought).toHaveAttribute("aria-pressed", "true");
-    await expect(hidden).toHaveAttribute("aria-pressed", "false");
+    await expect(hidden).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(favourite);
     await expect(favourite).toHaveAttribute("aria-pressed", "false");
     const toolbar = canvas.getByRole("toolbar", { name: "Keyset actions" });
     await expect(toolbar).toHaveAttribute("aria-orientation", "vertical");
     await userEvent.keyboard("{ArrowDown}");
-    await expect(bought).toHaveFocus();
+    await expect(hidden).toHaveFocus();
   },
 });
 
@@ -571,7 +569,7 @@ export const SavedSetsOnPhone = meta.story({
     await userEvent.click(favourite);
     await expect(favourite).toHaveAttribute("aria-pressed", "true");
     await userEvent.keyboard("{ArrowRight}");
-    await expect(canvas.getByRole("button", { name: "Bought" })).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Hidden" })).toHaveFocus();
   },
 });
 

@@ -3,6 +3,7 @@ import type { CollectionIcon } from "#/shared/lib/keysets/collections";
 export const create = "New collection";
 export const edit = "Edit collection";
 export const name = "Name";
+export const nameExample = "e.g. Bought";
 export const nameRequired = "Name is required";
 /** What each icon pictures, rather than what to use it for, which is up to its owner. */
 const iconOptions: Record<CollectionIcon, string> = {

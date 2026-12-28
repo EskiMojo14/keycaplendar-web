@@ -30,5 +30,6 @@ export const signIn = {
 
 export const signInMetadata = {
   title: signIn.title,
-  description: "Sign in to KeycapLendar to manage your favourite, bought, and hidden keycap sets.",
+  description:
+    "Sign in to KeycapLendar to manage your favourite and hidden keycap sets, and your collections.",
 } as const;

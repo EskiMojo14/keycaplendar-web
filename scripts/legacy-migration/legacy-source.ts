@@ -3,7 +3,6 @@ import { getFirestore } from "firebase-admin/firestore";
 import * as v from "valibot";
 
 import { promiseAllKeyed } from "#/utils";
-import type { Enums } from "#types/supabase";
 
 import { legacyFirebase } from "../legacy-firebase";
 
@@ -34,9 +33,9 @@ const legacyKeysetSchema = v.object({
 export type LegacyVendor = v.InferOutput<typeof legacyVendorSchema>;
 export type LegacyKeyset = v.InferOutput<typeof legacyKeysetSchema> & { id: string };
 
-const savedSetCategories = ["favorites", "bought", "hidden"] as const satisfies ReadonlyArray<
-  Enums<"user_keyset_category">
->;
+/** Matches `private.legacy_user_keyset_category`, which the generated types leave out. */
+const savedSetCategories = ["favorites", "bought", "hidden"] as const;
+export type LegacySavedSetCategory = (typeof savedSetCategories)[number];
 
 const legacyUserSchema = v.object(
   v.entriesFromList(savedSetCategories, v.optional(v.array(v.string()), [])),
@@ -45,7 +44,7 @@ const legacyUserSchema = v.object(
 export interface LegacySavedSet {
   email: string;
   legacyKeysetId: string;
-  category: Enums<"user_keyset_category">;
+  category: LegacySavedSetCategory;
 }
 
 export interface RejectedSource {

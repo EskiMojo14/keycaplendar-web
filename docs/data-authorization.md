@@ -712,9 +712,9 @@ the email address, and preview the profile to the user first.
 ## Saved sets
 
 `public.user_keysets` records a user's membership in the independent
-`favorites`, `bought`, and `hidden` categories, constrained by the
+`favorites` and `hidden` categories, constrained by the
 `public.user_keyset_category` enum. The server function validator uses its
-generated TypeScript values. A set can belong to any combination.
+generated TypeScript values. A set can belong to both.
 Authenticated users can read, add, and remove only their own
 memberships; signed-out visitors have no access. Deleting a user or keyset
 removes the corresponding memberships, and renaming a keyset preserves them.
@@ -731,7 +731,7 @@ await removeUserKeyset({ data: { keysetId: "example", category: "favorites" } })
 Adding an existing membership and removing an absent one are idempotent.
 Callers should serialize changes to the same membership; concurrent requests
 from different clients have no guaranteed ordering. The keyset detail page
-reads all three memberships for the current account and synchronises changes
+reads both memberships for the current account and synchronises changes
 with search, Explore and My Sets. My Sets reads each category's memberships through the shared
 [catalogue results](catalogue-results.md) RPC, using `auth.uid()` and RLS.
 It initially loads 48 group occurrences and loads more near the end, rather than
@@ -756,8 +756,13 @@ Saved sets are matched on email address alone, without requiring a confirmed
 address, because they are not sensitive. They move to the account that owns
 the address, and only someone who can receive mail there can sign in to it.
 
+- Rows have their own `private.legacy_user_keyset_category`, which includes
+  `bought`. Favourites and hidden sets go to `public.user_keysets`, and bought
+  sets to a private [collection](#custom-collections) named “Bought”, with the
+  `shopping_cart` icon. An account's oldest collection with that name is reused,
+  even if it is shared. If it was renamed or deleted, another is created.
 - Inserting a row for an address that already belongs to an account adds it
-  to that account's `public.user_keysets` and keeps it as claimed, so the
+  to that account's saved sets and keeps it as claimed, so the
   import is a single insert into the holding table. Importing a saved set the
   account already has does nothing.
 - When an Auth user is created with an address, or their address changes,

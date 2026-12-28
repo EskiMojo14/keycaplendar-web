@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(18);
+SELECT plan(25);
 
 INSERT INTO public.profiles (name) VALUES ('Legacy Saved Sets Test Profile');
 INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
@@ -128,10 +128,12 @@ UPDATE auth.users SET email = 'changed@example.com'
 WHERE id = '33333333-3333-3333-3333-333333333333';
 
 SELECT results_eq(
-  $$SELECT keyset_id, category::text FROM public.user_keysets
-    WHERE user_id = '33333333-3333-3333-3333-333333333333'$$,
-  $$VALUES ('legacy-saved-two', 'bought')$$,
-  'an account takes the saved sets held for an address it changes to'
+  $$SELECT collection.name, collection.icon::text, collection.share_token IS NULL, item.keyset_id
+    FROM public.collections AS collection
+    JOIN public.collection_keysets AS item ON item.collection_id = collection.id
+    WHERE collection.user_id = '33333333-3333-3333-3333-333333333333'$$,
+  $$VALUES ('Bought', 'shopping_cart', true, 'legacy-saved-two')$$,
+  'an account takes the bought sets held for an address it changes to, in a private collection'
 );
 
 INSERT INTO auth.users (id, email)
@@ -140,6 +142,88 @@ SELECT is_empty(
   $$SELECT * FROM public.user_keysets
     WHERE user_id = '44444444-4444-4444-4444-444444444444'$$,
   'an account without an address takes nothing'
+);
+
+-- Bought collections
+SELECT is_empty(
+  $$SELECT * FROM public.user_keysets
+    WHERE user_id = '33333333-3333-3333-3333-333333333333'$$,
+  'a bought set is not also added to the built-in categories'
+);
+SELECT is_empty(
+  $$SELECT * FROM public.collections
+    WHERE user_id = '22222222-2222-2222-2222-222222222222'$$,
+  'an account without bought sets gets no collection'
+);
+
+INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
+VALUES ('existing@example.com', 'legacy-saved-one', 'bought');
+INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
+VALUES ('existing@example.com', 'legacy-saved-two', 'bought');
+SELECT results_eq(
+  $$SELECT collection.name, collection.icon::text, pg_catalog.array_agg(item.keyset_id ORDER BY item.keyset_id)
+    FROM public.collections AS collection
+    JOIN public.collection_keysets AS item ON item.collection_id = collection.id
+    WHERE collection.user_id = '11111111-1111-1111-1111-111111111111'
+    GROUP BY collection.id$$,
+  $$VALUES ('Bought', 'shopping_cart', ARRAY['legacy-saved-one', 'legacy-saved-two'])$$,
+  'importing bought sets for an account reuses its Bought collection'
+);
+
+DELETE FROM public.collection_keysets
+WHERE keyset_id = 'legacy-saved-one'
+  AND collection_id IN (
+    SELECT id FROM public.collections WHERE user_id = '11111111-1111-1111-1111-111111111111'
+  );
+INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
+VALUES ('existing@example.com', 'legacy-saved-one', 'bought')
+ON CONFLICT DO NOTHING;
+SELECT results_eq(
+  $$SELECT item.keyset_id
+    FROM public.collections AS collection
+    JOIN public.collection_keysets AS item ON item.collection_id = collection.id
+    WHERE collection.user_id = '11111111-1111-1111-1111-111111111111'$$,
+  ARRAY['legacy-saved-two'],
+  'importing a claimed bought set again does not restore one its owner removed'
+);
+
+UPDATE public.collections SET name = 'My keycaps'
+WHERE user_id = '11111111-1111-1111-1111-111111111111';
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+VALUES ('legacy-saved-three', 'Legacy Saved Sets Test Profile', 'Three', '2026-01-01', 'thumbnail', 'details');
+INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
+VALUES ('existing@example.com', 'legacy-saved-three', 'bought');
+SELECT results_eq(
+  $$SELECT collection.name, item.keyset_id
+    FROM public.collections AS collection
+    JOIN public.collection_keysets AS item ON item.collection_id = collection.id
+    WHERE collection.user_id = '11111111-1111-1111-1111-111111111111'
+    ORDER BY collection.name$$,
+  $$VALUES ('Bought', 'legacy-saved-three'), ('My keycaps', 'legacy-saved-two')$$,
+  'a renamed collection is left alone, and another takes the bought sets'
+);
+
+INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
+VALUES
+  ('buyer@example.com', 'legacy-saved-one', 'bought'),
+  ('buyer@example.com', 'legacy-saved-two', 'bought'),
+  ('buyer@example.com', 'legacy-saved-two', 'favorites');
+INSERT INTO auth.users (id, email)
+VALUES ('55555555-5555-5555-5555-555555555555', 'buyer@example.com');
+SELECT results_eq(
+  $$SELECT collection.name, pg_catalog.array_agg(item.keyset_id ORDER BY item.keyset_id)
+    FROM public.collections AS collection
+    JOIN public.collection_keysets AS item ON item.collection_id = collection.id
+    WHERE collection.user_id = '55555555-5555-5555-5555-555555555555'
+    GROUP BY collection.id$$,
+  $$VALUES ('Bought', ARRAY['legacy-saved-one', 'legacy-saved-two'])$$,
+  'a new account takes its held bought sets in one collection'
+);
+SELECT results_eq(
+  $$SELECT keyset_id, category::text FROM public.user_keysets
+    WHERE user_id = '55555555-5555-5555-5555-555555555555'$$,
+  $$VALUES ('legacy-saved-two', 'favorites')$$,
+  'its other held sets keep their category'
 );
 
 -- Catalogue changes
