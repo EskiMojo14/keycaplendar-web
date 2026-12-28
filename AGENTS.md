@@ -213,6 +213,10 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 - Use TanStack Query Suspense hooks rather than `useQuery`, with Suspense and
   error boundaries for loading and initial failures.
+- Load independent queries in one component with a single `useSuspenseQueries`:
+  each `useSuspenseQuery` suspends before the next one starts, so they load one
+  after another. Use a separate `useSuspenseQuery` only for a query whose result
+  the others need, and list each query key once.
 - Keep cached content visible during background refetches without a reloading
   indicator, except for Search's compact input indicator. Show refetch failures
   in a retryable snackbar rather than inline.

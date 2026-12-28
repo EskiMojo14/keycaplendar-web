@@ -5,6 +5,7 @@ import { useState, type ComponentProps } from "react";
 import { Provider } from "react-redux";
 import { expect, waitFor } from "storybook/test";
 
+import { statisticsYearBoundsOptions } from "#/routes/statistics/-queries";
 import { Button } from "#/shared/components/buttons/button";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -119,6 +120,11 @@ const meta = preview.meta({
         // Show failures straight away rather than after the default retries.
         client.setDefaultOptions({
           queries: { ...client.getDefaultOptions().queries, retry: false },
+        });
+        // Every story needs the years first, so only the statistics themselves are left to load.
+        client.setQueryData(statisticsYearBoundsOptions(supabase).queryKey, {
+          min: 2019,
+          max: 2022,
         });
         return client;
       });

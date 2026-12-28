@@ -1,7 +1,9 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import {
+  hashKey,
   QueryErrorResetBoundary,
   useQueryErrorResetBoundary,
+  useSuspenseQueries,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
@@ -103,26 +105,34 @@ function SummaryData({ filters, years }: SummaryStatisticsProps) {
   const shownYears = statisticsYears(years, bounds);
   const dateRange = statisticsDateRange(shownYears, bounds);
   const selection = { ...filters, ...dateRange };
-  const totalsQuery = useSuspenseQuery(statusTotalsOptions({ supabase, selection }));
-  const shippedQuery = useSuspenseQuery(shippedOptions({ supabase, selection }));
-  const timelineQuery = useSuspenseQuery(timelineOptions({ supabase, selection, category: "gb" }));
-  // Every set in the same years, so the monthly chart's range doesn't depend on the filters. Without
-  // filters, this is the same query as above.
-  const catalogueTimelineQuery = useSuspenseQuery(
-    timelineOptions({ supabase, selection: dateRange, category: "gb" }),
-  );
-  const gbQuery = useSuspenseQuery(durationOptions({ supabase, selection, measure: "gb" }));
-  const delayQuery = useSuspenseQuery(durationOptions({ supabase, selection, measure: "delay" }));
-  const shipQuery = useSuspenseQuery(durationOptions({ supabase, selection, measure: "ship" }));
-  const queries = [
+  const timeline = timelineOptions({ supabase, selection, category: "gb" });
+  // Every set in the same years, so the monthly chart's range doesn't depend on the filters.
+  const catalogueTimeline = timelineOptions({ supabase, selection: dateRange, category: "gb" });
+  // Without filters both timelines are the same query, which must only be listed once.
+  const filtered = hashKey(timeline.queryKey) !== hashKey(catalogueTimeline.queryKey);
+  const queries = useSuspenseQueries({
+    queries: [
+      statusTotalsOptions({ supabase, selection }),
+      shippedOptions({ supabase, selection }),
+      durationOptions({ supabase, selection, measure: "gb" }),
+      durationOptions({ supabase, selection, measure: "delay" }),
+      durationOptions({ supabase, selection, measure: "ship" }),
+      timeline,
+      // An optional item would lose every result's type, so `filtered` guards reading its result.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+      ...((filtered ? [catalogueTimeline] : []) as [typeof catalogueTimeline]),
+    ],
+  });
+  const [
     totalsQuery,
     shippedQuery,
-    timelineQuery,
-    catalogueTimelineQuery,
     gbQuery,
     delayQuery,
     shipQuery,
-  ];
+    timelineQuery,
+    filteredCatalogueQuery,
+  ] = queries;
+  const catalogueTimelineQuery = filtered ? filteredCatalogueQuery : timelineQuery;
   useFetchErrorSnackbar({
     failed: queries.some((query) => query.isRefetchError),
     errorUpdatedAt: Math.max(...queries.map((query) => query.errorUpdatedAt)),

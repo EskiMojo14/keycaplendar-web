@@ -2,6 +2,7 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import {
   QueryErrorResetBoundary,
   useQueryErrorResetBoundary,
+  useSuspenseQueries,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
@@ -102,10 +103,14 @@ function VendorData({ filters, years, children }: VendorStatisticsProps) {
   const bounds = useSuspenseQuery(statisticsYearBoundsOptions(supabase)).data;
   const shownYears = statisticsYears(years, bounds);
   const selection = { ...filters, ...statisticsDateRange(shownYears, bounds) };
-  // Vendors per set counts every matching set, so it says whether any match.
-  const perSet = useSuspenseQuery(durationOptions({ supabase, selection, measure: "vendors" }));
-  const regions = useSuspenseQuery(regionsOptions({ supabase, selection }));
-  const vendors = useSuspenseQuery(vendorsOptions({ supabase, selection }));
+  const [perSet, regions, vendors] = useSuspenseQueries({
+    queries: [
+      // Vendors per set counts every matching set, so it says whether any match.
+      durationOptions({ supabase, selection, measure: "vendors" }),
+      regionsOptions({ supabase, selection }),
+      vendorsOptions({ supabase, selection }),
+    ],
+  });
   const empty = perSet.data.durations.length + perSet.data.unmeasured === 0;
   // The vendors per set card reports its own failures, but isn't there when no sets match.
   const reported = empty ? [perSet, regions, vendors] : [regions, vendors];

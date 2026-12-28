@@ -2,6 +2,7 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import {
   QueryErrorResetBoundary,
   useQueryErrorResetBoundary,
+  useSuspenseQueries,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
@@ -104,8 +105,12 @@ function ShippingData({ filters, years, groupBy, children }: ShippingStatisticsP
   const bounds = useSuspenseQuery(statisticsYearBoundsOptions(supabase)).data;
   const shownYears = statisticsYears(years, bounds);
   const selection = { ...filters, ...statisticsDateRange(shownYears, bounds) };
-  const overall = useSuspenseQuery(shippedOptions({ supabase, selection }));
-  const groups = useSuspenseQuery(shippedGroupsOptions({ supabase, selection, groupBy }));
+  const [overall, groups] = useSuspenseQueries({
+    queries: [
+      shippedOptions({ supabase, selection }),
+      shippedGroupsOptions({ supabase, selection, groupBy }),
+    ],
+  });
   useFetchErrorSnackbar({
     failed: overall.isRefetchError || groups.isRefetchError,
     errorUpdatedAt: Math.max(overall.errorUpdatedAt, groups.errorUpdatedAt),

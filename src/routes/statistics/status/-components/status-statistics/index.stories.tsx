@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect } from "storybook/test";
 
-import type { KeysetStatus } from "#/routes/statistics/-queries";
+import { statisticsYearBoundsOptions, type KeysetStatus } from "#/routes/statistics/-queries";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
@@ -81,6 +81,11 @@ const meta = preview.meta({
         client.setDefaultOptions({
           queries: { ...client.getDefaultOptions().queries, retry: false },
         });
+        // Every story needs the years first, so only the statistics themselves are left to load.
+        client.setQueryData(statisticsYearBoundsOptions(supabase).queryKey, {
+          min: 2014,
+          max: 2027,
+        });
         return client;
       });
       return (
@@ -93,12 +98,7 @@ const meta = preview.meta({
     },
   ],
   beforeEach({ msw }) {
-    msw.use(
-      http.post(`${origin}/rest/v1/rpc/statistics_year_bounds`, () =>
-        HttpResponse.json({ first_year: 2014, last_year: 2027 }),
-      ),
-      statusHandler,
-    );
+    msw.use(statusHandler);
   },
 });
 

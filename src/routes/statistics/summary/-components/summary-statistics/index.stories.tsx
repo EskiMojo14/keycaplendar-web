@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect } from "storybook/test";
 
+import { statisticsYearBoundsOptions } from "#/routes/statistics/-queries";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
@@ -49,9 +50,6 @@ function durationRows(measure: string) {
 }
 
 const handlers = [
-  http.post(rpc("statistics_year_bounds"), () =>
-    HttpResponse.json({ first_year: 2020, last_year: 2023 }),
-  ),
   http.post(rpc("statistics_status"), () =>
     HttpResponse.json(
       Object.entries(statusCounts).map(([status, keysets]) => ({
@@ -99,6 +97,11 @@ const meta = preview.meta({
         // Show failures straight away rather than after the default retries.
         client.setDefaultOptions({
           queries: { ...client.getDefaultOptions().queries, retry: false },
+        });
+        // Every story needs the years first, so only the statistics themselves are left to load.
+        client.setQueryData(statisticsYearBoundsOptions(supabase).queryKey, {
+          min: 2020,
+          max: 2023,
         });
         return client;
       });

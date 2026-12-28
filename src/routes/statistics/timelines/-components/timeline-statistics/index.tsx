@@ -2,6 +2,7 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import {
   QueryErrorResetBoundary,
   useQueryErrorResetBoundary,
+  useSuspenseQueries,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
@@ -133,17 +134,19 @@ function TimelineData({ filters, years, groupBy, category }: TimelineStatisticsP
   const bounds = useSuspenseQuery(statisticsYearBoundsOptions(supabase)).data;
   const shownYears = statisticsYears(years, bounds);
   const selection = { ...filters, ...statisticsDateRange(shownYears, bounds) };
-  const timeline = useSuspenseQuery(timelineOptions({ supabase, selection, category }));
   const chosen = groupFilterValues(groupBy, filters);
-  const groups = useSuspenseQuery(
-    timelineGroupsOptions({
-      supabase,
-      selection,
-      category,
-      groupBy,
-      limit: breakdownLimit(chosen),
-    }),
-  );
+  const [timeline, groups] = useSuspenseQueries({
+    queries: [
+      timelineOptions({ supabase, selection, category }),
+      timelineGroupsOptions({
+        supabase,
+        selection,
+        category,
+        groupBy,
+        limit: breakdownLimit(chosen),
+      }),
+    ],
+  });
   useFetchErrorSnackbar({
     failed: timeline.isRefetchError || groups.isRefetchError,
     errorUpdatedAt: Math.max(timeline.errorUpdatedAt, groups.errorUpdatedAt),
@@ -441,7 +444,6 @@ function BreakdownTable({ category, groupBy, selection, chosen, totals }: Breakd
     errorUpdatedAt: groups.errorUpdatedAt,
     message: copy.timelines.refreshError,
     retryLabel: copy.timelines.retry,
-    // Stable between renders, so picking a month doesn't report the failure again.
     retry: groups.refetch,
   });
   const [picked, setPicked] = useState<PickedMonth>();
