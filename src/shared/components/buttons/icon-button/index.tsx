@@ -53,6 +53,11 @@ interface IconButtonAppearance {
 
 interface IconButtonOptions extends NativeIconButtonProps, IconButtonAppearance {
   selected?: boolean;
+  /**
+   * Looks selected without being a toggle, for an action such as opening a dialog. Describe the state
+   * it shows to assistive technology, such as with `aria-description`.
+   */
+  appearsSelected?: boolean;
   selectionSound?: boolean;
 }
 
@@ -73,6 +78,7 @@ interface ExternalLinkIconButtonOptions
 export type ExternalLinkIconButtonProps = ExternalLinkIconButtonOptions & IconButtonTooltipProps;
 
 function IconButtonBase({
+  appearsSelected = false,
   "aria-disabled": ariaDisabled,
   className,
   color = "filled",
@@ -107,7 +113,7 @@ function IconButtonBase({
     shape: customShape,
     pressedShape,
     selectedShape,
-    selected: !!selected,
+    selected: selected || appearsSelected,
     unavailable: disabled || loading || ariaDisabledState,
     handlers: {
       onBlur,
@@ -151,6 +157,7 @@ function IconButtonBase({
           `width-${width}`,
           ...(groupPressed ? ["group-pressed"] : []),
           ...(loading ? ["loading"] : []),
+          ...(appearsSelected ? ["appears-selected"] : []),
         ],
         extra: className ?? "",
       })}

@@ -41,6 +41,7 @@ const meta = preview.meta({
       if: { arg: "loading", truthy: true },
     },
     icon: { control: false },
+    appearsSelected: { control: "boolean" },
     selected: { control: "boolean" },
     shape: { control: "select", options: shapes },
     size: { control: "select", options: sizes },
@@ -224,6 +225,31 @@ export const Selection = Default.extend({
     },
   },
   render: (args) => <SelectionDemo {...args} />,
+});
+
+export const AppearsSelected = Default.extend({
+  args: {
+    appearsSelected: true,
+    color: "tonal",
+    "aria-description": "In 2 collections",
+    "aria-haspopup": "dialog",
+    icon: <MdSymbol>bookmark</MdSymbol>,
+    tooltip: "Save to collection",
+  },
+  argTypes: { selected: { table: { disable: true } } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Shows a state on a button that isn't a toggle, such as one that opens a dialog. It has the selected appearance without aria-pressed or toggle feedback, so describe the state with aria-description.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Save to collection" });
+    await expect(button).not.toHaveAttribute("aria-pressed");
+    await expect(button).toHaveAccessibleDescription("In 2 collections");
+  },
 });
 
 export const CustomShapes = Default.extend({
