@@ -261,7 +261,9 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
             ? copy.createRetryConflict
             : error.code === "P0002"
               ? copy.missingSaveError
-              : copy.saveError,
+              : error.code === "23503" && error.message.includes("listing_regions_region_name_fkey")
+                ? copy.missingRegionSaveError
+                : copy.saveError,
       );
     }
     if (typeof result.data === "string") return result.data;

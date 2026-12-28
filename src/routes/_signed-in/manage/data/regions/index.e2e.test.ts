@@ -2,6 +2,8 @@ import * as crypto from "node:crypto";
 
 import sharp from "sharp";
 
+import { missingRegions } from "#/routes/_signed-in/manage/keysets/-components/form/copy";
+import { missingRegionSaveError } from "#/routes/_signed-in/manage/keysets/-copy";
 import { keysetImageBucket } from "#/routes/_signed-in/manage/keysets/-image-paths";
 import { EditKeysetPage } from "#/routes/_signed-in/manage/keysets/edit.$id.e2e.model";
 import {
@@ -71,6 +73,7 @@ test("renames a region in its listings, which can then use one created from the 
   const original = `Original ${suffix}`;
   const renamed = `Renamed ${suffix}`;
   const added = `Added ${suffix}`;
+  const deleted = `Deleted ${suffix}`;
   const vendor = `Vendor ${suffix}`;
   const profile = `Regions ${suffix}`;
   const keysetId = `regions-${suffix}`;
@@ -86,7 +89,7 @@ test("renames a region in its listings, which can then use one created from the 
     await supabaseAdmin
       .from("regions")
       .delete()
-      .in("name", [original, renamed, added])
+      .in("name", [original, renamed, added, deleted])
       .throwOnError();
   });
   testStack.defer(async () => {
@@ -107,6 +110,7 @@ test("renames a region in its listings, which can then use one created from the 
     },
   ]);
   await supabaseAdmin.from("vendors").insert({ name: vendor }).throwOnError();
+  await supabaseAdmin.from("regions").insert({ name: deleted }).throwOnError();
   const [listingId] = await seedListings(supabaseAdmin, [
     { keyset_id: keysetId, vendor_name: vendor, regions: [original] },
   ]);
@@ -141,6 +145,20 @@ test("renames a region in its listings, which can then use one created from the 
   const { regions, submit } = editKeysetPage.editListingDialog;
   await expect(regions.combobox).toHaveValue(renamed);
   await regions.choose(added);
+  await page.keyboard.press("Escape");
+  await expect(regions.combobox).toHaveValue(`${renamed}, ${added}`);
+  await regions.choose(deleted);
+  await page.keyboard.press("Escape");
+  await submit.click();
+
+  // Another editor deletes a region that the draft uses.
+  await supabaseAdmin.from("regions").delete().eq("name", deleted).throwOnError();
+  await editKeysetPage.save.click();
+  await expect(page.getByText(missingRegionSaveError)).toBeVisible();
+  expect(await listingRegions()).toEqual([renamed]);
+  await editKeysetPage.getEditListing(vendor).click();
+  await expect(regions.combobox).toHaveAccessibleDescription(missingRegions([deleted]));
+  await regions.choose(deleted);
   await page.keyboard.press("Escape");
   await expect(regions.combobox).toHaveValue(`${renamed}, ${added}`);
   await submit.click();

@@ -11,6 +11,8 @@ export const edit = {
 } as const;
 
 export const saveError = "Could not save the keyset. Try saving again.";
+export const missingRegionSaveError =
+  "A listing uses a region that no longer exists. Edit the listing to remove it, then save again.";
 export const staleSaveError =
   "This keyset changed since you opened it. Copy your edits, then reload the page to see the latest version.";
 export const missingSaveError =

@@ -233,23 +233,28 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
                 )}
               </f.Field>
               <f.Field of={draft} path={["regions"]}>
-                {(field) => (
-                  <AutocompleteField
-                    variant="outlined"
-                    label={copy.fields.regions}
-                    ref={field.props.ref}
-                    options={[
-                      ...regions,
-                      // A saved region may since have been renamed.
-                      ...(field.input ?? [])
-                        .filter((name) => !regions.some((option) => option.value === name))
-                        .map((name) => ({ value: name, label: name })),
-                    ]}
-                    value={field.input ?? []}
-                    onValueChange={(values) => field.onChange([...values])}
-                    multiple
-                  />
-                )}
+                {(field) => {
+                  const missing = (field.input ?? []).filter(
+                    (name) => !regions.some((option) => option.value === name),
+                  );
+                  return (
+                    <AutocompleteField
+                      variant="outlined"
+                      label={copy.fields.regions}
+                      ref={field.props.ref}
+                      options={[
+                        ...regions,
+                        // Another editor may have renamed or deleted a selected region. Keep it
+                        // listed so that it can be deselected.
+                        ...missing.map((name) => ({ value: name, label: name })),
+                      ]}
+                      value={field.input ?? []}
+                      onValueChange={(values) => field.onChange([...values])}
+                      multiple
+                      error={missing.length ? copy.missingRegions(missing) : undefined}
+                    />
+                  );
+                }}
               </f.Field>
               <f.Field of={draft} path={["url"]}>
                 {(field) => (
