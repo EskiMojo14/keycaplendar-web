@@ -9,16 +9,12 @@ import { chartAnimation } from "#/routes/statistics/-chart-animation";
 import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import type { TimelineCategory } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
-import { monthShort, monthYear } from "#/shared/lib/intl/dates";
+import { monthNamesShort, monthYear } from "#/shared/lib/intl/dates";
 import { integer } from "#/shared/lib/intl/numbers";
 
 import type { HeatmapCell } from "./cells";
 
 const bem = BEMHelper("timeline-heatmap");
-
-const monthNames = Array.from({ length: 12 }, (_, month) =>
-  monthShort.format(Date.UTC(2000, month, 1)),
-);
 
 const emptyStroke = "var(--timeline-heatmap-empty)";
 
@@ -51,7 +47,7 @@ export function TimelineHeatmap({ category, cells, busiest, yearRange }: Timelin
     .domain(intensities)
     .range(intensities.map(intensityColor));
   const cellOptions = {
-    x: (heatmapCell: HeatmapCell) => monthNames[heatmapCell.month],
+    x: (heatmapCell: HeatmapCell) => monthNamesShort[heatmapCell.month],
     y: "year",
     key: (heatmapCell: HeatmapCell) => `${heatmapCell.year}-${heatmapCell.month}`,
     inset: 1.5,
@@ -69,7 +65,7 @@ export function TimelineHeatmap({ category, cells, busiest, yearRange }: Timelin
     ],
     scales: {
       // Instances keep these orders; a factory would take the order the two marks first show.
-      x: { scale: scaleBand().domain(monthNames).padding(0), axis: labelsOnly },
+      x: { scale: scaleBand().domain(monthNamesShort).padding(0), axis: labelsOnly },
       y: { scale: scaleBand().domain(years).padding(0), axis: labelsOnly },
     },
     color: { scale: colors },

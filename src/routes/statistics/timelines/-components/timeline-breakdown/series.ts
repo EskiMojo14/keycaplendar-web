@@ -1,5 +1,6 @@
 import * as copy from "#/routes/statistics/-copy";
 import type { TimelineGroupMonth, TimelineMonth } from "#/routes/statistics/-queries";
+import { naturalCollator } from "#/shared/lib/intl/collators";
 
 /** The most groups a breakdown names; the chart has one colour for each. */
 export const seriesLimit = 8;
@@ -56,7 +57,7 @@ export function breakdown({ rows, chosen, years: [first, last] }: BreakdownOptio
       if (group !== null) totals.set(group, (totals.get(group) ?? 0) + keysets);
     }
     named = [...totals]
-      .toSorted(([a, x], [b, y]) => y - x || a.localeCompare(b, "en-GB"))
+      .toSorted(([a, x], [b, y]) => y - x || naturalCollator.compare(a, b))
       .slice(0, seriesLimit)
       .map(([group]) => group);
     const shown = new Set(named);
@@ -141,7 +142,7 @@ export function monthBreakdown({
     counts.set(row.group, (counts.get(row.group) ?? 0) + row.keysets);
   }
   return [...counts]
-    .toSorted(([a, x], [b, y]) => y - x || a.localeCompare(b, "en-GB"))
+    .toSorted(([a, x], [b, y]) => y - x || naturalCollator.compare(a, b))
     .map(([group, keysets]) => ({ group, keysets, share: total > 0 ? keysets / total : 0 }));
 }
 

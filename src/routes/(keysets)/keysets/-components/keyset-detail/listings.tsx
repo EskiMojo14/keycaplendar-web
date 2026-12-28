@@ -10,7 +10,7 @@ import {
 } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 import { currencySymbols } from "#/shared/constants/currencies";
-import { baseCollator } from "#/shared/lib/intl/collators";
+import { naturalCollator } from "#/shared/lib/intl/collators";
 import type { KeysetDetailData } from "#/shared/lib/keysets";
 
 import * as copy from "./copy";
@@ -151,7 +151,7 @@ export function KeysetListings({
     const firstHasKitPrices = (firstListing.kit_prices?.length ?? 0) > 0;
     const secondHasKitPrices = (secondListing.kit_prices?.length ?? 0) > 0;
     if (firstHasKitPrices !== secondHasKitPrices) return firstHasKitPrices ? -1 : 1;
-    return baseCollator.compare(firstListing.vendor_name, secondListing.vendor_name);
+    return naturalCollator.compare(firstListing.vendor_name, secondListing.vendor_name);
   });
   const unlistedKitPrices = kitPrices.filter((price) => price.listing_id === null);
 

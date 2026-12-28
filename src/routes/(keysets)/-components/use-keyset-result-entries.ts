@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { baseCollator } from "#/shared/lib/intl/collators";
+import { naturalCollator } from "#/shared/lib/intl/collators";
 import type { Keyset } from "#/shared/lib/keysets";
 
 import { keysetGroups, type KeysetGridEntry, type KeysetGroupBy } from "./keyset-group";
@@ -25,13 +25,13 @@ export function useKeysetResultEntries(
     const grouped = [...groups];
     if (groupBy === "designer" && designerOrder) {
       const direction = designerOrder === "asc" ? 1 : -1;
-      grouped.sort(([a], [b]) => direction * baseCollator.compare(a ?? "", b ?? ""));
+      grouped.sort(([a], [b]) => direction * naturalCollator.compare(a ?? "", b ?? ""));
       for (const [, members] of grouped) {
         members.sort(
           (a, b) =>
-            baseCollator.compare(a.profile, b.profile) ||
-            baseCollator.compare(a.colorway, b.colorway) ||
-            baseCollator.compare(a.id, b.id),
+            naturalCollator.compare(a.profile, b.profile) ||
+            naturalCollator.compare(a.colorway, b.colorway) ||
+            naturalCollator.compare(a.id, b.id),
         );
       }
     }
