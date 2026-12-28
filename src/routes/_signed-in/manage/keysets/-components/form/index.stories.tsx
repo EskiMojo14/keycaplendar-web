@@ -30,6 +30,7 @@ import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import { code } from "#/utils";
 import preview from "#storybook/preview";
+import { createDisposablePromise } from "#test/common/disposable-promise";
 import type { Database } from "#types/supabase";
 
 import { KeysetForm, type Props } from ".";
@@ -838,11 +839,21 @@ export const ImageThemeColourReplaceImage = Edit.extend({
   args: {
     initialInput: { ...Edit.input.args.initialInput, seed_color: "#123456" },
   },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, userEvent, msw }) => {
     await canvas.findByRole("button", { name: "Saved colour #123456" });
+    using response = createDisposablePromise();
+    msw.use(
+      http.post("*/manage/keysets/thumbnail-candidates", async () => {
+        await response.promise;
+        return HttpResponse.json(["#ff0000", "#00ff00"]);
+      }),
+    );
     const image = canvas.getByRole("textbox", { name: "Keyset image" });
     await userEvent.clear(image);
     await userEvent.type(image, "https://example.com/replacement.png");
+    // The request is debounced, so wait for it separately from the colours it returns.
+    await canvas.findByRole("progressbar", { name: "Finding image colours" });
+    response.resolve();
     await canvas.findByRole("button", { name: "#ff0000" });
     await expect(
       canvas.queryByRole("button", { name: "Saved colour #123456" }),
