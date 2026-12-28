@@ -1,4 +1,4 @@
-import { addMonths, addYears } from "date-fns";
+import { endOfMonth, startOfMonth } from "@internationalized/date";
 import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -17,7 +17,7 @@ import {
   type DateRangeValue,
 } from ".";
 import type { IsoDate } from "./lib";
-import { formatFullDate, formatMonthYear, toIsoDate } from "./lib";
+import { formatFullDate, formatMonthYear, getToday } from "./lib";
 
 type DateFieldComponent = typeof DateField | typeof DockedDatePicker | typeof ResponsiveDatePicker;
 
@@ -530,11 +530,8 @@ test("modal year selection scrolls the selected year inside its own list", async
 });
 
 test("calendar keeps the roving tab stop on an enabled date", async () => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const minDate = addMonths(today, 0);
-  minDate.setDate(today.getDate() + 8);
-  const min = toIsoDate(minDate);
+  const minDate = getToday().add({ days: 8 });
+  const min = minDate.toString();
 
   await page.render(<DateCalendar value={null} min={min} onValueChange={() => {}} />);
 
@@ -544,16 +541,14 @@ test("calendar keeps the roving tab stop on an enabled date", async () => {
 });
 
 test("calendar finds an enabled tab stop beyond a fully unavailable month", async () => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const minDate = new Date(today.getFullYear(), today.getMonth(), 1);
-  const nextMonth = addMonths(minDate, 1);
-  const disabledMonth = toIsoDate(minDate).slice(0, 7);
+  const minDate = startOfMonth(getToday());
+  const nextMonth = minDate.add({ months: 1 });
+  const disabledMonth = minDate.toString().slice(0, 7);
 
   await page.render(
     <DateCalendar
       value={null}
-      min={toIsoDate(minDate)}
+      min={minDate.toString()}
       isDateDisabled={(date) => date.startsWith(disabledMonth)}
       onValueChange={() => {}}
     />,
@@ -710,9 +705,7 @@ test.each([
 });
 
 test("modal confirmation rejects an unavailable calendar date", async () => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const currentDate = toIsoDate(today);
+  const currentDate = getToday().toString();
   const onValueChange = vi.fn<(value: IsoDate) => void>();
   await page.viewport(1280, 800);
 
@@ -756,20 +749,16 @@ test("date dialog keeps confirmation actions reachable on short viewports", asyn
 
 test("range calendar opens at the latest allowed month when all dates are in the past", async () => {
   await page.viewport(1280, 800);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const minDate = addYears(today, -2);
-  minDate.setDate(1);
-  const maxDate = addMonths(minDate, 11);
-  maxDate.setDate(new Date(maxDate.getFullYear(), maxDate.getMonth() + 1, 0).getDate());
+  const minDate = startOfMonth(getToday().subtract({ years: 2 }));
+  const maxDate = endOfMonth(minDate.add({ months: 11 }));
   const value: DateRangeValue = { start: null, end: null };
 
   await page.render(
     <DateRangePicker
       open
       value={value}
-      min={toIsoDate(minDate)}
-      max={toIsoDate(maxDate)}
+      min={minDate.toString()}
+      max={maxDate.toString()}
       onOpenChange={() => {}}
       onValueChange={() => {}}
     />,
@@ -780,20 +769,16 @@ test("range calendar opens at the latest allowed month when all dates are in the
 
 test("range calendar starts within bounds when the interval is more than a year ahead", async () => {
   await page.viewport(1280, 800);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const minDate = addYears(today, 2);
-  minDate.setDate(1);
-  const maxDate = addMonths(minDate, 11);
-  maxDate.setDate(new Date(maxDate.getFullYear(), maxDate.getMonth() + 1, 0).getDate());
+  const minDate = startOfMonth(getToday().add({ years: 2 }));
+  const maxDate = endOfMonth(minDate.add({ months: 11 }));
   const value: DateRangeValue = { start: null, end: null };
 
   await page.render(
     <DateRangePicker
       open
       value={value}
-      min={toIsoDate(minDate)}
-      max={toIsoDate(maxDate)}
+      min={minDate.toString()}
+      max={maxDate.toString()}
       onOpenChange={() => {}}
       onValueChange={() => {}}
     />,

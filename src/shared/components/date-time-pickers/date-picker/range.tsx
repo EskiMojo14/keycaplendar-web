@@ -13,13 +13,13 @@ import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 
 import * as copy from "./copy";
 import {
-  dateInputFormat,
+  dateInputPlaceholder,
   formatInputDate,
   formatRangeHeadline,
   getDateBounds,
+  getToday,
   parseInputDate,
   parseIsoDate,
-  toIsoDate,
 } from "./lib";
 import type { DateConstraints, IsoDate } from "./lib";
 import { DateRangeCalendar } from "./range-calendar";
@@ -48,13 +48,6 @@ type RangeInputError = {
   field: "start" | "end" | "range";
   message: string;
 };
-
-function getToday() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  return today;
-}
 
 export function DateRangePicker({ open, ...props }: DateRangePickerProps) {
   return (
@@ -115,8 +108,7 @@ function DateRangePickerContent({
   );
   const startDate = parseIsoDate(draft.start);
   const endDate = parseIsoDate(draft.end);
-  const crossesYears =
-    draft.start && draft.end ? draft.start.slice(0, 4) !== draft.end.slice(0, 4) : false;
+  const crossesYears = startDate && endDate ? startDate.year !== endDate.year : false;
   const headline =
     startDate && endDate
       ? `${formatRangeHeadline(startDate, crossesYears)} – ${formatRangeHeadline(endDate, crossesYears)}`
@@ -164,8 +156,8 @@ function DateRangePickerContent({
       return null;
     }
 
-    const start = toIsoDate(startResult.date);
-    const end = toIsoDate(endResult.date);
+    const start = startResult.date.toString();
+    const end = endResult.date.toString();
     if (start > end) {
       setError({ field: "range", message: copy.validation.rangeOrder });
       return null;
@@ -196,12 +188,12 @@ function DateRangePickerContent({
       return false;
     }
 
-    if (start && end && toIsoDate(start) > toIsoDate(end)) {
+    if (start && end && start.compare(end) > 0) {
       setError({ field: "range", message: copy.validation.rangeOrder });
       return false;
     }
 
-    updateDraft({ start: start && toIsoDate(start), end: end && toIsoDate(end) });
+    updateDraft({ start: start && start.toString(), end: end && end.toString() });
     return true;
   };
   const toggleMode = () => {
@@ -276,7 +268,7 @@ function DateRangePickerContent({
               value={startText}
               autoComplete="off"
               inputMode="numeric"
-              placeholder={dateInputFormat.placeholder}
+              placeholder={dateInputPlaceholder}
               supportingText={error?.field === "start" ? error.message : copy.input.format}
               error={error?.field === "start" ? error.message : undefined}
               onChange={(event) => {
@@ -292,7 +284,7 @@ function DateRangePickerContent({
               value={endText}
               autoComplete="off"
               inputMode="numeric"
-              placeholder={dateInputFormat.placeholder}
+              placeholder={dateInputPlaceholder}
               supportingText={error?.field === "end" ? error.message : copy.input.format}
               error={error?.field === "end" ? error.message : undefined}
               onChange={(event) => {

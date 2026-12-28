@@ -11,7 +11,6 @@ import {
   isDateUnavailable,
   parseInputDate,
   parseIsoDate,
-  toIsoDate,
 } from "./lib";
 
 const runProcess = util.promisify(childProcess.execFile);
@@ -26,7 +25,7 @@ test.each(["0001-01-01", "0099-12-31", "1000-01-01", "2000-02-29", "9999-12-31"]
     const date = parseIsoDate(value);
     if (!date) throw new Error(`Expected ${value} to parse.`);
 
-    expect(toIsoDate(date)).toBe(value);
+    expect(date.toString()).toBe(value);
   },
 );
 
@@ -52,16 +51,6 @@ test.each([
   expect(parseIsoDate(value)).toBeNull();
 });
 
-test("formatting reflects an explicit change to a parsed date", () => {
-  const date = parseIsoDate("2026-02-01");
-  if (!date) throw new Error("Expected a valid stored date.");
-
-  date.setDate(date.getDate() + 1);
-
-  expect(toIsoDate(date)).toBe("2026-02-02");
-  expect(formatInputDate(date)).toBe("02/02/2026");
-});
-
 test("formats early years without interpreting them as twentieth-century dates", () => {
   expect(formatYear(1)).toBe("1");
   expect(formatYear(99)).toBe("99");
@@ -74,7 +63,7 @@ test.each(["1/2/2026", "01/2/2026", "1/02/2026", "01/02/2026", " \t1/2/2026 "])(
     const result = parseInputDate(input, constraints);
     if (result.status !== "valid") throw new Error(`Expected ${input} to be a valid date.`);
 
-    expect(toIsoDate(result.date)).toBe("2026-02-01");
+    expect(result.date.toString()).toBe("2026-02-01");
     expect(formatInputDate(result.date)).toBe("01/02/2026");
   },
 );
@@ -115,7 +104,7 @@ test.each([
   const result = parseInputDate(input, constraints);
   if (result.status !== "valid") throw new Error(`Expected ${input} to be within the bounds.`);
 
-  expect(toIsoDate(result.date)).toBe(expected);
+  expect(result.date.toString()).toBe(expected);
   expect(isDateUnavailable(result.date, constraints)).toBe(false);
 });
 

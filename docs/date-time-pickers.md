@@ -14,9 +14,10 @@ form, with years from 0001 to 9999 and zero-padded month and day.
 dates. Parsing and formatting preserve the original calendar day even in time
 zones that skipped that day; a date value is not a timestamp.
 
-The date grids use React Aria and React Stately with timezone-independent
-`CalendarDate` values. At the picker boundary they keep the existing ISO
-strings and en-GB input formatting. Calendar navigation, headings, selection
+Inside the date pickers, dates are timezone-independent `CalendarDate` values
+from `@internationalized/date`, which the React Aria and React Stately date
+grids also use. Props and callbacks use ISO strings, and typed dates use en-GB
+formatting. Calendar navigation, headings, selection
 and range ordering use the civil day even when a local time zone skipped it.
 CI exercises these paths in Pacific/Apia and Pacific/Kiritimati.
 

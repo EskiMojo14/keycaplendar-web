@@ -14,12 +14,11 @@ import { DateCalendar } from "./calendar";
 import * as copy from "./copy";
 import type { DateFieldProps } from "./field";
 import {
-  dateInputFormat,
+  dateInputPlaceholder,
   formatInputDate,
   getDateBounds,
   parseInputDate,
   parseIsoDate,
-  toIsoDate,
 } from "./lib";
 import type { DateConstraints, IsoDate } from "./lib";
 
@@ -227,7 +226,7 @@ export function DockedDatePicker({
     }
 
     setError(undefined);
-    const nextValue = toIsoDate(result.date);
+    const nextValue = result.date.toString();
     setEditedInput({ value: nextValue, text: formatInputDate(result.date) });
     onValueChange(nextValue);
   };
@@ -255,7 +254,7 @@ export function DockedDatePicker({
         disabled={disabled}
         autoComplete="off"
         inputMode="numeric"
-        placeholder={dateInputFormat.placeholder}
+        placeholder={dateInputPlaceholder}
         trailingIcon={
           <IconButton
             color="standard"
