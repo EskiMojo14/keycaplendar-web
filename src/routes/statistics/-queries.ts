@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { naturalCollator } from "#/shared/lib/intl/collators";
 import { keysetQueryRoots } from "#/shared/lib/keysets/query-keys";
 import { batchQuery } from "#/shared/lib/supabase/pagination";
 import type { AppSupabaseClient, Database } from "#types/supabase";
@@ -308,7 +309,7 @@ export function durationGroupsOptions({
         }),
       ).toSorted(
         (a, b) =>
-          b.durations.length - a.durations.length || a.value.localeCompare(b.value, "en-GB"),
+          b.durations.length - a.durations.length || naturalCollator.compare(a.value, b.value),
       );
     },
   });
@@ -424,7 +425,7 @@ export function shippedGroupsOptions({ supabase, selection, groupBy }: ShippedGr
       return [...groups.values()].toSorted(
         (a, b) =>
           b.shipped + b.unshipped - (a.shipped + a.unshipped) ||
-          a.value.localeCompare(b.value, "en-GB"),
+          naturalCollator.compare(a.value, b.value),
       );
     },
   });

@@ -20,8 +20,12 @@ export const monthYear = utcFormat({ month: "long", year: "numeric" });
 /** Such as "Mar 2026". */
 export const monthYearShort = utcFormat({ month: "short", year: "numeric" });
 
-/** Such as "Mar". */
-export const monthShort = utcFormat({ month: "short" });
+const monthShort = utcFormat({ month: "short" });
+
+/** Every month in order, from "Jan" to "Dec". */
+export const monthNamesShort = Array.from({ length: 12 }, (_, month) =>
+  monthShort.format(Date.UTC(2000, month, 1)),
+);
 
 /** Such as "2026". */
 export const yearOnly = utcFormat({ year: "numeric" });

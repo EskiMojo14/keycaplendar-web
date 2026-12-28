@@ -53,17 +53,13 @@ import { ImpreciseDatePicker } from "#/shared/components/date-time-pickers/impre
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
-import { monthShort, monthYear } from "#/shared/lib/intl/dates";
+import { monthNamesShort, monthYear } from "#/shared/lib/intl/dates";
 import { integer, percentPrecise } from "#/shared/lib/intl/numbers";
 
 const bem = BEMHelper("timeline-statistics");
 const rootRouteApi = getRouteApi("__root__");
 const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
-
-const monthNames = Array.from({ length: 12 }, (_, month) =>
-  monthShort.format(Date.UTC(2000, month, 1)),
-);
 
 export interface TimelineStatisticsProps {
   filters: StatisticsFilters;
@@ -274,7 +270,7 @@ function yearRows(cells: ReadonlyArray<HeatmapCell>): Array<YearRow> {
 const yearHelper = createDataTableColumnHelper<YearRow>();
 const yearColumns = yearHelper.columns([
   yearHelper.accessor("year", { header: copy.timelines.months.year, enableSorting: false }),
-  ...monthNames.map((name, month) =>
+  ...monthNamesShort.map((name, month) =>
     yearHelper.accessor((row) => row.months[month] ?? 0, {
       id: `month-${month}`,
       header: name,

@@ -9,16 +9,12 @@ import { chartAnimation } from "#/routes/statistics/-chart-animation";
 import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import * as copy from "#/routes/statistics/-copy";
 import type { ShippedMonth } from "#/routes/statistics/-queries";
-import { monthShort, monthYear } from "#/shared/lib/intl/dates";
+import { monthNamesShort, monthYear } from "#/shared/lib/intl/dates";
 import { integer, percent } from "#/shared/lib/intl/numbers";
 
 import { shippedCells, type ShippedCell } from "./cells";
 
 const bem = BEMHelper("shipped-chart");
-
-const monthNames = Array.from({ length: 12 }, (_, month) =>
-  monthShort.format(Date.UTC(2000, month, 1)),
-);
 
 const emptyStroke = "var(--shipped-chart-empty)";
 
@@ -47,7 +43,7 @@ export function ShippedChart({ months, yearRange }: ShippedChartProps) {
   const colors = scaleOrdinal<number, string>().domain(shares).range(shares.map(shareColor));
   const years = [...new Set(cells.map(({ year }) => year))];
   const cellOptions = {
-    x: (shippedCell: ShippedCell) => monthNames[shippedCell.month],
+    x: (shippedCell: ShippedCell) => monthNamesShort[shippedCell.month],
     y: "year",
     key: (shippedCell: ShippedCell) => `${shippedCell.year}-${shippedCell.month}`,
     inset: 1.5,
@@ -65,7 +61,7 @@ export function ShippedChart({ months, yearRange }: ShippedChartProps) {
     ],
     scales: {
       // Instances keep these orders; a factory would take the order the two marks first show.
-      x: { scale: scaleBand().domain(monthNames).padding(0), axis: labelsOnly },
+      x: { scale: scaleBand().domain(monthNamesShort).padding(0), axis: labelsOnly },
       y: { scale: scaleBand().domain(years).padding(0), axis: labelsOnly },
     },
     color: { scale: colors },
