@@ -99,7 +99,6 @@
       > .keyset-card {
         display: grid;
         grid-template-rows: [media] auto [designer] auto [name] auto [period] auto 1fr [actions] auto;
-        row-gap: 8px;
 
         > .card__primary {
           display: grid;
