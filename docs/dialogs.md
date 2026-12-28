@@ -6,6 +6,23 @@ restoration, Escape handling, and top-layer rendering. Dialogs default to
 `closedby="any"`; choose `"closerequest"` for Escape-only dismissal or `"none"`
 when the user must take an explicit action.
 
+## Nested dialogs
+
+Never open a dialog from inside another. This includes `useConfirm`
+confirmations, the lightbox and modal side sheets. Stacked dialogs hide the work
+they interrupt, and make it unclear what Escape or a click on the scrim closes.
+
+- To create something a dialog's field selects, put the create button on the
+  page, beside the button that opens the dialog. The keyset editor's Listings
+  section has Create vendor and Create region buttons beside Add listing.
+- To warn about a consequence or unsaved changes, show the message inside the
+  open dialog.
+- When one dialog leads to another, close the first before opening the next.
+
+The only exception is the picker a date or time field opens, such as the
+modal date picker on windows narrower than 1240px, because it is part of
+entering that field's value.
+
 ## Lightbox
 
 `Lightbox` displays images one at a time over a full-screen scrim. Supply

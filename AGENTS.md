@@ -366,6 +366,13 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   rules before `&__element` rules inside the block. Nest element modifiers
   inside their element rule.
 
+## Dialogs
+
+- Never open a dialog, confirmation or modal sheet from inside another. Put the
+  control that opens it on the page, beside the one that opens the first dialog.
+  A date or time field's own picker is the only exception. See
+  [Nested dialogs](docs/dialogs.md#nested-dialogs).
+
 ## Native forms
 
 - Use the default filled text fields, except inside dialogs, sheets and
