@@ -3,6 +3,7 @@ import * as crypto from "node:crypto";
 import type { Page } from "@playwright/test";
 
 import { SearchPage } from "#/routes/(keysets)/search/index.e2e.model";
+import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import {
   authenticationFixtures,
   createTest,
@@ -17,6 +18,7 @@ import type { AppSupabaseClient } from "#types/supabase";
 import { KeysetDetailPages, type KeysetDetailPage } from "./$id.{-$displayName}.e2e.model";
 
 const test = createTest({
+  appBar: AppBar,
   searchPage: SearchPage,
   keysetDetailPages: KeysetDetailPages,
 });
@@ -373,5 +375,54 @@ catalogueTest(
     await first.heading.focus();
     await page.keyboard.press("ArrowRight");
     await expectOpen(page, keysetDetailPages.getKeyset(keysets[1]!));
+  },
+);
+
+authenticatedTest(
+  "a keyset that's no longer in the results doesn't load the rest of them",
+  async ({ keysetDetailPages, page, searchPage, supabaseAdmin: admin, testStack }) => {
+    const designers = sameDesigners(26);
+    const { profile, keysets } = await seedResults({ admin, testStack, designers });
+    const hidden = keysetDetailPages.getKeyset(keysets[0]!);
+    await page.goto(resultsUrl(profile));
+    await searchPage.getResultLink(keysets[0]!).click();
+    await expectOpen(page, hidden);
+    const refreshed = page.waitForResponse("**/rest/v1/rpc/keyset_results?*");
+    await hidden.hiddenToggle.click();
+    await (await refreshed).finished();
+    await page.goBack();
+    await expect(searchPage.getResultLink(keysets[1]!)).toBeVisible();
+    await expect(page.getByRole("article")).toHaveCount(24);
+
+    let requests = 0;
+    page.on("request", (request) => {
+      if (request.url().includes("/rpc/keyset_results")) requests++;
+    });
+    await page.goForward();
+    // More results are requested as the details render, before the heading takes focus.
+    await expectOpen(page, hidden);
+    expect(requests).toBe(0);
+  },
+);
+
+authenticatedTest(
+  "signing out in another tab stops moving through the account's results",
+  async ({ appBar, keysetDetailPages, page, searchPage, supabaseAdmin: admin, testStack }) => {
+    const designers = sameDesigners(2);
+    const { profile, keysets } = await seedResults({ admin, testStack, designers });
+    const first = keysetDetailPages.getKeyset(keysets[0]!);
+    await page.goto(resultsUrl(profile));
+    await searchPage.getResultLink(keysets[0]!).click();
+    await expectOpen(page, first);
+    await expect(first.getResultLink("next", keysets[1]!)).toBeVisible();
+
+    const otherPage = await page.context().newPage();
+    await otherPage.goto("/");
+    const otherAppBar = new AppBar(otherPage);
+    await otherAppBar.accountButton.click();
+    await otherAppBar.signOut.click();
+    await expect(appBar.signIn).toBeAttached();
+    await expect(first.heading).toBeVisible();
+    await expect(first.getResultLink("next", keysets[1]!)).toHaveCount(0);
   },
 );
