@@ -33,10 +33,12 @@ test("keeps the page interactive beside the standard sheet", async () => {
   await result.getByRole("button", { name: "Show details" }).click();
   const sheet = result.getByRole("dialog", { name: "Details" }).element();
   expect(sheet.matches(":modal")).toBe(false);
+  await expect.element(result.getByRole("complementary", { name: "Details" })).toBeVisible();
   await result.getByRole("button", { name: "Page action" }).click();
   await expect.element(result.getByRole("button", { name: "Page action" })).toHaveFocus();
   await result.getByRole("button", { name: "Close" }).click();
   await expect.element(sheet).not.toBeVisible();
+  await expect.element(result.getByRole("complementary")).not.toBeInTheDocument();
 });
 
 test("switches between standard and modal without losing content", async () => {
