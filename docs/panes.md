@@ -5,7 +5,7 @@ a pane: a rounded `surface` pane over a `surface-container` page. The pane fills
 the window below the tabs and scrolls on its own, so the tabs, app bar and
 any filter sheet stay put. The tab divider is dropped, as the pane's edge
 separates the content from the tabs. Below 905px the page scrolls as usual.
-Explore, Search, My Sets, Statistics, and Updates use one.
+Explore, Search, My Sets, Statistics, Updates, and the legal pages use one.
 
 Give the scrolling element the `pane` class and set its
 `data-scroll-restoration-id` to `paneScrollId` from
@@ -25,6 +25,11 @@ short, and the layout's own footer is hidden. Below 905px the pane footer is
 hidden and the layout's footer shows instead. When `TabPanels` is the pane, pass
 the footer as its `footer` prop, so it spans the pane rather than the route
 panel's inset content.
+
+For pages to read rather than browse, such as Updates and the legal pages, use
+[`ReadingPane`](../src/shared/components/pane/reading/index.tsx). It is only as
+wide as its text, and includes the footer and scroll restoration. Link its
+stylesheet from the route.
 
 The router resets the pane when a navigation resets scroll, and restores its
 position on history navigation. A page has at most one pane. The

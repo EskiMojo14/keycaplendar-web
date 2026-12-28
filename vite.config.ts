@@ -38,7 +38,7 @@ export const nodeTestConfig = {
   setupFiles: ["./test/node/setup.ts"],
 };
 
-const updatesMdx = path.join(dirname, "src/routes/updates/-content/*.mdx");
+const contentMdx = path.join(dirname, "src/routes/*/-content/*.mdx");
 
 const supabaseImportRestrictions = {
   patterns: [
@@ -295,7 +295,7 @@ const config = defineConfig(({ command }) => ({
     // Storybook compiles its own docs MDX, so this only handles the application's.
     {
       enforce: "pre",
-      ...mdx({ include: updatesMdx, remarkPlugins: [remarkFrontmatter, remarkGfm] }),
+      ...mdx({ include: contentMdx, remarkPlugins: [remarkFrontmatter, remarkGfm] }),
     },
     svgr(),
     viteReact({ compiler: true }),
