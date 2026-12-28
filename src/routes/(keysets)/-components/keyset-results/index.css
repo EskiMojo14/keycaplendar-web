@@ -223,9 +223,10 @@
   object-position: center top;
 }
 
-/* From tablet-large, Search's results sit in a pane. */
+/* From tablet-large, Search and collection results sit in a pane. Its main region is inset rather
+   than the pane, which also holds the footer. */
 @media (--tablet-large), (--laptop), (--desktop) {
-  .search-page {
+  .search-page > .pane__main {
     padding: 2rem;
   }
 }
