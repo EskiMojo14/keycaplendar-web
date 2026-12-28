@@ -86,6 +86,7 @@ const reasons: Partial<Record<string, string>> = {
   legacy_note_colours_unread: "Unreadable colour line",
   legacy_note_prices_unread: "Price list left in the note",
   legacy_listing_regions_shared: "Listings share a region",
+  legacy_unknown_region: "Unknown region",
 };
 
 /** A short label for a review reason, or the reason itself when it has none. */

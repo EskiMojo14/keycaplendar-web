@@ -58,7 +58,8 @@ to be absent.
 the test; `seedKeysets` seeds several at once. `seedKeysets` adds any
 designers, profiles, manufacturers, and materials its sets use that the
 database lacks, and leaves them, since concurrent tests may share them.
-`testDesigners` names a designer for sets whose designer a test does not
+`seedListings` inserts listings with their regions, adding missing regions in the
+same way. `testDesigners` names a designer for sets whose designer a test does not
 check. E2E tests do not use the keyset fixtures in
 `test/common/fixtures/keysets.ts`: they copy real catalogue sets for stories
 and browser tests, which the database may not hold.

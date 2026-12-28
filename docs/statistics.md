@@ -229,5 +229,5 @@ leaves out.
 [Vendors](../src/routes/statistics/vendors) uses the Duration components with
 the `vendors` measure for vendors per set, then shows sets per listing region,
 as bars for the 12 regions with the most sets or a table of them all, and a
-table of every vendor. Regions are free text that editors enter, so variants of
-one region, such as a misspelling, count separately.
+table of every vendor. Regions come from the
+[managed list](data-authorization.md#listing-regions).

@@ -22,13 +22,13 @@ occurrences. Unlisted sets remain visible when both listing filters are
 unrestricted. Group totals reflect the remaining occurrences.
 Duplicate and blank URL selections are removed; selected values no longer in
 the catalogue remain visible and removable until the user clears them.
-Profile, designer, vendor and colour options include only entries linked to at
-least one set; regions come from listings. Material options list every
+Profile, designer, vendor, region and colour options include only entries linked
+to at least one set. Material options list every
 catalogue material, since sets also take their profile's default. The material
 filter matches a set's own material or, failing that, its profile's default;
 sets with neither match no selection, so excluding a material keeps them. These choices cover the whole
 catalogue, regardless of the current tab or other filters. Paginated queries
-avoid Data API row limits, and regions are read through an invoker-security RPC.
+avoid Data API row limits.
 When grouping by designer, the designer filter retains only the selected
 designer occurrences.
 The profile filter's Any Cherry action uses the live `profiles.cherry` tag

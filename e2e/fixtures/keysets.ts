@@ -88,6 +88,41 @@ export async function seedKeysets(keysets: ReadonlyArray<SeedKeyset>) {
   await client.sql`COMMIT`;
 }
 
+type SeedListing = Pick<TablesInsert<"listings">, "keyset_id" | "vendor_name"> & {
+  regions?: ReadonlyArray<string>;
+};
+
+/**
+ * Inserts listings, returning their IDs in order, and adds any regions they use
+ * that the database lacks. A test deletes regions it names uniquely itself,
+ * once their listings are gone.
+ */
+export async function seedListings(admin: AppSupabaseClient, listings: ReadonlyArray<SeedListing>) {
+  const names = new Set(listings.flatMap(({ regions = [] }) => regions));
+  await admin
+    .from("regions")
+    .upsert(
+      Array.from(names, (name) => ({ name })),
+      { onConflict: "name", ignoreDuplicates: true },
+    )
+    .throwOnError();
+  const ids: Array<number> = [];
+  for (const { regions = [], ...listing } of listings) {
+    const { data } = await admin
+      .from("listings")
+      .insert(listing)
+      .select("listing_id")
+      .single()
+      .throwOnError();
+    await admin
+      .from("listing_regions")
+      .insert(regions.map((region_name) => ({ listing_id: data.listing_id, region_name })))
+      .throwOnError();
+    ids.push(data.listing_id);
+  }
+  return ids;
+}
+
 /**
  * Seeds a keyset under its own profile, so its name, searches, and values do
  * not depend on other tests' data, and removes both after the test.

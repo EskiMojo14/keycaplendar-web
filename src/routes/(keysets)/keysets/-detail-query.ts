@@ -15,7 +15,10 @@ export function keysetDetailOptions(supabase: AppSupabaseClient, id: string) {
     // renders, and the last observer leaving would cancel a fetch that consumed it and revert
     // the query, resolving the loader with outdated details for the app shell's palette.
     queryFn: async () => {
-      const { data, error } = await keysetDetailQuery(supabase).eq("id", id).maybeSingle();
+      const { data, error } = await keysetDetailQuery(supabase)
+        .eq("id", id)
+        .order("region_name", { referencedTable: "listings.listing_regions" })
+        .maybeSingle();
       if (error) {
         console.error("Could not load keyset details.", error);
         throw error;

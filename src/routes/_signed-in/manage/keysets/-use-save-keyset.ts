@@ -61,7 +61,7 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
         predicate: (query) =>
           query.queryKey[0] === "keyset-editor" ||
           query.queryKey[0] === catalogueFilterOptionsKey ||
-          ["profiles", "designers", "vendors", "manufacturers", "materials"].includes(
+          ["profiles", "designers", "vendors", "regions", "manufacturers", "materials"].includes(
             String(query.queryKey[0]),
           ) ||
           isKeysetFamilyQuery(query),

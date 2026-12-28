@@ -220,11 +220,16 @@ export function ListingDialog({ form, index, vendors, regions, onClose }: Listin
                     variant="outlined"
                     label={copy.fields.regions}
                     ref={field.props.ref}
-                    options={regions}
+                    options={[
+                      ...regions,
+                      // A saved region may since have been renamed.
+                      ...(field.input ?? [])
+                        .filter((name) => !regions.some((option) => option.value === name))
+                        .map((name) => ({ value: name, label: name })),
+                    ]}
                     value={field.input ?? []}
                     onValueChange={(values) => field.onChange([...values])}
                     multiple
-                    allowUnknown
                   />
                 )}
               </f.Field>

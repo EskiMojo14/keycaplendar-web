@@ -16,6 +16,7 @@ import { DesignersPage } from "./data/designers/index.e2e.model";
 import { ManufacturersPage } from "./data/manufacturers/index.e2e.model";
 import { MaterialsPage } from "./data/materials/index.e2e.model";
 import { ProfilesPage } from "./data/profiles/index.e2e.model";
+import { RegionsPage } from "./data/regions/index.e2e.model";
 import type { DataListPage } from "./data/route.e2e.model";
 import { VendorsPage } from "./data/vendors/index.e2e.model";
 import { ManagePage } from "./index.e2e.model";
@@ -42,6 +43,7 @@ const pages: Array<DataListSection> = [
   { title: "Profiles", Model: ProfilesPage, endpoint: "profiles" },
   { title: "Designers", Model: DesignersPage, endpoint: "rpc/designer_management_list" },
   { title: "Vendors", Model: VendorsPage, endpoint: "vendors" },
+  { title: "Regions", Model: RegionsPage, endpoint: "regions" },
   { title: "Materials", Model: MaterialsPage, endpoint: "materials" },
   { title: "Manufacturers", Model: ManufacturersPage, endpoint: "manufacturers" },
 ];
@@ -123,6 +125,11 @@ test("data searches filter names, reset between tabs and restore from browser hi
       .in("name", [matchingName, otherName])
       .throwOnError();
     await supabaseAdmin
+      .from("regions")
+      .delete()
+      .in("name", [matchingName, otherName])
+      .throwOnError();
+    await supabaseAdmin
       .from("materials")
       .delete()
       .in("name", [matchingName, otherName])
@@ -147,6 +154,10 @@ test("data searches filter names, reset between tabs and restore from browser hi
       { name: matchingName, country: "GB" },
       { name: otherName, country: "GB" },
     ])
+    .throwOnError();
+  await supabaseAdmin
+    .from("regions")
+    .insert([{ name: matchingName }, { name: otherName }])
     .throwOnError();
   await supabaseAdmin
     .from("materials")
@@ -217,6 +228,11 @@ for (const { title, Model } of pages) {
       http.get("*/rest/v1/vendors", () =>
         HttpResponse.json(
           names.map((name) => ({ name, created_at, country: null, listings: [{ count: 0 }] })),
+        ),
+      ),
+      http.get("*/rest/v1/regions", () =>
+        HttpResponse.json(
+          names.map((name) => ({ name, created_at, listing_regions: [{ count: 0 }] })),
         ),
       ),
       http.get("*/rest/v1/materials", () =>

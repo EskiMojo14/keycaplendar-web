@@ -8,6 +8,7 @@ import {
   test as base,
   expect,
   seedKeysets,
+  seedListings,
   supabaseFixtures,
   testDesigners,
   testUserFixtures,
@@ -27,11 +28,13 @@ test("filter options only include catalogue values linked to a set", async ({
   const profiles = [`Used profile ${suffix}`, `Unused profile ${suffix}`];
   const designers = [`Used designer ${suffix}`, `Unused designer ${suffix}`];
   const vendors = [`Used vendor ${suffix}`, `Unused vendor ${suffix}`];
+  const regions = [`Used region ${suffix}`, `Unused region ${suffix}`];
   const systems = [`Used system ${suffix}`, `Unused system ${suffix}`];
   const ids = [`filter-options-a-${suffix}`, `filter-options-b-${suffix}`];
   const [profile, unusedProfile] = profiles;
   const [designer, unusedDesigner] = designers;
   const [vendor, unusedVendor] = vendors;
+  const [region, unusedRegion] = regions;
   const [system, unusedSystem] = systems;
   if (
     !profile ||
@@ -40,6 +43,8 @@ test("filter options only include catalogue values linked to a set", async ({
     !unusedDesigner ||
     !vendor ||
     !unusedVendor ||
+    !region ||
+    !unusedRegion ||
     !system ||
     !unusedSystem
   ) {
@@ -49,6 +54,7 @@ test("filter options only include catalogue values linked to a set", async ({
     await supabaseAdmin.from("profiles").delete().in("name", profiles).throwOnError();
     await supabaseAdmin.from("designers").delete().in("username", designers).throwOnError();
     await supabaseAdmin.from("vendors").delete().in("name", vendors).throwOnError();
+    await supabaseAdmin.from("regions").delete().in("name", regions).throwOnError();
     await supabaseAdmin.from("color_systems").delete().in("name", systems).throwOnError();
   });
   testStack.defer(async () => {
@@ -65,6 +71,10 @@ test("filter options only include catalogue values linked to a set", async ({
   await supabaseAdmin
     .from("vendors")
     .insert(vendors.map((name) => ({ name })))
+    .throwOnError();
+  await supabaseAdmin
+    .from("regions")
+    .insert(regions.map((name) => ({ name })))
     .throwOnError();
   await supabaseAdmin
     .from("color_systems")
@@ -103,13 +113,10 @@ test("filter options only include catalogue values linked to a set", async ({
       ),
     )
     .throwOnError();
-  await supabaseAdmin
-    .from("listings")
-    .insert([
-      { keyset_id: ids[0]!, vendor_name: vendor, regions: ["Europe"] },
-      { keyset_id: ids[1]!, vendor_name: vendor, regions: ["Europe"] },
-    ])
-    .throwOnError();
+  await seedListings(supabaseAdmin, [
+    { keyset_id: ids[0]!, vendor_name: vendor, regions: [region] },
+    { keyset_id: ids[1]!, vendor_name: vendor, regions: [region] },
+  ]);
 
   const client = new QueryClient();
   testStack.defer(() => client.clear());
@@ -131,6 +138,7 @@ test("filter options only include catalogue values linked to a set", async ({
     ["profiles", profile, unusedProfile],
     ["designers", designer, unusedDesigner],
     ["vendors", vendor, unusedVendor],
+    ["regions", region, unusedRegion],
   ] as const) {
     const options = await client.query(catalogueFilterOptions(supabase, kind));
     expect(options.filter(({ value }) => value === used)).toHaveLength(1);
@@ -897,6 +905,7 @@ test("listing filters match one listing and count matching vendor occurrences be
   testStack.defer(async () => {
     await admin.from("profiles").delete().eq("name", profile).throwOnError();
     await admin.from("vendors").delete().in("name", [north, south]).throwOnError();
+    await admin.from("regions").delete().in("name", [europe, asia]).throwOnError();
   });
   testStack.defer(async () => {
     await admin.from("keysets").delete().in("id", ids).throwOnError();
@@ -920,16 +929,13 @@ test("listing filters match one listing and count matching vendor occurrences be
       designers: testDesigners,
     })),
   );
-  await admin
-    .from("listings")
-    .insert([
-      { keyset_id: shared, vendor_name: north, regions: [europe, asia] },
-      { keyset_id: shared, vendor_name: south, regions: [asia] },
-      { keyset_id: second, vendor_name: north, regions: [europe] },
-      { keyset_id: split, vendor_name: north, regions: [asia] },
-      { keyset_id: split, vendor_name: south, regions: [europe] },
-    ])
-    .throwOnError();
+  await seedListings(admin, [
+    { keyset_id: shared, vendor_name: north, regions: [europe, asia] },
+    { keyset_id: shared, vendor_name: south, regions: [asia] },
+    { keyset_id: second, vendor_name: north, regions: [europe] },
+    { keyset_id: split, vendor_name: north, regions: [asia] },
+    { keyset_id: split, vendor_name: south, regions: [europe] },
+  ]);
 
   const client = new QueryClient();
   testStack.defer(() => client.clear());
@@ -1115,7 +1121,4 @@ test("listing filters match one listing and count matching vendor occurrences be
     );
     expect(none.pages[0]?.entries).toEqual([]);
   }
-  const { data: regions, error } = await supabase.rpc("listing_regions");
-  if (error) throw error;
-  expect(regions).toEqual(expect.arrayContaining([europe, asia]));
 });

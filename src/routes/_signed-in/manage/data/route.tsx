@@ -34,6 +34,9 @@ function DataTabs() {
       <InternalLinkTab to="/manage/data/vendors" icon={<MdSymbol>storefront</MdSymbol>}>
         {copy.tabs.vendors}
       </InternalLinkTab>
+      <InternalLinkTab to="/manage/data/regions" icon={<MdSymbol canFill={false}>public</MdSymbol>}>
+        {copy.tabs.regions}
+      </InternalLinkTab>
       <InternalLinkTab
         to="/manage/data/materials"
         icon={<MdSymbol canFill={false}>texture</MdSymbol>}

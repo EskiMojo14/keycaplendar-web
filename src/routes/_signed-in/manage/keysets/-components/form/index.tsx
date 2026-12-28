@@ -1047,7 +1047,7 @@ export function KeysetForm({
           form={form}
           index={listingDialog}
           vendors={vendors.data.map(({ name }) => ({ value: name, label: name }))}
-          regions={regions.data}
+          regions={regions.data.map(({ name }) => ({ value: name, label: name }))}
           onClose={() => setListingDialog(null)}
         />
       )}

@@ -86,12 +86,9 @@ export function catalogueFilterOptions(supabase: AppSupabaseClient, kind: Filter
         const data = await batchQuery(query, signal);
         return data.map(({ name }) => ({ value: name, label: name }));
       }
-      const { data, error } = await supabase.rpc("listing_regions").abortSignal(signal);
-      if (error) {
-        if (!signal.aborted) console.error(`Could not load ${kind}.`, error);
-        throw error;
-      }
-      return data.map((name) => ({ value: name, label: name }));
+      const query = supabase.from("regions").select("name, listing_regions!inner()").order("name");
+      const data = await batchQuery(query, signal);
+      return data.map(({ name }) => ({ value: name, label: name }));
     },
   });
 }

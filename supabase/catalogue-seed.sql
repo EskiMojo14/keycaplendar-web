@@ -885,7 +885,7 @@ WHERE seed.keyset_id IN (SELECT id FROM seed_keysets)
 ON CONFLICT (designer_name, keyset_id) DO NOTHING;
 
 -- Every source listing for the sampled keysets, including vendor-specific end dates.
-INSERT INTO public.listings (keyset_id, vendor_name, url, regions, gb_end)
+CREATE TEMP TABLE seed_listings ON COMMIT DROP AS
 SELECT seed.keyset_id, seed.vendor_name, seed.url, seed.regions, seed.gb_end
 FROM (
   VALUES
@@ -1321,16 +1321,23 @@ FROM (
     ('GsZcIrsGIh6hHNtPQszm', 'Zion Studios', 'https://zionstudios.ph/product/groupbuy-ws-pbt-mizu-keycaps/', ARRAY['Philippines']::text[], '2024-08-13'::date),
     ('VWjhVhoCysX3gxC9Itql', 'Drop', 'https://drop.com/buy/drop-matt3o-mt3-susuwatari-custom-keycap-set?mode=guest_open', ARRAY['Global']::text[], '2018-11-01'::date)
 ) AS seed (keyset_id, vendor_name, url, regions, gb_end)
-WHERE seed.keyset_id IN (SELECT id FROM seed_keysets)
-AND NOT EXISTS (
-  SELECT 1
-  FROM public.listings
-  WHERE listings.keyset_id = seed.keyset_id
-    AND listings.vendor_name = seed.vendor_name
-    AND listings.url IS NOT DISTINCT FROM seed.url
-    AND listings.regions IS NOT DISTINCT FROM seed.regions
-    AND listings.gb_end IS NOT DISTINCT FROM seed.gb_end
-);
+WHERE seed.keyset_id IN (SELECT id FROM seed_keysets);
+
+INSERT INTO public.regions (name)
+SELECT DISTINCT unnest(regions) FROM seed_listings
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.listings (keyset_id, vendor_name, url, gb_end)
+SELECT keyset_id, vendor_name, url, gb_end FROM seed_listings;
+
+-- No vendor has two listings with the same URL for a sampled keyset.
+INSERT INTO public.listing_regions (listing_id, region_name)
+SELECT listing.listing_id, unnest(seed.regions)
+FROM seed_listings AS seed
+JOIN public.listings AS listing
+  ON listing.keyset_id = seed.keyset_id
+  AND listing.vendor_name = seed.vendor_name
+  AND listing.url IS NOT DISTINCT FROM seed.url;
 
 UPDATE public.listings AS listing
 SET ship_date = seed.ship_date,

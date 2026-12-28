@@ -533,7 +533,7 @@ test("Manage navigation transitions follow hierarchy and browser history", async
     http.get("*/rest/v1/materials", () => HttpResponse.json([])),
     http.get("*/rest/v1/colors", () => HttpResponse.json([])),
     http.get("*/rest/v1/color_systems", () => HttpResponse.json([])),
-    http.post("*/rest/v1/rpc/listing_regions", () => HttpResponse.json([])),
+    http.get("*/rest/v1/regions", () => HttpResponse.json([])),
     http.post("*/rest/v1/rpc/designer_management_list", () => HttpResponse.json([])),
   );
   using router = createNavigationRouter();
@@ -809,7 +809,7 @@ test("keyset editor routes submit new and existing form values", async () => {
     // The editor's review issues sheet loads in the background; a failure there would take the
     // snackbar the failed save reports in.
     http.get("*/rest/v1/catalog_review_issues", () => HttpResponse.json([])),
-    http.post("*/rest/v1/rpc/listing_regions", () => HttpResponse.json([])),
+    http.get("*/rest/v1/regions", () => HttpResponse.json([])),
     http.get("*/rest/v1/keysets", () => HttpResponse.json([editorKeyset])),
     http.post("*/rest/v1/rpc/designer_management_list", () =>
       HttpResponse.json([{ username: "eskimojo" }, { username: "Alice" }]),

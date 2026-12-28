@@ -172,6 +172,13 @@ keyset's ID cannot be changed. Each run:
   records ignoring case, spacing and punctuation; otherwise the most common
   legacy spelling is used. Also adds colour codes that notes use but the
   catalogue lacks, without hex values, which the colour hex lookup fills.
+- Matches listing regions to the [known regions](data-authorization.md#listing-regions)
+  in the same way, but never adds one, since a new name may be a misspelling. A
+  region that matches none is left out of its listing, reported, and raises a
+  review issue. Add it at `/manage/data/regions` or correct the legacy listing,
+  and the next run imports it. Renaming a region to something the legacy
+  spelling does not match therefore removes it from imported listings on the
+  next run, so correct the legacy listings too.
 - Creates or updates each keyset whose legacy data differs from the database,
   writing the keyset, its designers and its listings in one transaction.
   Listings are matched by vendor, and a vendor's listings by URL and regions,
@@ -238,7 +245,7 @@ account.
   different material from its profile is kept as it is.
 - Group-buy launches are read as days, months (`2026-07`, or a day with the
   legacy month flag) or quarters (`Q3 2026`).
-- Vendor regions are split on commas. A vendor end date becomes the listing's
+- Vendor regions are split on commas, and repeated spaces are collapsed. A vendor end date becomes the listing's
   end date; listings without one have none.
 - The legacy site allowed one listing per vendor, so a vendor's other regions
   were listed under names such as `zFrontier (CN)`. A name ending in a
@@ -363,6 +370,7 @@ detail. It raises these review issues:
 | `legacy_note_colours_unread`     | Keyset             | A colour line was not read, or only partly.                    |
 | `legacy_note_prices_unread`      | Keyset             | A price list in the note was left for review.                  |
 | `legacy_listing_regions_shared`  | Keyset             | Listings of one vendor share a region, or both have none.      |
+| `legacy_unknown_region`          | Keyset             | A listing names a region that is not known, which is left out. |
 
 Profiles cannot have review issues, so profile spelling variants appear only in
 the report.

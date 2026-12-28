@@ -11,6 +11,7 @@ type ModalProps = {
   designer: { username?: string } | undefined;
   vendor: { name?: string } | undefined;
   material: { name?: string } | undefined;
+  region: { name?: string } | undefined;
   manufacturer: { name?: string } | undefined;
   colour: { original?: Tables<"colors"> } | undefined;
   colourSystem: { original?: Tables<"color_systems"> } | undefined;

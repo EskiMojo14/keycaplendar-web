@@ -449,7 +449,7 @@ test("shows a vendor end date when the set has no end date", async () => {
           {
             listing_id: 1,
             vendor_name: "Divinikey",
-            regions: null,
+            regions: [],
             url: "https://divinikey.com",
             gb_end: "2020-02-02",
             eta: null,
