@@ -9,16 +9,12 @@ import BEMHelper from "react-bem-helper";
 import { chartAnimation } from "#/routes/statistics/-chart-animation";
 import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import * as copy from "#/routes/statistics/-copy";
+import { monthYear } from "#/shared/lib/intl/dates";
+import { integer } from "#/shared/lib/intl/numbers";
 
 import type { MonthCount } from "./months";
 
 const bem = BEMHelper("summary-months");
-const integer = new Intl.NumberFormat("en-GB");
-const monthYear = new Intl.DateTimeFormat("en-GB", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 export interface SummaryMonthsProps {
   months: ReadonlyArray<MonthCount>;

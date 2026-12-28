@@ -5,12 +5,13 @@ import { expect } from "storybook/test";
 import { Button } from "#/shared/components/buttons/button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { MdSymbol } from "#/shared/components/symbol";
+import { integer, percent } from "#/shared/lib/intl/numbers";
 import preview from "#storybook/preview";
 
 import { DataTable } from ".";
-import { createDataTableColumnHelper } from "./table";
 
 import "./index.css";
+import { createDataTableColumnHelper } from "./table";
 
 interface ProfileRow {
   profile: string;
@@ -34,8 +35,6 @@ const laterRows: Array<ProfileRow> = [
   { profile: "XDA", sets: 12, medianDays: 24, shipped: 0.5 },
 ];
 
-const integer = new Intl.NumberFormat("en-GB");
-const percent = new Intl.NumberFormat("en-GB", { style: "percent" });
 const helper = createDataTableColumnHelper<ProfileRow>();
 const columns = helper.columns([
   helper.accessor("profile", { header: "Profile", sortFn: "collated" }),

@@ -279,6 +279,9 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   [Production copy](docs/production-copy.md) for placement, tone and formatting.
 - For English lists using `Intl.ListFormat`, use `en-US` with the long style
   for the Oxford comma and spelled-out `and` or `or`.
+- Format numbers, dates, and lists, and collate text, with the shared instances in
+  `src/shared/lib/intl`, adding one there when none fits. See
+  [Formatting values](docs/production-copy.md#formatting-values).
 - Mark required fields with `FieldRequirements`: when most of a form's fields
   are required, use `marking="optional"`; when most are optional, use asterisks
   with `RequiredFieldsKey`, or `marking="required"`. Never write "Optional" or

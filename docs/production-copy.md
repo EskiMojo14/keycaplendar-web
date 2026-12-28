@@ -15,7 +15,8 @@ documentation. Lowercase is reserved for identifiers such as domains.
 `test/node/application-name.node.test.ts` fails on any other casing in tracked
 files.
 For English lists formatted with `Intl.ListFormat`, use `en-US` with the long
-style to include the comma and spell out `and` or `or`.
+style to include the comma and spell out `and` or `or`. The shared instances in
+[Formatting values](#formatting-values) already do this.
 Keep the tone warm and light-hearted where appropriate, rather than formally
 professional. Labels, validation, and consequential warnings should remain
 clear and direct.
@@ -26,6 +27,18 @@ writing "Optional" or "Required" into supporting text. See
 
 When an example adequately communicates an input format, use the example alone
 in help text instead of also describing the format.
+
+## Formatting values
+
+Format values with the shared `Intl` instances in
+[`src/shared/lib/intl/`](../src/shared/lib/intl/): `numbers`, `dates`, `lists`,
+and `collators`. Each instance has a comment showing its output. Dates are
+formatted in UTC so that the server and browser render the same day.
+
+When no instance fits, add one there and name it after its output, such as
+`monthYearShort`, rather than where it is used. The
+[`project/prefer-shared-intl`](linting.md#project-specific-rules) lint rule
+reports instances created elsewhere.
 
 ## Descriptions and supporting text
 
@@ -66,9 +79,10 @@ containing the numeric count and singular form; the default plural appends
 word but does not print the count, so interpolate the formatted count separately:
 
 ```ts
+import { integer } from "#/shared/lib/intl/numbers";
 import { pluralise } from "#/utils";
 
-const formattedCount = count.toLocaleString("en-GB");
+const formattedCount = integer.format(count);
 const summary = pluralise`Top ${formattedCount} ${[count, "match", "matches"]}`;
 ```
 

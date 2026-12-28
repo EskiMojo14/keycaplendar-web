@@ -3,10 +3,9 @@ import BEMHelper from "react-bem-helper";
 import * as copy from "#/routes/statistics/-copy";
 import type { KeysetStatus } from "#/routes/statistics/-queries";
 import { keysetStatusChartColor } from "#/shared/constants/keyset-status";
+import { integer, percentPrecise } from "#/shared/lib/intl/numbers";
 
 const bem = BEMHelper("status-bar");
-const integer = new Intl.NumberFormat("en-GB");
-const percent = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 1 });
 
 export interface StatusBarProps {
   /** Sets per status, in the order the bar shows them. */
@@ -31,7 +30,7 @@ export function StatusBar({ counts }: StatusBarProps) {
         parts.map(({ status, keysets }) => ({
           status,
           sets: integer.format(keysets),
-          share: percent.format(keysets / total),
+          share: percentPrecise.format(keysets / total),
         })),
       )}
     >

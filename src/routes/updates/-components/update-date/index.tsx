@@ -1,4 +1,4 @@
-const formatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
+import { dayMonthYearLong } from "#/shared/lib/intl/dates";
 
 interface UpdateDateProps {
   /** An ISO date, such as `2026-12-24`. */
@@ -6,5 +6,5 @@ interface UpdateDateProps {
 }
 
 export function UpdateDate({ date }: UpdateDateProps) {
-  return <time dateTime={date}>{formatter.format(new Date(date))}</time>;
+  return <time dateTime={date}>{dayMonthYearLong.format(new Date(date))}</time>;
 }

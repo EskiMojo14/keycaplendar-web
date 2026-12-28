@@ -29,13 +29,12 @@ import { createDataTableColumnHelper } from "#/shared/components/data-table/tabl
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
+import { integer } from "#/shared/lib/intl/numbers";
 
 const bem = BEMHelper("vendor-statistics");
 const rootRouteApi = getRouteApi("__root__");
 const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
-
-const integer = new Intl.NumberFormat("en-GB");
 
 /** How many regions the chart shows before leaving the rest to the table. */
 export const regionLimit = 12;

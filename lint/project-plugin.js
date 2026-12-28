@@ -10,6 +10,7 @@ import preferNodeNamespaceImports from "./rules/prefer-node-namespace-imports.js
 import preferPromiseAllKeyed from "./rules/prefer-promise-all-keyed.js";
 import preferPromiseWithResolvers from "./rules/prefer-promise-with-resolvers.js";
 import preferRadEventListeners from "./rules/prefer-rad-event-listeners.js";
+import preferSharedIntl from "./rules/prefer-shared-intl.js";
 
 export default definePlugin({
   meta: { name: "project" },
@@ -22,5 +23,6 @@ export default definePlugin({
     "prefer-promise-all-keyed": preferPromiseAllKeyed,
     "prefer-promise-with-resolvers": preferPromiseWithResolvers,
     "prefer-rad-event-listeners": preferRadEventListeners,
+    "prefer-shared-intl": preferSharedIntl,
   },
 });

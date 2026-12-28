@@ -1,3 +1,4 @@
+import { integer } from "#/shared/lib/intl/numbers";
 import { pluralise } from "#/utils";
 
 export const searchLabel = "Search keysets";
@@ -12,7 +13,7 @@ export const results = {
   refreshError: "Search results could not be updated. Showing the last loaded results.",
   retry: "Retry search",
   summary(count: number) {
-    const formattedCount = count.toLocaleString("en-GB");
+    const formattedCount = integer.format(count);
     return pluralise`Top ${formattedCount} ${[count, "match", "matches"]}`;
   },
   sorted(summary: string, field: string, order: string) {

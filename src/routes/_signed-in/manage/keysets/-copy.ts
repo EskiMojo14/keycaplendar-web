@@ -1,3 +1,4 @@
+import { integer } from "#/shared/lib/intl/numbers";
 import { pluralise } from "#/utils";
 
 export const create = {
@@ -28,8 +29,7 @@ export const createRetryConflict =
 export const reviewIssues = {
   title: "Review issues",
   toggle: "Review issues",
-  count: (count: number) =>
-    pluralise`${count.toLocaleString("en-GB")} ${[count, "issue"]} to review`,
+  count: (count: number) => pluralise`${integer.format(count)} ${[count, "issue"]} to review`,
   loading: "Loading review issues",
   loadError: "Couldn't load this keyset's review issues.",
   retry: "Retry",

@@ -1,3 +1,4 @@
+import { integer } from "#/shared/lib/intl/numbers";
 import { pluralise } from "#/utils";
 
 export const title = "Review";
@@ -51,15 +52,14 @@ export const dismiss = {
   action: "Dismiss",
   label: (reasonLabel: string) => `Dismiss ${reasonLabel}`,
   all: "Dismiss all",
-  done: (count: number) =>
-    pluralise`${count.toLocaleString("en-GB")} ${[count, "issue"]} dismissed.`,
+  done: (count: number) => pluralise`${integer.format(count)} ${[count, "issue"]} dismissed.`,
   undo: "Undo",
   error: (count: number) => pluralise`Couldn't dismiss the ${[count, "issue"]}.`,
   restoreError: (count: number) => pluralise`Couldn't restore the ${[count, "issue"]}.`,
 };
 
 export function issueCount(count: number) {
-  return pluralise`${count.toLocaleString("en-GB")} ${[count, "issue"]}`;
+  return pluralise`${integer.format(count)} ${[count, "issue"]}`;
 }
 
 export function thumbnailAlt(name: string) {

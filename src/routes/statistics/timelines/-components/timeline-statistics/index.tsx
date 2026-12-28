@@ -53,24 +53,17 @@ import { ImpreciseDatePicker } from "#/shared/components/date-time-pickers/impre
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
+import { monthShort, monthYear } from "#/shared/lib/intl/dates";
+import { integer, percentPrecise } from "#/shared/lib/intl/numbers";
 
 const bem = BEMHelper("timeline-statistics");
 const rootRouteApi = getRouteApi("__root__");
 const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
 
-const integer = new Intl.NumberFormat("en-GB");
 const monthNames = Array.from({ length: 12 }, (_, month) =>
-  new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(
-    Date.UTC(2000, month, 1),
-  ),
+  monthShort.format(Date.UTC(2000, month, 1)),
 );
-const percent = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 1 });
-const monthName = new Intl.DateTimeFormat("en-GB", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 export interface TimelineStatisticsProps {
   filters: StatisticsFilters;
@@ -459,7 +452,7 @@ function BreakdownTable({ category, groupBy, selection, chosen, totals }: Breakd
   // Opens on the busiest month, until the reader picks another.
   const month = picked?.month ?? defaultMonth(groups.data, totals) ?? "";
   const shownDate: IsoDate | null = month ? `${month}-01` : null;
-  const monthLabel = month ? monthName.format(new Date(`${month}-01T00:00:00Z`)) : "";
+  const monthLabel = month ? monthYear.format(new Date(`${month}-01T00:00:00Z`)) : "";
   const total = totals.get(month) ?? 0;
   const rows = monthBreakdown({ rows: groups.data, chosen, month, total });
   return (
@@ -525,7 +518,7 @@ function monthColumns(groupBy: StatisticsGroupBy) {
       sortFn: "basic",
       sortDescFirst: true,
       meta: { numeric: true },
-      cell: (info) => percent.format(info.getValue()),
+      cell: (info) => percentPrecise.format(info.getValue()),
     }),
   ]);
 }

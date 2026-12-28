@@ -41,6 +41,8 @@ interface RainbowColour {
   hex: string | null;
 }
 
+// Codes that differ only by case are distinct, unlike with the shared collators.
+// oxlint-disable-next-line project/prefer-shared-intl -- Only colour codes need this.
 const collator = new Intl.Collator("en-GB", { numeric: true });
 
 /**

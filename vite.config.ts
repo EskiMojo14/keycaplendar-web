@@ -107,6 +107,7 @@ const config = defineConfig(({ command }) => ({
       "project/prefer-promise-all-keyed": "warn",
       "project/prefer-promise-with-resolvers": "error",
       "project/prefer-rad-event-listeners": "error",
+      "project/prefer-shared-intl": "error",
       "jsx-a11y/label-has-associated-control": [
         "warn",
         {
@@ -218,6 +219,11 @@ const config = defineConfig(({ command }) => ({
         ],
         // msw is a development dependency, so only test support code can use its delay.
         rules: { "project/prefer-promise-with-resolvers": ["error", { preferDelay: true }] },
+      },
+      {
+        // The pickers own their formats, which follow pickerLocale.
+        files: ["src/shared/components/date-time-pickers/**"],
+        rules: { "project/prefer-shared-intl": "off" },
       },
       {
         files: ["types/supabase.ts"],

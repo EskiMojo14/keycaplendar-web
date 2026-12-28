@@ -1,3 +1,5 @@
+import { integer } from "#/shared/lib/intl/numbers";
+
 export const sortLabel = "Sort";
 export const sort = {
   sortBy: "Sort by",
@@ -18,7 +20,7 @@ export const sort = {
 } as const;
 
 export const grouping = {
-  count: (count: number) => `(${count.toLocaleString("en-GB")})`,
+  count: (count: number) => `(${integer.format(count)})`,
   label: "Group by",
   none: "None",
   profile: "Profile",

@@ -25,10 +25,11 @@ verified project decisions.
 - [Catalogue seed](catalogue-seed.md): Repeatable sample import, production
   precautions, and isolated verification.
 - [Linting conventions](linting.md): Import boundaries and custom Oxlint rules
-  for runtime environment access, production copy, browser assertions, and
-  grouped event listeners.
+  for runtime environment access, production copy, browser assertions,
+  grouped event listeners, and shared `Intl` instances.
 - [Production copy](production-copy.md): Where to keep user-facing text and
-  accessibility announcements, including count-dependent wording.
+  accessibility announcements, count-dependent wording, and formatting numbers,
+  dates, and lists.
 - [Updates](updates.md): Writing news posts in MDX, their metadata, and how
   their content loads.
 - [Route metadata](route-metadata.md): Page and tab metadata, shared social

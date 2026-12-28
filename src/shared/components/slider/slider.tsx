@@ -528,6 +528,7 @@ export function Slider({
   const effectiveStep = getEffectiveStep(minValue, maxValue, step);
   const numberFormatter = useMemo(
     () =>
+      // oxlint-disable-next-line project/prefer-shared-intl -- Callers choose the options.
       new Intl.NumberFormat("en-GB", {
         maximumFractionDigits: 2,
         ...formatOptions,
@@ -612,6 +613,7 @@ export function RangeSlider({
   const effectiveStep = getEffectiveStep(minValue, maxValue, step);
   const numberFormatter = useMemo(
     () =>
+      // oxlint-disable-next-line project/prefer-shared-intl -- Callers choose the options.
       new Intl.NumberFormat("en-GB", {
         maximumFractionDigits: 2,
         ...formatOptions,

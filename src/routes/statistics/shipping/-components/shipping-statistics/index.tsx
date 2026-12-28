@@ -32,18 +32,13 @@ import { createDataTableColumnHelper } from "#/shared/components/data-table/tabl
 import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
+import { monthYearShort } from "#/shared/lib/intl/dates";
+import { integer } from "#/shared/lib/intl/numbers";
 
 const bem = BEMHelper("shipping-statistics");
 const rootRouteApi = getRouteApi("__root__");
 const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
-
-const integer = new Intl.NumberFormat("en-GB");
-const monthYear = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 export interface ShippingStatisticsProps {
   filters: StatisticsFilters;
@@ -245,7 +240,7 @@ const monthColumns = monthHelper.columns([
     header: copy.shipping.months.month,
     sortFn: "basic",
     sortDescFirst: true,
-    cell: (info) => monthYear.format(new Date(info.getValue())),
+    cell: (info) => monthYearShort.format(new Date(info.getValue())),
   }),
   monthHelper.accessor("shipped", {
     header: copy.shipping.shipped,

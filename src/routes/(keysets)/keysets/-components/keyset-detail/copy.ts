@@ -1,18 +1,9 @@
 import { parseDate } from "@internationalized/date";
 
+import { dayMonthYear, monthYearShort } from "#/shared/lib/intl/dates";
+import { conjunction } from "#/shared/lib/intl/lists";
+import { integer } from "#/shared/lib/intl/numbers";
 import type { Keyset } from "#/shared/lib/keysets";
-
-const dayFormatter = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const monthFormatter = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 export function thumbnailAlt(name: string) {
   return `${name} keycaps`;
@@ -49,11 +40,11 @@ export const openPage = "Open page";
 export const openListingTooltip = "Open";
 
 export function openAdditionalImage(name: string, index: number) {
-  return `Open ${name} image ${new Intl.NumberFormat("en-GB").format(index + 1)}`;
+  return `Open ${name} image ${integer.format(index + 1)}`;
 }
 
 export function additionalImage(name: string, index: number) {
-  return `${name} image ${new Intl.NumberFormat("en-GB").format(index + 1)}`;
+  return `${name} image ${integer.format(index + 1)}`;
 }
 
 export function salesImage(name: string) {
@@ -76,12 +67,12 @@ export function kitPricesFor(vendorName: string, regions?: string) {
 }
 
 export function listingRegions(regions: Array<string>) {
-  return new Intl.ListFormat("en-US", { style: "long" }).format(regions);
+  return conjunction.format(regions);
 }
 
 export function listingEnd(date: string) {
   const calendarDate = parseDate(date);
-  return `Ends ${dayFormatter.format(calendarDate.toDate("UTC"))}`;
+  return `Ends ${dayMonthYear.format(calendarDate.toDate("UTC"))}`;
 }
 
 export function listingShipDate(date: string, precision: Keyset["ship_date_precision"]) {
@@ -98,6 +89,7 @@ export function listingShippingDetailsFor(vendorName: string, regions?: string) 
 }
 
 export function formatKitPrice(amount: number, currency: string) {
+  // oxlint-disable-next-line project/prefer-shared-intl -- The currency varies by price.
   return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(amount);
 }
 
@@ -106,9 +98,9 @@ export function shippingDate(date: string, precision: Keyset["ship_date_precisio
   const utcDate = calendarDate.toDate("UTC");
   switch (precision) {
     case "day":
-      return dayFormatter.format(utcDate);
+      return dayMonthYear.format(utcDate);
     case "month":
-      return monthFormatter.format(utcDate);
+      return monthYearShort.format(utcDate);
     case "quarter":
       return `Q${Math.ceil(calendarDate.month / 3)} ${calendarDate.year}`;
     case "year":

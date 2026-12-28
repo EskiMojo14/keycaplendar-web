@@ -1,3 +1,5 @@
+import { decimal } from "#/shared/lib/intl/numbers";
+
 import type { KeysetImageKind } from "./-image-paths";
 
 const megabyte = 1024 * 1024;
@@ -18,8 +20,7 @@ export const imageUploadLimits: Readonly<Record<KeysetImageKind, number>> = {
  */
 export const totalUploadLimit = 4 * megabyte;
 
-export const formatMegabytes = (bytes: number) =>
-  `${(bytes / megabyte).toLocaleString("en-GB")} MB`;
+export const formatMegabytes = (bytes: number) => `${decimal.format(bytes / megabyte)} MB`;
 
 type ImageValue = File | string | null | undefined;
 

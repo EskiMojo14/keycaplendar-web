@@ -94,6 +94,13 @@ Oxlint's `DummyRuleMap`, so `lint.rules` in `vite.config.ts` is type checked.
   `setTimeout` and recommends `delay` from `msw`. Production code keeps the
   one-line adapter, because `msw` is a development dependency. The rule cannot tell when an existing promise API would fit, so
   reviews still check for one.
+- Numbers, dates, lists, and sorted text use the shared `Intl` instances in
+  [`src/shared/lib/intl/`](../src/shared/lib/intl/) rather than new
+  `NumberFormat`, `DateTimeFormat`, `ListFormat`, or `Collator` instances, or
+  `toLocaleString` and its date and time variants. Tests, stories, and the
+  date and time pickers are excluded. Suppress the rule, with a reason, where
+  the options are only known at runtime or a format has a single unusual use.
+  See [Formatting values](production-copy.md#formatting-values).
 - Local JavaScript and TypeScript imports omit file extensions and import
   directories instead of their `index` modules. The custom rule autofixes
   import, re-export, and dynamic-import specifiers. The JavaScript Oxlint plugin

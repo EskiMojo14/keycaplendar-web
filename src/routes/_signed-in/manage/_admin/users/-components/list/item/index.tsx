@@ -12,15 +12,11 @@ import { AutocompleteField } from "#/shared/components/text-field/autocomplete-f
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
 import type { ExtendedColor } from "#/shared/constants/colors";
 import { usePrepareSoundEffect } from "#/shared/lib/feedback/sounds";
+import { dateTime } from "#/shared/lib/intl/dates";
 
 import { useAvatarPaletteSeed } from "./avatar-palette";
 
 const userItemBem = BEMHelper("admin-user-item");
-const dateFormatter = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "UTC",
-});
 
 export interface AdminUser {
   id: string;
@@ -334,7 +330,7 @@ export function AdminUserItem({
             supporting={
               user.createdAt ? (
                 <time dateTime={user.createdAt}>
-                  {copy.userItem.timestampUtc(dateFormatter.format(new Date(user.createdAt)))}
+                  {copy.userItem.timestampUtc(dateTime.format(new Date(user.createdAt)))}
                 </time>
               ) : (
                 copy.userItem.created.unavailable
@@ -348,7 +344,7 @@ export function AdminUserItem({
             supporting={
               user.lastSignInAt ? (
                 <time dateTime={user.lastSignInAt}>
-                  {copy.userItem.timestampUtc(dateFormatter.format(new Date(user.lastSignInAt)))}
+                  {copy.userItem.timestampUtc(dateTime.format(new Date(user.lastSignInAt)))}
                 </time>
               ) : (
                 copy.userItem.lastSignIn.never

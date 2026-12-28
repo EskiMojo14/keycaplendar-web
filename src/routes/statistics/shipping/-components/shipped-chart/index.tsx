@@ -9,23 +9,16 @@ import { chartAnimation } from "#/routes/statistics/-chart-animation";
 import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip";
 import * as copy from "#/routes/statistics/-copy";
 import type { ShippedMonth } from "#/routes/statistics/-queries";
+import { monthShort, monthYear } from "#/shared/lib/intl/dates";
+import { integer, percent } from "#/shared/lib/intl/numbers";
 
 import { shippedCells, type ShippedCell } from "./cells";
 
 const bem = BEMHelper("shipped-chart");
 
-const integer = new Intl.NumberFormat("en-GB");
-const percent = new Intl.NumberFormat("en-GB", { style: "percent" });
 const monthNames = Array.from({ length: 12 }, (_, month) =>
-  new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(
-    Date.UTC(2000, month, 1),
-  ),
+  monthShort.format(Date.UTC(2000, month, 1)),
 );
-const monthYear = new Intl.DateTimeFormat("en-GB", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 const emptyStroke = "var(--shipped-chart-empty)";
 

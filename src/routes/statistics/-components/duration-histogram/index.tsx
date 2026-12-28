@@ -10,9 +10,9 @@ import { ChartTooltipBody } from "#/routes/statistics/-components/chart-tooltip"
 import type { HistogramBin } from "#/routes/statistics/-components/duration-statistics/summary";
 import type { DurationMeasure } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
+import { integer } from "#/shared/lib/intl/numbers";
 
 const bem = BEMHelper("duration-histogram");
-const integer = new Intl.NumberFormat("en-GB");
 
 /** Axis ticks fall on whole weeks for days and quarters for months. */
 const tickStep: Record<DurationMeasure, number> = { gb: 7, ic: 3, ship: 3, delay: 3, vendors: 2 };
