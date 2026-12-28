@@ -39,6 +39,7 @@ import {
   MySetsNavigationIcon,
   SearchNavigationIcon,
 } from "#/shared/components/navigation-rail/icons";
+import { PaneFallback } from "#/shared/components/pane/pane";
 import {
   useTheme,
   useContrast,
@@ -145,6 +146,8 @@ declare module "@tanstack/react-router" {
     fab?: ReactElement | null;
     hideMobileNavigation?: boolean;
     contentWidth?: "default" | "wide";
+    /** The page is a `Pane`, which holds its own main region and footer. */
+    pane?: boolean;
     /** Counts this route's children as one page, so moving between them keeps modals open. */
     singlePage?: boolean;
   }
@@ -286,21 +289,23 @@ function RootError({ reset }: ErrorComponentProps) {
   }
 
   return (
-    <div {...rootFallbackBem()}>
-      <EmptyState
-        icon={<MdSymbol>error</MdSymbol>}
-        backdropColor="error-container"
-        backdrop={errorBackdrop}
-        title={copy.fallback.error.title}
-        headingLevel={1}
-        supporting={<span role="alert">{copy.fallback.error.message}</span>}
-        action={
-          <Button color="outlined" size="medium" onClick={retry}>
-            {copy.fallback.error.retry}
-          </Button>
-        }
-      />
-    </div>
+    <PaneFallback>
+      <div {...rootFallbackBem()}>
+        <EmptyState
+          icon={<MdSymbol>error</MdSymbol>}
+          backdropColor="error-container"
+          backdrop={errorBackdrop}
+          title={copy.fallback.error.title}
+          headingLevel={1}
+          supporting={<span role="alert">{copy.fallback.error.message}</span>}
+          action={
+            <Button color="outlined" size="medium" onClick={retry}>
+              {copy.fallback.error.retry}
+            </Button>
+          }
+        />
+      </div>
+    </PaneFallback>
   );
 }
 
@@ -332,7 +337,11 @@ function RootNotFound() {
 }
 
 function RootPending() {
-  return <LoadingPlaceholder label={copy.fallback.loading} />;
+  return (
+    <PaneFallback>
+      <LoadingPlaceholder label={copy.fallback.loading} />
+    </PaneFallback>
+  );
 }
 
 const optionalExploreTab = v.optional(exploreTabsSchema);
@@ -503,48 +512,55 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { supabase, queryClient } = router.options.context;
   const [sessionAccount, setSessionAccount] = useState<AccountSource | null | undefined>(undefined);
-  const { appBar, fab, palette, initialAccount, hideMobileNavigation, contentWidth } = useMatches({
-    select: (matches) => {
-      const accountFromServer = matches[0]?.context.account ?? null;
-      if (
-        matches.some((match) => {
-          // Fuzzy not-found matches can retain successful status while rendering the root fallback.
-          // oxlint-disable-next-line eslint/no-underscore-dangle
-          return match.status === "error" || match.status === "notFound" || match._notFound;
-        })
-      ) {
+  const { appBar, fab, palette, initialAccount, hideMobileNavigation, contentWidth, pane } =
+    useMatches({
+      select: (matches) => {
+        // A pending or failed page shows a fallback instead of its pane.
+        const isPane = matches.some(
+          (match) => match.status === "success" && match.staticData.pane === true,
+        );
+        const accountFromServer = matches[0]?.context.account ?? null;
+        if (
+          matches.some((match) => {
+            // Fuzzy not-found matches can retain successful status while rendering the root fallback.
+            // oxlint-disable-next-line eslint/no-underscore-dangle
+            return match.status === "error" || match.status === "notFound" || match._notFound;
+          })
+        ) {
+          return {
+            appBar: undefined,
+            fab: null,
+            palette: undefined,
+            initialAccount: accountFromServer,
+            hideMobileNavigation: false,
+            contentWidth: undefined,
+            pane: isPane,
+          };
+        }
+        const mergedAppBar = matches.reduce<RouteAppBarData | undefined>((previous, match) => {
+          const next = match.staticData.appBar;
+          if (!next) return previous;
+          return { ...previous, ...next };
+        }, undefined);
+        const routePalette = matches.reduce<string | undefined>((previous, match) => {
+          const data = match.loaderData;
+          if (!data || typeof data !== "object" || !("routePalette" in data)) return previous;
+          return typeof data.routePalette === "string" ? data.routePalette : undefined;
+        }, undefined);
         return {
-          appBar: undefined,
-          fab: null,
-          palette: undefined,
+          appBar: mergedAppBar,
+          fab: matches.findLast((match) => match.staticData.fab !== undefined)?.staticData.fab,
+          palette: routePalette,
           initialAccount: accountFromServer,
-          hideMobileNavigation: false,
-          contentWidth: undefined,
+          hideMobileNavigation: matches.some(
+            (match) => match.status === "success" && match.staticData.hideMobileNavigation,
+          ),
+          contentWidth: matches.findLast((match) => match.staticData.contentWidth !== undefined)
+            ?.staticData.contentWidth,
+          pane: isPane,
         };
-      }
-      const mergedAppBar = matches.reduce<RouteAppBarData | undefined>((previous, match) => {
-        const next = match.staticData.appBar;
-        if (!next) return previous;
-        return { ...previous, ...next };
-      }, undefined);
-      const routePalette = matches.reduce<string | undefined>((previous, match) => {
-        const data = match.loaderData;
-        if (!data || typeof data !== "object" || !("routePalette" in data)) return previous;
-        return typeof data.routePalette === "string" ? data.routePalette : undefined;
-      }, undefined);
-      return {
-        appBar: mergedAppBar,
-        fab: matches.findLast((match) => match.staticData.fab !== undefined)?.staticData.fab,
-        palette: routePalette,
-        initialAccount: accountFromServer,
-        hideMobileNavigation: matches.some(
-          (match) => match.status === "success" && match.staticData.hideMobileNavigation,
-        ),
-        contentWidth: matches.findLast((match) => match.staticData.contentWidth !== undefined)
-          ?.staticData.contentWidth,
-      };
-    },
-  });
+      },
+    });
   const account =
     sessionAccount === undefined
       ? initialAccount
@@ -613,6 +629,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
     <NavigationRailLayout
       data-palette={palette}
       contentWidth={contentWidth}
+      pane={pane}
       header={
         <>
           <RouteAppBar

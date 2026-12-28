@@ -7,34 +7,38 @@ any filter sheet stay put. The tab divider is dropped, as the pane's edge
 separates the content from the tabs. Below 905px the page scrolls as usual.
 Explore, Search, My Sets, Statistics, Updates, and the legal pages use one.
 
-Give the scrolling element the `pane` class and set its
-`data-scroll-restoration-id` to `paneScrollId` from
-[`#/shared/components/pane`](../src/shared/components/pane/index.ts):
+Wrap the page's content in [`Pane`](../src/shared/components/pane/pane.tsx), and
+set `pane: true` in the route's `staticData`:
 
 ```tsx
-<div className="explore-page__content pane" data-scroll-restoration-id={paneScrollId}>
-  {children}
-  <PaneFooter />
+<div className="explore-page">
+  <Pane className="explore-page__content">{children}</Pane>
+  <FilterSheet />
 </div>
 ```
 
-End the pane with
-[`PaneFooter`](../src/shared/components/pane/footer.tsx). From 905px the site
-footer is the last thing in the pane, pushed to its bottom when the content is
-short, and the layout's own footer is hidden. Below 905px the pane footer is
-hidden and the layout's footer shows instead. When `TabPanels` is the pane, pass
-the footer as its `footer` prop, so it spans the pane rather than the route
-panel's inset content.
+`Pane` renders the page's `main` element followed by the site footer, so the
+footer scrolls with the content without being inside the main region. Keep a
+page's landmarks beside each other: the app bar, navigation, `main`, any side
+sheet's `aside`, and the footer. The footer comes before the sheet in the
+document, as it does on screen, so tab order follows the layout.
+
+With `staticData.pane`, the [layout](navigation.md) leaves out its own main
+region and footer. The flag only counts once the route has loaded, so pending
+and failed routes use the layout's. The root's error and loading pages use
+`PaneFallback`, which adds a pane when they replace one that failed to render.
+
+From 905px the footer is at the bottom of the pane when the content is short.
+Below that, it is at the end of the page.
 
 For pages to read rather than browse, such as Updates and the legal pages, use
 [`ReadingPane`](../src/shared/components/pane/reading/index.tsx). It is only as
-wide as its text, and includes the footer and scroll restoration. Link its
-stylesheet from the route.
+wide as its text. Link its stylesheet from the route.
 
 The router resets the pane when a navigation resets scroll, and restores its
 position on history navigation. A page has at most one pane. The
 [global stylesheet](../src/shared/styles/index.css) loads the pane's styles, and
-the pane's parent and the navigation rail's main area adapt to it through `:has()`.
+the page background and app bar adapt to it through `:has()`.
 
 A standard [side sheet](side-sheets.md) that follows a pane is a pane of its
 own: a rounded `surface-container-low` island that stretches to the pane's

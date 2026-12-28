@@ -484,19 +484,13 @@ export function Tab({ value, icon, className, children, onClick, ...props }: Tab
   );
 }
 
-export interface TabPanelsProps extends ComponentPropsWithRef<"div"> {
-  /**
-   * Content after the panels, outside a route panel's content inset, such as
-   * the footer of panels that are also a scrolling pane.
-   */
-  footer?: ReactNode;
-}
+export type TabPanelsProps = ComponentPropsWithRef<"div">;
 
-export function TabPanels({ children, className, ref, footer, ...props }: TabPanelsProps) {
+export function TabPanels({ children, className, ref, ...props }: TabPanelsProps) {
   const context = useContext(TabsContext);
   if (context) {
     return (
-      <LocalTabPanels {...props} className={className} ref={ref} footer={footer}>
+      <LocalTabPanels {...props} className={className} ref={ref}>
         {children}
       </LocalTabPanels>
     );
@@ -506,12 +500,11 @@ export function TabPanels({ children, className, ref, footer, ...props }: TabPan
       <div {...tabsBem({ element: "route-panel" })}>
         <Suspense fallback={<LoadingPlaceholder label={copy.loading} />}>{children}</Suspense>
       </div>
-      {footer}
     </div>
   );
 }
 
-function LocalTabPanels({ children, className, ref, footer, ...props }: TabPanelsProps) {
+function LocalTabPanels({ children, className, ref, ...props }: TabPanelsProps) {
   const context = useTabsContext();
   // Keep the outgoing panel rendered until the scoped transition captures it.
   const [displayedValue, setDisplayedValue] = useState(context.value);
@@ -598,7 +591,6 @@ function LocalTabPanels({ children, className, ref, footer, ...props }: TabPanel
   return (
     <div {...props} {...tabsBem({ element: "panels", extra: className })} ref={mergedRef}>
       <TabsContext value={{ ...context, value: displayedValue }}>{children}</TabsContext>
-      {footer}
     </div>
   );
 }

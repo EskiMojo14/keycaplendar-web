@@ -19,8 +19,7 @@ import {
   migrateKeysetGrouping,
   type KeysetGrouping,
 } from "#/routes/(keysets)/-components/keyset-group";
-import { paneScrollId } from "#/shared/components/pane";
-import { PaneFooter } from "#/shared/components/pane/footer";
+import { Pane } from "#/shared/components/pane/pane";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
 import { preventSharedCaching } from "#/shared/lib/html-cache";
@@ -127,6 +126,7 @@ export const Route = createFileRoute("/(keysets)/search/")({
     };
   },
   staticData: {
+    pane: true,
     contentWidth: "wide",
     appBar: {
       search: <SearchAppBar />,
@@ -143,7 +143,7 @@ function SearchPage() {
   const { supabase, account } = Route.useRouteContext();
   // The first non-empty search needs its own loading boundary.
   return (
-    <div className="search-page pane" data-scroll-restoration-id={paneScrollId}>
+    <Pane className="search-page">
       <DeferredSearchResults
         key={query?.trim() ? "search" : "empty"}
         query={query ?? ""}
@@ -153,8 +153,7 @@ function SearchPage() {
         supabase={supabase}
         accountId={account?.id ?? null}
       />
-      <PaneFooter />
-    </div>
+    </Pane>
   );
 }
 

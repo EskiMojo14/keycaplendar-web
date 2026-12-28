@@ -103,7 +103,7 @@ function NavigationDemo({
       }
       contentProps={{ className: "navigation-story-content", "aria-label": "Page content" }}
     >
-      <header>
+      <div>
         <h1>{destinations.find((destination) => destination.id === current)?.label}</h1>
         {toggleFab && <Button onClick={() => setShowFab(!showFab)}>Toggle FAB</Button>}
         {toggleNavigation && (
@@ -121,7 +121,7 @@ function NavigationDemo({
           Resize the preview: stacked phone items, horizontal tablet items, then a collapsed rail.
         </p>
         <p>The same links stay mounted. Page content scrolls without going behind navigation.</p>
-      </header>
+      </div>
       <div className="navigation-story-cards">
         {Array.from({ length: 10 }, (_, index) => (
           <Card key={index}>

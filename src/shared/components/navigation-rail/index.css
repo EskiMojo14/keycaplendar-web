@@ -67,16 +67,22 @@
     &:has(> .empty-state, > .root-fallback) {
       justify-content: safe center;
     }
-
-    &:focus-visible {
-      outline: 2px solid var(--md-sys-color-secondary);
-      outline-offset: -3px;
-    }
   }
 }
 
-.navigation-rail-layout__main:not(:has(> .tabs__panels)),
-.navigation-rail-layout__main > .tabs__panels > :is(.tabs__panel, .tabs__route-panel) {
+.navigation-rail-layout__main,
+.pane__main {
+  &:focus-visible {
+    outline: 2px solid var(--md-sys-color-secondary);
+    outline-offset: -3px;
+  }
+}
+
+/* A pane fills this area, and insets its own content. */
+.navigation-rail-layout__main:not(.navigation-rail-layout__main--pane, :has(> .tabs__panels)),
+:is(.navigation-rail-layout__main, .pane__main)
+  > .tabs__panels
+  > :is(.tabs__panel, .tabs__route-panel) {
   margin-inline: var(--main-margin);
   padding-block: var(--main-margin);
 
@@ -101,11 +107,11 @@
 
 @media (--phone), (--tablet-small) {
   /* Include the panel's edge margin so it clears the full-width transition scope. */
-  .navigation-rail-layout__main
+  :is(.navigation-rail-layout__main, .pane__main)
     > .tabs__panels:not(
       :active-view-transition-type(tabs-vertical)
     )::view-transition-old(tabs-panel),
-  .navigation-rail-layout__main
+  :is(.navigation-rail-layout__main, .pane__main)
     > .tabs__panels:not(
       :active-view-transition-type(tabs-vertical)
     )::view-transition-new(tabs-panel) {
@@ -706,7 +712,7 @@
     }
   }
 
-  .navigation-rail-layout__main:focus-visible {
+  :is(.navigation-rail-layout__main, .pane__main):focus-visible {
     outline-color: Highlight;
   }
 }

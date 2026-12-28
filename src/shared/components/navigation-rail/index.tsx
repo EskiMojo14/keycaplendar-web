@@ -17,6 +17,7 @@ import {
 } from "react";
 import BEMHelper from "react-bem-helper";
 
+import { PaneExpectedContext } from "#/shared/components/pane/context";
 import { useRipple } from "#/shared/components/ripple";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
 import { useHapticFeedback, type TriggerHaptic } from "#/shared/lib/feedback/haptics";
@@ -210,7 +211,9 @@ export interface NavigationRailLayoutProps extends ComponentPropsWithRef<"div"> 
   navigation: ReactNode;
   header?: ReactNode;
   footer?: ReactNode;
-  contentProps?: Omit<ComponentPropsWithRef<"main">, "children">;
+  contentProps?: Omit<ComponentPropsWithRef<"div">, "children">;
+  /** The page is a `Pane`, which holds its own main region and footer. */
+  pane?: boolean;
   /** `wide` lets browsing content, such as keyset grids, use more of wide windows. */
   contentWidth?: "default" | "wide";
 }
@@ -222,6 +225,7 @@ export function NavigationRailLayout({
   children,
   className,
   contentProps,
+  pane = false,
   contentWidth = "default",
   ...props
 }: NavigationRailLayoutProps) {
@@ -230,18 +234,20 @@ export function NavigationRailLayout({
       {navigation}
       <div {...layoutBem({ element: "content" })}>
         {header}
-        <main
+        {/* A role rather than a `main` element, as changing the element would remount the page. */}
+        <div
+          role={pane ? undefined : "main"}
           {...contentProps}
           {...layoutBem({
             element: "main",
-            modifiers: { wide: contentWidth === "wide" },
+            modifiers: { pane, wide: contentWidth === "wide" },
             extra: contentProps?.className,
           })}
-          tabIndex={contentProps?.tabIndex ?? 0}
+          tabIndex={contentProps?.tabIndex ?? (pane ? undefined : 0)}
         >
-          {children}
-        </main>
-        {footer}
+          <PaneExpectedContext value={pane}>{children}</PaneExpectedContext>
+        </div>
+        {!pane && footer}
       </div>
     </div>
   );

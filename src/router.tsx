@@ -8,6 +8,7 @@ import { setupRootRefresh } from "#/routes/-root-refresh";
 import { manageTransitionType } from "#/routes/_signed-in/manage/-transitions";
 import { reviewTransitionTypes } from "#/routes/_signed-in/manage/review/-transitions";
 import { updateTransitionType } from "#/routes/updates/-transitions";
+import { mainSelector } from "#/shared/components/navigation-rail/main-selector";
 import { paneSelector } from "#/shared/components/pane";
 import { setupTabNavigationTransitions } from "#/shared/components/tabs/transitions";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -112,7 +113,7 @@ export function getRouter({
 
       const returningToSearch =
         keysetDetailPath.test(fromLocation.pathname) && toLocation.pathname === "/search";
-      const main = document.querySelector<HTMLElement>("main");
+      const main = document.querySelector<HTMLElement>(mainSelector);
       const preferredTargets = [...document.querySelectorAll<HTMLElement>("[data-route-focus]")];
       const headings = [...(main ?? document).querySelectorAll<HTMLElement>("h1")];
       const target = returningToSearch

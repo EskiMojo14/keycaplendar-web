@@ -4,6 +4,7 @@ import { useCallback, useEffectEvent, useLayoutEffect, useRef, useState } from "
 import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
+import { mainSelector } from "#/shared/components/navigation-rail/main-selector";
 import { MdSymbol } from "#/shared/components/symbol";
 import { bannerActioned, selectQueuedBanner, type BannerMessage } from "#/shared/lib/banner";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
@@ -67,7 +68,9 @@ function Banner({ banner, announce, exiting, onExited }: BannerProps) {
 
     if (root.contains(document.activeElement)) {
       const previousFocus = previousFocusRef.current;
-      const fallback = root.closest(".navigation-rail-layout")?.querySelector("main");
+      const fallback = root
+        .closest(".navigation-rail-layout")
+        ?.querySelector<HTMLElement>(mainSelector);
       const target =
         previousFocus instanceof HTMLElement && previousFocus.isConnected
           ? previousFocus

@@ -10,7 +10,7 @@ import * as copy from "./-copy";
 import paneStyles from "#/shared/components/pane/reading/index.css?url";
 
 export const Route = createFileRoute("/(legal)/terms")({
-  staticData: { appBar: { title: copy.terms.title } },
+  staticData: { pane: true, appBar: { title: copy.terms.title } },
   head: () => {
     const metadata = pageMetadata({
       ...copy.terms,

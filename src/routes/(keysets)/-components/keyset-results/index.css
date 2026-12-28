@@ -223,17 +223,6 @@
   object-position: center top;
 }
 
-.search-page {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-inline-size: 0;
-
-  &:has(> .empty-state) {
-    justify-content: safe center;
-  }
-}
-
 /* From tablet-large, Search's results sit in a pane. */
 @media (--tablet-large), (--laptop), (--desktop) {
   .search-page {
