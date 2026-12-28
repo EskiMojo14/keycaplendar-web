@@ -1,4 +1,7 @@
 .search-bar {
+  --search-bar-container-color: var(--md-sys-color-surface-container-high);
+  --search-bar-input-color: var(--md-sys-color-on-surface);
+
   /* Contains the visually hidden label, so it cannot escape a scrolling ancestor and extend the page. */
   position: relative;
   display: flex;
@@ -9,7 +12,7 @@
   min-block-size: calc(56px + var(--md-density-px));
   padding-inline: 4px 16px;
   border-radius: var(--md-sys-shape-full);
-  background-color: var(--md-sys-color-surface-container-high);
+  background-color: var(--search-bar-container-color);
   color: var(--md-sys-color-on-surface-variant);
   transition:
     background-color var(--md-sys-motion-spring-fast-effects-duration)
@@ -21,9 +24,21 @@
       background-color: color-mix(
         in srgb,
         var(--md-sys-color-on-surface) 8%,
-        var(--md-sys-color-surface-container-high)
+        var(--search-bar-container-color)
       );
     }
+  }
+
+  /* Browsers force their own background on autofilled inputs, so tint the whole bar. */
+  &:has(.search-bar__input:autofill:not(:disabled)) {
+    --search-bar-container-color: var(
+      --md-extended-color-light-blue-harmonized-tonal-color-container
+    );
+    --search-bar-input-color: var(
+      --md-extended-color-light-blue-harmonized-tonal-on-color-container
+    );
+
+    color: var(--search-bar-input-color);
   }
 
   &:has(.search-bar__input:focus-visible) {
@@ -62,11 +77,19 @@
     border: 0;
     outline: 0;
     background: transparent;
-    color: var(--md-sys-color-on-surface);
+    color: var(--search-bar-input-color);
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     transition: color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
+
+    /* Transitions outrank the browser's !important autofill colours, so delay them indefinitely. */
+    &:autofill {
+      transition:
+        background-color 0s 600000s,
+        color 0s 600000s;
+      -webkit-text-fill-color: var(--search-bar-input-color);
+    }
 
     &::placeholder {
       color: var(--md-sys-color-on-surface-variant);
