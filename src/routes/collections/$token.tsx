@@ -78,7 +78,8 @@ export const Route = createFileRoute("/collections/$token")({
 
 // oxlint-disable-next-line react/only-export-components
 function SharedCollectionTitle() {
-  return Route.useLoaderData().name;
+  // The app bar also renders while the page is pending, before it has loader data.
+  return Route.useMatch({ select: ({ loaderData }) => loaderData?.name });
 }
 
 // oxlint-disable-next-line react/only-export-components
@@ -88,9 +89,9 @@ function SharedCollectionSort() {
   return (
     <KeysetResultsSort
       search={search}
-      onSearchChange={(next) =>
+      onSearchChange={(update) =>
         navigate({
-          search: (previous) => ({ ...previous, ...next }),
+          search: (previous) => ({ ...previous, ...update(previous) }),
           replace: true,
           resetScroll: false,
           viewTransition: false,

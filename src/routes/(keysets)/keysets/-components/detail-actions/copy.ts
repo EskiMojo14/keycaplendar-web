@@ -16,4 +16,5 @@ export const savedSets = {
 
 export const editKeyset = "Edit keyset";
 export const collections = "Save to collection";
+export const collectionsRefreshError = "Could not refresh your collections.";
 export const inCollections = (count: number) => pluralise`In ${count} ${[count, "collection"]}`;

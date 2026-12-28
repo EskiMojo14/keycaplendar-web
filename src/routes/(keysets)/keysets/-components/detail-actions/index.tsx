@@ -222,10 +222,14 @@ export function CollectionsButton({
   );
 }
 
-interface SavedCollectionsButtonProps extends Omit<CollectionsButtonProps, "count"> {
+interface CollectionsQueryProps {
   supabase: AppSupabaseClient;
   accountId: string;
   keysetId: string;
+}
+
+interface SavedCollectionsButtonProps
+  extends Omit<CollectionsButtonProps, "count">, CollectionsQueryProps {
   dialogOpen: boolean;
 }
 
@@ -275,6 +279,38 @@ function CountedCollectionsButton({
 }: Omit<SavedCollectionsButtonProps, "dialogOpen">) {
   const { data } = useSuspenseQuery(collectionChoicesOptions({ supabase, accountId }, keysetId));
   return <CollectionsButton {...props} count={data.filter(({ selected }) => selected).length} />;
+}
+
+interface CollectionsRefreshErrorProps extends CollectionsQueryProps {
+  dialogOpen: boolean;
+}
+
+/** Reports failed refetches once, as both toolbars have a button that reads the collections. */
+function CollectionsRefreshError({ dialogOpen, ...props }: CollectionsRefreshErrorProps) {
+  return (
+    // The buttons log a failure to load, and the dialog reports it.
+    <CatchBoundary getResetKey={() => String(dialogOpen)} errorComponent={NoContent}>
+      <Suspense fallback={null}>
+        <CollectionsRefreshSnackbar {...props} />
+      </Suspense>
+    </CatchBoundary>
+  );
+}
+
+function NoContent() {
+  return null;
+}
+
+function CollectionsRefreshSnackbar({ keysetId, ...account }: CollectionsQueryProps) {
+  const collections = useSuspenseQuery(collectionChoicesOptions(account, keysetId));
+  useFetchErrorSnackbar({
+    failed: collections.isRefetchError,
+    errorUpdatedAt: collections.errorUpdatedAt,
+    message: copy.collectionsRefreshError,
+    retryLabel: copy.savedSets.retry,
+    retry: collections.refetch,
+  });
+  return null;
 }
 
 export function SavedSetButtons({
@@ -637,6 +673,12 @@ function SavedSetsData({
             vertical={vertical}
           />
         )}
+      />
+      <CollectionsRefreshError
+        supabase={supabase}
+        accountId={accountId}
+        keysetId={keysetId}
+        dialogOpen={collectionsOpen}
       />
       <CollectionsDialog
         open={collectionsOpen}

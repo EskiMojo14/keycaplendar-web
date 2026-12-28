@@ -132,8 +132,8 @@ interface NewCollection {
 }
 
 /**
- * Creates a collection, containing a keyset if one is given. Resolves with its share token, or
- * `null` if it's private.
+ * Creates a collection, containing a keyset if one is given. Resolves with its ID, and its share
+ * token, or `null` if it's private.
  */
 export function createCollection({ supabase, accountId }: CollectionAccount, keysetId?: string) {
   return mutationOptions({
@@ -153,9 +153,9 @@ export function createCollection({ supabase, accountId }: CollectionAccount, key
           throw error;
         }
       }
-      return data.share_token;
+      return { id: data.id, shareToken: data.share_token };
     },
-    onSettled: (_token, _error, _collection, _result, { client }) =>
+    onSettled: (_data, _error, _collection, _result, { client }) =>
       invalidateCollections(client, accountId),
   });
 }
@@ -192,19 +192,39 @@ interface CollectionSharing extends Pick<Collection, "id" | "name"> {
 
 /**
  * Gives a collection a share link, or takes it away. Each link has a new token, so one that has
- * stopped working never starts again. Resolves with the current token.
+ * stopped working never starts again. A collection that is already shared, such as from another
+ * device, keeps its link. Resolves with the current token.
  */
 export function setCollectionSharing({ supabase, accountId }: CollectionAccount) {
   return mutationOptions({
     mutationFn: async ({ id, shared }: CollectionSharing) => {
-      const { data } = await supabase
+      if (!shared) {
+        await supabase
+          .from("collections")
+          .update({ share_token: null })
+          .eq("id", id)
+          .select("id")
+          .single()
+          .throwOnError();
+        return null;
+      }
+      const { data: started } = await supabase
         .from("collections")
-        .update({ share_token: shared ? createShareToken() : null })
+        .update({ share_token: createShareToken() })
         .eq("id", id)
+        .is("share_token", null)
         .select("share_token")
+        .maybeSingle()
+        .throwOnError();
+      if (started) return started.share_token;
+      const { data: existing } = await supabase
+        .from("collections")
+        .select("share_token")
+        .eq("id", id)
         .single()
         .throwOnError();
-      return data.share_token;
+      if (existing.share_token === null) throw new Error("The collection stopped being shared.");
+      return existing.share_token;
     },
     onSuccess: (_token, _collection, _result, { client }) =>
       invalidateCollections(client, accountId),
@@ -231,6 +251,7 @@ export function setCollectionMembership(
   { supabase, accountId }: CollectionAccount,
   keysetId: string,
 ) {
+  const { queryKey } = collectionChoicesOptions({ supabase, accountId }, keysetId);
   return mutationOptions({
     mutationFn: async ({ collectionId, selected }: CollectionMembership) => {
       if (selected) {
@@ -243,6 +264,12 @@ export function setCollectionMembership(
         .eq("collection_id", collectionId)
         .eq("keyset_id", keysetId)
         .throwOnError();
+    },
+    // Refetching can fail, which must not make a saved choice look undone.
+    onSuccess: (_data, { collectionId, selected }, _result, { client }) => {
+      client.setQueryData(queryKey, (choices) =>
+        choices?.map((choice) => (choice.id === collectionId ? { ...choice, selected } : choice)),
+      );
     },
     onSettled: (_data, _error, _membership, _result, { client }) =>
       invalidateCollections(client, accountId),
