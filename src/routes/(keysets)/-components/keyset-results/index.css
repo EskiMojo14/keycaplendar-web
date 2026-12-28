@@ -90,22 +90,10 @@
       --search-card-columns: 6;
     }
 
-    /* Each card stacks its own details from the top; cards in a row share a height, so their
-       actions line up along the bottom. */
+    /* Cards in a row share a height, so their actions line up along the bottom. */
     > li[data-keyset] {
       display: grid;
       min-inline-size: 0;
-
-      > .keyset-card {
-        display: grid;
-        grid-template-rows: [media] auto [designer] auto [name] auto [period] auto 1fr [actions] auto;
-
-        > .card__primary {
-          display: grid;
-          grid-row: media / actions;
-          grid-template-rows: var(--keyset-card-primary-rows, subgrid);
-        }
-      }
     }
   }
 
