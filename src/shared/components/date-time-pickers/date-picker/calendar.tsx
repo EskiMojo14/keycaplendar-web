@@ -36,6 +36,7 @@ import {
 } from "./lib";
 import type { DateConstraints, IsoDate } from "./lib";
 import { transitionDatePickerElement } from "./transition";
+import { useToday } from "./use-today";
 
 const bem = BEMHelper("date-picker-calendar");
 const PeriodButton = withTooltip(PickerButton);
@@ -184,7 +185,7 @@ function DateCalendarContent({
   const weekdays = useMemo(() => getWeekdayLabels(), []);
   const firstYear = bounds.min.year;
   const lastYear = bounds.max.year;
-  const today = getToday();
+  const todayIso = useToday();
   const monthNames = useMemo(() => getMonthNames(), []);
 
   const updateActiveDate = (date: CalendarDate) => {
@@ -246,7 +247,6 @@ function DateCalendarContent({
   };
   const { calendarProps } = useCalendar(calendarOptions, state);
   const { gridProps } = useCalendarGrid(calendarOptions, state);
-  const todayIso = today.toString();
   const movePeriod = (period: CalendarPeriod, step: -1 | 1) => {
     const target = activeDate.add(period === "month" ? { months: step } : { years: step });
     const availableDate = findAvailablePeriodDate(target, period, step, constraints);
@@ -555,7 +555,7 @@ function DateCalendarContent({
             <legend {...bem({ element: "visually-hidden" })}>{copy.navigation.chooseYear}</legend>
             {yearOptions.map((year) => {
               const selected = activeDate.year === year;
-              const currentYear = today.year === year;
+              const currentYear = Number(todayIso.slice(0, 4)) === year;
 
               return (
                 <PickerButton

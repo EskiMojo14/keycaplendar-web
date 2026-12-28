@@ -5,6 +5,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
 import { HapticsContext } from "#/shared/components/prefs/context";
+import { useFakeTimers } from "#test/common/fake-timers";
 
 import {
   DateCalendar,
@@ -1238,3 +1239,37 @@ test("unchanged confirmation, cancelled drafts and controlled date updates stay 
   expect(start).not.toHaveBeenCalled();
   expect(changed).toHaveBeenCalledExactlyOnceWith("2026-12-02");
 });
+
+test.each([
+  {
+    name: "calendar",
+    picker: <DateCalendar value="2026-03-20" onValueChange={() => {}} />,
+  },
+  {
+    name: "range calendar",
+    picker: (
+      <DateRangePicker
+        open
+        value={{ start: "2026-03-01", end: null }}
+        onOpenChange={() => {}}
+        onValueChange={() => {}}
+      />
+    ),
+  },
+])(
+  "an open $name moves its today marker when the user returns on a new day",
+  async ({ picker }) => {
+    using fakeTimers = useFakeTimers({ now: new Date(2026, 2, 10, 12), toFake: ["Date"] });
+    await page.viewport(1280, 800);
+    await page.render(picker);
+    const oldDay = page.getByRole("button", { name: /Tuesday, 10 March 2026/ });
+    const newDay = page.getByRole("button", { name: /Wednesday, 11 March 2026/ });
+    await expect.element(oldDay).toHaveAttribute("aria-current", "date");
+
+    fakeTimers.setSystemTime(new Date(2026, 2, 11, 12));
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    await expect.element(newDay).toHaveAttribute("aria-current", "date");
+    await expect.element(oldDay).not.toHaveAttribute("aria-current");
+  },
+);
