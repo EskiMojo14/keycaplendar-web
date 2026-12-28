@@ -52,5 +52,10 @@ ruleTester.run("prefer-shared-intl", project.rules["prefer-shared-intl"], {
       filename,
       errors: [{ messageId: "preferSharedFormatter" }],
     })),
+    {
+      code: code.ts`names.toSorted((a, b) => a.localeCompare(b, "en-GB"));`,
+      filename,
+      errors: [{ messageId: "preferSharedCollator" }],
+    },
   ],
 });

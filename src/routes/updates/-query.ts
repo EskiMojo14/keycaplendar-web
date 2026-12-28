@@ -5,6 +5,8 @@ import { allUpdates } from "content-collections";
 import type { Update } from "content-collections";
 import * as v from "valibot";
 
+import { naturalCollator } from "#/shared/lib/intl/collators";
+
 export type { Update } from "content-collections";
 
 /*
@@ -12,7 +14,9 @@ export type { Update } from "content-collections";
  * of the browser's bundles, whose size would otherwise grow with each post.
  */
 export const newestFirst = createServerOnlyFn((): Array<Update> =>
-  allUpdates.toSorted((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug)),
+  allUpdates.toSorted(
+    (a, b) => naturalCollator.compare(b.date, a.date) || naturalCollator.compare(a.slug, b.slug),
+  ),
 );
 
 export const getUpdatesFn = createServerFn({ method: "GET" }).handler(() => newestFirst());

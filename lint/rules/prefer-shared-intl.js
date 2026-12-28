@@ -20,6 +20,8 @@ export default defineRule({
         "Use an instance from #/shared/lib/intl/{{module}} instead of Intl.{{constructor}}, adding one there if none fits.",
       preferSharedFormatter:
         "Format with an instance from #/shared/lib/intl instead of {{method}}, adding one there if none fits.",
+      preferSharedCollator:
+        "Compare with a collator from #/shared/lib/intl/collators instead of localeCompare, adding one there if none fits.",
     },
   },
   create(context) {
@@ -55,6 +57,10 @@ export default defineRule({
         checkConstructor(node);
         if (node.callee.type !== "MemberExpression") return;
         const method = propertyName(node.callee);
+        if (method === "localeCompare") {
+          context.report({ node, messageId: "preferSharedCollator" });
+          return;
+        }
         if (!method || !localeMethods.has(method)) return;
         context.report({ node, messageId: "preferSharedFormatter", data: { method } });
       },
