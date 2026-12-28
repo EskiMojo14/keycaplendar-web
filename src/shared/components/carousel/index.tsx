@@ -7,6 +7,7 @@ import type {
   ComponentPropsWithRef,
   CSSProperties,
   FocusEvent,
+  MouseEvent,
   MouseEventHandler,
   PointerEvent,
   ReactNode,
@@ -98,12 +99,15 @@ interface CarouselStyle extends CSSProperties {
   "--m3e-comp-carousel-item-width"?: string;
 }
 
-interface DragState {
+interface ScrollPosition {
+  scrollLeft: number;
+  scrollTop: number;
+}
+
+interface DragState extends ScrollPosition {
   pointerId: number;
   startX: number;
   startY: number;
-  scrollLeft: number;
-  scrollTop: number;
   index: number;
   dragging: boolean;
 }
@@ -251,6 +255,17 @@ function CarouselSlide({ item, index, count }: CarouselSlideProps) {
   );
 }
 
+/** Stops the layout's own scrolling, leaving the viewport at the given position. */
+function holdScroll(
+  layout: CarouselLayout | null,
+  viewport: HTMLElement,
+  { scrollLeft, scrollTop }: ScrollPosition,
+) {
+  layout?.scrollToItem(layout.currentItem, false);
+  viewport.scrollLeft = scrollLeft;
+  viewport.scrollTop = scrollTop;
+}
+
 export function Carousel({
   className,
   itemHeight,
@@ -289,6 +304,11 @@ export function Carousel({
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
   const clickResetRef = useRef<number | undefined>(undefined);
+  /** Where the viewport was when a press began, until the press has moved focus. */
+  const pressRef = useRef<ScrollPosition | null>(null);
+  const pressResetRef = useRef<number | undefined>(undefined);
+  /** The item focused by a press, to scroll to once it's clicked. */
+  const pressedIndexRef = useRef<number | null>(null);
   const targetIndexRef = useRef<number | null>(null);
   const interactedRef = useRef(false);
   const lastAnnouncedRef = useRef(0);
@@ -406,6 +426,7 @@ export function Carousel({
       cancelAnimationFrame(settleFrame);
       window.clearTimeout(settleTimer);
       window.clearTimeout(clickResetRef.current);
+      window.clearTimeout(pressResetRef.current);
       layout.destroy();
       layoutRef.current = null;
       measureRef.current = null;
@@ -439,10 +460,41 @@ export function Carousel({
     if (!layout) return;
     const index = layout.items.findIndex((item) => item.contains(event.target));
     if (index < 0) return;
+    if (pressRef.current) {
+      // The layout has just scrolled to the item, which would move it from under the pointer
+      // before the click.
+      holdScroll(layout, event.currentTarget, pressRef.current);
+      pressedIndexRef.current = index;
+      return;
+    }
+    pressedIndexRef.current = null;
     interactedRef.current = true;
     targetIndexRef.current = index;
     setCurrentIndex(index);
     settleAfterAnimationRef.current?.();
+  }
+
+  function handleMouseDown(event: MouseEvent<HTMLDivElement>) {
+    const { scrollLeft, scrollTop } = event.currentTarget;
+    pressRef.current = { scrollLeft, scrollTop };
+    pressedIndexRef.current = null;
+    // Focus moves as soon as this event has been dispatched, so any later focus isn't the press's.
+    window.clearTimeout(pressResetRef.current);
+    pressResetRef.current = window.setTimeout(() => {
+      pressRef.current = null;
+    }, 0);
+  }
+
+  function handleClickCapture(event: MouseEvent<HTMLDivElement>) {
+    if (suppressClickRef.current) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressClickRef.current = false;
+      return;
+    }
+    const index = pressedIndexRef.current;
+    pressedIndexRef.current = null;
+    if (index !== null) moveTo(index);
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -485,14 +537,12 @@ export function Carousel({
     if (!drag.dragging) {
       drag.dragging = true;
       targetIndexRef.current = null;
+      pressedIndexRef.current = null;
       rootRef.current?.setAttribute("data-dragging", "");
       viewport.setPointerCapture(event.pointerId);
       if (rootRef.current?.hasAttribute("data-scrolling")) {
         const { scrollLeft, scrollTop } = viewport;
-        const layout = layoutRef.current;
-        layout?.scrollToItem(layout.currentItem, false);
-        viewport.scrollLeft = scrollLeft;
-        viewport.scrollTop = scrollTop;
+        holdScroll(layoutRef.current, viewport, { scrollLeft, scrollTop });
       }
     }
     event.preventDefault();
@@ -560,16 +610,13 @@ export function Carousel({
       <div
         {...carouselBem({ element: "viewport", extra: "m3e-carousel__viewport" })}
         ref={viewportRef}
-        onClickCapture={(event) => {
-          if (!suppressClickRef.current) return;
-          event.preventDefault();
-          event.stopPropagation();
-          suppressClickRef.current = false;
-        }}
+        onClickCapture={handleClickCapture}
         onDragStart={(event) => {
           if (event.target instanceof HTMLImageElement) event.preventDefault();
         }}
-        onFocusCapture={handleItemFocus}
+        // Not the capture phase: this has to run after the layout's own focus listener.
+        onFocus={handleItemFocus}
+        onMouseDownCapture={handleMouseDown}
         onPointerCancel={(event) => finishPointerDrag(event, true)}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
