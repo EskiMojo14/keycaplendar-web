@@ -79,9 +79,6 @@ original; the main thumbnail remains in the header.
 Shipping chips select either shipped sets or unshipped sets (including unknown
 shipping status); neither selected leaves shipping unrestricted. The selection
 is URL-backed and combines with the other filters before counts and pagination.
-Signed-in users can filter to favourites, bought sets, or their union. These
-URL-backed chips combine with other filters and still exclude hidden sets.
-Signed-out visitors ignore the saved-set selection until they sign in.
 The colour filter groups linked colours by system, alphabetically. Within each
 system, colours follow the rainbow order described for colour management in
 [Tabs](tabs.md); `sortByRainbow` in `src/shared/lib/palette/rainbow.ts` implements it. Each option shows its hex swatch, or a paint-fill icon when it

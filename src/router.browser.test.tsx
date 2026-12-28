@@ -189,7 +189,7 @@ test("preloads the selected Explore results before navigation", async () => {
   const destination = {
     to: "/{-$tab}" as const,
     params: { tab: "archive" as const },
-    search: { profiles: ["Cherry"], saved: ["favorites" as const], excludeVendors: true as const },
+    search: { profiles: ["Cherry"], excludeVendors: true as const },
   };
   // Browser preloads start the results query without waiting for it.
   await router.preloadRoute(destination);
@@ -202,7 +202,6 @@ test("preloads the selected Explore results before navigation", async () => {
     p_profiles: ["Cherry"],
     p_exclude_vendors: true,
   });
-  expect(requests[0]).not.toHaveProperty("p_saved_categories");
 
   await router.navigate(destination);
   await expect.element(page.getByRole("heading", { name: "No matching sets" })).toBeVisible();

@@ -53,7 +53,6 @@ export function ExploreContent({ tab, ...filters }: ExploreFilterDrawerProps) {
                 designers={filters.designers}
                 excludeDesigners={filters.excludeDesigners}
                 shipped={filters.shipped}
-                savedCategories={filters.savedCategories}
                 colours={filters.colours}
                 colourMatch={filters.colourMatch}
               />

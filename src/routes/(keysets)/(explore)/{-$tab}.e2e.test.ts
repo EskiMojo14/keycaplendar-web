@@ -4,14 +4,7 @@ import { SearchPage } from "#/routes/(keysets)/search/index.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import {
-  authenticationFixtures,
-  createTest,
-  expect,
-  seedKeysets,
-  supabaseFixtures,
-  testDesigners,
-} from "#e2e/fixtures";
+import { createTest, expect, seedKeysets, supabaseFixtures, testDesigners } from "#e2e/fixtures";
 import { createDisposablePromise } from "#test/common/disposable-promise";
 import type { AppSupabaseClient } from "#types/supabase";
 
@@ -23,7 +16,6 @@ const test = createTest({
   navigationBar: NavigationBar,
   appBar: AppBar,
 });
-const signedInTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
 const catalogueTest = test.extend(supabaseFixtures);
 
 /**
@@ -736,22 +728,6 @@ test("filters remain available alongside the explore views", async ({
   await expect(sheet).toBeHidden();
 });
 
-catalogueTest(
-  "saved filters in a shared URL do not restrict signed-out visitors",
-  async ({ page, supabaseAdmin, testStack }) => {
-    // Left unfiltered, since a profile filter would mark the filters as changed.
-    await seedLongResults({ supabaseAdmin, testStack });
-    const saved = encodeURIComponent(JSON.stringify(["favorites"]));
-    await page.goto(`/archive?saved=${saved}`);
-    await expect(page.getByRole("heading", { name: "Could not load sets" })).toHaveCount(0);
-    await expect(page.getByRole("article").first()).toBeVisible();
-    const filter = page.getByRole("button", { name: "Sort and filter" });
-    await expect(filter).not.toHaveAccessibleDescription("Filters changed");
-    await filter.click();
-    await expect(page.getByRole("button", { name: "Favourites", exact: true })).toHaveCount(0);
-  },
-);
-
 test("filter options load before the filters are opened", async ({ explorePage, page }) => {
   const options = page.waitForResponse((response) => response.url().includes("/rest/v1/profiles"));
   await explorePage.goto();
@@ -1047,66 +1023,6 @@ catalogueTest(
     await expect(page).toHaveURL((url) => url.searchParams.get("cherry") === "true");
     await expect(page.getByRole("heading", { name: `${cherry} Example` })).toBeVisible();
     await expect(page.getByRole("heading", { name: `${other} Example` })).toHaveCount(0);
-  },
-);
-
-signedInTest(
-  "saved chips combine and refresh when a favourite is removed",
-  async ({ page, explorePage, testUser, supabaseAdmin, testStack }) => {
-    const suffix = crypto.randomUUID();
-    const profile = `Saved UI ${suffix}`;
-    const ids = [`saved-ui-favourite-${suffix}`, `saved-ui-bought-${suffix}`];
-    testStack.defer(async () => {
-      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
-    });
-    testStack.defer(async () => {
-      await supabaseAdmin.from("keysets").delete().in("id", ids).throwOnError();
-    });
-    await supabaseAdmin.from("profiles").insert({ name: profile }).throwOnError();
-    await seedKeysets(
-      ids.map((id, index) => ({
-        id,
-        profile,
-        colorway: `Example ${index}`,
-        ic_date: "2020-01-01",
-        thumbnail: "",
-        details: "",
-        designers: testDesigners,
-      })),
-    );
-    await supabaseAdmin
-      .from("user_keysets")
-      .insert([
-        { user_id: testUser.id, keyset_id: ids[0]!, category: "favorites" },
-        { user_id: testUser.id, keyset_id: ids[1]!, category: "bought" },
-      ])
-      .throwOnError();
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/archive");
-    await page.getByRole("button", { name: "Sort and filter" }).click();
-    const sheet = page.getByRole("dialog", { name: "Sort and filter" });
-    const favourites = sheet.getByRole("button", { name: "Favourites" });
-    const bought = sheet.getByRole("button", { name: "Bought" });
-    await favourites.click();
-    await expect(page.getByRole("heading", { name: `${profile} Example 0` })).toBeVisible();
-    await expect(page.getByRole("heading", { name: `${profile} Example 1` })).toHaveCount(0);
-    await bought.click();
-    await expect(page.getByRole("heading", { name: `${profile} Example 1` })).toBeVisible();
-    await explorePage.getTab("timeline").select();
-    await explorePage.getTab("archive").select();
-    await page.reload();
-    await page.getByRole("button", { name: "Sort and filter" }).click();
-    await expect(favourites).toHaveAttribute("aria-pressed", "true");
-    await expect(bought).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("link", { name: `${profile} Example 0`, exact: true }).click();
-    const favouriteAction = page.getByRole("button", { name: "Favourite", exact: true });
-    await expect(favouriteAction).toHaveAttribute("aria-disabled", "false");
-    await favouriteAction.click();
-    await expect(favouriteAction).not.toBePressed();
-    await expect(favouriteAction).toHaveAttribute("aria-disabled", "false");
-    await page.goBack();
-    await expect(page.getByRole("heading", { name: `${profile} Example 0` })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: `${profile} Example 1` })).toBeVisible();
   },
 );
 
