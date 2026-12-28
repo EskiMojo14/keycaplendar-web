@@ -1,6 +1,7 @@
 .duration-box-plot {
   --duration-box-plot-box: var(--md-sys-color-primary-container);
   --duration-box-plot-line: var(--md-sys-color-primary);
+  --duration-box-plot-overall-median: var(--md-sys-color-tertiary);
 
   color: var(--md-sys-color-on-surface-variant);
   font: var(--md-sys-typescale-body-small);

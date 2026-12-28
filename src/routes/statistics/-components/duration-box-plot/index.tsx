@@ -1,4 +1,5 @@
-import { boxX, defineChart } from "@tanstack/charts";
+import { boxX, defineChart, ruleX, text } from "@tanstack/charts";
+import { decorative } from "@tanstack/charts/mark/decorative";
 import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
@@ -23,6 +24,8 @@ export interface DurationBoxPlotProps {
   start: number;
   /** Where the axis ends. Longer durations sit at its edge, so a few extreme sets can't squash the boxes. */
   edge: number;
+  /** The median of every set, including those outside the groups shown. */
+  median: number;
   /** The years shown, as text for the chart's name. */
   yearRange: string;
 }
@@ -40,6 +43,7 @@ export function DurationBoxPlot({
   groups,
   start,
   edge,
+  median,
   yearRange,
 }: DurationBoxPlotProps) {
   const observations: Array<Observation> = groups.flatMap(({ value, durations }) =>
@@ -48,6 +52,26 @@ export function DurationBoxPlot({
   const definition = defineChart({
     svgAnimation: chartAnimation,
     marks: [
+      // Behind the boxes, so it can't hide a group's own median.
+      ruleX([median], {
+        id: "overall-median",
+        stroke: "var(--duration-box-plot-overall-median)",
+        strokeOpacity: 1,
+        strokeWidth: 2,
+        strokeDasharray: "6 4",
+      }),
+      decorative(
+        text([median], {
+          id: "overall-median-label",
+          x: (value) => value,
+          y: () => 1,
+          yScale: "height",
+          text: (value) => copy.duration.breakdown.overallMedian(measure, value),
+          key: () => "overall-median",
+          fill: "var(--duration-box-plot-overall-median)",
+          dy: -10,
+        }),
+      ),
       boxX(observations, {
         x: "duration",
         y: "group",
@@ -64,6 +88,8 @@ export function DurationBoxPlot({
         axis: { label: copy.duration.unit(measure) },
       },
       y: { scale: () => scaleBand().domain(groups.map(({ value }) => value)) },
+      // The plot's full height, so the overall median's label sits above the first group.
+      height: { channel: "y", scale: scaleLinear().domain([0, 1]), axis: false },
     },
     tooltip: {
       use: tooltip,
@@ -104,8 +130,8 @@ export function DurationBoxPlot({
       definition={definition}
       renderTooltipBody={({ content }) => <ChartTooltipBody content={content} />}
       ariaLabel={copy.duration.breakdown.chartLabel(measure, groupBy, yearRange)}
-      ariaDescription={copy.duration.breakdown.chartDescription}
-      height={groups.length * rowHeight + 56}
+      ariaDescription={copy.duration.breakdown.chartDescription(measure, median)}
+      height={groups.length * rowHeight + 76}
     />
   );
 }

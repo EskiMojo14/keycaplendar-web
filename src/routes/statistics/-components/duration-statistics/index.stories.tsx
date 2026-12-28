@@ -163,6 +163,10 @@ export const LargestChosenGroups = meta.story({
 export const ChosenGroups = meta.story({
   name: "Chosen groups",
   args: { filters: { profiles: ["KAT", "GMK", "MT3"] } },
+  play: async ({ canvas }) => {
+    const chart = await canvas.findByRole("img", { name: /^GB length by profile, / });
+    await expect(chart).toHaveTextContent(/Overall median: [\d.]+ days/);
+  },
 });
 
 /** Every GB ran for between 8 and 13 days, so no length is a whole number of weeks. */

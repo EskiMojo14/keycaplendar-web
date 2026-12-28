@@ -356,8 +356,11 @@ export const duration = {
     },
     chartLabel: (measure: DurationMeasure, groupBy: StatisticsGroupBy, years: string) =>
       `${durationHeadings[measure]} by ${groupSingulars[groupBy]}, ${years}`,
-    chartDescription:
-      "Each row is a group. Its box spans the middle half of its sets, with a line at the median. Whiskers reach the furthest sets within one and a half box lengths, and dots mark sets beyond them.",
+    chartDescription: (measure: DurationMeasure, median: number) =>
+      `Each row is a group. Its box spans the middle half of its sets, with a line at the median. Whiskers reach the furthest sets within one and a half box lengths, and dots mark sets beyond them. A dashed line marks the overall median, ${durationValue(measure, median)}.`,
+    /** Labels the line at the median of every set, across all groups. */
+    overallMedian: (measure: DurationMeasure, median: number) =>
+      `Overall median: ${durationValue(measure, median)}`,
     caption: (measure: DurationMeasure, groupBy: StatisticsGroupBy) =>
       `${durationHeadings[measure]} for each ${groupSingulars[groupBy]}`,
     sets: "Sets",
