@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 
-import { supplementalImageSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import {
   extractThumbnailSeeds,
   KeysetImageValidationError,
@@ -12,6 +11,7 @@ import {
 import { signedInFromClaims } from "#/shared/lib/auth/auth-claims";
 import { createAdminClient, createClient } from "#/shared/lib/supabase";
 
+import { exceedsUploadLimit } from "./-image-limits";
 import { keysetImageBucket, parseStoredImageUrl } from "./-image-paths";
 
 export const Route = createFileRoute("/_signed-in/manage/keysets/thumbnail-candidates")({
@@ -31,10 +31,16 @@ export const Route = createFileRoute("/_signed-in/manage/keysets/thumbnail-candi
         const data = v.parse(
           v.object({
             id: v.optional(v.pipe(v.string(), v.nonEmpty())),
-            thumbnail: supplementalImageSchema,
+            thumbnail: v.union([v.pipe(v.string(), v.trim(), v.url()), v.file()]),
           }),
           { id: body.get("id") ?? undefined, thumbnail: body.get("thumbnail") },
         );
+        if (exceedsUploadLimit(data.thumbnail, "thumbnail")) {
+          return Response.json(
+            { code: "invalid" },
+            { status: 422, headers: { "Cache-Control": "private, no-store" } },
+          );
+        }
         let unchanged = false;
         if (data.id && typeof data.thumbnail === "string") {
           const { data: existing, error } = await supabase

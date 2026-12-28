@@ -47,6 +47,19 @@ const designerListEndpoint = "https://keysets.storybook.test/rest/v1/rpc/designe
 const imageContents = code.html`<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4">
   <rect width="4" height="4" fill="red" />
 </svg>`;
+/** A valid image of an exact size in megabytes, plus any extra bytes. */
+function imageOfSize(name: string, megabytes: number, extraBytes = 0) {
+  const size = megabytes * 1024 * 1024 + extraBytes;
+  return new File([imageContents.padEnd(size)], name, { type: "image/svg+xml" });
+}
+/** Chooses a file as the native picker does. `userEvent.upload` only works once per input. */
+function chooseFile(input: HTMLElement, file: File) {
+  if (!(input instanceof HTMLInputElement)) throw new Error("Expected a file input");
+  const transfer = new DataTransfer();
+  transfer.items.add(file);
+  input.files = transfer.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
 const supabase = createClient<Database>("https://keysets.storybook.test", "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
@@ -1526,6 +1539,91 @@ export const ThumbnailCandidateInvalid = Edit.extend({
       ).toHaveAccessibleDescription(/Use a valid PNG/);
     });
     await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
+export const ImagesOverLimit = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "Keyset image source" })).getByRole("button", {
+        name: "File",
+      }),
+    );
+    const thumbnail = canvas.getByLabelText(/^Keyset image/, { selector: 'input[type="file"]' });
+    chooseFile(thumbnail, imageOfSize("thumbnail.svg", 2, 1));
+    await waitFor(() =>
+      expect(thumbnail).toHaveAccessibleDescription(/Choose an image up to 2 MB\./),
+    );
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "Sales image source" })).getByRole("button", {
+        name: "File",
+      }),
+    );
+    const sales = canvas.getByLabelText(/^Sales image/, { selector: 'input[type="file"]' });
+    chooseFile(sales, imageOfSize("sales.svg", 2, 1));
+    await waitFor(() => expect(sales).toHaveAccessibleDescription(/Choose an image up to 2 MB\./));
+
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await waitFor(() => expect(thumbnail).toHaveFocus());
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    const allowed = imageOfSize("allowed.svg", 2);
+    chooseFile(thumbnail, allowed);
+    await waitFor(() => expect(thumbnail).not.toHaveAccessibleDescription(/Choose an image/));
+    chooseFile(sales, allowed);
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ thumbnail: allowed, sales_graph: allowed }),
+      ),
+    );
+  },
+});
+
+export const SupplementalImageOverLimit = Edit.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add image" }));
+    const dialog = within(canvas.getByRole("dialog", { name: "Add image" }));
+    const image = dialog.getByLabelText(/^Image/, { selector: 'input[type="file"]' });
+    await userEvent.upload(image, imageOfSize("large.svg", 4, 1));
+    await expect(image).toHaveAccessibleDescription(/Choose an image up to 4 MB\./);
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await expect(canvas.getByRole("dialog", { name: "Add image" })).toBeVisible();
+    await expect(canvas.queryByText("large.svg")).not.toBeInTheDocument();
+  },
+});
+
+export const NewImagesOverTotalLimit = Edit.extend({
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "Sales image source" })).getByRole("button", {
+        name: "File",
+      }),
+    );
+    const sales = canvas.getByLabelText(/^Sales image/, { selector: 'input[type="file"]' });
+    await userEvent.upload(sales, imageOfSize("sales.svg", 1));
+    const addImage = canvas.getByRole("button", { name: "Add image" });
+    await userEvent.click(addImage);
+    const dialog = within(canvas.getByRole("dialog", { name: "Add image" }));
+    await userEvent.upload(
+      dialog.getByLabelText(/^Image/, { selector: 'input[type="file"]' }),
+      imageOfSize("supplemental.svg", 3, 1),
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "New images can total up to 4 MB per save.",
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(addImage).toHaveFocus();
+    await expect(addImage).toHaveAccessibleDescription(/New images can total up to 4 MB/);
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remove sales image" }));
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await waitFor(() => expect(args.onSubmit).toHaveBeenCalledOnce());
   },
 });
 

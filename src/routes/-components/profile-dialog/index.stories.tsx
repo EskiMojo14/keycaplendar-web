@@ -128,9 +128,9 @@ export const PictureTooLarge = meta.story({
     const input = canvas.getByLabelText("Upload");
     chooseFiles(
       input,
-      new File([new Uint8Array(5 * 1024 * 1024 + 1)], "huge.png", { type: "image/png" }),
+      new File([new Uint8Array(4 * 1024 * 1024 + 1)], "huge.png", { type: "image/png" }),
     );
-    await expect(canvas.getByText("Choose a picture smaller than 5 MB.")).toBeInTheDocument();
+    await expect(canvas.getByText("Choose a picture smaller than 4 MB.")).toBeInTheDocument();
     await expect(canvas.queryByRole("button", { name: "Use original" })).not.toBeInTheDocument();
   },
 });

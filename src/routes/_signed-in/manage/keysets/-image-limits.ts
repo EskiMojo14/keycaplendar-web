@@ -1,0 +1,54 @@
+import type { KeysetImageKind } from "./-image-paths";
+
+const megabyte = 1024 * 1024;
+
+/**
+ * The largest file, in bytes, that can be uploaded for each kind of image. Images added by URL have
+ * a higher limit, since the server downloads those itself.
+ */
+export const imageUploadLimits: Readonly<Record<KeysetImageKind, number>> = {
+  thumbnail: 2 * megabyte,
+  salesGraph: 2 * megabyte,
+  supplementalImage: 4 * megabyte,
+};
+
+/**
+ * The most bytes of new files in one save. Netlify limits a request to 6 MB, which holds about
+ * 4.5 MB of files once encoded, along with the other fields.
+ */
+export const totalUploadLimit = 4 * megabyte;
+
+export const formatMegabytes = (bytes: number) =>
+  `${(bytes / megabyte).toLocaleString("en-GB")} MB`;
+
+type ImageValue = File | string | null | undefined;
+
+export function exceedsUploadLimit(image: ImageValue, kind: KeysetImageKind) {
+  return image instanceof File && image.size > imageUploadLimits[kind];
+}
+
+interface KeysetImages {
+  thumbnail: ImageValue;
+  salesGraph: ImageValue;
+  supplementalImages: ReadonlyArray<ImageValue>;
+}
+
+/**
+ * Whether the new files are too large to save together. Files over their own limit are left out, as
+ * they have their own error. The thumbnail and sales image fit together, so this is only true when
+ * there are new supplemental images.
+ */
+export function exceedsTotalUploadLimit({
+  thumbnail,
+  salesGraph,
+  supplementalImages,
+}: KeysetImages) {
+  let total = 0;
+  const add = (image: ImageValue, kind: KeysetImageKind) => {
+    if (image instanceof File && !exceedsUploadLimit(image, kind)) total += image.size;
+  };
+  add(thumbnail, "thumbnail");
+  add(salesGraph, "salesGraph");
+  for (const image of supplementalImages) add(image, "supplementalImage");
+  return total > totalUploadLimit;
+}
