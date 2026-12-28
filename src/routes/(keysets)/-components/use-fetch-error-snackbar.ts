@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
@@ -19,13 +19,15 @@ export function useFetchErrorSnackbar({
   retry,
 }: FetchErrorSnackbarOptions) {
   const dispatch = useAppDispatch();
+  // Callers pass a new function each render, which mustn't dismiss and report the same failure again.
+  const retryLatest = useEffectEvent(() => void retry());
   useEffect(() => {
     if (!failed) return undefined;
     const id = dispatch(
       showSnackbar({
         message,
         sound: "error",
-        action: { label: retryLabel, onClick: () => void retry() },
+        action: { label: retryLabel, onClick: () => retryLatest() },
       }),
     );
     return () => {
@@ -33,5 +35,5 @@ export function useFetchErrorSnackbar({
     };
     // A failed retry needs another notification even while the query remains in error.
     // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [dispatch, failed, errorUpdatedAt, message, retryLabel, retry]);
+  }, [dispatch, failed, errorUpdatedAt, message, retryLabel]);
 }
