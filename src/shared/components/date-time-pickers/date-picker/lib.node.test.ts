@@ -1,7 +1,3 @@
-import * as childProcess from "node:child_process";
-import * as url from "node:url";
-import * as util from "node:util";
-
 import { expect, onTestFinished, test, vi } from "vite-plus/test";
 
 import {
@@ -13,12 +9,6 @@ import {
   parseInputDate,
   parseIsoDate,
 } from "./lib";
-
-const runProcess = util.promisify(childProcess.execFile);
-const vitePlusPackage = import.meta.resolve("vite-plus/package.json");
-const vpxPath = url.fileURLToPath(new URL("./bin/vpx", vitePlusPackage));
-const timeZoneFixture = import.meta.resolve("#test/node/fixtures/date-picker-time-zone.ts");
-const timeZoneFixturePath = url.fileURLToPath(timeZoneFixture);
 
 test.each(["0001-01-01", "0099-12-31", "1000-01-01", "2000-02-29", "9999-12-31"])(
   "round-trips the canonical stored date %s",
@@ -141,60 +131,6 @@ test("uses the canonical date to reject a disabled date inside the bounds", () =
   });
   expect(isDateUnavailable(date, constraints)).toBe(true);
 });
-
-// Worker threads cannot reliably change Date's time zone through process.env.TZ.
-test.each([
-  {
-    timeZone: "UTC",
-    stored: "2011-12-30",
-    input: "30/12/2011",
-    next: "2011-12-31",
-  },
-  {
-    timeZone: "Pacific/Apia",
-    stored: "2011-12-30",
-    input: "30/12/2011",
-    next: "2011-12-31",
-  },
-  {
-    timeZone: "Pacific/Kiritimati",
-    stored: "1994-12-31",
-    input: "31/12/1994",
-    next: "1995-01-01",
-  },
-  {
-    timeZone: "Europe/London",
-    stored: "2026-03-29",
-    input: "29/03/2026",
-    next: "2026-03-30",
-  },
-  {
-    timeZone: "America/New_York",
-    stored: "2026-11-01",
-    input: "01/11/2026",
-    next: "2026-11-02",
-  },
-])(
-  "preserves stored and typed dates across clock changes in $timeZone ($stored)",
-  async ({ timeZone, stored, input, next }) => {
-    const { stdout } = await runProcess(
-      process.execPath,
-      [vpxPath, timeZoneFixturePath, "--stored", stored, "--input", input, "--next", next],
-      { encoding: "utf8", env: { ...process.env, TZ: timeZone }, timeout: 10_000 },
-    );
-    const result: unknown = JSON.parse(stdout);
-
-    expect(result).toEqual({
-      timeZone,
-      stored,
-      formatted: input,
-      unavailable: false,
-      typed: { status: "valid", value: stored, formatted: input },
-      nextDateUnavailable: true,
-    });
-  },
-  15_000,
-);
 
 test("follows the device's time zone when it changes from UTC", () => {
   onTestFinished(() => {

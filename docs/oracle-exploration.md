@@ -69,12 +69,9 @@ with the shared Node-project settings and an oracle-only include pattern.
 Use forks when an exploration changes `TZ`; changing it in a worker thread
 does not reliably change the time zone used by `Date`.
 
-Regular timezone regression tests instead start fresh Node processes with
-`TZ` set before loading the helpers. The
-[date-picker tests](../src/shared/components/date-time-pickers/date-picker/lib.node.test.ts)
-use a small [fixture](../test/node/fixtures/date-picker-time-zone.ts) through the
-local Vite+ runtime. They check the process's actual time zone as well as the
-returned dates, so a test cannot silently run in the host's zone.
+Regular browser tests for skipped days instead run in a separate CI step with
+`TZ` set for the whole process. See
+[Date and time pickers](date-time-pickers.md).
 
 ## Completion check
 
