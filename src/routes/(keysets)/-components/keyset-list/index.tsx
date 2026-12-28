@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import type { KeysetGridProps } from "#/routes/(keysets)/-components/keyset-grid";
+import { keysetOccurrence } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetListItem } from "#/routes/(keysets)/-components/keyset-list-item";
 import * as copy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useKeysetGridTransition } from "#/routes/(keysets)/-components/use-keyset-grid-transition";
@@ -15,6 +16,7 @@ export function KeysetList({
   groupBy,
   designerOrder,
   orderedEntries,
+  resultsKey,
   suspendPalette = false,
   renderSummary,
 }: KeysetGridProps) {
@@ -23,7 +25,7 @@ export function KeysetList({
   const entries = useKeysetResultEntries(keysets, groupBy, designerOrder, orderedEntries);
   const { displayedEntries, gridRef } = useKeysetGridTransition<HTMLDivElement>(entries, groupBy);
   const selectedEntry = displayedEntries.find(
-    ({ group, keyset }) => JSON.stringify([group, keyset.id]) === detailSource?.occurrence,
+    (entry) => keysetOccurrence(entry) === detailSource?.occurrence,
   );
   const displayedIds = new Set(displayedEntries.map(({ keyset }) => keyset.id));
   const renderedIds = new Set<string>();
@@ -54,7 +56,7 @@ export function KeysetList({
                 {members.map((entry, memberIndex) => {
                   const { keyset } = entry;
                   const firstInstance = !renderedIds.has(keyset.id);
-                  const occurrence = JSON.stringify([group, keyset.id]);
+                  const occurrence = keysetOccurrence(entry);
                   const detailTransitionEnabled =
                     selectedEntry?.keyset.id === keyset.id
                       ? occurrence === detailSource?.occurrence
@@ -67,6 +69,7 @@ export function KeysetList({
                       suspendPalette={suspendPalette}
                       transitionEnabled={detailTransitionEnabled}
                       transitionOccurrence={occurrence}
+                      resultsKey={resultsKey}
                       resultTransitionEnabled={firstInstance}
                       columnStart={memberIndex < 2}
                       columnEnd={memberIndex >= members.length - 2}

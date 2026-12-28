@@ -86,9 +86,8 @@ function ResultsError({ reset }: ErrorComponentProps) {
 
 function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsProps) {
   const { view } = useView();
-  const results = useSuspenseInfiniteQuery(
-    savedSetsOptions({ supabase, accountId, category: tab, sort, groupBy }),
-  );
+  const options = savedSetsOptions({ supabase, accountId, category: tab, sort, groupBy });
+  const results = useSuspenseInfiniteQuery(options);
   const entries = useMemo(
     () => results.data.pages.flatMap((page) => page.entries),
     [results.data.pages],
@@ -134,6 +133,7 @@ function ResultsData({ tab, accountId, supabase, sort, groupBy }: MySetsResultsP
   const listProps = {
     keysets,
     orderedEntries: entries,
+    resultsKey: options.queryKey,
     groupBy: groupBy === "none" ? undefined : groupBy,
     suspendPalette: false,
   };

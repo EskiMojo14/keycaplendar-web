@@ -9,6 +9,7 @@ import { promiseAllKeyed } from "#/utils";
 import { ComponentObjectModel, PageObjectModel } from "#e2e/fixtures/base";
 
 import * as actionsCopy from "./-components/detail-actions/copy";
+import * as detailCopy from "./-components/keyset-detail/copy";
 
 type DetailKeyset = Pick<Keyset, "id" | "profile" | "colorway" | "revision"> &
   Partial<Pick<Keyset, "non_default_material">>;
@@ -23,14 +24,21 @@ export class KeysetDetailPage extends PageObjectModel {
   readonly heading;
   readonly editKeyset = this.page.getByRole("link", { name: actionsCopy.editKeyset });
 
+  readonly hiddenToggle = this.page.getByRole("button", {
+    name: actionsCopy.savedSets.hidden,
+    exact: true,
+  });
+  private readonly name: string;
+
   constructor(page: Page, detailKeyset: DetailKeyset) {
     super(page);
     const keyset = { non_default_material: null, ...detailKeyset };
     this.url = `/keysets/${encodeURIComponent(keyset.id)}`;
-    this.title = pageTitle(keysetNameCopy.name(keyset));
+    this.name = keysetNameCopy.name(keyset);
+    this.title = pageTitle(this.name);
     this.heading = page.getByRole("heading", {
       level: 1,
-      name: keysetNameCopy.name(keyset),
+      name: this.name,
       exact: true,
     });
   }
@@ -50,6 +58,20 @@ export class KeysetDetailPage extends PageObjectModel {
 
   getCopyHexButton(hex: string) {
     return this.page.getByRole("button", { name: copyHex(hex), exact: true });
+  }
+
+  getOpenImageButton(index: number) {
+    return this.page.getByRole("button", {
+      name: detailCopy.openAdditionalImage(this.name, index),
+      exact: true,
+    });
+  }
+
+  getLightbox(index: number) {
+    return this.page.getByRole("dialog", {
+      name: detailCopy.additionalImage(this.name, index),
+      exact: true,
+    });
   }
 
   /** Detail URLs end with a descriptive display name, which the page corrects. */

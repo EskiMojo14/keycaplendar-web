@@ -14,6 +14,7 @@ import { DetailActions, PublicDetailActions } from "./-components/detail-actions
 import { DetailBack } from "./-components/detail-back";
 import { useEscapeBack } from "./-components/detail-back/use-escape-back";
 import { KeysetDetail } from "./-components/keyset-detail";
+import { useResultNavigation } from "./-components/result-navigation";
 import * as copy from "./-detail-copy";
 import { keysetDetailOptions } from "./-detail-query";
 
@@ -107,6 +108,7 @@ function useKeyset() {
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   useEscapeBack();
+  useResultNavigation();
   const keyset = useKeyset();
   const loadedKeyset = Route.useLoaderData();
   const palette = keysetPalette(keyset);

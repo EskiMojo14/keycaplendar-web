@@ -24,6 +24,11 @@ export interface KeysetGridEntry {
   groupCount: number;
 }
 
+/** Identifies one appearance of a keyset, which can be in several groups. */
+export function keysetOccurrence({ group, keyset }: Pick<KeysetGridEntry, "group" | "keyset">) {
+  return JSON.stringify([group, keyset.id]);
+}
+
 export const keysetGroupingOptions: ReadonlyArray<AutocompleteFieldOption<KeysetGrouping>> = [
   { value: "none", label: copy.grouping.none },
   { value: "profile", label: copy.grouping.profile },

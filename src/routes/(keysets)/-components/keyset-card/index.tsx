@@ -8,6 +8,7 @@ import { KeysetShareButton } from "#/routes/(keysets)/-components/keyset-share-a
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
+import type { KeysetResultsKey } from "#/routes/(keysets)/-result-queries";
 import {
   thumbnailLoadingProps,
   type ThumbnailLoading,
@@ -57,6 +58,7 @@ export interface KeysetCardProps extends Omit<CardProps, "children" | "variant" 
   suspendPalette?: boolean;
   transitionEnabled?: boolean;
   transitionOccurrence?: string;
+  resultsKey?: KeysetResultsKey;
   thumbnailLoading?: ThumbnailLoading;
 }
 
@@ -67,6 +69,7 @@ export function KeysetCard({
   suspendPalette = false,
   transitionEnabled = true,
   transitionOccurrence,
+  resultsKey,
   thumbnailLoading = "lazy",
   className,
   ...props
@@ -147,6 +150,7 @@ export function KeysetCard({
                     occurrence: transitionOccurrence,
                     locationKey,
                   },
+                  keysetResults: resultsKey,
                 })
               : undefined
           }

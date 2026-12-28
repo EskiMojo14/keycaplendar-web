@@ -62,6 +62,17 @@
   }
 }
 
+/* Moving to another keyset slides these with the page, as they have no counterpart to morph into. */
+:root:active-view-transition-type(keyset-next, keyset-previous):has(.keyset-detail) {
+  & .keyset-detail__name,
+  & .keyset-detail__designer,
+  & .keyset-detail__period,
+  & .keyset-detail__live,
+  & .keyset-detail__media {
+    view-transition-name: none;
+  }
+}
+
 /* Keep a post's author, title, date, and image beneath the app bar while they move. */
 :root:active-view-transition-type(update-post) {
   & .navigation-rail-layout__content > .top-app-bar {
@@ -245,24 +256,29 @@
     both;
 }
 
-:root:active-view-transition-type(manage-forward, manage-backward) {
-  --manage-transition-direction: 1;
+:root:active-view-transition-type(
+  manage-forward,
+  manage-backward,
+  keyset-next,
+  keyset-previous
+) {
+  --page-transition-direction: 1;
 
   &:dir(rtl) {
-    --manage-transition-direction: -1;
+    --page-transition-direction: -1;
   }
 
-  &:active-view-transition-type(manage-backward) {
-    --manage-transition-direction: -1;
+  &:active-view-transition-type(manage-backward, keyset-previous) {
+    --page-transition-direction: -1;
 
     &:dir(rtl) {
-      --manage-transition-direction: 1;
+      --page-transition-direction: 1;
     }
   }
 
   &::view-transition-old(root),
   &::view-transition-new(root) {
-    --tabs-panel-x: calc(24px * var(--manage-transition-direction));
+    --tabs-panel-x: calc(24px * var(--page-transition-direction));
     --tabs-panel-y: 0px;
 
     animation-duration:
@@ -280,6 +296,19 @@
 
   &::view-transition-new(root) {
     animation-name: tabs-panel-slide-in, tabs-panel-fade-in;
+  }
+}
+
+/* The app bar and toolbar are on both pages, so they stay still. */
+:root:active-view-transition-type(keyset-next, keyset-previous) {
+  &::view-transition-old(app-bar),
+  &::view-transition-old(detail-toolbar) {
+    display: none;
+  }
+
+  &::view-transition-new(app-bar),
+  &::view-transition-new(detail-toolbar) {
+    animation: none;
   }
 }
 

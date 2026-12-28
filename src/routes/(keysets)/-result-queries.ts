@@ -44,6 +44,21 @@ interface KeysetResultSelection {
   colourMatch?: ColourMatch;
 }
 
+/** The query key of a page of results, which holds everything needed to query it again. */
+export type KeysetResultsKey = readonly [
+  root: string,
+  accountId: string | null,
+  selection: KeysetResultSelection,
+  pageSize: number,
+];
+
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    /** The results a keyset's details were opened from. */
+    keysetResults?: KeysetResultsKey;
+  }
+}
+
 export function keysetResultsOptions(
   supabase: AppSupabaseClient,
   accountKey: readonly [string, string | null],
@@ -51,7 +66,7 @@ export function keysetResultsOptions(
   pageSize = 24,
 ) {
   return infiniteQueryOptions({
-    queryKey: [...accountKey, selection, pageSize],
+    queryKey: [...accountKey, selection, pageSize] satisfies KeysetResultsKey,
     initialPageParam: 0,
     retry: 1,
     queryFn: async ({ pageParam, signal }): Promise<KeysetResultPage> => {
@@ -132,4 +147,11 @@ export function keysetResultsOptions(
     },
     getNextPageParam: (page) => page.next,
   });
+}
+
+export function keysetResultsOptionsFromKey(
+  supabase: AppSupabaseClient,
+  [root, accountId, selection, pageSize]: KeysetResultsKey,
+) {
+  return keysetResultsOptions(supabase, [root, accountId], selection, pageSize);
 }
