@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(32);
+SELECT plan(49);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -35,8 +35,8 @@ SELECT throws_ok(
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 SELECT results_eq(
-  $$INSERT INTO public.collections (id, name)
-    VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'First') RETURNING user_id$$,
+  $$INSERT INTO public.collections (id, short_id, name)
+    VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'collections-test', 'First') RETURNING user_id$$,
   ARRAY['11111111-1111-1111-1111-111111111111'::uuid],
   'a user can create their own collection'
 );
@@ -69,13 +69,27 @@ SELECT throws_ok(
     VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'collections-test-missing')$$,
   '23503', NULL, 'collection items must reference a catalogue keyset'
 );
+SELECT throws_ok(
+  $$UPDATE public.collections SET share_token = 'shared-test-token'$$,
+  '23514', NULL, 'a collection cannot be shared before its owner chooses a display name'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.collections (name, share_token) VALUES ('Shared', 'shared-test-token')$$,
+  '23514', NULL, 'a collection cannot be created shared without a display name'
+);
+UPDATE public.user_metadata SET display_name = 'Chosen Name'
+WHERE user_id = '11111111-1111-1111-1111-111111111111';
 SELECT results_eq(
   $$UPDATE public.collections SET name = 'Renamed',
-      share_token = 'cccccccc-cccc-cccc-cccc-cccccccccccc'
+      share_token = 'shared-test-token'
     WHERE id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
     RETURNING name$$,
   ARRAY['Renamed']::text[],
   'an owner can update collection metadata'
+);
+SELECT throws_ok(
+  $$UPDATE public.collections SET share_token = 'too-short'$$,
+  '23514', NULL, 'a share token cannot be short enough to guess'
 );
 SELECT throws_ok(
   $$UPDATE public.collections SET user_id = '22222222-2222-2222-2222-222222222222'$$,
@@ -87,9 +101,60 @@ SELECT throws_ok(
 );
 
 SET LOCAL ROLE anon;
+SET LOCAL request.jwt.claim.sub = '';
 SELECT throws_ok(
-  $$SELECT * FROM public.collections WHERE share_token = 'cccccccc-cccc-cccc-cccc-cccccccccccc'$$,
+  $$SELECT * FROM public.collections WHERE share_token = 'shared-test-token'$$,
   '42501', NULL, 'a share token does not grant anonymous table access'
+);
+SELECT results_eq(
+  $$SELECT name, keyset_ids FROM public.shared_collection('shared-test-token')$$,
+  $$VALUES ('Renamed', ARRAY['collections-test-one', 'collections-test-two'])$$,
+  'anonymous users can read a shared collection by its token'
+);
+RESET ROLE;
+UPDATE auth.users
+SET raw_user_meta_data = '{"full_name": "Provider Name", "avatar_url": "https://example.com/avatar.png"}'
+WHERE id = '11111111-1111-1111-1111-111111111111';
+SET LOCAL ROLE anon;
+SELECT results_eq(
+  $$SELECT creator_name, creator_avatar_url FROM public.shared_collection('shared-test-token')$$,
+  $$VALUES ('Chosen Name', 'https://example.com/avatar.png')$$,
+  'a shared collection shows its creator''s chosen name and picture'
+);
+RESET ROLE;
+UPDATE public.user_metadata SET avatar_source = 'none'
+WHERE user_id = '11111111-1111-1111-1111-111111111111';
+SET LOCAL ROLE anon;
+SELECT results_eq(
+  $$SELECT creator_name, creator_avatar_url FROM public.shared_collection('shared-test-token')$$,
+  $$VALUES ('Chosen Name', NULL::text)$$,
+  'a shared collection respects a removed picture'
+);
+RESET ROLE;
+UPDATE public.user_metadata SET display_name = NULL, avatar_source = 'provider'
+WHERE user_id = '11111111-1111-1111-1111-111111111111';
+SET LOCAL ROLE anon;
+SELECT results_eq(
+  $$SELECT name, creator_name, creator_avatar_url FROM public.shared_collection('shared-test-token')$$,
+  $$VALUES ('Renamed', NULL::text, NULL::text)$$,
+  'a shared collection hides a creator who removes their display name'
+);
+SELECT is_empty(
+  $$SELECT * FROM public.shared_collection('collections-test')$$,
+  'a short ID is not a share token'
+);
+SELECT is_empty(
+  $$SELECT * FROM public.shared_collection(NULL)$$,
+  'private collections do not match a missing token'
+);
+SELECT results_eq(
+  $$SELECT id, group_count FROM public.keyset_results(p_share_token => 'shared-test-token')$$,
+  $$VALUES ('collections-test-one', 2::bigint), ('collections-test-two', 2::bigint)$$,
+  'anonymous users can load the sets in a shared collection'
+);
+SELECT throws_ok(
+  $$SELECT * FROM public.keyset_results(p_collection => 'collections-test')$$,
+  '42501', NULL, 'anonymous users cannot load a collection by its short ID'
 );
 
 SET LOCAL ROLE authenticated;
@@ -101,6 +166,17 @@ SELECT is_empty(
 SELECT is_empty(
   $$SELECT * FROM public.collection_keysets$$,
   'another user cannot read collection items'
+);
+SELECT is_empty(
+  $$SELECT id FROM public.keyset_results(p_collection => 'collections-test')$$,
+  'another user cannot load the sets in a collection by its short ID'
+);
+INSERT INTO public.user_keysets (user_id, keyset_id, category)
+VALUES ('22222222-2222-2222-2222-222222222222', 'collections-test-one', 'hidden');
+SELECT results_eq(
+  $$SELECT id FROM public.keyset_results(p_share_token => 'shared-test-token')$$,
+  ARRAY['collections-test-one', 'collections-test-two']::text[],
+  'a shared collection includes sets its viewer has hidden'
 );
 SELECT throws_ok(
   $$INSERT INTO public.collection_keysets (collection_id, keyset_id)
@@ -160,11 +236,32 @@ SELECT is_empty(
   'deleting a collection removes its items'
 );
 SELECT results_eq(
+  $$SELECT id FROM public.keyset_results(p_collection => 'collections-test')$$,
+  ARRAY['collections-test-one', 'collections-test-two']::text[],
+  'an owner can load the sets in their collection'
+);
+SELECT throws_ok(
+  $$SELECT * FROM public.keyset_results(
+    p_collection => 'collections-test',
+    p_share_token => 'shared-test-token')$$,
+  '22023', NULL, 'a collection cannot be selected by both short ID and token'
+);
+SELECT results_eq(
   $$UPDATE public.collections SET share_token = NULL
     WHERE id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
     RETURNING share_token IS NULL$$,
   ARRAY[true],
   'an owner can clear a share token'
+);
+SET LOCAL ROLE anon;
+SET LOCAL request.jwt.claim.sub = '';
+SELECT is_empty(
+  $$SELECT * FROM public.shared_collection('shared-test-token')$$,
+  'clearing a share token stops its link from working'
+);
+SELECT is_empty(
+  $$SELECT id FROM public.keyset_results(p_share_token => 'shared-test-token')$$,
+  'clearing a share token stops it from loading the sets'
 );
 
 RESET ROLE;
