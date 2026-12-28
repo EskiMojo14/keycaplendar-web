@@ -63,9 +63,10 @@ function ImageInput() {
 ```
 
 Only the current value's input participates in native validation, even when
-its source is not selected. Submitting the form with an invalid retained URL
-selects the URL field for correction, before a form library focuses its own
-validation errors. `required`, `disabled`, `supportingText`, and `error` apply
-to either choice; `accept` applies to files, while `placeholder` and `variant`
-apply to the URL field. The ref exposes the native input for the current value.
+its source is not selected. Submitting the form with a retained value that is
+natively invalid, or while `error` is set, selects that value's source for
+correction, before a form library focuses its own validation errors.
+`required`, `disabled`, `supportingText`, and `error` apply to either choice;
+`accept` applies to files, while `placeholder` and `variant` apply to the URL
+field. The ref exposes the native input for the current value.
 Validate files and URLs on the server before using them.

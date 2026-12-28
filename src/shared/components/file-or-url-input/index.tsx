@@ -104,14 +104,14 @@ export function FileOrUrlInput({
   const revealInvalidSource = useEffectEvent((event: Event) => {
     if (event.target !== fileRef.current?.form || selectedSource === submittedSource) return;
     const input = submittedSource === "file" ? fileRef.current : urlRef.current;
-    if (input && !input.validity.valid) {
+    if (input && (error || !input.validity.valid)) {
       flushSync(() => selectionActions.sourceSelected(submittedSource));
     }
   });
   useEffect(() => {
     const root = fileRef.current?.getRootNode();
     if (!root) return undefined;
-    // Reveal invalid retained values before a custom form library tries to focus them.
+    // Reveal retained values with errors before a custom form library tries to focus them.
     return radEventListeners(root, { submit: [revealInvalidSource, true] });
   }, []);
 

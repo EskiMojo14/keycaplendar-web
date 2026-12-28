@@ -1563,6 +1563,13 @@ export const ImagesOverLimit = Edit.extend({
     chooseFile(sales, imageOfSize("sales.svg", 2, 1));
     await waitFor(() => expect(sales).toHaveAccessibleDescription(/Choose an image up to 2 MB\./));
 
+    // Saving returns to the oversized file, even from the other source.
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "Keyset image source" })).getByRole("button", {
+        name: "URL",
+      }),
+    );
+    await expect(thumbnail).not.toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await waitFor(() => expect(thumbnail).toHaveFocus());
     await expect(args.onSubmit).not.toHaveBeenCalled();

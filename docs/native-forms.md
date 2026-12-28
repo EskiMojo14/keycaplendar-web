@@ -69,10 +69,11 @@ constraint validity on their inputs (`required`, `setCustomValidity`) and route
 `invalid` events to the visible control. The keyset form calls
 `reportInvalidDateDraft` before submitting, which reports the first invalid
 draft inside the date sections. `FileOrUrlInput` likewise reveals an invalid
-URL draft hidden behind its File tab. In a `noValidate` form it does this from a
-`submit` capture listener, before a form library focuses its own errors. With
-native validation the browser cancels submission before `submit` fires, so the
-URL input's `invalid` handler reveals and reports it instead.
+URL draft hidden behind its File tab, or either source's retained value while
+`error` is set. It does this from a `submit` capture listener, before a form
+library focuses its own errors. When native validation fails, the browser
+cancels submission before `submit` fires, so the URL input's `invalid` handler
+reveals and reports the draft instead.
 
 Disabled fields and fields inside a disabled fieldset skip validation and
 ignore input.
