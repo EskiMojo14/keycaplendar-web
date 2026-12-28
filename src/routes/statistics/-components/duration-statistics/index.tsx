@@ -187,6 +187,7 @@ function DurationData({ filters, years, groupBy, measure }: DurationStatisticsPr
         chosen={groupFilterValues(groupBy, filters)}
         start={Math.min(0, summary.min)}
         edge={histogramBins(durations).at(-1)?.value ?? summary.max}
+        median={summary.median}
         yearRange={yearRange}
       />
     </>
@@ -239,6 +240,8 @@ interface BreakdownCardProps {
   start: number;
   /** Where the box plot's axis ends, matching the histogram's final bar. */
   edge: number;
+  /** The median of every set, which the box plot marks to compare groups with. */
+  median: number;
   yearRange: string;
 }
 
@@ -265,6 +268,7 @@ function BreakdownCard({
   chosen,
   start,
   edge,
+  median,
   yearRange,
 }: BreakdownCardProps) {
   const [view, setView] = useState<"chart" | "table">("chart");
@@ -329,6 +333,7 @@ function BreakdownCard({
           groups={plotted}
           start={start}
           edge={edge}
+          median={median}
           yearRange={yearRange}
         />
       ) : (

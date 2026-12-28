@@ -202,7 +202,9 @@ set passes the Data API's row limit.
   shortest three quarters gather there too.
 - A box plot compares the ten largest groups, or up to ten chosen ones in the
   order they were chosen. Its axis ends where the histogram's final bar starts, and
-  longer sets sit at its edge; the boxes still use every set.
+  longer sets sit at its edge; the boxes still use every set. A dashed line marks
+  the median of every measured set, including those outside the groups shown. It
+  sits behind the boxes so it can't hide a group's own median.
 - Its table view lists every group's averages, sortable by any of them.
 - When no measured set has a known group, the breakdown shows an empty state.
 
