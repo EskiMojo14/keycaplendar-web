@@ -1,9 +1,10 @@
 import { useRef, type PointerEvent } from "react";
 
+import { isInHorizontalScroller } from "./horizontal-scroll";
+
 const minimumDistance = 64;
 /** Browsers use swipes from the screen's edges to go back and forward. */
 const edgeSize = 24;
-const scrollable = /auto|scroll/;
 
 interface SwipeStart {
   pointerId: number;
@@ -13,20 +14,10 @@ interface SwipeStart {
 
 /** Whether something under the finger has its own use for a horizontal drag. */
 function dragsHorizontally(target: Element, root: Element) {
-  if (target.closest("dialog, [popover], input, textarea, select")) return true;
-  for (
-    let element: Element | null = target;
-    element && element !== root;
-    element = element.parentElement
-  ) {
-    if (
-      element.scrollWidth > element.clientWidth &&
-      scrollable.test(getComputedStyle(element).overflowX)
-    ) {
-      return true;
-    }
-  }
-  return false;
+  return (
+    !!target.closest("dialog, [popover], input, textarea, select") ||
+    isInHorizontalScroller(target, root)
+  );
 }
 
 /**
