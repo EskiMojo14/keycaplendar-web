@@ -16,7 +16,7 @@ import paneStyles from "#/shared/components/pane/reading/index.css?url";
 import postStyles from "./-components/update-post/index.css?url";
 
 export const Route = createFileRoute("/updates/$slug")({
-  staticData: { appBar: { title: copy.title, navigation: <UpdatesBack /> } },
+  staticData: { pane: true, appBar: { title: copy.title, navigation: <UpdatesBack /> } },
   loader: async ({ context: { queryClient }, params: { slug }, preload }) => {
     const update = await queryClient.query(getUpdate(slug));
     // Loaders are part of every page's initial load, and the list of posts grows over time.

@@ -38,12 +38,17 @@ import { MdSymbol } from "#/shared/components/symbol";
   contentProps={{ id: "main-content", "aria-labelledby": "page-title" }}
 >
   <h1 id="page-title">Calendar</h1>
-  {/* Page content; do not nest another main element. */}
+  {/* Page content; only a `Pane` may add its own main element. */}
 </NavigationRailLayout>;
 ```
 
-`NavigationRailLayout` owns a viewport-height grid and renders a native `main`
-for its children. Optional `header` and `footer` slots appear before and after
+`NavigationRailLayout` owns a viewport-height grid and gives its children's
+container the `main` role. With `pane`, the page's [`Pane`](panes.md) supplies
+the main region and footer instead, and the layout leaves out both. It uses a
+role because switching between `main` and `div` elements would remount the page.
+Find the main region with `mainSelector`, which matches either.
+Put a page's own `header` or `footer` elements inside a `section` or `article`,
+or they can count as the page's banner or footer landmark. Optional `header` and `footer` slots appear before and after
 `main` in the same scrolling region, outside the main landmark. The application
 uses the header for its [route-driven top app bar](top-app-bar.md#application-shell).
 The content and navigation scroll independently. The grid
@@ -65,7 +70,7 @@ content at a maximum width of 100rem. Routes opt in with
 `staticData.contentWidth`; the deepest match that sets it wins. Explore, Search
 and My Sets are wide; reading pages, forms and management lists keep the
 default width.
-When `TabPanels` is a direct child of `main`, its transition boundary fills
+When `TabPanels` is a direct child of the main region, its transition boundary fills
 that space and its individual panels receive the margins and width instead.
 
 The shared `--phone` and `--tablet-small` media queries use bottom navigation

@@ -13,7 +13,7 @@ import paneStyles from "#/shared/components/pane/reading/index.css?url";
 import listStyles from "./-components/update-list/index.css?url";
 
 export const Route = createFileRoute("/updates/")({
-  staticData: { appBar: { title: copy.title } },
+  staticData: { pane: true, appBar: { title: copy.title } },
   loader: async ({ context: { queryClient } }) => {
     await queryClient.query(getUpdates());
   },

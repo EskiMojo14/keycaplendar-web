@@ -38,6 +38,7 @@ export const Route = createFileRoute("/statistics")({
   search: { middlewares: [stripSearchParams(statisticsSearchDefaults)] },
   head: () => ({ links: [{ rel: "stylesheet", href: statisticsPageCss }] }),
   staticData: {
+    pane: true,
     contentWidth: "wide",
     // The views share the filter sheet, so it stays open between them.
     singlePage: true,

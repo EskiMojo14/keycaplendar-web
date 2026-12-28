@@ -11,8 +11,7 @@ import {
 } from "#/routes/(keysets)/-components/keyset-group";
 import { keysetSortBySchema, keysetSortOptions } from "#/routes/(keysets)/-components/keyset-sort";
 import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
-import { paneScrollId } from "#/shared/components/pane";
-import { PaneFooter } from "#/shared/components/pane/footer";
+import { Pane } from "#/shared/components/pane/pane";
 import { SortModal } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav, TabPanels } from "#/shared/components/tabs";
@@ -104,6 +103,7 @@ export const Route = createFileRoute("/_signed-in/my-sets/$tab")({
     };
   },
   staticData: {
+    pane: true,
     contentWidth: "wide",
     appBar: {
       title: copy.title,
@@ -199,21 +199,18 @@ function RouteComponent() {
   const { sortBy, sortDir, groupBy = defaultKeysetGrouping(sortBy) } = Route.useSearch();
   const { account, supabase } = Route.useRouteContext();
   return (
-    <TabPanels
-      id={panelId}
-      className="my-sets-panels pane"
-      data-scroll-restoration-id={paneScrollId}
-      footer={<PaneFooter />}
-    >
-      {/* Tab-specific identity prevents shared cards from moving between panels. */}
-      <MySetsResults
-        key={tab}
-        tab={tab}
-        accountId={account.id}
-        supabase={supabase}
-        sort={{ sortBy, sortDir }}
-        groupBy={groupBy}
-      />
-    </TabPanels>
+    <Pane>
+      <TabPanels id={panelId} className="my-sets-panels">
+        {/* Tab-specific identity prevents shared cards from moving between panels. */}
+        <MySetsResults
+          key={tab}
+          tab={tab}
+          accountId={account.id}
+          supabase={supabase}
+          sort={{ sortBy, sortDir }}
+          groupBy={groupBy}
+        />
+      </TabPanels>
+    </Pane>
   );
 }

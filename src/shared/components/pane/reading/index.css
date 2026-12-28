@@ -2,8 +2,13 @@
   --reading-content-inline-size: 45rem;
 
   inline-size: 100%;
-  max-inline-size: var(--reading-content-inline-size);
   margin-inline: auto;
+
+  &__content {
+    inline-size: 100%;
+    max-inline-size: var(--reading-content-inline-size);
+    margin-inline: auto;
+  }
 
   /* From tablet-large, the pane is only as wide as its content and padding. */
   @media (--tablet-large), (--laptop), (--desktop) {
@@ -12,6 +17,7 @@
     max-inline-size: calc(var(--reading-content-inline-size) + 2 * var(--reading-pane-padding));
 
     &__content {
+      max-inline-size: none;
       padding: var(--reading-pane-padding);
     }
   }

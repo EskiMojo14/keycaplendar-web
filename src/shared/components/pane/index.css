@@ -1,6 +1,33 @@
-/* Below tablet-large a pane is ordinary page content, and the layout's footer follows it. */
-.pane__footer {
-  display: none;
+/* Below tablet-large a pane is ordinary page content that scrolls with the page. */
+.pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+
+  &__main {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+
+    &:has(> .empty-state, > .root-fallback) {
+      justify-content: safe center;
+    }
+  }
+}
+
+@media (--phone), (--tablet-small) {
+  /* Tab panels inset their own content. */
+  .pane__main:not(:has(> .tabs__panels)) {
+    margin-inline: var(--main-margin);
+    padding-block: var(--main-margin);
+  }
+
+  /* Stays still while pages change, like the layout's footer. */
+  .pane__footer {
+    view-transition-name: site-footer;
+  }
 }
 
 /* From tablet-large, the page sits on surface-container and its content on a rounded surface pane
@@ -17,25 +44,14 @@
       background: none;
     }
 
-    /* The pane ends with its own footer, so the layout's would only take space below it. */
-    .navigation-rail-layout__content > .site-footer {
-      display: none;
-    }
-
-    .navigation-rail-layout__main:has(.pane) {
+    .navigation-rail-layout__main--pane {
       flex: 1 1 0;
-      inline-size: auto;
-      max-inline-size: none;
       min-block-size: 0;
-      margin: 0;
       padding: 8px 16px 16px 0;
     }
   }
 
   .pane {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
     min-block-size: 0;
     overflow: auto;
     overscroll-behavior: contain;
@@ -43,10 +59,10 @@
     background-color: var(--md-sys-color-surface);
   }
 
-  /* The footer ends the pane's content, at the bottom when the content is short. */
+  /* Fits the footer's content rather than spreading it across wide panes. */
   .pane__footer {
     display: flex;
-    margin-block-start: auto;
+    justify-content: center;
   }
 }
 

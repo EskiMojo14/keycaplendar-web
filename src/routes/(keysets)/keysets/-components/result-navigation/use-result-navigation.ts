@@ -13,6 +13,7 @@ import {
   keysetResultsOptionsFromKey,
   type KeysetResultsKey,
 } from "#/routes/(keysets)/-result-queries";
+import { mainSelector } from "#/shared/components/navigation-rail/main-selector";
 
 import { isInHorizontalScroller } from "./horizontal-scroll";
 import { resultLinkOptions, type ResultDirection, type ResultLink } from "./link-options";
@@ -40,7 +41,7 @@ function arrowKeysInUse() {
   return !!(
     document.querySelector("dialog:modal") ||
     activeElement?.closest(".m3e-carousel") ||
-    (activeElement && isInHorizontalScroller(activeElement, document.querySelector("main")))
+    (activeElement && isInHorizontalScroller(activeElement, document.querySelector(mainSelector)))
   );
 }
 

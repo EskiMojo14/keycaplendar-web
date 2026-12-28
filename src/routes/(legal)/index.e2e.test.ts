@@ -17,7 +17,7 @@ test("the footer opens the privacy policy and terms of service", async ({
   await siteFooter.privacy.click();
   await expect(page).toHaveURL("/privacy");
   await expect(appBar.title).toHaveText(copy.privacy.title);
-  await expect(legalPage.text).toBeVisible();
+  await expect(legalPage.paragraphs.first()).toBeVisible();
 
   await siteFooter.terms.click();
   await expect(page).toHaveURL("/terms");
@@ -25,5 +25,5 @@ test("the footer opens the privacy policy and terms of service", async ({
 
   await page.reload();
   await expect(appBar.title).toHaveText(copy.terms.title);
-  await expect(legalPage.text).toBeVisible();
+  await expect(legalPage.paragraphs.first()).toBeVisible();
 });

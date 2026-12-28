@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
-import { paneScrollId } from "#/shared/components/pane";
-import { PaneFooter } from "#/shared/components/pane/footer";
+import { Pane } from "#/shared/components/pane/pane";
 
 const bem = BEMHelper("statistics-page");
 
@@ -16,13 +15,7 @@ export interface StatisticsPageProps {
 export function StatisticsPage({ children, sheet }: StatisticsPageProps) {
   return (
     <div {...bem()}>
-      <div
-        {...bem({ element: "content", extra: "pane" })}
-        data-scroll-restoration-id={paneScrollId}
-      >
-        {children}
-        <PaneFooter />
-      </div>
+      <Pane {...bem({ element: "content" })}>{children}</Pane>
       {sheet}
     </div>
   );
