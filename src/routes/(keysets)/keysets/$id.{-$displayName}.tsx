@@ -142,7 +142,8 @@ function RouteComponent() {
           <link rel="stylesheet" href={refreshedPalette.harmonizedHref} />
         </>
       )}
-      <KeysetDetail keyset={keyset} actions={actions} />
+      {/* The key gives each keyset a new heading, which must take focus to be announced. */}
+      <KeysetDetail key={keyset.id} keyset={keyset} actions={actions} />
     </>
   );
 }

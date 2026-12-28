@@ -54,6 +54,8 @@ export function getRouter({
         keysetDetailPath.test(window.location.pathname)
           ? document.querySelector(".navigation-rail-layout__content")
           : null,
+      // The router otherwise carries a carousel's position over to the next keyset's.
+      ".keyset-detail .carousel__viewport",
       paneSelector,
     ],
     defaultViewTransition: true,

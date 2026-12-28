@@ -15,6 +15,8 @@ import {
   type KeysetResultsKey,
 } from "#/routes/(keysets)/-result-queries";
 
+import { isInHorizontalScroller } from "./horizontal-scroll";
+
 const routeApi = getRouteApi("/(keysets)/keysets/$id/{-$displayName}");
 
 type Direction = -1 | 1;
@@ -29,8 +31,11 @@ function findNeighbour(entries: Array<KeysetGridEntry>, index: number, direction
 
 /** Focus is where the browser or a modal uses the arrow keys itself. */
 function arrowKeysInUse() {
+  const { activeElement } = document;
   return !!(
-    document.querySelector("dialog:modal") || document.activeElement?.closest(".m3e-carousel")
+    document.querySelector("dialog:modal") ||
+    activeElement?.closest(".m3e-carousel") ||
+    (activeElement && isInHorizontalScroller(activeElement, document.querySelector("main")))
   );
 }
 
@@ -44,15 +49,17 @@ const noResultsKey: KeysetResultsKey = [
 
 /** Moves through the results that the details were opened from with the arrow keys. */
 export function useResultNavigation() {
-  const resultsKey = useLocation({ select: ({ state }) => state.keysetResults });
+  const openedFrom = useLocation({ select: ({ state }) => state.keysetResults });
   const router = useRouter();
-  const { supabase } = routeApi.useRouteContext();
+  const { supabase, account } = routeApi.useRouteContext();
+  // Signing out in another tab leaves these details open, with that account's results in history.
+  const resultsKey = openedFrom?.[1] === (account?.id ?? null) ? openedFrom : undefined;
   const occurrence = useLocation({ select: ({ state }) => state.keysetDetailOrigin?.occurrence });
-  // Only reads the loaded results, and keeps them cached. They're gone after a reload, when there
-  // is nothing to move through, so this must not suspend to fetch them.
+  // Keeps the loaded results cached and up to date. They're gone after a reload, when there is
+  // nothing to move through, so this must not suspend or fetch them then.
   const results = useInfiniteQuery({
     ...keysetResultsOptionsFromKey(supabase, resultsKey ?? noResultsKey),
-    enabled: false,
+    enabled: ({ state }) => state.data !== undefined,
   });
   const loaded = useMemo(
     () => results.data?.pages.flatMap((page) => page.entries) ?? [],
@@ -64,11 +71,11 @@ export function useResultNavigation() {
     setEntries(loaded);
   }
   useFetchErrorSnackbar({
-    failed: results.isFetchNextPageError,
+    failed: results.isError,
     errorUpdatedAt: results.errorUpdatedAt,
     message: paginationCopy.moreError,
     retryLabel: paginationCopy.retry,
-    retry: results.fetchNextPage,
+    retry: results.isFetchNextPageError ? results.fetchNextPage : results.refetch,
   });
 
   async function move(direction: Direction) {
@@ -79,7 +86,9 @@ export function useResultNavigation() {
     if (!origin || !current) return;
 
     let target = findNeighbour(entries, index, direction);
-    if (!target && direction === 1 && results.hasNextPage && !results.isFetchingNextPage) {
+    // Loading more while the results are out of date would skip any that have changed page.
+    const canLoadMore = results.hasNextPage && !results.isFetching && !results.isRefetchError;
+    if (!target && direction === 1 && canLoadMore) {
       const pageCount = results.data?.pages.length ?? 0;
       const { data } = await results.fetchNextPage();
       const { keysetDetailOrigin } = router.latestLocation.state;

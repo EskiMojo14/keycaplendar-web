@@ -84,12 +84,14 @@ catalogueTest(
     await searchPage.getResultLink(keysets[1]!).click();
     await expectOpen(page, second!);
 
+    const headingFocuses = await keysetDetailPages.countHeadingFocuses();
     await page.keyboard.press("ArrowRight");
     await expectOpen(page, third!);
     await page.keyboard.press("ArrowLeft");
     await expectOpen(page, second!);
     await page.keyboard.press("ArrowLeft");
     await expectOpen(page, first!);
+    expect(await headingFocuses()).toBe(3);
 
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL((url) => searchPage.matchesUrl(url));
@@ -196,5 +198,85 @@ authenticatedTest(
     await expectOpen(page, third!);
     await page.keyboard.press("ArrowLeft");
     await expectOpen(page, first!);
+  },
+);
+
+authenticatedTest(
+  "moving past the loaded results after hiding one doesn't skip any",
+  async ({ keysetDetailPages, page, searchPage, supabaseAdmin: admin, testStack }) => {
+    const designers = sameDesigners(26);
+    const { profile, keysets } = await seedResults({ admin, testStack, designers });
+    await page.goto(resultsUrl(profile));
+    await expect(page.getByRole("article")).toHaveCount(24);
+    // Clicking would scroll to the card, which loads the next page.
+    await searchPage.getResultLink(keysets[22]!).evaluate((link: HTMLElement) => link.click());
+    const hidden = keysetDetailPages.getKeyset(keysets[22]!);
+    await expectOpen(page, hidden);
+
+    const refreshed = page.waitForResponse("**/rest/v1/rpc/keyset_results?*");
+    await hidden.hiddenToggle.click();
+    await (await refreshed).finished();
+    for (const keyset of keysets.slice(23)) {
+      await page.keyboard.press("ArrowRight");
+      await expectOpen(page, keysetDetailPages.getKeyset(keyset));
+    }
+
+    await page.goBack();
+    await expect(searchPage.getResultLink(keysets[21]!)).toBeVisible();
+    await expect(searchPage.getResultLink(keysets[22]!)).toHaveCount(0);
+  },
+);
+
+catalogueTest(
+  "each keyset's images start from the first",
+  async ({ keysetDetailPages, page, searchPage, supabaseAdmin: admin, testStack }) => {
+    const designers = sameDesigners(2);
+    const { profile, keysets } = await seedResults({ admin, testStack, designers });
+    await admin
+      .from("keysets")
+      .update({
+        supplemental_images: Array.from(
+          { length: 8 },
+          (_, index) => `https://example.test/${index}.png`,
+        ),
+      })
+      .eq("profile", profile)
+      .throwOnError();
+    const [first, second] = keysets.map((keyset) => keysetDetailPages.getKeyset(keyset));
+    await page.goto(resultsUrl(profile));
+    await searchPage.getResultLink(keysets[0]!).click();
+    await expectOpen(page, first!);
+    await first!.getOpenImageButton(7).focus();
+    await expect(first!.getImagePosition(7, 8)).toBeVisible();
+
+    await first!.heading.focus();
+    await page.keyboard.press("ArrowRight");
+    await expectOpen(page, second!);
+    await expect(second!.getImagePosition(0, 8)).toBeVisible();
+  },
+);
+
+catalogueTest(
+  "arrow keys scroll wide notes instead of moving on",
+  async ({ keysetDetailPages, page, searchPage, supabaseAdmin: admin, testStack }) => {
+    const designers = sameDesigners(3);
+    const { profile, keysets } = await seedResults({ admin, testStack, designers });
+    await admin
+      .from("keysets")
+      .update({ notes: `\`\`\`\n${"wide ".repeat(200)}\n\`\`\`` })
+      .eq("id", keysets[0]!.id)
+      .throwOnError();
+    const first = keysetDetailPages.getKeyset(keysets[0]!);
+    await page.goto(resultsUrl(profile));
+    await searchPage.getResultLink(keysets[0]!).click();
+    await expectOpen(page, first);
+
+    await expect(first.notesCode).toHaveAttribute("tabindex", "0");
+    await first.notesCode.focus();
+    await page.keyboard.press("ArrowRight");
+    // That press didn't move on, so the next one reaches the second set rather than the third.
+    await first.heading.focus();
+    await page.keyboard.press("ArrowRight");
+    await expectOpen(page, keysetDetailPages.getKeyset(keysets[1]!));
   },
 );

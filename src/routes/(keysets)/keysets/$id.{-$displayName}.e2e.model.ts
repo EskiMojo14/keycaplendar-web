@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import * as rootCopy from "#/routes/-copy";
+import * as carouselCopy from "#/shared/components/carousel/copy";
 import { copyHex } from "#/shared/components/chip/copy";
 import type { Keyset } from "#/shared/lib/keysets";
 import { pageTitle } from "#/shared/lib/metadata/copy";
@@ -28,6 +29,8 @@ export class KeysetDetailPage extends PageObjectModel {
     name: actionsCopy.savedSets.hidden,
     exact: true,
   });
+  /** A code block in the notes, which can take focus when it's too wide to show in full. */
+  readonly notesCode = this.page.locator("pre");
   private readonly name: string;
 
   constructor(page: Page, detailKeyset: DetailKeyset) {
@@ -67,6 +70,13 @@ export class KeysetDetailPage extends PageObjectModel {
     });
   }
 
+  /** The images carousel's visible position, such as "1 of 6". */
+  getImagePosition(index: number, count: number) {
+    return this.page
+      .getByRole("region", { name: detailCopy.moreImages })
+      .getByText(carouselCopy.position(index, count), { exact: true });
+  }
+
   getLightbox(index: number) {
     return this.page.getByRole("dialog", {
       name: detailCopy.additionalImage(this.name, index),
@@ -81,6 +91,18 @@ export class KeysetDetailPage extends PageObjectModel {
 }
 
 export class KeysetDetailPages extends ComponentObjectModel {
+  /** Counts the times a page heading takes focus, which is when screen readers announce it. */
+  async countHeadingFocuses() {
+    const counter = await this.page.evaluateHandle(() => {
+      const result = { count: 0 };
+      document.addEventListener("focusin", ({ target }) => {
+        if (target instanceof HTMLHeadingElement) result.count++;
+      });
+      return result;
+    });
+    return () => counter.evaluate(({ count }) => count);
+  }
+
   getKeyset(keyset: DetailKeyset) {
     return new KeysetDetailPage(this.page, keyset);
   }
