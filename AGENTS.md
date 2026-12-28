@@ -64,8 +64,12 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Git
 
-- Do not push without explicit permission. Do not rebase, force push, or
-  otherwise rewrite published history.
+- Do not push without explicit permission. Do not force push or otherwise
+  rewrite published history.
+- Never rebase, including with `gh stack rebase` or `gh stack sync`, even on
+  unpublished branches. This overrides the gh-stack skill. When an upper stack
+  branch needs a lower branch's commit, cherry-pick it, then ask the user to
+  rebase later, which drops the duplicate.
 - If you find a bug unrelated to the changes you’re making, mention it briefly
   and track it in an issue. Don’t stop to fix it.
 - Before opening an issue, search open and recently closed issues for the same
