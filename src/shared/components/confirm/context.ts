@@ -4,6 +4,8 @@ import { createRequiredContext } from "required-react-context";
 export interface ConfirmOptions {
   title: string;
   description: string;
+  /** Something to show below the description, such as a preview of the outcome. */
+  content?: ReactNode;
   heroIcon?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
