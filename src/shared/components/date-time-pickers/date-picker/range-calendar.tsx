@@ -10,8 +10,9 @@ import type { CalendarState } from "react-stately/useCalendarState";
 
 import { CalendarDay } from "./calendar-day";
 import * as copy from "./copy";
-import { clampDate, formatMonthYear, getWeekdayLabels, pickerLocale } from "./lib";
+import { clampDate, formatMonthYear, getToday, getWeekdayLabels, pickerLocale } from "./lib";
 import type { DateConstraints, WeekdayLabel } from "./lib";
+import { useToday } from "./use-today";
 
 const bem = BEMHelper("date-range-picker");
 const estimatedMonthHeight = 400;
@@ -19,7 +20,6 @@ const estimatedMonthHeight = 400;
 interface DateRangeCalendarProps {
   startDate: CalendarDate | null;
   endDate: CalendarDate | null;
-  today: CalendarDate;
   constraints: DateConstraints;
   onChooseDate: (date: string) => void;
 }
@@ -35,7 +35,6 @@ export function DateRangeCalendar(props: DateRangeCalendarProps) {
 function DateRangeCalendarContent({
   startDate,
   endDate,
-  today,
   constraints,
   onChooseDate,
 }: DateRangeCalendarProps) {
@@ -48,13 +47,13 @@ function DateRangeCalendarContent({
     0,
     (max.year - firstMonth.year) * 12 + max.month - firstMonth.month + 1,
   );
-  const [anchor] = useState(() => clampDate(startDate ?? today, bounds));
+  const [anchor] = useState(() => clampDate(startDate ?? getToday(), bounds));
   const initialIndex = (anchor.year - firstMonth.year) * 12 + anchor.month - firstMonth.month;
   const scrollRef = useRef<HTMLElement>(null);
   const weekdays = useMemo(getWeekdayLabels, []);
   const start = startDate && startDate.toString();
   const end = endDate && endDate.toString();
-  const todayIso = today.toString();
+  const today = useToday();
   const availability = useCallback(
     (date: DateValue) => isDateDisabled?.(date.toString()) ?? false,
     [isDateDisabled],
@@ -141,7 +140,7 @@ function DateRangeCalendarContent({
                 weekdays={weekdays}
                 start={start}
                 end={end}
-                today={todayIso}
+                today={today}
               />
             </section>
           );

@@ -17,7 +17,6 @@ import {
   formatInputDate,
   formatRangeHeadline,
   getDateBounds,
-  getToday,
   parseInputDate,
   parseIsoDate,
 } from "./lib";
@@ -100,7 +99,6 @@ function DateRangePickerContent({
     return date ? formatInputDate(date) : "";
   });
   const [error, setError] = useState<RangeInputError>();
-  const [today] = useState(getToday);
   const bounds = useMemo(() => getDateBounds(min, max), [max, min]);
   const constraints = useMemo<DateConstraints>(
     () => ({ bounds, isDateDisabled }),
@@ -312,7 +310,6 @@ function DateRangePickerContent({
           key={`${min}:${max}`}
           startDate={startDate}
           endDate={endDate}
-          today={today}
           constraints={constraints}
           onChooseDate={chooseDate}
         />
