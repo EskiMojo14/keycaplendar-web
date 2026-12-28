@@ -24,12 +24,26 @@ VALUES
   ('stats-canceled', 'stats-two'),
   ('stats-old', 'stats-one');
 
-INSERT INTO public.listings (keyset_id, vendor_name, regions)
+INSERT INTO public.regions (name)
+VALUES ('Europe'), ('Oceania'), ('North America')
+ON CONFLICT DO NOTHING;
+-- Each URL tells a listing's regions apart from its vendor's other listings.
+INSERT INTO public.listings (keyset_id, vendor_name, url)
 VALUES
-  ('stats-closed', 'Stats Vendor A', ARRAY['Europe']),
-  ('stats-closed', 'Stats Vendor A', ARRAY['Oceania']),
-  ('stats-closed', 'Stats Vendor B', ARRAY['Europe']),
-  ('stats-canceled', 'Stats Vendor B', ARRAY['North America']);
+  ('stats-closed', 'Stats Vendor A', 'stats:a-europe'),
+  ('stats-closed', 'Stats Vendor A', 'stats:a-oceania'),
+  ('stats-closed', 'Stats Vendor B', 'stats:b-europe'),
+  ('stats-canceled', 'Stats Vendor B', 'stats:b-america');
+INSERT INTO public.listing_regions (listing_id, region_name)
+SELECT listing.listing_id, seed.region_name
+FROM (
+  VALUES
+    ('stats:a-europe', 'Europe'),
+    ('stats:a-oceania', 'Oceania'),
+    ('stats:b-europe', 'Europe'),
+    ('stats:b-america', 'North America')
+) AS seed (url, region_name)
+JOIN public.listings AS listing USING (url);
 
 -- Shipping: 'stats-closed' shipped two months after its original ETA, and
 -- 'stats-old' hasn't shipped and now expects to arrive three months late. Its
@@ -408,8 +422,13 @@ INSERT INTO public.materials (name) VALUES ('Statistics Material');
 INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, details, material)
 VALUES ('stats-cherry', 'Statistics Cherry', 'Future', '2099-01-01', '2099-02-01', 'day', '', '', 'Statistics Material');
 INSERT INTO public.designs (keyset_id, designer_name) VALUES ('stats-cherry', 'stats-one');
-INSERT INTO public.listings (keyset_id, vendor_name, regions)
-VALUES ('stats-cherry', 'Stats Vendor A', ARRAY['Europe']);
+WITH listing AS (
+  INSERT INTO public.listings (keyset_id, vendor_name)
+  VALUES ('stats-cherry', 'Stats Vendor A')
+  RETURNING listing_id
+)
+INSERT INTO public.listing_regions (listing_id, region_name)
+SELECT listing_id, 'Europe' FROM listing;
 
 SELECT results_eq(
   $$SELECT id FROM public.statistics_keysets(

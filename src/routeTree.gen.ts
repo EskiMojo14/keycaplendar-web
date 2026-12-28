@@ -46,6 +46,7 @@ import { Route as SignedInManageDataDesignersIndexRouteImport } from './routes/_
 import { Route as SignedInManageDataManufacturersIndexRouteImport } from './routes/_signed-in/manage/data/manufacturers/index'
 import { Route as SignedInManageDataMaterialsIndexRouteImport } from './routes/_signed-in/manage/data/materials/index'
 import { Route as SignedInManageDataProfilesIndexRouteImport } from './routes/_signed-in/manage/data/profiles/index'
+import { Route as SignedInManageDataRegionsIndexRouteImport } from './routes/_signed-in/manage/data/regions/index'
 import { Route as SignedInManageDataVendorsIndexRouteImport } from './routes/_signed-in/manage/data/vendors/index'
 import { Route as SignedInManageKeysetsEditIdRouteImport } from './routes/_signed-in/manage/keysets/edit.$id'
 import { Route as SignedInManageReviewTypeIdRouteImport } from './routes/_signed-in/manage/review/$type/$id'
@@ -252,6 +253,12 @@ const SignedInManageDataProfilesIndexRoute =
     path: '/profiles/',
     getParentRoute: () => SignedInManageDataRouteRoute,
   } as any)
+const SignedInManageDataRegionsIndexRoute =
+  SignedInManageDataRegionsIndexRouteImport.update({
+    id: '/regions/',
+    path: '/regions/',
+    getParentRoute: () => SignedInManageDataRouteRoute,
+  } as any)
 const SignedInManageDataVendorsIndexRoute =
   SignedInManageDataVendorsIndexRouteImport.update({
     id: '/vendors/',
@@ -310,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/manage/data/manufacturers/': typeof SignedInManageDataManufacturersIndexRoute
   '/manage/data/materials/': typeof SignedInManageDataMaterialsIndexRoute
   '/manage/data/profiles/': typeof SignedInManageDataProfilesIndexRoute
+  '/manage/data/regions/': typeof SignedInManageDataRegionsIndexRoute
   '/manage/data/vendors/': typeof SignedInManageDataVendorsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -347,6 +355,7 @@ export interface FileRoutesByTo {
   '/manage/data/manufacturers': typeof SignedInManageDataManufacturersIndexRoute
   '/manage/data/materials': typeof SignedInManageDataMaterialsIndexRoute
   '/manage/data/profiles': typeof SignedInManageDataProfilesIndexRoute
+  '/manage/data/regions': typeof SignedInManageDataRegionsIndexRoute
   '/manage/data/vendors': typeof SignedInManageDataVendorsIndexRoute
 }
 export interface FileRoutesById {
@@ -390,6 +399,7 @@ export interface FileRoutesById {
   '/_signed-in/manage/data/manufacturers/': typeof SignedInManageDataManufacturersIndexRoute
   '/_signed-in/manage/data/materials/': typeof SignedInManageDataMaterialsIndexRoute
   '/_signed-in/manage/data/profiles/': typeof SignedInManageDataProfilesIndexRoute
+  '/_signed-in/manage/data/regions/': typeof SignedInManageDataRegionsIndexRoute
   '/_signed-in/manage/data/vendors/': typeof SignedInManageDataVendorsIndexRoute
 }
 export interface FileRouteTypes {
@@ -433,6 +443,7 @@ export interface FileRouteTypes {
     | '/manage/data/manufacturers/'
     | '/manage/data/materials/'
     | '/manage/data/profiles/'
+    | '/manage/data/regions/'
     | '/manage/data/vendors/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -470,6 +481,7 @@ export interface FileRouteTypes {
     | '/manage/data/manufacturers'
     | '/manage/data/materials'
     | '/manage/data/profiles'
+    | '/manage/data/regions'
     | '/manage/data/vendors'
   id:
     | '__root__'
@@ -512,6 +524,7 @@ export interface FileRouteTypes {
     | '/_signed-in/manage/data/manufacturers/'
     | '/_signed-in/manage/data/materials/'
     | '/_signed-in/manage/data/profiles/'
+    | '/_signed-in/manage/data/regions/'
     | '/_signed-in/manage/data/vendors/'
   fileRoutesById: FileRoutesById
 }
@@ -792,6 +805,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInManageDataProfilesIndexRouteImport
       parentRoute: typeof SignedInManageDataRouteRoute
     }
+    '/_signed-in/manage/data/regions/': {
+      id: '/_signed-in/manage/data/regions/'
+      path: '/regions'
+      fullPath: '/manage/data/regions/'
+      preLoaderRoute: typeof SignedInManageDataRegionsIndexRouteImport
+      parentRoute: typeof SignedInManageDataRouteRoute
+    }
     '/_signed-in/manage/data/vendors/': {
       id: '/_signed-in/manage/data/vendors/'
       path: '/vendors'
@@ -837,6 +857,7 @@ interface SignedInManageDataRouteRouteChildren {
   SignedInManageDataManufacturersIndexRoute: typeof SignedInManageDataManufacturersIndexRoute
   SignedInManageDataMaterialsIndexRoute: typeof SignedInManageDataMaterialsIndexRoute
   SignedInManageDataProfilesIndexRoute: typeof SignedInManageDataProfilesIndexRoute
+  SignedInManageDataRegionsIndexRoute: typeof SignedInManageDataRegionsIndexRoute
   SignedInManageDataVendorsIndexRoute: typeof SignedInManageDataVendorsIndexRoute
 }
 
@@ -851,6 +872,7 @@ const SignedInManageDataRouteRouteChildren: SignedInManageDataRouteRouteChildren
     SignedInManageDataMaterialsIndexRoute:
       SignedInManageDataMaterialsIndexRoute,
     SignedInManageDataProfilesIndexRoute: SignedInManageDataProfilesIndexRoute,
+    SignedInManageDataRegionsIndexRoute: SignedInManageDataRegionsIndexRoute,
     SignedInManageDataVendorsIndexRoute: SignedInManageDataVendorsIndexRoute,
   }
 

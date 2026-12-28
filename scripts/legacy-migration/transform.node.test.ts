@@ -169,7 +169,7 @@ describe("mapLegacyKeyset", () => {
         {
           vendor_name: "Prototypist",
           url: null,
-          regions: null,
+          regions: [],
           gb_end: null,
           ship_date: null,
           ship_date_precision: null,
@@ -351,6 +351,7 @@ describe("transformLegacyKeysets", () => {
         materials: [],
         designers: ["Bowl"],
         vendors: ["NovelKeys"],
+        regions: ["America", "Asia", "China"],
         colours: new Map(),
       },
     );
@@ -372,6 +373,7 @@ describe("transformLegacyKeysets", () => {
         materials: ["ABS"],
         designers: [],
         vendors: [],
+        regions: ["America", "Asia", "China"],
         colours: new Map(),
       },
     );
@@ -394,6 +396,7 @@ describe("transformLegacyKeysets", () => {
         materials: [],
         designers: [],
         vendors: [],
+        regions: ["America", "Asia", "China"],
         colours: new Map(),
       },
     );
@@ -419,6 +422,7 @@ describe("transformLegacyKeysets", () => {
         materials: ["PBT"],
         designers: [],
         vendors: [],
+        regions: ["America", "Asia", "China"],
         colours: new Map([
           ["GMK ABS", new Set(["CR", "WS1"])],
           ["Signature Plastics ABS", new Set(["WA", "BBJ"])],
@@ -462,6 +466,7 @@ describe("transformLegacyKeysets", () => {
         materials: [],
         designers: [],
         vendors: ["NovelKeys"],
+        regions: ["America", "Asia", "China"],
         colours: new Map([["Signature Plastics ABS", new Set(["WA"])]]),
       },
     );
@@ -482,6 +487,7 @@ describe("transformLegacyKeysets", () => {
         materials: [],
         designers: [],
         vendors: [],
+        regions: ["America", "Asia", "China"],
         colours: new Map([["GMK ABS", new Set<string>()]]),
         profileDefaults: new Map(),
       },
@@ -506,6 +512,7 @@ describe("transformLegacyKeysets", () => {
       materials: [],
       designers: ["Olivia"],
       vendors: ["zFrontier"],
+      regions: ["America", "Asia", "China"],
       colours: new Map(),
     };
     const global = { name: "zFrontier", region: "Asia", storeLink: "https://en.zfrontier.com/a" };
@@ -559,6 +566,21 @@ describe("transformLegacyKeysets", () => {
         issues: [],
       });
       expect(result.keysets[0]!.listings).toHaveLength(1);
+    });
+
+    it("matches regions loosely, and leaves out unknown ones for review", () => {
+      const result = transformLegacyKeysets(
+        [legacyKeyset({ vendors: [{ ...global, region: "china,  Asia, CHINA, New  Zeland" }] })],
+        catalogue,
+      );
+      expect(result.keysets[0]!.listings).toMatchObject([{ regions: ["Asia", "China"] }]);
+      expect(result.keysets[0]!.issues).toStrictEqual([
+        {
+          reason: "legacy_unknown_region",
+          details: expect.stringContaining(`zFrontier's legacy region "New Zeland"`),
+        },
+      ]);
+      expect(result.unknownRegions).toEqual(new Map([["New Zeland", 1]]));
     });
 
     it("raises an issue when listings of one vendor share a region", () => {

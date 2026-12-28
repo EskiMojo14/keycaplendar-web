@@ -53,7 +53,7 @@ function KitPriceListItem({ price }: KitPriceListItemProps) {
 
 function ListingItem({ listing, groupBuyEnd }: ListingItemProps) {
   const kitPrices = listing.kit_prices ?? [];
-  const regions = listing.regions?.length ? copy.listingRegions(listing.regions) : undefined;
+  const regions = listing.regions.length ? copy.listingRegions(listing.regions) : undefined;
   const endDate =
     listing.gb_end && listing.gb_end !== groupBuyEnd ? copy.listingEnd(listing.gb_end) : undefined;
   const shipDate =

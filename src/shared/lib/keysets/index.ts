@@ -13,7 +13,7 @@ export function keysetsQuery(supabase: AppSupabaseClient) {
 const keysetDetailColumns = `${keysetBaseColumns}, keyset_colors(system_name, color_code, is_primary, is_accent, ...colors(hex, allow_copy, ...color_systems(is_generic))), profile_info:profiles(cherry), listings!listings_keyset_id_fkey(
   listing_id,
   vendor_name,
-  regions,
+  ...listing_regions(regions:region_name),
   url,
   gb_end,
   eta,

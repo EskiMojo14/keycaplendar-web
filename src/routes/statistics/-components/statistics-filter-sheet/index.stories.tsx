@@ -147,8 +147,8 @@ const meta = preview.meta({
       http.get(`${origin}/rest/v1/vendors`, () =>
         HttpResponse.json([{ name: "Example Keys" }, { name: "Other Keys" }]),
       ),
-      http.post(`${origin}/rest/v1/rpc/listing_regions`, () =>
-        HttpResponse.json(["Europe", "United Kingdom"]),
+      http.get(`${origin}/rest/v1/regions`, () =>
+        HttpResponse.json([{ name: "Europe" }, { name: "United Kingdom" }]),
       ),
     );
   },

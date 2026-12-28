@@ -13,11 +13,11 @@ import { createContext, useContext, useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor, within } from "storybook/test";
 
-import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { getColours, getColourSystems } from "#/routes/_signed-in/manage/data/colours/-query";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
 import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
+import { getAllRegions } from "#/routes/_signed-in/manage/data/regions/-query";
 import { getAllVendors, type Vendor } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import {
@@ -146,8 +146,8 @@ function KeysetFormStory(props: Props) {
     client.setQueryData(getColours(supabase).queryKey, colourRows);
     client.setQueryData(getColourSystems(supabase).queryKey, colourSystems);
     client.setQueryData(getAllVendors(supabase).queryKey, vendorRows);
-    client.setQueryData(catalogueFilterOptions(supabase, "regions").queryKey, [
-      { value: "Europe", label: "Europe" },
+    client.setQueryData(getAllRegions(supabase).queryKey, [
+      { name: "Europe", created_at: "2026-01-01", listing_count: 0 },
     ]);
     return client;
   });
@@ -214,8 +214,10 @@ const meta = preview.meta({
       http.get("https://keysets.storybook.test/rest/v1/vendors", () =>
         HttpResponse.json(vendorRows),
       ),
-      http.post("https://keysets.storybook.test/rest/v1/rpc/listing_regions", () =>
-        HttpResponse.json(["Europe"]),
+      http.get("https://keysets.storybook.test/rest/v1/regions", () =>
+        HttpResponse.json([
+          { name: "Europe", created_at: "2026-01-01", listing_regions: [{ count: 0 }] },
+        ]),
       ),
       http.get("https://keysets.storybook.test/rest/v1/manufacturers", () =>
         HttpResponse.json(manufacturerRows),

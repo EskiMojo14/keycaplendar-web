@@ -1,3 +1,5 @@
+import type { Locator } from "@playwright/test";
+
 import * as materialsCopy from "#/routes/_signed-in/manage/data/materials/-copy";
 import { DataDialog } from "#/routes/_signed-in/manage/data/route.e2e.model";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
@@ -6,6 +8,20 @@ import { PageObjectModel } from "#e2e/fixtures/base";
 
 import * as formCopy from "./-components/form/copy";
 import * as copy from "./-copy";
+
+class ListingDialog {
+  readonly root: Locator;
+  regions: AutocompleteField;
+  submit: Locator;
+
+  constructor(root: Locator) {
+    this.root = root;
+    this.regions = new AutocompleteField(
+      root.getByRole("combobox", { name: formCopy.fields.regions }),
+    );
+    this.submit = root.getByRole("button", { name: formCopy.fields.saveListing });
+  }
+}
 
 export class EditKeysetPage extends PageObjectModel {
   keysetId = "";
@@ -18,6 +34,9 @@ export class EditKeysetPage extends PageObjectModel {
   createMaterialDialog = new DataDialog(
     this.page.getByRole("dialog", { name: materialsCopy.create }),
     materialsCopy.createAction,
+  );
+  editListingDialog = new ListingDialog(
+    this.page.getByRole("dialog", { name: formCopy.fields.editListing }),
   );
   /** The image theme colours found in the thumbnail, named by hex; excludes a saved colour the image lacks. */
   seedColours = this.page
@@ -32,6 +51,10 @@ export class EditKeysetPage extends PageObjectModel {
 
   get url() {
     return `/manage/keysets/edit/${encodeURIComponent(this.keysetId)}`;
+  }
+
+  getEditListing(vendor: string) {
+    return this.page.getByRole("button", { name: formCopy.fields.editNamedListing(vendor) });
   }
 
   async gotoKeyset(keysetId: string) {

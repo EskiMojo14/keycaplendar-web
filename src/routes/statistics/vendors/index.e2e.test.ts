@@ -1,6 +1,13 @@
 import * as crypto from "node:crypto";
 
-import { createTest, expect, seedKeysets, supabaseFixtures, testDesigners } from "#e2e/fixtures";
+import {
+  createTest,
+  expect,
+  seedKeysets,
+  seedListings,
+  supabaseFixtures,
+  testDesigners,
+} from "#e2e/fixtures";
 
 import { VendorStatisticsPage } from "./index.e2e.model";
 
@@ -19,6 +26,7 @@ test("vendors counts the filtered sets' vendors and listing regions", async ({
   const [one, two] = ids;
   testStack.defer(async () => {
     await supabaseAdmin.from("vendors").delete().in("name", [first, second]).throwOnError();
+    await supabaseAdmin.from("regions").delete().in("name", [north, south]).throwOnError();
   });
   testStack.defer(async () => {
     await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
@@ -44,14 +52,11 @@ test("vendors counts the filtered sets' vendors and listing regions", async ({
     { ...base, id: one!, colorway: "One" },
     { ...base, id: two!, colorway: "Two" },
   ]);
-  await supabaseAdmin
-    .from("listings")
-    .insert([
-      { keyset_id: one!, vendor_name: first, regions: [north] },
-      { keyset_id: one!, vendor_name: second, regions: [north, south] },
-      { keyset_id: two!, vendor_name: first, regions: [south] },
-    ])
-    .throwOnError();
+  await seedListings(supabaseAdmin, [
+    { keyset_id: one!, vendor_name: first, regions: [north] },
+    { keyset_id: one!, vendor_name: second, regions: [north, south] },
+    { keyset_id: two!, vendor_name: first, regions: [south] },
+  ]);
 
   await vendorPage.gotoFiltered({ profiles: [profile] });
   await expect(vendorPage.getSummaryTotal("vendors")).toHaveText("2 sets");

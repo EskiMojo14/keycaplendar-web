@@ -1,10 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { getColours, getColourSystems } from "#/routes/_signed-in/manage/data/colours/-query";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
 import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
+import { getAllRegions } from "#/routes/_signed-in/manage/data/regions/-query";
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { getAllProfileOptions } from "#/routes/_signed-in/manage/keysets/-query";
 import { preloadQuery } from "#/shared/lib/query";
@@ -25,7 +25,7 @@ export function keysetFormQueries(supabase: AppSupabaseClient) {
     getAllVendors(supabase),
     getColours(supabase),
     getColourSystems(supabase),
-    catalogueFilterOptions(supabase, "regions"),
+    getAllRegions(supabase),
   ] as const;
 }
 

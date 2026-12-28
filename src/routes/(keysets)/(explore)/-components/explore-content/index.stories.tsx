@@ -354,8 +354,8 @@ const meta = preview.meta({
           { system_name: "RAL", code: "Purple", hex: "#663399" },
         ]),
       ),
-      http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
-        HttpResponse.json(["Asia", "Europe", "United Kingdom"]),
+      http.get("https://explore.storybook.test/rest/v1/regions", () =>
+        HttpResponse.json([{ name: "Asia" }, { name: "Europe" }, { name: "United Kingdom" }]),
       ),
       http.get("https://explore.storybook.test/rest/v1/vendors", () =>
         HttpResponse.json([{ name: "Example Keys" }, { name: "Other Keys" }]),
@@ -535,7 +535,7 @@ export const MaterialFiltering = meta.story({
 export const FilterOptionsError = meta.story({
   beforeEach({ msw }) {
     msw.use(
-      http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
+      http.get("https://explore.storybook.test/rest/v1/regions", () =>
         HttpResponse.json({ message: "Unavailable" }, { status: 400 }),
       ),
     );
@@ -548,8 +548,8 @@ export const FilterOptionsError = meta.story({
     await expect(canvas.getByRole("combobox", { name: "Profiles" })).toBeVisible();
     await expect(canvas.getByRole("combobox", { name: "Vendors" })).toBeVisible();
     msw.use(
-      http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
-        HttpResponse.json(["Europe"]),
+      http.get("https://explore.storybook.test/rest/v1/regions", () =>
+        HttpResponse.json([{ name: "Europe" }]),
       ),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
@@ -560,7 +560,7 @@ export const FilterOptionsError = meta.story({
 export const FilterOptionsRecovered = meta.story({
   beforeEach({ msw }) {
     msw.use(
-      http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
+      http.get("https://explore.storybook.test/rest/v1/regions", () =>
         HttpResponse.json({ message: "Unavailable" }, { status: 400 }),
       ),
     );
@@ -571,8 +571,8 @@ export const FilterOptionsRecovered = meta.story({
       canvas.findByText("Could not load regions.", {}, { timeout: 10_000 }),
     ).resolves.not.toBeVisible();
     msw.use(
-      http.post("https://explore.storybook.test/rest/v1/rpc/listing_regions", () =>
-        HttpResponse.json(["Europe"]),
+      http.get("https://explore.storybook.test/rest/v1/regions", () =>
+        HttpResponse.json([{ name: "Europe" }]),
       ),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));

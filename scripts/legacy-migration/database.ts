@@ -19,6 +19,7 @@ export interface CurrentState {
   materials: Set<string>;
   designers: Set<string>;
   vendors: Set<string>;
+  regions: Set<string>;
   /** Colour codes by system. */
   colours: Map<string, Set<string>>;
   /** Keysets recorded as imported by an earlier run. */
@@ -45,6 +46,7 @@ export async function readCurrentState(
     materials,
     designers,
     vendors,
+    regions,
     colourSystems,
     colours,
     importedIds,
@@ -61,8 +63,8 @@ export async function readCurrentState(
           designs(designer_name),
           keyset_colors(system_name, color_code),
           kit_prices(listing_id, name, amount, currency),
-          listings(listing_id, vendor_name, url, regions, gb_end, ship_date,
-            ship_date_precision, eta, eta_precision)`,
+          listings(listing_id, vendor_name, url, gb_end, ship_date, ship_date_precision, eta,
+            eta_precision, ...listing_regions(regions:region_name))`,
         )
         .order("id"),
       signal,
@@ -77,6 +79,7 @@ export async function readCurrentState(
     materials: batchQuery(supabase.from("materials").select("name").order("name"), signal),
     designers: batchQuery(supabase.from("designers").select("username").order("username"), signal),
     vendors: batchQuery(supabase.from("vendors").select("name").order("name"), signal),
+    regions: batchQuery(supabase.from("regions").select("name").order("name"), signal),
     colourSystems: batchQuery(supabase.from("color_systems").select("name").order("name"), signal),
     colours: batchQuery(
       supabase.from("colors").select("system_name, code").order("system_name").order("code"),
@@ -90,11 +93,15 @@ export async function readCurrentState(
 
   return {
     keysets: new Map(
-      keysets.map(({ designs, keyset_colors, kit_prices, ...keyset }) => [
+      keysets.map(({ designs, keyset_colors, kit_prices, listings, ...keyset }) => [
         keyset.id,
         {
           ...keyset,
           designers: designs.map((design) => design.designer_name),
+          listings: listings.map((listing) => ({
+            ...listing,
+            regions: listing.regions.toSorted(),
+          })),
           colours: keyset_colors,
           prices: kit_prices.map(({ amount, ...price }) => ({ ...price, amount: String(amount) })),
         },
@@ -110,6 +117,7 @@ export async function readCurrentState(
     materials: new Set(materials.map((material) => material.name)),
     designers: new Set(designers.map((designer) => designer.username)),
     vendors: new Set(vendors.map((vendor) => vendor.name)),
+    regions: new Set(regions.map((region) => region.name)),
     colours: colourCatalogue({
       systems: colourSystems.map((system) => system.name),
       colours: colours.map((colour) => ({ system: colour.system_name, code: colour.code })),
@@ -212,6 +220,23 @@ async function inTransaction(db: DatabaseClient, work: () => Promise<void>) {
   }
 }
 
+/** Makes a listing's regions match those given. */
+async function writeListingRegions(
+  db: DatabaseClient,
+  listingId: number,
+  regions: ReadonlyArray<string>,
+) {
+  await db.sql`
+    DELETE FROM public.listing_regions
+    WHERE listing_id = ${listingId} AND region_name <> ALL(${regions}::text[])
+  `;
+  await db.sql`
+    INSERT INTO public.listing_regions (listing_id, region_name)
+    SELECT ${listingId}::bigint, unnest(${regions}::text[])
+    ON CONFLICT DO NOTHING
+  `;
+}
+
 /**
  * Writes a keyset with its designers, listings and new colours in one
  * transaction, since a keyset must have a designer when each transaction
@@ -279,29 +304,31 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
       await db.sql`
         UPDATE public.listings
         SET vendor_name = ${listing.vendor_name}, url = ${listing.url},
-          regions = ${listing.regions}::text[],
           gb_end = ${listing.gb_end}::date, ship_date = ${listing.ship_date}::date,
           ship_date_precision = ${listing.ship_date_precision}::public.date_precision,
           eta = ${listing.eta}::date, eta_precision = ${listing.eta_precision}::public.date_precision
         WHERE listing_id = ${listing.listing_id} AND keyset_id = ${id}
       `;
+      await writeListingRegions(db, listing.listing_id, listing.regions);
     }
     const listingIds = [...listings.ids];
     for (const listing of listings.insert) {
       const { rows } = await db.sql<{ listing_id: number }>`
         INSERT INTO public.listings (
-          keyset_id, vendor_name, url, regions, gb_end, ship_date, ship_date_precision, eta,
+          keyset_id, vendor_name, url, gb_end, ship_date, ship_date_precision, eta,
           eta_precision
         )
         VALUES (
-          ${id}, ${listing.vendor_name}, ${listing.url}, ${listing.regions}::text[],
+          ${id}, ${listing.vendor_name}, ${listing.url},
           ${listing.gb_end}::date, ${listing.ship_date}::date,
           ${listing.ship_date_precision}::public.date_precision, ${listing.eta}::date,
           ${listing.eta_precision}::public.date_precision
         )
         RETURNING listing_id
       `;
-      listingIds[listingIds.indexOf(null)] = rows[0]!.listing_id;
+      const listingId = rows[0]!.listing_id;
+      await writeListingRegions(db, listingId, listing.regions);
+      listingIds[listingIds.indexOf(null)] = listingId;
     }
 
     await db.sql`

@@ -111,7 +111,7 @@ conflict. First attempts are still deduplicated atomically inside the create
 transaction. Keyset ID renames cascade to these request records.
 
 Data management groups profiles, designers,
-vendors, materials, manufacturers and colours under `/manage/data`; its default tab is
+vendors, regions, materials, manufacturers and colours under `/manage/data`; its default tab is
 Profiles. Creation and renaming trim surrounding whitespace from catalogue names
 and reject blank names. Keyset forms also trim their catalogue selections.
 Each tab filters its loaded names as the search query changes. The query is
@@ -590,6 +590,22 @@ available through both `keysets` and `keysets_with_status`. Renaming a material
 updates linked keysets, and a material cannot be deleted while keysets refer to
 it. Everyone can read the catalogue; editors and admins manage its entries,
 while linked designers can set the material on their own keysets.
+
+## Listing regions
+
+`public.regions` is the shared list of regions a listing can be available in,
+keyed by name, and `public.listing_regions` links listings to them, so a
+listing can only name a known region. The migrations add the regions the legacy
+catalogue uses. The database rejects a name with surrounding or repeated spaces,
+or one that differs from another region only by case; the region form collapses
+spacing before saving. Everyone can read both tables; editors and admins manage
+them, at `/manage/data/regions` and in the keyset form's listing dialog.
+
+Renaming a region updates its listings and counts as an edit of their keysets. A
+region cannot be deleted while listings use it. Region filters in URLs hold
+names, so renaming a region breaks links that filter by its old name; the filter
+shows the old name until it is cleared. Until cutover, a renamed region must
+still [match the legacy spelling](legacy-migration.md#what-a-run-changes).
 
 ## Keyset images
 

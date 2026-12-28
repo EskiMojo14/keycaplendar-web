@@ -116,7 +116,7 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
           listings!listings_keyset_id_fkey(
             listing_id,
             vendor_name,
-            regions,
+            ...listing_regions(regions:region_name),
             url,
             gb_end,
             eta,
@@ -127,6 +127,7 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
           kit_prices!kit_prices_keyset_id_fkey(id, name, amount, currency, listing_id)`,
         )
         .eq("id", id)
+        .order("region_name", { referencedTable: "listings.listing_regions" })
         .abortSignal(signal)
         .maybeSingle();
       if (error) {

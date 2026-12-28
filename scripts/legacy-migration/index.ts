@@ -164,6 +164,8 @@ const report = {
   },
   deletedProfiles: emptiedProfiles,
   regionalVendors: Object.fromEntries(transformed.regionalVendors),
+  /** Legacy regions that match no known region, with how many listings use each. */
+  unknownRegions: Object.fromEntries(transformed.unknownRegions),
   /** Regional vendors merged into their base vendor that no listing uses any more. */
   deletedVendors: [] as Array<string>,
   nameVariants: {
@@ -225,6 +227,12 @@ function printSummary() {
         : []),
       `Profiles left without keysets, deleted: ${report.deletedProfiles.length}`,
       `Regional vendor names merged into their base vendor: ${transformed.regionalVendors.size}`,
+      `Unknown regions, not imported: ${
+        Array.from(
+          transformed.unknownRegions,
+          ([name, listings]) => `"${name}" (${listings})`,
+        ).join(", ") || "none"
+      }`,
       `Names merged from variant spellings: ${transformed.profiles.variants.size} profiles, ${transformed.designers.variants.size} designers, ${transformed.vendors.variants.size} vendors`,
       `Images to copy: ${report.imagesToCopy.thumbnail} thumbnails, ${report.imagesToCopy.sales_graph} sales graphs`,
       `Keysets with review issues: ${plan.issues.size}`,

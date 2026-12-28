@@ -528,6 +528,37 @@ export type Database = {
           },
         ];
       };
+      listing_regions: {
+        Row: {
+          listing_id: number;
+          region_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          listing_id: number;
+          region_name: string;
+        };
+        Update: {
+          listing_id?: number;
+          region_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "listing_regions_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
+            referencedColumns: ["listing_id"];
+          },
+          {
+            foreignKeyName: "listing_regions_region_name_fkey";
+            columns: ["region_name"];
+            isOneToOne: false;
+            referencedRelation: "regions";
+            referencedColumns: ["name"];
+          },
+        ];
+      };
       listings: {
         Row: {
           created_at: string;
@@ -536,7 +567,6 @@ export type Database = {
           gb_end: string | null;
           keyset_id: string;
           listing_id: number;
-          regions: string[] | null;
           ship_date: string | null;
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           url: string | null;
@@ -550,7 +580,6 @@ export type Database = {
           gb_end?: string | null;
           keyset_id: string;
           listing_id?: never;
-          regions?: string[] | null;
           ship_date?: string | null;
           ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           url?: string | null;
@@ -563,7 +592,6 @@ export type Database = {
           gb_end?: string | null;
           keyset_id?: string;
           listing_id?: never;
-          regions?: string[] | null;
           ship_date?: string | null;
           ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           url?: string | null;
@@ -677,6 +705,22 @@ export type Database = {
             referencedColumns: ["name"];
           },
         ];
+      };
+      regions: {
+        Row: {
+          created_at: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          name: string;
+        };
+        Update: {
+          created_at?: string;
+          name?: string;
+        };
+        Relationships: [];
       };
       user_keysets: {
         Row: {
@@ -1124,7 +1168,6 @@ export type Database = {
         Args: { p_auth_user_id: string; p_designer_username: string };
         Returns: undefined;
       };
-      listing_regions: { Args: Record<PropertyKey, never>; Returns: string[] };
       listing_vendors: { Args: Record<PropertyKey, never>; Returns: string[] };
       revoke_editor: { Args: { target_user_id: string }; Returns: undefined };
       save_keyset_form_checked: {

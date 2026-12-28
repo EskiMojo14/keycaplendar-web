@@ -15,7 +15,7 @@ function listing(overrides: Partial<ListingColumns> = {}): ListingColumns {
   return {
     vendor_name: "Drop",
     url: null,
-    regions: null,
+    regions: [],
     gb_end: null,
     ship_date: null,
     ship_date_precision: null,

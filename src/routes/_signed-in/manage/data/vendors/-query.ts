@@ -2,6 +2,7 @@ import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react
 
 import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
 import { invalidateCatalogueData } from "#/routes/_signed-in/manage/data/-invalidate";
+import { getAllRegions } from "#/routes/_signed-in/manage/data/regions/-query";
 import { batchQuery, retryTransactionRollback } from "#/shared/lib/supabase";
 import type { AppSupabaseClient, Database } from "#types/supabase";
 
@@ -31,6 +32,7 @@ function invalidateVendors(client: QueryClient, supabase: AppSupabaseClient) {
       getAllVendors(supabase).queryKey,
       catalogueFilterOptions(supabase, "vendors").queryKey,
       catalogueFilterOptions(supabase, "regions").queryKey,
+      getAllRegions(supabase).queryKey,
     ],
   });
 }

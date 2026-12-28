@@ -70,7 +70,7 @@ export const VendorEndDates = meta.story({
       {
         listing_id: 3,
         vendor_name: "Alpha Caps",
-        regions: null,
+        regions: [],
         url: null,
         gb_end: "2026-11-25",
         eta: null,

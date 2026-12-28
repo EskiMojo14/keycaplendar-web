@@ -29,6 +29,7 @@ interface DataSearchAppBarProps {
     | "/manage/data/profiles/"
     | "/manage/data/designers/"
     | "/manage/data/vendors/"
+    | "/manage/data/regions/"
     | "/manage/data/materials/"
     | "/manage/data/manufacturers/"
     | "/manage/data/colours/";
