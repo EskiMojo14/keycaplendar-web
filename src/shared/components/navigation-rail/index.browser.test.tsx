@@ -17,7 +17,6 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
 import { Fab } from "#/shared/components/buttons/fab";
-import { Footer } from "#/shared/components/footer";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import {
@@ -26,6 +25,12 @@ import {
   NavigationRail,
   NavigationRailLayout,
 } from ".";
+
+const footerWithLink = (
+  <footer>
+    <a href="https://example.com/contact">Contact</a>
+  </footer>
+);
 
 function pageOverflow() {
   const root = document.scrollingElement ?? document.documentElement;
@@ -368,7 +373,7 @@ test("a mobile FAB leaves the footer beside bottom navigation instead of lifting
             </ExternalLinkNavigationItem>
           </NavigationRail>
         }
-        footer={<Footer />}
+        footer={footerWithLink}
       >
         <h1>Calendar</h1>
         <button type="button" onClick={() => setVisible(!visible)}>
@@ -393,7 +398,7 @@ test("a mobile FAB leaves the footer beside bottom navigation instead of lifting
   await expect
     .poll(() => Math.abs(footer.element().getBoundingClientRect().top - originalTop))
     .toBeLessThan(1);
-  await page.getByRole("link", { name: "View on GitHub" }).click({ trial: true });
+  await page.getByRole("link", { name: "Contact" }).click({ trial: true });
 });
 
 test("the footer link follows page content and stays reachable on mobile", async () => {
@@ -407,32 +412,29 @@ test("the footer link follows page content and stays reachable on mobile", async
           </ExternalLinkNavigationItem>
         </NavigationRail>
       }
-      footer={<Footer />}
+      footer={footerWithLink}
     >
       <h1>Calendar</h1>
       <div style={{ minHeight: "1800px" }}>Plans for the year</div>
     </NavigationRailLayout>,
   );
   const footer = page.getByRole("contentinfo");
-  const github = page.getByRole("link", { name: "View on GitHub" });
+  const link = page.getByRole("link", { name: "Contact" });
   await expect.element(footer).toBeInTheDocument();
-  await expect
-    .element(github)
-    .toHaveAttribute("href", "https://github.com/EskiMojo14/keycaplendar-web");
   await userEvent.tab();
   await userEvent.tab();
   await expect.element(page.getByRole("main")).toHaveFocus();
   await userEvent.keyboard("{End}");
   await expect
     .poll(() => {
-      const link = github.element().getBoundingClientRect();
+      const linkBounds = link.element().getBoundingClientRect();
       const navigation = page.getByRole("navigation", { name: "Primary" }).element();
-      return link.bottom <= navigation.getBoundingClientRect().top;
+      return linkBounds.bottom <= navigation.getBoundingClientRect().top;
     })
     .toBe(true);
   await userEvent.tab();
-  await expect.element(github).toHaveFocus();
-  await expect.element(github).toBeVisible();
+  await expect.element(link).toHaveFocus();
+  await expect.element(link).toBeVisible();
   await expect.element(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
 });
 

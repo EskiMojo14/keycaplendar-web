@@ -2,10 +2,13 @@
   /* One wavelength, from crest to crest, so the ends join up when it repeats. */
   --site-footer-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='8' viewBox='0 0 30 8'%3E%3Cpath d='M-1 1H0C5.5 1 9.5 7 15 7S24.5 1 30 1H31' fill='none' stroke='%23000'/%3E%3C/svg%3E");
 
+  /* The inline padding of the text buttons, so their labels line up with the text. */
+  --site-footer-link-inset: 12px;
+
+  container: site-footer / inline-size;
   position: relative;
-  display: flex;
-  justify-content: center;
-  padding: 16px 24px 8px;
+  flex: none;
+  padding: 32px 24px 16px;
 
   &::before {
     content: "";
@@ -25,5 +28,83 @@
   &[data-palette] {
     background-color: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
+  }
+
+  &__content {
+    display: grid;
+    gap: 24px;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+  }
+
+  &__introduction {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    max-inline-size: 24rem;
+  }
+
+  &__wordmark {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  &__credits {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+    text-wrap: pretty;
+  }
+
+  &__columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  &__column {
+    flex: 1 1 5.5rem;
+    max-inline-size: 12rem;
+  }
+
+  &__heading {
+    margin: 0 0 4px;
+    font: var(--md-sys-typescale-title-small);
+    letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
+    text-wrap: balance;
+  }
+
+  &__links,
+  &__legal {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__links {
+    margin-inline-start: calc(-1 * var(--site-footer-link-inset));
+  }
+
+  &__legal {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline-start: calc(-1 * var(--site-footer-link-inset));
+  }
+}
+
+@container site-footer (inline-size >= 45rem) {
+  .site-footer__content {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    column-gap: 48px;
+  }
+
+  /* Narrower footers wrap long labels instead, to keep the columns side by side. */
+  .site-footer__links {
+    white-space: nowrap;
+  }
+
+  .site-footer__legal {
+    grid-column: 1 / -1;
   }
 }
