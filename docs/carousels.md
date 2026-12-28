@@ -75,7 +75,9 @@ accessible label remains available. The Storybook examples demonstrate this.
 Items remain in document order. Tab reaches each item and the previous/next
 controls; arrow keys move between items in the appropriate direction, including
 right-to-left and vertical layouts. Links keep normal browser navigation. Mouse
-drag, touch and trackpad scrolling are supported. Controls retain focus at
+drag, touch and trackpad scrolling are supported. Focusing an item from the
+keyboard scrolls to it straight away; pressing one scrolls to it only once it's
+clicked, so it stays under the pointer until then. Controls retain focus at
 either end and announce the settled item after interaction. An empty collection
 shows an empty message.
 

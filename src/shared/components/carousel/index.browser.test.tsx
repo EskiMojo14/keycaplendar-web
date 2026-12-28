@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import type { MouseEventHandler, ReactNode } from "react";
 import { expect, test, vi } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
+import { cdp, page, userEvent } from "vite-plus/test/browser";
 
 import { Carousel } from ".";
 import type { CarouselItem } from ".";
@@ -19,6 +19,12 @@ const items: Array<CarouselItem> = [
   { id: "forest", label: "Forest", content: "Forest", onClick: () => {} },
   { id: "dunes", label: "Dunes", content: "Dunes", onClick: () => {} },
 ];
+
+async function setReducedMotion(value: "reduce" | "") {
+  await cdp().send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value }],
+  });
+}
 
 function createCarouselTestRouter(carousel: ReactNode) {
   const root = createRootRoute({ component: () => carousel });
@@ -353,6 +359,42 @@ test.each([
     await expect.element(page.getByRole("status")).toHaveTextContent("Forest, 3 of 4");
   },
 );
+
+test("clicking an item with reduced motion activates it and scrolls to it", async () => {
+  await using cleanup = new AsyncDisposableStack();
+  cleanup.defer(() => setReducedMotion(""));
+  await setReducedMotion("reduce");
+  const activated = vi.fn<(id: string) => void>();
+  await page.render(
+    <div style={{ width: 320 }}>
+      <Carousel
+        label="Destinations"
+        itemWidth={180}
+        itemHeight={160}
+        items={items.map(({ id, label, content }) => ({
+          id,
+          label,
+          content,
+          onClick: () => activated(id),
+        }))}
+      />
+    </div>,
+  );
+
+  await expect
+    .element(page.getByRole("button", { name: "Next item" }))
+    .toHaveAttribute("aria-disabled", "false");
+  const coast = page.getByRole("button", { name: "Coast" });
+  const { left, top } = coast.element().getBoundingClientRect();
+  await userEvent.pointer({ coords: { x: left + 20, y: top + 80 }, keys: "[MouseLeft>]" });
+  await expect.element(coast).toHaveFocus();
+  expect(coast.element().getBoundingClientRect().left).toBeCloseTo(left, 1);
+  await userEvent.pointer("[/MouseLeft]");
+
+  expect(activated).toHaveBeenCalledExactlyOnceWith("coast");
+  await expect.element(page.getByRole("status")).toHaveTextContent("Coast, 2 of 4");
+  expect(coast.element().getBoundingClientRect().left).toBeLessThan(left);
+});
 
 test("dragging an item does not activate it", async () => {
   const openLake = vi.fn<() => void>();
