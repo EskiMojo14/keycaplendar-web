@@ -56,7 +56,7 @@
     white-space: nowrap;
     border-radius: calc(var(--button-group-height) / 2);
 
-    &:is([aria-pressed="true"], [aria-current="page"]) {
+    &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected) {
       border-radius: var(--button-group-square-corner);
     }
   }
@@ -68,7 +68,7 @@
   &--standard&--shape-square > :is(.button, .icon-button) {
     border-radius: var(--button-group-square-corner);
 
-    &:is([aria-pressed="true"], [aria-current="page"]) {
+    &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected) {
       border-radius: calc(var(--button-group-height) / 2);
     }
   }
@@ -103,7 +103,7 @@
         border-end-end-radius: var(--button-group-outer-corner);
       }
 
-      &:is([aria-pressed="true"], [aria-current="page"]) {
+      &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected) {
         border-radius: calc(var(--button-group-height) / 2);
       }
 

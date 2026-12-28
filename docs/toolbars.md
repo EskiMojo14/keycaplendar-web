@@ -28,7 +28,9 @@ surfaces are flat and square. Controls may grow the surface. The existing
 squircle corner convention applies.
 
 Use standard icon buttons for ordinary actions, filled buttons for a single
-emphasised action, and tonal icon buttons with `selected` for toggles. Toolbar
+emphasised action, and tonal icon buttons with `selected` for toggles. For a button that shows a
+state but isn't a toggle, such as one that opens a dialog, use `appearsSelected`
+on a tonal icon button and describe the state with `aria-description`. Toolbar
 colours adapt standard and selected tonal icons to the chosen surface.
 Disabled buttons use the vibrant surface's on-primary-container colour when
 the toolbar is vibrant.

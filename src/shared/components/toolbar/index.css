@@ -116,13 +116,17 @@
     color: var(--toolbar-icon);
   }
 
-  &__surface .icon-button--color-tonal[aria-pressed]:not(:disabled, [aria-disabled="true"]) {
+  &__surface
+    .icon-button--color-tonal:is([aria-pressed], .icon-button--appears-selected):not(
+      :disabled,
+      [aria-disabled="true"]
+    ) {
     --icon-button-surface-color: transparent;
 
     background: transparent;
     color: var(--toolbar-icon);
 
-    &[aria-pressed="true"] {
+    &:is([aria-pressed="true"], .icon-button--appears-selected) {
       --icon-button-surface-color: var(--toolbar-selected-container);
 
       background: var(--toolbar-selected-container);
@@ -140,7 +144,7 @@
       border: 1px solid CanvasText;
     }
 
-    &__surface .icon-button[aria-pressed="true"] {
+    &__surface .icon-button:is([aria-pressed="true"], .icon-button--appears-selected) {
       outline: 2px solid Highlight;
     }
 

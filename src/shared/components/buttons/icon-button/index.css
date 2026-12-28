@@ -79,7 +79,7 @@
     background: var(--icon-button-surface-color);
     color: var(--md-sys-color-on-secondary-container);
 
-    &:is([aria-pressed="true"], [aria-current="page"]):is(
+    &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected):is(
         :not(:disabled, [aria-disabled="true"]),
         .icon-button--loading
       ) {
@@ -95,7 +95,7 @@
 
     border: var(--icon-button-outline-width) solid var(--icon-button-surface-outline);
 
-    &:is([aria-pressed="true"], [aria-current="page"]):is(
+    &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected):is(
         :not(:disabled, [aria-disabled="true"]),
         .icon-button--loading
       ) {
@@ -109,7 +109,7 @@
   }
 
   &--color-standard {
-    &:is([aria-pressed="true"], [aria-current="page"]):is(
+    &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected):is(
         :not(:disabled, [aria-disabled="true"]),
         .icon-button--loading
       ) {
@@ -118,7 +118,7 @@
   }
 
   &--shape-round {
-    &:is([aria-pressed="true"], [aria-current="page"]) {
+    &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected) {
       border-radius: var(--icon-button-square-corner);
     }
   }
@@ -126,7 +126,7 @@
   &--shape-square {
     border-radius: var(--icon-button-square-corner);
 
-    &:is([aria-pressed="true"], [aria-current="page"]) {
+    &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected) {
       border-radius: var(--icon-button-round-corner);
     }
   }
@@ -185,7 +185,7 @@
     }
   }
 
-  &:is([aria-pressed="true"], [aria-current="page"]) {
+  &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected) {
     --icon-fill: 1;
   }
 
@@ -228,10 +228,11 @@
 
   &--color-filled:is(:disabled, [aria-disabled="true"]):not(.icon-button--loading),
   &--color-tonal:is(:disabled, [aria-disabled="true"]):not(.icon-button--loading),
-  &--color-outlined:is([aria-pressed="true"], [aria-current="page"]):is(
-      :disabled,
-      [aria-disabled="true"]
-    ):not(.icon-button--loading) {
+  &--color-outlined:is(
+      [aria-pressed="true"],
+      [aria-current="page"],
+      .icon-button--appears-selected
+    ):is(:disabled, [aria-disabled="true"]):not(.icon-button--loading) {
     --icon-button-surface-color: color-mix(
       in srgb,
       var(--icon-button-disabled-color, var(--md-sys-color-on-surface)) 10%,
@@ -245,11 +246,19 @@
 
   &--shape-custom {
     &,
-    &:is(:active, :disabled, [aria-disabled="true"], [aria-pressed], [aria-current="page"]),
+    &:is(
+      :active,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-pressed],
+      [aria-current="page"],
+      .icon-button--appears-selected
+    ),
     &:is(:disabled, [aria-disabled="true"]):not(.icon-button--loading),
     &:is(.icon-button--color-filled, .icon-button--color-tonal, .icon-button--color-outlined):is(
         [aria-pressed],
         [aria-current="page"],
+        .icon-button--appears-selected,
         :disabled,
         [aria-disabled="true"]
       ):is(:not(:disabled, [aria-disabled="true"]), .icon-button--loading),
