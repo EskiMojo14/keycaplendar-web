@@ -44,6 +44,7 @@ Disabled fields (including disabled fieldsets) cannot be cleared.
 The custom clear action fades, scales and resizes in and out using the fast motion springs,
 without animation when reduced motion is requested. Browsers without
 `@starting-style` skip the entry animation on initial render.
+An autofilled input tints the whole bar, as in a [text field](text-fields.md).
 Hover and disabled colour changes use the fast effects spring; reduced motion
 removes the transition.
 
