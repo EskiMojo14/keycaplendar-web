@@ -3,6 +3,7 @@ import { createFileRoute, notFound, stripSearchParams } from "@tanstack/react-ro
 
 import { collectionResultsOptions } from "#/routes/(keysets)/-collection-queries";
 import { CollectionCreator } from "#/routes/(keysets)/-components/collection-creator";
+import { CollectionSymbol } from "#/routes/(keysets)/-components/collection-symbol";
 import { KeysetResults } from "#/routes/(keysets)/-components/keyset-results";
 import {
   keysetResultsSearchDefaults,
@@ -13,7 +14,6 @@ import { KeysetResultsSort } from "#/routes/(keysets)/-components/keyset-results
 import { keysetResultsLinks, loadKeysetResults } from "#/routes/(keysets)/-load-results";
 import { EmptyState } from "#/shared/components/empty-state";
 import { Pane } from "#/shared/components/pane/pane";
-import { MdSymbol } from "#/shared/components/symbol";
 import { preventSharedCaching } from "#/shared/lib/html-cache";
 import { sharedCollectionOptions } from "#/shared/lib/keysets/collections";
 import { pageMetadata } from "#/shared/lib/metadata";
@@ -104,7 +104,7 @@ function SharedCollectionSort() {
 // oxlint-disable-next-line react/only-export-components
 function SharedCollectionPage() {
   const { token } = Route.useParams();
-  const { creator } = Route.useLoaderData();
+  const { creator, icon } = Route.useLoaderData();
   const search = Route.useSearch();
   const { supabase, account } = Route.useRouteContext();
   return (
@@ -121,7 +121,7 @@ function SharedCollectionPage() {
         empty={
           <EmptyState
             backdrop={materialShape("Puffy")}
-            icon={<MdSymbol>collections_bookmark</MdSymbol>}
+            icon={<CollectionSymbol icon={icon} />}
             title={copy.emptyTitle}
           />
         }

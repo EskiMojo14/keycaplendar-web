@@ -2,6 +2,7 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 import { createFileRoute, notFound, stripSearchParams } from "@tanstack/react-router";
 
 import { collectionResultsOptions } from "#/routes/(keysets)/-collection-queries";
+import { CollectionSymbol } from "#/routes/(keysets)/-components/collection-symbol";
 import { KeysetResults } from "#/routes/(keysets)/-components/keyset-results";
 import {
   keysetResultsSearchDefaults,
@@ -12,7 +13,6 @@ import { KeysetResultsSort } from "#/routes/(keysets)/-components/keyset-results
 import { keysetResultsLinks, loadKeysetResults } from "#/routes/(keysets)/-load-results";
 import { EmptyState } from "#/shared/components/empty-state";
 import { Pane } from "#/shared/components/pane/pane";
-import { MdSymbol } from "#/shared/components/symbol";
 import { collectionOptions } from "#/shared/lib/keysets/collections";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { promiseAllKeyed } from "#/utils";
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/_signed-in/my-sets/collections/$shortId")
       palettes: loadKeysetResults({ queryClient, options, preload }),
     });
     if (!collection) throw notFound();
-    return { name: collection.name, palettes };
+    return { ...collection, palettes };
   },
   head: ({ loaderData, params: { shortId } }) => {
     const metadata = pageMetadata({
@@ -96,6 +96,7 @@ function CollectionSort() {
 // oxlint-disable-next-line react/only-export-components
 function CollectionPage() {
   const { shortId } = Route.useParams();
+  const { icon } = Route.useLoaderData();
   const search = Route.useSearch();
   const { supabase, account } = Route.useRouteContext();
   return (
@@ -111,7 +112,7 @@ function CollectionPage() {
         empty={
           <EmptyState
             backdrop={materialShape("Puffy")}
-            icon={<MdSymbol>collections_bookmark</MdSymbol>}
+            icon={<CollectionSymbol icon={icon} />}
             title={copy.emptyTitle}
             supporting={copy.emptySupporting}
           />

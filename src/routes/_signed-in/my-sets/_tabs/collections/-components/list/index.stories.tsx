@@ -2,16 +2,18 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
+import type { Collection } from "#/shared/lib/keysets/collections";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 
 import { CollectionList } from ".";
 
-const collections = [
+const collections: Array<Collection> = [
   {
     id: "3f1d2c58-52a4-4a0e-9d7c-0f1f5b0a6a01",
     shortId: "3f1d2c5852a44a0e",
     name: "Desk rotation",
+    icon: "keyboard",
     shareToken: null,
     keysetCount: 1,
   },
@@ -19,6 +21,7 @@ const collections = [
     id: "3f1d2c58-52a4-4a0e-9d7c-0f1f5b0a6a02",
     shortId: "9b7e41d08c3f4d12",
     name: "Purple, lilac, and lavender",
+    icon: "palette",
     shareToken: "q8Zt3_Vw1nLr-X5k",
     keysetCount: 14,
   },
@@ -30,7 +33,7 @@ const meta = preview.meta({
   args: {
     collections,
     onCreate: fn(),
-    onRename: fn(),
+    onEdit: fn(),
     onShare: fn(),
     onStopSharing: fn(),
     onDelete: fn(),

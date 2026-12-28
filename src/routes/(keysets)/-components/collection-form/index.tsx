@@ -14,20 +14,22 @@ import { TextField } from "#/shared/components/text-field";
 import type { PublicProfile } from "#/shared/lib/auth/account";
 import {
   createCollection,
-  renameCollection,
+  updateCollection,
   type Collection,
 } from "#/shared/lib/keysets/collections";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
-import type { AppSupabaseClient } from "#types/supabase";
+import { Constants, type AppSupabaseClient } from "#types/supabase";
 
 import * as copy from "./copy";
+import { IconPicker } from "./icon-picker";
 import { useCollectionSharedSnackbar } from "./use-shared-snackbar";
 
 const bem = BEMHelper("collection-form");
 const nameSchema = v.pipe(v.string(), v.trim(), v.minLength(1, copy.nameRequired));
-const createSchema = v.object({ name: nameSchema, shared: v.boolean() });
-const renameSchema = v.object({ name: nameSchema });
+const iconSchema = v.picklist(Constants.public.Enums.collection_icon);
+const createSchema = v.object({ name: nameSchema, icon: iconSchema, shared: v.boolean() });
+const editSchema = v.object({ name: nameSchema, icon: iconSchema });
 
 interface CollectionFormProps {
   supabase: AppSupabaseClient;
@@ -42,8 +44,8 @@ export interface CreateCollectionDialogProps extends CollectionFormProps {
   keysetId?: string;
 }
 
-export interface RenameCollectionDialogProps extends CollectionFormProps {
-  collection: Pick<Collection, "id" | "name">;
+export interface EditCollectionDialogProps extends CollectionFormProps {
+  collection: Pick<Collection, "id" | "name" | "icon">;
 }
 
 export function CreateCollectionDialog({
@@ -56,7 +58,10 @@ export function CreateCollectionDialog({
   const dispatch = useAppDispatch();
   const { showShared } = useCollectionSharedSnackbar();
   const formId = useId();
-  const form = f.useForm({ schema: createSchema, initialInput: { name: "", shared: false } });
+  const form = f.useForm({
+    schema: createSchema,
+    initialInput: { name: "", icon: "collections_bookmark", shared: false },
+  });
   const creation = useMutation({
     ...createCollection({ supabase, accountId }, keysetId),
     onError: (error) => console.error("Could not create a collection.", error),
@@ -112,6 +117,15 @@ export function CreateCollectionDialog({
                   />
                 )}
               </f.Field>
+              <f.Field of={form} path={["icon"]}>
+                {(field) => (
+                  <IconPicker
+                    value={field.input}
+                    onValueChange={field.onChange}
+                    disabled={form.isSubmitting}
+                  />
+                )}
+              </f.Field>
               <f.Field of={form} path={["shared"]}>
                 {(field) => (
                   <fieldset {...bem("visibility")} disabled={form.isSubmitting}>
@@ -153,17 +167,20 @@ export function CreateCollectionDialog({
   );
 }
 
-export function RenameCollectionDialog({
+export function EditCollectionDialog({
   supabase,
   accountId,
   collection,
   onClose,
-}: RenameCollectionDialogProps) {
+}: EditCollectionDialogProps) {
   const formId = useId();
-  const form = f.useForm({ schema: renameSchema, initialInput: { name: collection.name } });
-  const renaming = useMutation({
-    ...renameCollection({ supabase, accountId }, collection.id),
-    onError: (error) => console.error("Could not rename a collection.", error),
+  const form = f.useForm({
+    schema: editSchema,
+    initialInput: { name: collection.name, icon: collection.icon },
+  });
+  const edit = useMutation({
+    ...updateCollection({ supabase, accountId }, collection.id),
+    onError: (error) => console.error("Could not save a collection.", error),
   });
 
   return (
@@ -177,8 +194,8 @@ export function RenameCollectionDialog({
     >
       {({ close, requestClose }) => (
         <DialogContent
-          title={copy.rename}
-          error={renaming.isError ? copy.renameError : undefined}
+          title={copy.edit}
+          error={edit.isError ? copy.editError : undefined}
           actions={
             <>
               <Button color="text" disabled={form.isSubmitting} onClick={() => requestClose()}>
@@ -195,7 +212,7 @@ export function RenameCollectionDialog({
               {...bem()}
               id={formId}
               of={form}
-              onSubmit={(values) => renaming.mutateAsync(values).then(() => close())}
+              onSubmit={(values) => edit.mutateAsync(values).then(() => close())}
             >
               <f.Field of={form} path={["name"]}>
                 {(field) => (
@@ -207,6 +224,15 @@ export function RenameCollectionDialog({
                     disabled={form.isSubmitting}
                     value={field.input}
                     error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
+                  />
+                )}
+              </f.Field>
+              <f.Field of={form} path={["icon"]}>
+                {(field) => (
+                  <IconPicker
+                    value={field.input}
+                    onValueChange={field.onChange}
+                    disabled={form.isSubmitting}
                   />
                 )}
               </f.Field>

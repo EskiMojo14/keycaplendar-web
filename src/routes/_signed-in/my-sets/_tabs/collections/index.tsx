@@ -164,7 +164,7 @@ function CollectionsPage() {
       <CollectionList
         collections={collections.data}
         onCreate={() => dispatch(modalOpened("collection"))}
-        onRename={({ id, name }) => dispatch(modalOpened("collection", { id, name }))}
+        onEdit={({ id, name, icon }) => dispatch(modalOpened("collection", { id, name, icon }))}
         onShare={(collection) => void share(collection)}
         onStopSharing={(collection) => void stopSharing(collection)}
         onDelete={(collection) => void remove(collection)}

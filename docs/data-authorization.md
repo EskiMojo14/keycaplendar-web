@@ -789,6 +789,13 @@ Each collection has a unique `short_id`, generated in the same way as a keyset's
 which identifies it in its owner's URLs (`/my-sets/collections/<short ID>`). It
 gives nobody else access.
 
+A collection's `icon` is one of the symbols in the `public.collection_icon` enum,
+`collections_bookmark` by default. The symbol font only includes names known at
+build time, which
+[`known-symbols.ts`](../vite/known-symbols.ts) reads from the names given to
+each icon in the collection form's copy. To offer another, add it to the enum
+and that copy.
+
 Owners manage collections at `/my-sets/collections`, and choose which contain a
 keyset from its detail page. There, **Save to collection** looks
 selected when any of them contains the keyset, and opens a list of the
@@ -803,7 +810,7 @@ works again, even if the collection is shared later. Sharing a collection that i
 already shared, such as from an outdated tab, keeps its current link. Anyone with the token can
 read the collection through two RPCs, without signing in:
 
-- `shared_collection(p_token)` returns only the collection's name, keyset IDs,
+- `shared_collection(p_token)` returns only the collection's name, icon, keyset IDs,
   and its creator's current name, picture, and avatar colour. It runs as its owner, because visitors cannot read the tables, and
   returns nothing for an unknown token.
 - `keyset_results(p_share_token)` uses it to return the collection's

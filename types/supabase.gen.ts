@@ -151,6 +151,7 @@ export type Database = {
       collections: {
         Row: {
           created_at: string;
+          icon: Database["public"]["Enums"]["collection_icon"];
           id: string;
           name: string;
           share_token: string | null;
@@ -160,6 +161,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          icon?: Database["public"]["Enums"]["collection_icon"];
           id?: string;
           name: string;
           share_token?: string | null;
@@ -168,6 +170,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          icon?: Database["public"]["Enums"]["collection_icon"];
           id?: string;
           name?: string;
           share_token?: string | null;
@@ -1238,6 +1241,7 @@ export type Database = {
           creator_avatar_path: string;
           creator_avatar_url: string;
           creator_name: string;
+          icon: Database["public"]["Enums"]["collection_icon"];
           keyset_ids: string[];
           name: string;
         }[];
@@ -1510,6 +1514,15 @@ export type Database = {
         | "blue-grey"
         | "beige";
       avatar_source: "provider" | "custom" | "none";
+      collection_icon:
+        | "collections_bookmark"
+        | "shopping_cart"
+        | "redeem"
+        | "local_shipping"
+        | "inventory_2"
+        | "keyboard"
+        | "savings"
+        | "palette";
       contrast_preference: "system" | "standard" | "medium" | "high";
       date_precision: "day" | "month" | "quarter" | "year";
       density_preference: "small" | "medium" | "large";
@@ -1659,6 +1672,16 @@ export const Constants = {
         "beige",
       ],
       avatar_source: ["provider", "custom", "none"],
+      collection_icon: [
+        "collections_bookmark",
+        "shopping_cart",
+        "redeem",
+        "local_shipping",
+        "inventory_2",
+        "keyboard",
+        "savings",
+        "palette",
+      ],
       contrast_preference: ["system", "standard", "medium", "high"],
       date_precision: ["day", "month", "quarter", "year"],
       density_preference: ["small", "medium", "large"],

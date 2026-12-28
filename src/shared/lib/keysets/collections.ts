@@ -5,13 +5,17 @@ import { keysetQueryRoots } from "#/shared/lib/keysets/query-keys";
 import { applicationOrigin } from "#/shared/lib/metadata";
 import { batchQuery } from "#/shared/lib/supabase";
 import { promiseAllKeyed } from "#/utils";
-import type { AppSupabaseClient } from "#types/supabase";
+import type { AppSupabaseClient, Enums } from "#types/supabase";
+
+/** The name of the symbol that stands for a collection. */
+export type CollectionIcon = Enums<"collection_icon">;
 
 export interface Collection {
   id: string;
   /** Identifies the collection in its owner's URLs. */
   shortId: string;
   name: string;
+  icon: CollectionIcon;
   shareToken: string | null;
   keysetCount: number;
 }
@@ -42,16 +46,16 @@ export function collectionsOptions({ supabase, accountId }: CollectionAccount) {
       const rows = await batchQuery(
         supabase
           .from("collections")
-          .select("id, short_id, name, share_token, collection_keysets(count)")
+          .select("id, short_id, name, icon, share_token, collection_keysets(count)")
           .eq("user_id", accountId)
           .order("name")
           .order("id"),
         signal,
       );
-      return rows.map(({ id, short_id, name, share_token, collection_keysets }) => {
+      return rows.map(({ id, short_id, name, icon, share_token, collection_keysets }) => {
         const keysetCount = collection_keysets[0]?.count;
         if (keysetCount === undefined) throw new Error("Missing collection keyset count");
-        return { id, shortId: short_id, name, shareToken: share_token, keysetCount };
+        return { id, shortId: short_id, name, icon, shareToken: share_token, keysetCount };
       });
     },
   });
@@ -64,7 +68,7 @@ export function collectionOptions({ supabase, accountId }: CollectionAccount, sh
     queryFn: async ({ signal }) => {
       const { data } = await supabase
         .from("collections")
-        .select("name")
+        .select("name, icon")
         .eq("user_id", accountId)
         .eq("short_id", shortId)
         .abortSignal(signal)
@@ -78,6 +82,7 @@ export function collectionOptions({ supabase, accountId }: CollectionAccount, sh
 export interface CollectionChoice {
   id: string;
   name: string;
+  icon: CollectionIcon;
   shared: boolean;
   /** Whether the collection contains the keyset. */
   selected: boolean;
@@ -94,16 +99,17 @@ export function collectionChoicesOptions(
       const rows = await batchQuery(
         supabase
           .from("collections")
-          .select("id, name, share_token, collection_keysets(keyset_id)")
+          .select("id, name, icon, share_token, collection_keysets(keyset_id)")
           .eq("user_id", accountId)
           .eq("collection_keysets.keyset_id", keysetId)
           .order("name")
           .order("id"),
         signal,
       );
-      return rows.map(({ id, name, share_token, collection_keysets }) => ({
+      return rows.map(({ id, name, icon, share_token, collection_keysets }) => ({
         id,
         name,
+        icon,
         shared: share_token !== null,
         selected: collection_keysets.length > 0,
       }));
@@ -126,8 +132,9 @@ function createShareToken() {
     .replaceAll("/", "_");
 }
 
-interface NewCollection {
-  name: string;
+type CollectionDetails = Pick<Collection, "name" | "icon">;
+
+interface NewCollection extends CollectionDetails {
   shared: boolean;
 }
 
@@ -137,10 +144,10 @@ interface NewCollection {
  */
 export function createCollection({ supabase, accountId }: CollectionAccount, keysetId?: string) {
   return mutationOptions({
-    mutationFn: async ({ name, shared }: NewCollection) => {
+    mutationFn: async ({ name, icon, shared }: NewCollection) => {
       const { data } = await supabase
         .from("collections")
-        .insert({ name, share_token: shared ? createShareToken() : null })
+        .insert({ name, icon, share_token: shared ? createShareToken() : null })
         .select("id, share_token")
         .single()
         .throwOnError();
@@ -160,12 +167,13 @@ export function createCollection({ supabase, accountId }: CollectionAccount, key
   });
 }
 
-export function renameCollection({ supabase, accountId }: CollectionAccount, id: string) {
+/** Changes a collection's name and icon. */
+export function updateCollection({ supabase, accountId }: CollectionAccount, id: string) {
   return mutationOptions({
-    mutationFn: async ({ name }: { name: string }) => {
+    mutationFn: async ({ name, icon }: CollectionDetails) => {
       await supabase
         .from("collections")
-        .update({ name })
+        .update({ name, icon })
         .eq("id", id)
         .select("id")
         .single()
@@ -283,7 +291,9 @@ export function sharedCollectionOptions(supabase: AppSupabaseClient, shareToken:
     queryFn: async ({ signal }) => {
       const { data } = await supabase
         .rpc("shared_collection", { p_token: shareToken })
-        .select("name, creator_name, creator_avatar_url, creator_avatar_path, creator_avatar_color")
+        .select(
+          "name, icon, creator_name, creator_avatar_url, creator_avatar_path, creator_avatar_color",
+        )
         .abortSignal(signal)
         .maybeSingle()
         .throwOnError();
@@ -295,7 +305,7 @@ export function sharedCollectionOptions(supabase: AppSupabaseClient, shareToken:
           : (data.creator_avatar_url ?? undefined),
         color: data.creator_avatar_color ?? undefined,
       };
-      return { name: data.name, creator };
+      return { name: data.name, icon: data.icon, creator };
     },
   });
 }

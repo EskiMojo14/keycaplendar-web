@@ -80,7 +80,7 @@ SELECT throws_ok(
 UPDATE public.user_metadata SET display_name = 'Chosen Name'
 WHERE user_id = '11111111-1111-1111-1111-111111111111';
 SELECT results_eq(
-  $$UPDATE public.collections SET name = 'Renamed',
+  $$UPDATE public.collections SET name = 'Renamed', icon = 'keyboard',
       share_token = 'shared-test-token'
     WHERE id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
     RETURNING name$$,
@@ -107,8 +107,8 @@ SELECT throws_ok(
   '42501', NULL, 'a share token does not grant anonymous table access'
 );
 SELECT results_eq(
-  $$SELECT name, keyset_ids FROM public.shared_collection('shared-test-token')$$,
-  $$VALUES ('Renamed', ARRAY['collections-test-one', 'collections-test-two'])$$,
+  $$SELECT name, icon::text, keyset_ids FROM public.shared_collection('shared-test-token')$$,
+  $$VALUES ('Renamed', 'keyboard', ARRAY['collections-test-one', 'collections-test-two'])$$,
   'anonymous users can read a shared collection by its token'
 );
 RESET ROLE;

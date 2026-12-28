@@ -1,6 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 
 import * as formCopy from "#/routes/(keysets)/-components/collection-form/copy";
+import { CollectionSymbol } from "#/routes/(keysets)/-components/collection-symbol";
 import * as copy from "#/routes/_signed-in/my-sets/_tabs/collections/-copy";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -15,7 +16,7 @@ import { collectionShareUrl, type Collection } from "#/shared/lib/keysets/collec
 const backdrop = materialShape("Puffy");
 
 interface CollectionActions {
-  onRename: (collection: Collection) => void;
+  onEdit: (collection: Collection) => void;
   onShare: (collection: Collection) => void;
   onStopSharing: (collection: Collection) => void;
   onDelete: (collection: Collection) => void;
@@ -47,7 +48,7 @@ export function CollectionList({ collections, onCreate, ...actions }: Collection
       {collections.map((collection) => (
         <ListItem
           key={collection.id}
-          leading={<MdSymbol>collections_bookmark</MdSymbol>}
+          leading={<CollectionSymbol icon={collection.icon} />}
           supporting={copy.supporting(collection.keysetCount, collection.shareToken !== null)}
           trailing={<CollectionMenu collection={collection} {...actions} />}
         >
@@ -69,7 +70,7 @@ interface CollectionMenuProps extends CollectionActions {
 
 function CollectionMenu({
   collection,
-  onRename,
+  onEdit,
   onShare,
   onStopSharing,
   onDelete,
@@ -102,8 +103,8 @@ function CollectionMenu({
         </>
       )}
       <MenuDivider />
-      <MenuItem icon={<MdSymbol>edit</MdSymbol>} onClick={() => onRename(collection)}>
-        {copy.actions.rename}
+      <MenuItem icon={<MdSymbol>edit</MdSymbol>} onClick={() => onEdit(collection)}>
+        {copy.actions.edit}
       </MenuItem>
       <MenuItem icon={<MdSymbol>delete</MdSymbol>} onClick={() => onDelete(collection)}>
         {copy.actions.delete}
