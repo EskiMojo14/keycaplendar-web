@@ -98,7 +98,7 @@ test("a collection made from a keyset's details can be shared until its owner st
   await expect(sharedPage.getKeyset(keyset.name)).toBeHidden();
 });
 
-test("collections can be renamed, emptied, deleted, and shared as they are created", async ({
+test("collections can be edited, emptied, deleted, and shared as they are created", async ({
   page,
   collectionsPage,
   keysetDetailPages,
@@ -121,9 +121,10 @@ test("collections can be renamed, emptied, deleted, and shared as they are creat
 
   await collectionsPage.goto();
   await page.waitForLoadState("networkidle");
-  await collectionsPage.chooseAction("Before", "rename");
-  await collectionsPage.renameDialog.name.fill("After");
-  await collectionsPage.renameDialog.submit.click();
+  await collectionsPage.chooseAction("Before", "edit");
+  await collectionsPage.editDialog.name.fill("After");
+  await collectionsPage.editDialog.getIcon("palette").click();
+  await collectionsPage.editDialog.submit.click();
   await expect(collectionsPage.getItem("After")).toContainText("1 set");
 
   const detailPage = keysetDetailPages.getKeyset({ ...keyset, revision: null });
@@ -147,6 +148,9 @@ test("collections can be renamed, emptied, deleted, and shared as they are creat
   await collectionsPage.goto();
   await page.waitForLoadState("networkidle");
   await expect(collectionsPage.getItem("After")).toContainText("0 sets");
+  await collectionsPage.chooseAction("After", "edit");
+  await expect(collectionsPage.editDialog.getIcon("palette")).toBePressed();
+  await collectionsPage.editDialog.cancel.click();
   await collectionsPage.delete("After");
   await expect(collectionsPage.emptyTitle).toBeVisible();
 
@@ -164,10 +168,15 @@ test("collections can be renamed, emptied, deleted, and shared as they are creat
   await page.waitForLoadState("networkidle");
   await collectionsPage.createButton.first().click();
   await createDialog.name.fill("Shared from the start");
+  await createDialog.getIcon("shopping_cart").click();
   await createDialog.sharedOption.check();
   await expect(createDialog.getCreator("Alex Morgan")).toBeVisible();
   await createDialog.submit.click();
   await expect(collectionsPage.getItem("Shared from the start")).toContainText("0 sets · Shared");
+
+  await collectionsPage.chooseAction("Shared from the start", "edit");
+  await expect(collectionsPage.editDialog.getIcon("shopping_cart")).toBePressed();
+  await collectionsPage.editDialog.cancel.click();
 
   const shared = snackbar.getMessage(formCopy.sharingStarted("Shared from the start"));
   await expect(shared).toBeVisible();

@@ -2,7 +2,7 @@ import * as creatorCopy from "#/routes/(keysets)/-components/collection-creator/
 import * as formCopy from "#/routes/(keysets)/-components/collection-form/copy";
 import {
   CreateCollectionDialogModel,
-  RenameCollectionDialogModel,
+  EditCollectionDialogModel,
 } from "#/routes/(keysets)/-components/collection-form/index.e2e.model";
 import * as rootCopy from "#/routes/-copy";
 import { pageTitle } from "#/shared/lib/metadata/copy";
@@ -22,7 +22,7 @@ export class CollectionsPage extends PageObjectModel {
   });
   createButton = this.page.getByRole("button", { name: formCopy.create, exact: true });
   createDialog = new CreateCollectionDialogModel(this.page);
-  renameDialog = new RenameCollectionDialogModel(this.page);
+  editDialog = new EditCollectionDialogModel(this.page);
 
   getLink(name: string) {
     return this.main.getByRole("link", { name, exact: true });

@@ -33,3 +33,23 @@
     border: 0;
   }
 }
+
+.collection-icon-picker {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: 8px;
+    margin-block-start: 8px;
+    /* Room for the last row's touch targets and focus rings, which the dialog's body would clip. */
+    padding-block-end: 6px;
+
+    > .icon-button {
+      inline-size: 100%;
+    }
+  }
+}

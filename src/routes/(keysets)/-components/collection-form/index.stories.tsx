@@ -10,7 +10,7 @@ import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import type { Database } from "#types/supabase";
 
-import { CreateCollectionDialog, RenameCollectionDialog } from ".";
+import { CreateCollectionDialog, EditCollectionDialog } from ".";
 
 import "#/routes/(keysets)/-components/collection-creator/index.css";
 import "./index.css";
@@ -56,6 +56,10 @@ export const Create = meta.story({
   },
   play: async ({ args, canvas, userEvent }) => {
     await expect(canvas.getByRole("radio", { name: "Private" })).toBeChecked();
+    await expect(canvas.getByRole("button", { name: "Bookmarks" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Wish list");
     await userEvent.click(canvas.getByRole("button", { name: "Create" }));
     await waitFor(() => expect(args.onClose).toHaveBeenCalledOnce());
@@ -91,13 +95,46 @@ export const CreateWithoutDisplayName = meta.story({
   },
 });
 
-export const Rename = meta.story({
+export const Edit = meta.story({
   render: ({ supabase: client, accountId, onClose }) => (
-    <RenameCollectionDialog
+    <EditCollectionDialog
       supabase={client}
       accountId={accountId}
       onClose={onClose}
-      collection={{ id: "desk", name: "Desk rotation" }}
+      collection={{ id: "desk", name: "Desk rotation", icon: "keyboard" }}
     />
   ),
+  play: async ({ canvas, userEvent }) => {
+    const keyboard = canvas.getByRole("button", { name: "Keyboard" });
+    await userEvent.click(canvas.getByRole("textbox", { name: "Name" }));
+    await userEvent.tab();
+    await expect(keyboard).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(canvas.getByRole("button", { name: "Shopping cart" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowDown}");
+    const palette = canvas.getByRole("button", { name: "Paint palette" });
+    await expect(palette).toHaveFocus();
+    // Moving focus doesn't choose an icon.
+    await expect(keyboard).toHaveAttribute("aria-pressed", "true");
+    await userEvent.keyboard("{Enter}");
+    await expect(palette).toHaveAttribute("aria-pressed", "true");
+    await expect(keyboard).toHaveAttribute("aria-pressed", "false");
+  },
+});
+
+export const EditSaved = meta.story({
+  render: Edit.input.render,
+  play: async ({ args, canvas, msw, userEvent }) => {
+    const saved = fn();
+    msw.use(
+      http.patch(endpoint, async ({ request }) => {
+        saved(await request.json());
+        return HttpResponse.json({ id: "desk" });
+      }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Gift" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(args.onClose).toHaveBeenCalledOnce());
+    await expect(saved).toHaveBeenCalledWith({ name: "Desk rotation", icon: "redeem" });
+  },
 });

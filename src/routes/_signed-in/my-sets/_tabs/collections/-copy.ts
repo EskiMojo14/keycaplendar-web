@@ -20,7 +20,7 @@ export function supporting(keysetCount: number, shared: boolean) {
 export const actions = {
   tooltip: "Actions",
   label: (name: string) => `Actions for ${name}`,
-  rename: "Rename",
+  edit: "Edit",
   share: "Create share link",
   stopSharing: "Stop sharing",
   delete: "Delete",

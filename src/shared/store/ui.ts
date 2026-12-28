@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+import type { Collection } from "#/shared/lib/keysets/collections";
 import type { RootState } from "#/shared/store";
 import { pageLeft } from "#/shared/store/actions";
 import type { Tables } from "#types/supabase";
@@ -16,7 +17,7 @@ type ModalProps = {
   colour: { original?: Tables<"colors"> } | undefined;
   /** The signed-in user's own profile, which the app bar's account menu also opens. */
   accountProfile: undefined;
-  collection: { id: string; name: string } | undefined;
+  collection: Pick<Collection, "id" | "name" | "icon"> | undefined;
   colourSystem: { original?: Tables<"color_systems"> } | undefined;
 };
 

@@ -1,4 +1,5 @@
 import { tabs as exploreTabs } from "#/routes/(keysets)/(explore)/-copy";
+import { icon as collectionIcon } from "#/routes/(keysets)/-components/collection-form/copy";
 import { statusLabels } from "#/routes/(keysets)/keysets/-components/keyset-detail/copy";
 import { adminList } from "#/routes/_signed-in/manage/-copy";
 import { roleFilters, sortOptions } from "#/routes/_signed-in/manage/_admin/users/-copy";
@@ -49,6 +50,7 @@ export default [
   ...knownSymbols,
   ...sortSymbols,
   ...headingSymbols,
+  ...Object.keys(collectionIcon.options),
   ...Object.values(currencySymbols),
   ...allUpdates.flatMap(({ image }) => ("icon" in image ? [image.icon] : [])),
 ];

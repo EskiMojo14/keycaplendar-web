@@ -9,6 +9,7 @@ import { Suspense, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { CreateCollectionDialog } from "#/routes/(keysets)/-components/collection-form";
+import { CollectionSymbol } from "#/routes/(keysets)/-components/collection-symbol";
 import { Button } from "#/shared/components/buttons/button";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { List, SelectableListItem } from "#/shared/components/list";
@@ -169,7 +170,7 @@ function CollectionOption({ choice, onErrorChange, ...props }: CollectionOptionP
   const selected = membership.isPending ? membership.variables.selected : choice.selected;
   return (
     <SelectableListItem
-      leading={<MdSymbol fill={selected}>bookmark</MdSymbol>}
+      leading={<CollectionSymbol icon={choice.icon} fill={selected} />}
       selected={selected}
       onSelectedChange={(next) => membership.mutate({ collectionId: choice.id, selected: next })}
       supporting={choice.shared ? copy.isShared : copy.isPrivate}

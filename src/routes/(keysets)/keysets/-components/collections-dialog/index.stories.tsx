@@ -26,10 +26,17 @@ const collections = [
   {
     id: "desk",
     name: "Desk rotation",
+    icon: "keyboard",
     share_token: null,
     collection_keysets: [{ keyset_id: keysetId }],
   },
-  { id: "wish", name: "Wish list", share_token: "example-token", collection_keysets: [] },
+  {
+    id: "wish",
+    name: "Wish list",
+    icon: "redeem",
+    share_token: "example-token",
+    collection_keysets: [],
+  },
 ];
 
 const meta = preview.meta({
