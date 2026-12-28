@@ -515,18 +515,18 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const { appBar, fab, palette, initialAccount, hideMobileNavigation, contentWidth, pane } =
     useMatches({
       select: (matches) => {
-        // A pending or failed page shows a fallback instead of its pane.
-        const isPane = matches.some(
-          (match) => match.status === "success" && match.staticData.pane === true,
+        // Fuzzy not-found matches can retain successful status while rendering the root fallback.
+        const isNotFound = matches.some(
+          // oxlint-disable-next-line eslint/no-underscore-dangle
+          (match) => match.status === "notFound" || match._notFound,
         );
+        // A pending or failed page shows a fallback instead of its pane. The root's not-found page
+        // replaces every pane, though the matches below it can stay successful.
+        const isPane =
+          !isNotFound &&
+          matches.some((match) => match.status === "success" && match.staticData.pane === true);
         const accountFromServer = matches[0]?.context.account ?? null;
-        if (
-          matches.some((match) => {
-            // Fuzzy not-found matches can retain successful status while rendering the root fallback.
-            // oxlint-disable-next-line eslint/no-underscore-dangle
-            return match.status === "error" || match.status === "notFound" || match._notFound;
-          })
-        ) {
+        if (isNotFound || matches.some((match) => match.status === "error")) {
           return {
             appBar: undefined,
             fab: null,

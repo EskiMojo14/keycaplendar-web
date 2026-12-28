@@ -27,6 +27,8 @@ With `staticData.pane`, the [layout](navigation.md) leaves out its own main
 region and footer. The flag only counts once the route has loaded, so pending
 and failed routes use the layout's. The root's error and loading pages use
 `PaneFallback`, which adds a pane when they replace one that failed to render.
+The not-found page is never in a pane: it replaces the whole page, so the
+layout ignores the flag and uses its own main region and footer.
 
 From 905px the footer is at the bottom of the pane when the content is short.
 Below that, it is at the end of the page.

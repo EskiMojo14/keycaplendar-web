@@ -1,5 +1,7 @@
 import { ExplorePage } from "#/routes/(keysets)/(explore)/{-$tab}.e2e.model";
 import { SearchPage } from "#/routes/(keysets)/search/index.e2e.model";
+import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
+import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import {
   authenticationFixtures,
@@ -11,12 +13,15 @@ import {
 } from "#e2e/fixtures";
 import { signInWithLocalEmail } from "#e2e/fixtures/local-sign-in";
 
+import * as copy from "./-copy";
 import { NotFoundPage } from "./__root.e2e.model";
 
 const test = createTest({
   notFoundPage: NotFoundPage,
   explorePage: ExplorePage,
   searchPage: SearchPage,
+  statisticsPage: StatisticsPage,
+  navigationBar: NavigationBar,
   appBar: AppBar,
 }).extend(supabaseFixtures);
 const authenticatedTest = test.extend(authenticationFixtures);
@@ -190,6 +195,21 @@ test("an unknown page hides the app bar and offers a way home", async ({
   await page.goBack();
   await expect(notFoundPage.heading).toBeVisible();
   await expect(appBar.banner).toBeHidden();
+});
+
+test("returning to an unknown page under a pane route keeps its main region and footer", async ({
+  notFoundPage,
+  statisticsPage,
+  navigationBar,
+  page,
+}) => {
+  await page.goto("/statistics/not-a-view");
+  await expect(notFoundPage.heading).toBeVisible();
+  await navigationBar.getLink(copy.navigation.statistics).click();
+  await expect(statisticsPage.tabs).toBeVisible();
+  await page.goBack();
+  await expect(notFoundPage.main).toContainText(copy.fallback.notFound.title);
+  await expect(notFoundPage.footer).toBeVisible();
 });
 
 test("the system contrast preference follows the browser's contrast setting", async ({ page }) => {
