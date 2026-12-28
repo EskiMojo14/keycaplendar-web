@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
 import { Button } from "#/shared/components/buttons/button";
@@ -12,9 +12,15 @@ interface ConfirmDemoProps {
   onResult: (confirmed: boolean) => void;
   heroIcon?: boolean;
   destructive?: boolean;
+  content?: ReactNode;
 }
 
-function ConfirmDemo({ onResult, heroIcon = false, destructive = false }: ConfirmDemoProps) {
+function ConfirmDemo({
+  onResult,
+  heroIcon = false,
+  destructive = false,
+  content,
+}: ConfirmDemoProps) {
   const confirm = useConfirm();
   const [result, setResult] = useState<string>();
 
@@ -22,6 +28,7 @@ function ConfirmDemo({ onResult, heroIcon = false, destructive = false }: Confir
     const confirmed = await confirm({
       title: "Remove this item?",
       description: "The item will no longer appear in the catalogue.",
+      content,
       heroIcon: heroIcon ? <MdSymbol size={24}>delete</MdSymbol> : undefined,
       confirmLabel: "Remove item",
       destructive,
@@ -59,6 +66,14 @@ export const HeroIcon = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "Open confirmation" }));
     await waitFor(() => expect(canvas.getByRole("alertdialog")).toBeVisible());
     await expect(canvas.getByText("delete")).toBeVisible();
+  },
+});
+
+export const Content = meta.story({
+  args: { content: <p>KAT Lich</p> },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Open confirmation" }));
+    await waitFor(() => expect(canvas.getByText("KAT Lich")).toBeVisible());
   },
 });
 
