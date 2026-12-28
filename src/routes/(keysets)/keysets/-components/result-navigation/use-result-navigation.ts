@@ -87,12 +87,8 @@ export function useResultNavigation() {
   );
   // Hiding this keyset removes it from the results, so keep its place until moving away.
   const [entries, setEntries] = useState(loaded);
-  if (
-    loaded !== entries &&
-    loaded.some((entry) => keysetOccurrence(entry) === origin?.occurrence)
-  ) {
-    setEntries(loaded);
-  }
+  const isLoaded = loaded.some((entry) => keysetOccurrence(entry) === origin?.occurrence);
+  if (isLoaded && loaded !== entries) setEntries(loaded);
   useFetchErrorSnackbar({
     failed: results.isError,
     errorUpdatedAt: results.errorUpdatedAt,
@@ -111,8 +107,7 @@ export function useResultNavigation() {
   const next = getLink("next");
   const { hasNextPage, isFetching, isError, fetchNextPage } = results;
   // Loading more while the results are out of date would skip any that have changed page.
-  const needsNextPage =
-    !!origin && !!loaded.length && !next && hasNextPage && !isFetching && !isError;
+  const needsNextPage = isLoaded && !next && hasNextPage && !isFetching && !isError;
   useEffect(() => {
     if (needsNextPage) void fetchNextPage();
   }, [needsNextPage, fetchNextPage]);

@@ -236,7 +236,8 @@ last loaded result loads the next page. Details opened directly, or reloaded,
 have no loaded results, so there are no buttons and the arrow keys and swipes do
 nothing.
 Hiding the open keyset removes it from the results, but its place is kept until
-the user moves away.
+the user moves away. Going back and then forward to a keyset that has left the
+results shows no buttons, and doesn't load more results to look for it.
 
 While the details are open, the loaded results refresh when they're invalidated,
 such as after changing saved sets or editing a keyset. Later pages wait for that
