@@ -372,21 +372,46 @@ export function matchNames({
   };
 }
 
+/** Other spellings of regions, which the regions migration also corrects. */
+const regionSpellings = new Map([
+  [nameKey("New Zeland"), "New Zealand"],
+  [nameKey("Turkey"), "Türkiye"],
+  [nameKey("Turkiye"), "Türkiye"],
+]);
+
+/** Known regions by the key of each name and of its other spellings. */
+function knownRegions(regions: Iterable<string>) {
+  const byKey = new Map(Array.from(regions, (name) => [nameKey(name), name]));
+  for (const [key, name] of regionSpellings) {
+    const known = byKey.get(nameKey(name));
+    if (known !== undefined && !byKey.has(key)) byKey.set(key, known);
+  }
+  return byKey;
+}
+
 /**
  * Replaces each listing's legacy regions with the known regions they match. A
  * region that matches none is left out and raises an issue, rather than being
- * added, since it may be a misspelling. Returns the names left out.
+ * added, since it may be a misspelling. Returns the names left out, and every
+ * region each listing named, including those, for comparing listings.
  */
 function matchListingRegions(keyset: ImportedKeyset, knownByKey: ReadonlyMap<string, string>) {
   const unknown: Array<string> = [];
+  const unknownByKey = new Map<string, string>();
+  const named: Array<Array<string>> = [];
   for (const listing of keyset.listings) {
     const matched = new Set<string>();
+    const unmatched = new Set<string>();
     for (const region of listing.regions) {
-      const known = knownByKey.get(nameKey(region));
+      const key = nameKey(region);
+      const known = knownByKey.get(key);
       if (known !== undefined) {
         matched.add(known);
         continue;
       }
+      const spelling = unknownByKey.get(key) ?? region;
+      unknownByKey.set(key, spelling);
+      unmatched.add(spelling);
       unknown.push(region);
       keyset.issues.push({
         reason: "legacy_unknown_region",
@@ -394,8 +419,9 @@ function matchListingRegions(keyset: ImportedKeyset, knownByKey: ReadonlyMap<str
       });
     }
     listing.regions = [...matched].toSorted();
+    named.push([...matched, ...unmatched].toSorted());
   }
-  return unknown;
+  return { unknown, named };
 }
 
 /** Other spellings of catalogue materials, by lower-case spelling. */
@@ -607,35 +633,42 @@ export function regionalVendorBases({
 }
 
 /**
- * Combines a keyset's listings for one vendor that have the same regions and
+ * Combines a keyset's listings for one vendor that name the same regions and
  * URL, which merging regional vendor names can produce, keeping the base
- * vendor's listing. Returns the legacy vendor names each remaining listing came
+ * vendor's listing. Unknown regions count, so listings that differ only in
+ * those stay separate. Returns the legacy vendor names each remaining listing came
  * from, and raises an issue for listings of one vendor that still share a
  * region.
  */
 function combineVendorListings({
   keyset,
   legacyVendorNames,
+  namedRegions,
   isRegional,
 }: {
   keyset: ImportedKeyset;
   /** The legacy vendor name of each listing, in listing order. */
   legacyVendorNames: ReadonlyArray<string>;
+  /** The regions each listing named, including unknown ones, in listing order. */
+  namedRegions: ReadonlyArray<ReadonlyArray<string>>;
   isRegional: (legacyName: string) => boolean;
 }): Array<Array<string>> {
   const listings: Array<ListingColumns> = [];
   const names: Array<Array<string>> = [];
+  const regions: Array<ReadonlyArray<string>> = [];
   for (const [index, listing] of keyset.listings.entries()) {
+    const named = namedRegions[index]!;
     const same = listings.findIndex(
-      (kept) =>
+      (kept, keptIndex) =>
         kept.vendor_name === listing.vendor_name &&
         kept.url === listing.url &&
-        util.isDeepStrictEqual(kept.regions, listing.regions),
+        util.isDeepStrictEqual(regions[keptIndex], named),
     );
     const name = legacyVendorNames[index]!;
     if (same === -1) {
       listings.push(listing);
       names.push([name]);
+      regions.push(named);
     } else if (isRegional(names[same]![0]!) && !isRegional(name)) {
       listings[same] = listing;
       names[same]!.unshift(name);
@@ -646,8 +679,10 @@ function combineVendorListings({
   for (const [index, listing] of listings.entries()) {
     for (const [otherIndex, other] of listings.entries()) {
       if (otherIndex <= index || other.vendor_name !== listing.vendor_name) continue;
-      const shared = listing.regions.filter((region) => other.regions.includes(region));
-      if (!shared.length && (listing.regions.length || other.regions.length)) continue;
+      const named = regions[index]!;
+      const otherNamed = regions[otherIndex]!;
+      const shared = named.filter((region) => otherNamed.includes(region));
+      if (!shared.length && (named.length || otherNamed.length)) continue;
       const from = new Intl.ListFormat("en-US", { type: "conjunction" }).format(
         [...names[index]!, ...names[otherIndex]!].map((name) => `"${name}"`),
       );
@@ -717,7 +752,7 @@ export function transformLegacyKeysets(
     used: keysets.flatMap((keyset) => keyset.listings.map((listing) => listing.vendor_name)),
   });
 
-  const regionsByKey = new Map(Array.from(existing.regions, (name) => [nameKey(name), name]));
+  const regionsByKey = knownRegions(existing.regions);
   const unknownRegions = new Map<string, number>();
   const colourCatalogue = knownColours(existing.colours, colourHexLookup);
   for (const keyset of keysets) {
@@ -725,11 +760,12 @@ export function transformLegacyKeysets(
     keyset.designers = [...new Set(keyset.designers.map((name) => designers.resolve(name)))];
     for (const listing of keyset.listings)
       listing.vendor_name = vendors.resolve(listing.vendor_name);
-    for (const region of matchListingRegions(keyset, regionsByKey))
-      unknownRegions.set(region, (unknownRegions.get(region) ?? 0) + 1);
+    const { unknown, named } = matchListingRegions(keyset, regionsByKey);
+    for (const region of unknown) unknownRegions.set(region, (unknownRegions.get(region) ?? 0) + 1);
     const listingNames = combineVendorListings({
       keyset,
       legacyVendorNames: legacyVendorNames.get(keyset)!,
+      namedRegions: named,
       isRegional: (name) => regionalBases.has(name),
     });
     applyNoteFacts(keyset, { ...existing, colours: colourCatalogue }, listingNames);

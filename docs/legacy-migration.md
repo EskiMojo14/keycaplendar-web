@@ -173,7 +173,8 @@ keyset's ID cannot be changed. Each run:
   legacy spelling is used. Also adds colour codes that notes use but the
   catalogue lacks, without hex values, which the colour hex lookup fills.
 - Matches listing regions to the [known regions](data-authorization.md#listing-regions)
-  in the same way, but never adds one, since a new name may be a misspelling. A
+  in the same way, along with the misspellings the regions migration corrects,
+  such as `Turkey` for `Türkiye`. It never adds one, since a new name may be a misspelling. A
   region that matches none is left out of its listing, reported, and raises a
   review issue. Add it at `/manage/data/regions` or correct the legacy listing,
   and the next run imports it. Renaming a region to something the legacy
@@ -252,7 +253,8 @@ account.
   two-letter code in brackets becomes a listing of the base vendor, such as
   `zFrontier`, when that vendor is also used or already exists, so a keyset can
   have several listings from one vendor. Two listings of one vendor with the
-  same regions and URL become one, keeping the base vendor's listing.
+  same regions and URL become one, keeping the base vendor's listing. Regions
+  that are not known still count, so listings naming different ones stay separate.
 - Notes are imported without the facts read from them, following
   `scripts/legacy-migration/notes/`, and converted to Markdown, which the
   site renders notes as. Line breaks are kept, lines starting with `•` become

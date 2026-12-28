@@ -570,17 +570,50 @@ describe("transformLegacyKeysets", () => {
 
     it("matches regions loosely, and leaves out unknown ones for review", () => {
       const result = transformLegacyKeysets(
-        [legacyKeyset({ vendors: [{ ...global, region: "china,  Asia, CHINA, New  Zeland" }] })],
+        [legacyKeyset({ vendors: [{ ...global, region: "china,  Asia, CHINA, Atlantis  Isle" }] })],
         catalogue,
       );
       expect(result.keysets[0]!.listings).toMatchObject([{ regions: ["Asia", "China"] }]);
       expect(result.keysets[0]!.issues).toStrictEqual([
         {
           reason: "legacy_unknown_region",
-          details: expect.stringContaining(`zFrontier's legacy region "New Zeland"`),
+          details: expect.stringContaining(`zFrontier's legacy region "Atlantis Isle"`),
         },
       ]);
-      expect(result.unknownRegions).toEqual(new Map([["New Zeland", 1]]));
+      expect(result.unknownRegions).toEqual(new Map([["Atlantis Isle", 1]]));
+    });
+
+    it("matches the misspellings the regions migration corrects", () => {
+      const result = transformLegacyKeysets(
+        [legacyKeyset({ vendors: [{ ...global, region: "Turkey, turkiye, New Zeland" }] })],
+        { ...catalogue, regions: ["New Zealand", "Türkiye"] },
+      );
+      expect(result.keysets[0]).toMatchObject({
+        listings: [{ regions: ["New Zealand", "Türkiye"] }],
+        issues: [],
+      });
+    });
+
+    it("keeps listings of one vendor that differ only in unknown regions", () => {
+      const result = transformLegacyKeysets(
+        [
+          legacyKeyset({
+            vendors: [
+              { ...global, region: "Foo" },
+              { ...global, name: "zFrontier (CN)", region: "Bar", endDate: "2026-03-01" },
+            ],
+          }),
+        ],
+        catalogue,
+      );
+      expect(result.keysets[0]!.listings).toMatchObject([
+        { vendor_name: "zFrontier", regions: [], gb_end: null },
+        { vendor_name: "zFrontier", regions: [], gb_end: "2026-03-01" },
+      ]);
+      expect(result.keysets[0]!.issues.map(({ reason }) => reason)).toStrictEqual([
+        "legacy_unknown_region",
+        "legacy_unknown_region",
+      ]);
     });
 
     it("raises an issue when listings of one vendor share a region", () => {
