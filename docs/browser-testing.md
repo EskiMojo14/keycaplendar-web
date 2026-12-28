@@ -103,8 +103,9 @@ the cause rather than raising a timeout.
 - **Lazily loaded content:** in stories that open it, import the module the
   component loads on demand. Otherwise the first story to open it has to load it
   within Testing Library's one-second lookup.
-- **Requests in sequence:** a story's first lookup has to outlast every request
-  the component makes in turn, so a few slow responses can exceed one second.
+- **Requests in sequence:** stories don't run route loaders, so nothing is
+  preloaded. A story's first lookup has to outlast every request the component
+  makes in turn, so a few slow responses can exceed one second.
   Load independent queries together with `useSuspenseQueries`. When the rest
   depend on a query the story isn't about, such as the statistics year bounds,
   add its result to the story's query client with `setQueryData`.
