@@ -9,6 +9,7 @@ import {
 import { keysetDetailOptions } from "#/routes/(keysets)/keysets/-detail-query";
 import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
 import { statisticsYearBoundsOptions } from "#/routes/statistics/-queries";
+import { collectionKeysetsAccountKey } from "#/shared/lib/keysets/collections";
 import { isKeysetFamilyQuery } from "#/shared/lib/keysets/query-keys";
 import { savedSetMembershipKey, savedSetsAccountKey } from "#/shared/lib/keysets/saved-queries";
 import type { Database } from "#types/supabase";
@@ -20,6 +21,7 @@ test("catalogue changes invalidate all keyset results without invalidating unrel
   const search = [...keysetSearchAccountKey("account"), { query: "peach" }, 24];
   const otherAccountSearch = [...keysetSearchAccountKey("other-account"), { query: "peach" }, 24];
   const saved = [...savedSetsAccountKey("account"), { category: "favorites" }, 48];
+  const collection = [...collectionKeysetsAccountKey("account"), { collection: "desk" }, 48];
   const detail = keysetDetailOptions(supabase, "keyset").queryKey;
   const statistics = statisticsYearBoundsOptions(supabase).queryKey;
   const membership = savedSetMembershipKey("account", "keyset");
@@ -31,6 +33,7 @@ test("catalogue changes invalidate all keyset results without invalidating unrel
     search,
     otherAccountSearch,
     saved,
+    collection,
     detail,
     statistics,
     membership,
@@ -42,7 +45,7 @@ test("catalogue changes invalidate all keyset results without invalidating unrel
 
   await client.invalidateQueries({ predicate: isKeysetFamilyQuery, refetchType: "none" });
 
-  for (const key of [explore, search, otherAccountSearch, saved, detail, statistics]) {
+  for (const key of [explore, search, otherAccountSearch, saved, collection, detail, statistics]) {
     expect(client.getQueryState(key)?.isInvalidated).toBe(true);
   }
   for (const key of [membership, filters, similarName]) {

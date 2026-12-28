@@ -1,0 +1,169 @@
+import * as crypto from "node:crypto";
+
+import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName}.e2e.model";
+import * as detailCopy from "#/routes/(keysets)/keysets/-components/detail-actions/copy";
+import { ProfileDialog } from "#/routes/-components/profile-dialog/index.e2e.model";
+import { SharedCollectionPage } from "#/routes/collections/$token.e2e.model";
+import * as shareCopy from "#/shared/components/buttons/share-button/copy";
+import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
+import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
+import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
+import {
+  authenticationFixtures,
+  createTest,
+  expect,
+  seedOwnKeyset,
+  supabaseFixtures,
+} from "#e2e/fixtures";
+
+import * as copy from "./-copy";
+import { CollectionsPage } from "./index.e2e.model";
+
+const test = createTest({
+  collectionsPage: CollectionsPage,
+  keysetDetailPages: KeysetDetailPages,
+  navigationBar: NavigationBar,
+  appBar: AppBar,
+  snackbar: Snackbar,
+  profileDialog: ProfileDialog,
+})
+  .extend(authenticationFixtures)
+  .extend(supabaseFixtures);
+
+test("a collection made from a keyset's details can be shared until its owner stops", async ({
+  page,
+  baseURL,
+  collectionsPage,
+  keysetDetailPages,
+  navigationBar,
+  appBar,
+  snackbar,
+  profileDialog,
+  supabaseAdmin: admin,
+  testStack,
+}) => {
+  const keyset = await seedOwnKeyset({ admin, testStack });
+  const name = `Wish list ${crypto.randomUUID()}`;
+
+  const detailPage = keysetDetailPages.getKeyset({ ...keyset, revision: null });
+  await page.goto(detailPage.url);
+  await page.waitForLoadState("networkidle");
+  const dialog = await detailPage.openCollections();
+  const createDialog = await dialog.openCreateDialog();
+  await createDialog.name.fill(name);
+  await createDialog.submit.click();
+  await expect(createDialog.root).toBeHidden();
+  await expect(detailPage.collectionsButton).toHaveAccessibleDescription(
+    detailCopy.inCollections(1),
+  );
+
+  await collectionsPage.goto();
+  await expect(navigationBar.getLink("My Sets")).toHaveAttribute("aria-current", "page");
+  await expect(collectionsPage.getItem(name)).toContainText("1 set");
+  await collectionsPage.getLink(name).click();
+  await expect(page).toHaveURL(/\/my-sets\/collections\/[\da-f]{16}$/);
+  await expect(appBar.title).toHaveText(name);
+  await expect(page.getByRole("article", { name: keyset.name, exact: true })).toBeVisible();
+
+  await collectionsPage.goto();
+  await page.waitForLoadState("networkidle");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await collectionsPage.chooseAction(name, "share");
+  await snackbar.getAction(copy.sharing.editProfile).click();
+  await profileDialog.displayName.fill("Alex Morgan");
+  await profileDialog.save.click();
+  await expect(profileDialog.root).toBeHidden();
+  await collectionsPage.share(name, "Alex Morgan");
+  await snackbar.getAction(shareCopy.copyLink).click();
+  await expect(snackbar.getMessage(shareCopy.linkCopied)).toBeVisible();
+  await expect(collectionsPage.getItem(name)).toContainText("Shared");
+  const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
+  expect(shareUrl).toMatch(/\/collections\/[\w-]{16}$/);
+
+  const browser = page.context().browser();
+  if (!browser) throw new Error("A browser is required.");
+  await using visitor = await browser.newContext({ baseURL });
+  const sharedPage = new SharedCollectionPage(await visitor.newPage(), { shareUrl, name });
+  const response = await sharedPage.goto();
+  await expect(sharedPage.getKeyset(keyset.name)).toBeVisible();
+  await expect(sharedPage.getCreator("Alex Morgan")).toBeVisible();
+  // A shared cache would keep serving the page after its link stops working.
+  expect(response?.headers()["cache-control"]).toBe("private, no-store");
+
+  await collectionsPage.stopSharing(name);
+  await expect(collectionsPage.getItem(name)).not.toContainText("Shared");
+  const revoked = await sharedPage.goto({ expectTitle: false });
+  expect(revoked?.status()).toBe(404);
+  await expect(sharedPage.getKeyset(keyset.name)).toBeHidden();
+});
+
+test("collections can be renamed, emptied, deleted, and shared as they are created", async ({
+  page,
+  collectionsPage,
+  keysetDetailPages,
+  supabaseAdmin: admin,
+  testUser,
+  testStack,
+}) => {
+  const keyset = await seedOwnKeyset({ admin, testStack });
+  const { data: collection } = await admin
+    .from("collections")
+    .insert({ name: "Before", user_id: testUser.id })
+    .select("id")
+    .single()
+    .throwOnError();
+  await admin
+    .from("collection_keysets")
+    .insert({ collection_id: collection.id, keyset_id: keyset.id })
+    .throwOnError();
+
+  await collectionsPage.goto();
+  await page.waitForLoadState("networkidle");
+  await collectionsPage.chooseAction("Before", "rename");
+  await collectionsPage.renameDialog.name.fill("After");
+  await collectionsPage.renameDialog.submit.click();
+  await expect(collectionsPage.getItem("After")).toContainText("1 set");
+
+  const detailPage = keysetDetailPages.getKeyset({ ...keyset, revision: null });
+  await page.goto(detailPage.url);
+  await page.waitForLoadState("networkidle");
+  await expect(detailPage.collectionsButton).toHaveAccessibleDescription(
+    detailCopy.inCollections(1),
+  );
+  const dialog = await detailPage.openCollections();
+  const removed = page.waitForResponse(
+    (response) =>
+      response.url().includes("/rest/v1/collection_keysets") &&
+      response.request().method() === "DELETE",
+  );
+  await expect(dialog.getCollection("After")).toHaveAttribute("aria-selected", "true");
+  await dialog.getCollection("After").click();
+  await removed;
+  await dialog.done.click();
+  await expect(detailPage.collectionsButton).toHaveAccessibleDescription("");
+
+  await collectionsPage.goto();
+  await page.waitForLoadState("networkidle");
+  await expect(collectionsPage.getItem("After")).toContainText("0 sets");
+  await collectionsPage.delete("After");
+  await expect(collectionsPage.emptyTitle).toBeVisible();
+
+  const { createDialog } = collectionsPage;
+  await collectionsPage.createButton.first().click();
+  await expect(createDialog.nameNeeded).toBeVisible();
+  await expect(createDialog.sharedOption).toBeDisabled();
+
+  await admin
+    .from("user_metadata")
+    .update({ display_name: "Alex Morgan" })
+    .eq("user_id", testUser.id)
+    .throwOnError();
+  await collectionsPage.goto();
+  await page.waitForLoadState("networkidle");
+  await collectionsPage.createButton.first().click();
+  await createDialog.name.fill("Shared from the start");
+  await createDialog.sharedOption.check();
+  await expect(createDialog.getCreator("Alex Morgan")).toBeVisible();
+  await createDialog.submit.click();
+  await expect(collectionsPage.getItem("Shared from the start")).toContainText("0 sets · Shared");
+});

@@ -4,10 +4,12 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetShareUrl } from "#/routes/(keysets)/-keyset-share-url";
 import { Wordmark } from "#/shared/components/wordmark";
-import { canEditKeysets } from "#/shared/lib/auth/account";
+import { canEditKeysets, publicProfile } from "#/shared/lib/auth/account";
 import { keysetPalette } from "#/shared/lib/keysets";
+import { collectionChoicesOptions } from "#/shared/lib/keysets/collections";
 import { savedSetMembershipOptions } from "#/shared/lib/keysets/saved-queries";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { preloadQuery } from "#/shared/lib/query";
 import { promiseAllKeyed } from "#/utils";
 
 import { DetailActions, PublicDetailActions } from "./-components/detail-actions";
@@ -19,6 +21,9 @@ import { useResultNavigation } from "./-components/result-navigation/use-result-
 import * as copy from "./-detail-copy";
 import { keysetDetailOptions } from "./-detail-query";
 
+import creatorStyles from "#/routes/(keysets)/-components/collection-creator/index.css?url";
+import collectionFormStyles from "#/routes/(keysets)/-components/collection-form/index.css?url";
+import collectionsStyles from "./-components/collections-dialog/index.css?url";
 import detailStyles from "./-components/keyset-detail/index.css?url";
 import navigationStyles from "./-components/result-navigation/index.css?url";
 
@@ -43,6 +48,9 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
             console.error("Could not preload saved-set status.", error);
           })
       : undefined;
+    if (account) {
+      preloadQuery(queryClient, collectionChoicesOptions({ supabase, accountId: account.id }, id));
+    }
     const { detail } = await promiseAllKeyed({ detail: keyset, memberships });
     const latestDisplayName = keysetNameCopy.name(detail);
     if (displayName !== latestDisplayName) {
@@ -88,6 +96,9 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
         ...metadata.links,
         { rel: "stylesheet", href: detailStyles },
         { rel: "stylesheet", href: navigationStyles },
+        { rel: "stylesheet", href: collectionsStyles },
+        { rel: "stylesheet", href: collectionFormStyles },
+        { rel: "stylesheet", href: creatorStyles },
         ...(palette
           ? [
               { rel: "stylesheet", href: palette.href, disabled: false },
@@ -125,6 +136,7 @@ function RouteComponent() {
       keysetId={keyset.id}
       shareUrl={shareUrl}
       accountId={account.id}
+      creator={publicProfile(account)}
       seedColor={palette?.primary ?? null}
       accentColor={palette?.accent}
       supabase={supabase}

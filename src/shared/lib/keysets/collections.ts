@@ -1,0 +1,274 @@
+import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
+
+import { avatarStorageUrl, type PublicProfile } from "#/shared/lib/auth/account";
+import { keysetQueryRoots } from "#/shared/lib/keysets/query-keys";
+import { applicationOrigin } from "#/shared/lib/metadata";
+import { batchQuery } from "#/shared/lib/supabase";
+import { promiseAllKeyed } from "#/utils";
+import type { AppSupabaseClient } from "#types/supabase";
+
+export interface Collection {
+  id: string;
+  /** Identifies the collection in its owner's URLs. */
+  shortId: string;
+  name: string;
+  shareToken: string | null;
+  keysetCount: number;
+}
+
+interface CollectionAccount {
+  supabase: AppSupabaseClient;
+  accountId: string;
+}
+
+function collectionsAccountKey(accountId: string) {
+  return ["collections", accountId] as const;
+}
+
+/** The key of the keysets in collections, whether they're the account's own or shared with it. */
+export function collectionKeysetsAccountKey(accountId: string | null) {
+  return [keysetQueryRoots.collections, accountId] as const;
+}
+
+/** The public link to a shared collection. */
+export function collectionShareUrl(shareToken: string) {
+  return new URL(`/collections/${shareToken}`, applicationOrigin).href;
+}
+
+export function collectionsOptions({ supabase, accountId }: CollectionAccount) {
+  return queryOptions({
+    queryKey: [...collectionsAccountKey(accountId), "list"] as const,
+    queryFn: async ({ signal }): Promise<Array<Collection>> => {
+      const rows = await batchQuery(
+        supabase
+          .from("collections")
+          .select("id, short_id, name, share_token, collection_keysets(count)")
+          .eq("user_id", accountId)
+          .order("name")
+          .order("id"),
+        signal,
+      );
+      return rows.map(({ id, short_id, name, share_token, collection_keysets }) => {
+        const keysetCount = collection_keysets[0]?.count;
+        if (keysetCount === undefined) throw new Error("Missing collection keyset count");
+        return { id, shortId: short_id, name, shareToken: share_token, keysetCount };
+      });
+    },
+  });
+}
+
+/** One of the account's own collections, or `null` if it doesn't have one with this short ID. */
+export function collectionOptions({ supabase, accountId }: CollectionAccount, shortId: string) {
+  return queryOptions({
+    queryKey: [...collectionsAccountKey(accountId), "detail", shortId] as const,
+    queryFn: async ({ signal }) => {
+      const { data } = await supabase
+        .from("collections")
+        .select("name")
+        .eq("user_id", accountId)
+        .eq("short_id", shortId)
+        .abortSignal(signal)
+        .maybeSingle()
+        .throwOnError();
+      return data;
+    },
+  });
+}
+
+export interface CollectionChoice {
+  id: string;
+  name: string;
+  shared: boolean;
+  /** Whether the collection contains the keyset. */
+  selected: boolean;
+}
+
+/** The account's collections, each with whether it contains a keyset. */
+export function collectionChoicesOptions(
+  { supabase, accountId }: CollectionAccount,
+  keysetId: string,
+) {
+  return queryOptions({
+    queryKey: [...collectionsAccountKey(accountId), "choices", keysetId] as const,
+    queryFn: async ({ signal }): Promise<Array<CollectionChoice>> => {
+      const rows = await batchQuery(
+        supabase
+          .from("collections")
+          .select("id, name, share_token, collection_keysets(keyset_id)")
+          .eq("user_id", accountId)
+          .eq("collection_keysets.keyset_id", keysetId)
+          .order("name")
+          .order("id"),
+        signal,
+      );
+      return rows.map(({ id, name, share_token, collection_keysets }) => ({
+        id,
+        name,
+        shared: share_token !== null,
+        selected: collection_keysets.length > 0,
+      }));
+    },
+  });
+}
+
+function invalidateCollections(client: QueryClient, accountId: string) {
+  return promiseAllKeyed({
+    collections: client.invalidateQueries({ queryKey: collectionsAccountKey(accountId) }),
+    keysets: client.invalidateQueries({ queryKey: collectionKeysetsAccountKey(accountId) }),
+  });
+}
+
+/** 96 random bits in 16 URL-safe characters, as the token is all that protects a shared collection. */
+function createShareToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  return btoa(String.fromCharCode(...bytes))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_");
+}
+
+interface NewCollection {
+  name: string;
+  shared: boolean;
+}
+
+/**
+ * Creates a collection, containing a keyset if one is given. Resolves with its share token, or
+ * `null` if it's private.
+ */
+export function createCollection({ supabase, accountId }: CollectionAccount, keysetId?: string) {
+  return mutationOptions({
+    mutationFn: async ({ name, shared }: NewCollection) => {
+      const { data } = await supabase
+        .from("collections")
+        .insert({ name, share_token: shared ? createShareToken() : null })
+        .select("id, share_token")
+        .single()
+        .throwOnError();
+      if (keysetId !== undefined) {
+        try {
+          await addToCollection(supabase, { collection_id: data.id, keyset_id: keysetId });
+        } catch (error) {
+          // Trying again creates another collection, so don't leave this one behind.
+          await supabase.from("collections").delete().eq("id", data.id);
+          throw error;
+        }
+      }
+      return data.share_token;
+    },
+    onSettled: (_token, _error, _collection, _result, { client }) =>
+      invalidateCollections(client, accountId),
+  });
+}
+
+export function renameCollection({ supabase, accountId }: CollectionAccount, id: string) {
+  return mutationOptions({
+    mutationFn: async ({ name }: { name: string }) => {
+      await supabase
+        .from("collections")
+        .update({ name })
+        .eq("id", id)
+        .select("id")
+        .single()
+        .throwOnError();
+    },
+    onSuccess: (_data, _collection, _result, { client }) =>
+      invalidateCollections(client, accountId),
+  });
+}
+
+export function deleteCollection({ supabase, accountId }: CollectionAccount) {
+  return mutationOptions({
+    mutationFn: async ({ id }: Pick<Collection, "id" | "name">) => {
+      await supabase.from("collections").delete().eq("id", id).throwOnError();
+    },
+    onSuccess: (_data, _collection, _result, { client }) =>
+      invalidateCollections(client, accountId),
+  });
+}
+
+interface CollectionSharing extends Pick<Collection, "id" | "name"> {
+  shared: boolean;
+}
+
+/**
+ * Gives a collection a share link, or takes it away. Each link has a new token, so one that has
+ * stopped working never starts again. Resolves with the current token.
+ */
+export function setCollectionSharing({ supabase, accountId }: CollectionAccount) {
+  return mutationOptions({
+    mutationFn: async ({ id, shared }: CollectionSharing) => {
+      const { data } = await supabase
+        .from("collections")
+        .update({ share_token: shared ? createShareToken() : null })
+        .eq("id", id)
+        .select("share_token")
+        .single()
+        .throwOnError();
+      return data.share_token;
+    },
+    onSuccess: (_token, _collection, _result, { client }) =>
+      invalidateCollections(client, accountId),
+  });
+}
+
+interface CollectionMembership {
+  collectionId: string;
+  selected: boolean;
+}
+
+async function addToCollection(
+  supabase: AppSupabaseClient,
+  item: { collection_id: string; keyset_id: string },
+) {
+  await supabase
+    .from("collection_keysets")
+    .upsert(item, { onConflict: "collection_id,keyset_id", ignoreDuplicates: true })
+    .throwOnError();
+}
+
+/** Adds a keyset to a collection, or removes it. */
+export function setCollectionMembership(
+  { supabase, accountId }: CollectionAccount,
+  keysetId: string,
+) {
+  return mutationOptions({
+    mutationFn: async ({ collectionId, selected }: CollectionMembership) => {
+      if (selected) {
+        await addToCollection(supabase, { collection_id: collectionId, keyset_id: keysetId });
+        return;
+      }
+      await supabase
+        .from("collection_keysets")
+        .delete()
+        .eq("collection_id", collectionId)
+        .eq("keyset_id", keysetId)
+        .throwOnError();
+    },
+    onSettled: (_data, _error, _membership, _result, { client }) =>
+      invalidateCollections(client, accountId),
+  });
+}
+
+/** A collection's public details, or `null` if the link has never worked or no longer does. */
+export function sharedCollectionOptions(supabase: AppSupabaseClient, shareToken: string) {
+  return queryOptions({
+    queryKey: ["shared-collection", shareToken] as const,
+    queryFn: async ({ signal }) => {
+      const { data } = await supabase
+        .rpc("shared_collection", { p_token: shareToken })
+        .select("name, creator_name, creator_avatar_url, creator_avatar_path, creator_avatar_color")
+        .abortSignal(signal)
+        .maybeSingle()
+        .throwOnError();
+      if (!data) return null;
+      const creator: PublicProfile = {
+        name: data.creator_name,
+        avatarUrl: data.creator_avatar_path
+          ? avatarStorageUrl(data.creator_avatar_path)
+          : (data.creator_avatar_url ?? undefined),
+        color: data.creator_avatar_color ?? undefined,
+      };
+      return { name: data.name, creator };
+    },
+  });
+}

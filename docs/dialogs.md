@@ -164,6 +164,9 @@ Set `destructive: true` for irreversible actions to colour the confirmation
 button with the error and on-error theme tokens. Explain the consequences in
 the description; colour alone must not convey the risk.
 
+Pass `content` to show something below the description, such as a preview of
+what the action will publish. Keep interactive elements out of it.
+
 The caller owns the action and its success or error feedback. After awaiting,
 check that the target and relevant data are still current. Pass an
 `AbortSignal` when a pending request becomes invalid before its caller

@@ -1,3 +1,5 @@
+import { pluralise } from "#/utils";
+
 export const savedSets = {
   label: "Keyset actions",
   favourites: "Favourite",
@@ -13,3 +15,5 @@ export const savedSets = {
 } as const;
 
 export const editKeyset = "Edit keyset";
+export const collections = "Save to collection";
+export const inCollections = (count: number) => pluralise`In ${count} ${[count, "collection"]}`;

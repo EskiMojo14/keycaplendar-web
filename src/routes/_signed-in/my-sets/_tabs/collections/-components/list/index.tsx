@@ -1,0 +1,129 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
+
+import * as formCopy from "#/routes/(keysets)/-components/collection-form/copy";
+import * as copy from "#/routes/_signed-in/my-sets/_tabs/collections/-copy";
+import { Button } from "#/shared/components/buttons/button";
+import { IconButton } from "#/shared/components/buttons/icon-button";
+import * as shareCopy from "#/shared/components/buttons/share-button/copy";
+import { useShare } from "#/shared/components/buttons/share-button/use-share";
+import { EmptyState } from "#/shared/components/empty-state";
+import { InternalLinkListItemAction, List, ListItem } from "#/shared/components/list";
+import { Menu, MenuDivider, MenuItem } from "#/shared/components/menu";
+import { MdSymbol } from "#/shared/components/symbol";
+import { collectionShareUrl, type Collection } from "#/shared/lib/keysets/collections";
+
+const backdrop = materialShape("Puffy");
+
+interface CollectionActions {
+  onRename: (collection: Collection) => void;
+  onShare: (collection: Collection) => void;
+  onStopSharing: (collection: Collection) => void;
+  onDelete: (collection: Collection) => void;
+}
+
+interface CollectionListProps extends CollectionActions {
+  collections: ReadonlyArray<Collection>;
+  onCreate: () => void;
+}
+
+export function CollectionList({ collections, onCreate, ...actions }: CollectionListProps) {
+  if (!collections.length) {
+    return (
+      <EmptyState
+        backdrop={backdrop}
+        icon={<MdSymbol>collections_bookmark</MdSymbol>}
+        title={copy.emptyTitle}
+        headingLevel={1}
+        action={
+          <Button color="outlined" onClick={onCreate}>
+            {formCopy.create}
+          </Button>
+        }
+      />
+    );
+  }
+  return (
+    <List aria-label={copy.listLabel}>
+      {collections.map((collection) => (
+        <ListItem
+          key={collection.id}
+          leading={<MdSymbol>collections_bookmark</MdSymbol>}
+          supporting={copy.supporting(collection.keysetCount, collection.shareToken !== null)}
+          trailing={<CollectionMenu collection={collection} {...actions} />}
+        >
+          <InternalLinkListItemAction
+            to="/my-sets/collections/$shortId"
+            params={{ shortId: collection.shortId }}
+          >
+            {collection.name}
+          </InternalLinkListItemAction>
+        </ListItem>
+      ))}
+    </List>
+  );
+}
+
+interface CollectionMenuProps extends CollectionActions {
+  collection: Collection;
+}
+
+function CollectionMenu({
+  collection,
+  onRename,
+  onShare,
+  onStopSharing,
+  onDelete,
+}: CollectionMenuProps) {
+  return (
+    <Menu
+      // oxlint-disable-next-line react/no-unstable-nested-components
+      trigger={(props) => (
+        <IconButton
+          {...props}
+          color="standard"
+          width="narrow"
+          icon={<MdSymbol>more_vert</MdSymbol>}
+          tooltip={copy.actions.tooltip}
+          tooltipAsLabel={false}
+          aria-label={copy.actions.label(collection.name)}
+        />
+      )}
+    >
+      {collection.shareToken === null ? (
+        <MenuItem icon={<MdSymbol>link</MdSymbol>} onClick={() => onShare(collection)}>
+          {copy.actions.share}
+        </MenuItem>
+      ) : (
+        <>
+          <ShareLinkMenuItem shareToken={collection.shareToken} />
+          <MenuItem icon={<MdSymbol>link_off</MdSymbol>} onClick={() => onStopSharing(collection)}>
+            {copy.actions.stopSharing}
+          </MenuItem>
+        </>
+      )}
+      <MenuDivider />
+      <MenuItem icon={<MdSymbol>edit</MdSymbol>} onClick={() => onRename(collection)}>
+        {copy.actions.rename}
+      </MenuItem>
+      <MenuItem icon={<MdSymbol>delete</MdSymbol>} onClick={() => onDelete(collection)}>
+        {copy.actions.delete}
+      </MenuItem>
+    </Menu>
+  );
+}
+
+interface ShareLinkMenuItemProps {
+  shareToken: string;
+}
+
+function ShareLinkMenuItem({ shareToken }: ShareLinkMenuItemProps) {
+  const { nativeShare, share } = useShare(collectionShareUrl(shareToken));
+  return (
+    <MenuItem
+      icon={nativeShare ? <MdSymbol>share</MdSymbol> : <MdSymbol>content_copy</MdSymbol>}
+      onClick={() => void share()}
+    >
+      {nativeShare ? shareCopy.share : shareCopy.copyLink}
+    </MenuItem>
+  );
+}

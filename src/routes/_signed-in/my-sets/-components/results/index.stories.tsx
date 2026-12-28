@@ -267,7 +267,7 @@ export const Loading = meta.story({
     );
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("progressbar", { name: "Loading saved sets…" })).toBeVisible();
+    await expect(canvas.getByRole("progressbar", { name: "Loading sets…" })).toBeVisible();
   },
 });
 
@@ -279,7 +279,7 @@ export const ErrorState = meta.story({
   },
   play: async ({ canvas, userEvent, msw }) => {
     await expect(
-      canvas.findByRole("heading", { name: "Saved sets could not be loaded" }, { timeout: 5000 }),
+      canvas.findByRole("heading", { name: "Sets could not be loaded" }, { timeout: 5000 }),
     ).resolves.toBeVisible();
     msw.use(http.post(endpoint, () => resultsResponse(keysets)));
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
@@ -303,7 +303,7 @@ export const EmptyRefreshError = meta.story({
     await waitFor(
       () =>
         expect(
-          canvas.getByText("Saved sets could not be updated. Showing the last loaded sets."),
+          canvas.getByText("Sets could not be updated. Showing the last loaded sets."),
         ).toBeVisible(),
       { timeout: 5000 },
     );
@@ -330,7 +330,7 @@ export const Refreshing = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
     await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
     await expect(
-      canvas.queryByRole("progressbar", { name: "Loading saved sets…" }),
+      canvas.queryByRole("progressbar", { name: "Loading sets…" }),
     ).not.toBeInTheDocument();
   },
 });
@@ -349,7 +349,7 @@ export const RefreshError = meta.story({
     await waitFor(
       () =>
         expect(
-          canvas.getByText("Saved sets could not be updated. Showing the last loaded sets."),
+          canvas.getByText("Sets could not be updated. Showing the last loaded sets."),
         ).toBeVisible(),
       { timeout: 5000 },
     );

@@ -9,6 +9,7 @@ import { pageTitle } from "#/shared/lib/metadata/copy";
 import { promiseAllKeyed } from "#/utils";
 import { ComponentObjectModel, PageObjectModel } from "#e2e/fixtures/base";
 
+import { CollectionsDialogModel } from "./-components/collections-dialog/index.e2e.model";
 import * as actionsCopy from "./-components/detail-actions/copy";
 import * as detailCopy from "./-components/keyset-detail/copy";
 import * as resultNavigationCopy from "./-components/result-navigation/copy";
@@ -26,6 +27,11 @@ export class KeysetDetailPage extends PageObjectModel {
   readonly heading;
   readonly editKeyset = this.page.getByRole("link", { name: actionsCopy.editKeyset });
 
+  readonly collectionsButton = this.page.getByRole("button", {
+    name: actionsCopy.collections,
+    exact: true,
+  });
+  readonly collectionsDialog = new CollectionsDialogModel(this.page);
   readonly hiddenToggle = this.page.getByRole("button", {
     name: actionsCopy.savedSets.hidden,
     exact: true,
@@ -45,6 +51,11 @@ export class KeysetDetailPage extends PageObjectModel {
       name: this.name,
       exact: true,
     });
+  }
+
+  async openCollections() {
+    await this.collectionsButton.click();
+    return this.collectionsDialog;
   }
 
   /**

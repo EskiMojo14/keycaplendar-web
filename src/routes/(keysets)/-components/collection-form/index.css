@@ -1,0 +1,35 @@
+.collection-form {
+  display: grid;
+  gap: 16px;
+  inline-size: 20rem;
+  max-inline-size: 100%;
+  /* Room for the field's floating label, which the dialog's body would clip. */
+  padding-block-start: 8px;
+
+  > .text-field {
+    inline-size: 100%;
+  }
+
+  &__note {
+    margin: 4px 0 0;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  &__creator {
+    display: grid;
+    gap: 8px;
+    margin-block-start: 8px;
+
+    > p {
+      margin: 0;
+    }
+  }
+
+  &__visibility {
+    display: grid;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}

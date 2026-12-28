@@ -47,6 +47,9 @@ server-rendered document reads a new cookie, add it to the vary list in
 `src/shared/lib/html-cache.ts`; preference cookies come from
 `preferenceCookieNames`.
 
+Shared collections call `preventSharedCaching()` even when they load, because
+the CDN would otherwise keep serving one after its owner stops sharing it.
+
 Vite content-hashes everything in `/assets/`, so `netlify.toml` caches those
 files for a year as `immutable`. Generated palette and extended-colour stylesheets
 have versioned, deterministic URLs, so they are `immutable` in browsers and kept

@@ -7,7 +7,7 @@ verified project decisions.
   strings and parameterised SQL.
 - [Data authorization](data-authorization.md): Catalog roles, row-level
   security, private designer identity links, SDK RPCs, user profiles, legacy
-  saved sets, account deletion, and admin bootstrap.
+  saved sets, custom and shared collections, account deletion, and admin bootstrap.
 - [Server responses](server-responses.md): CDN caching of signed-out
   documents, complete server renders, and `Server-Timing` diagnostics.
 - [Dependency updates](dependency-updates.md): Dependabot and toolchain bump

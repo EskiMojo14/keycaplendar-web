@@ -14,6 +14,9 @@ type ModalProps = {
   region: { name?: string } | undefined;
   manufacturer: { name?: string } | undefined;
   colour: { original?: Tables<"colors"> } | undefined;
+  /** The signed-in user's own profile, which the app bar's account menu also opens. */
+  accountProfile: undefined;
+  collection: { id: string; name: string } | undefined;
   colourSystem: { original?: Tables<"color_systems"> } | undefined;
 };
 

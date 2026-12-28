@@ -1,6 +1,4 @@
 import type { Tab } from "#/routes/_signed-in/my-sets/-constants";
-import { integer } from "#/shared/lib/intl/numbers";
-import { pluralise } from "#/utils";
 
 export const title = "My Sets";
 
@@ -25,17 +23,6 @@ export const panel: Record<Tab, { title: string; empty: string }> = {
   hidden: { title: "Hidden sets", empty: "No hidden sets yet" },
 };
 
-export const results = {
-  loading: "Loading saved sets…",
-  error: "Saved sets could not be loaded",
-  refreshError: "Saved sets could not be updated. Showing the last loaded sets.",
-  retry: "Retry",
-  summary(count: number, field: string, order: string) {
-    const formattedCount = integer.format(count);
-    return pluralise`${formattedCount} ${[count, "set"]} · Sorted by ${field}, ${order}`;
-  },
-} as const;
-
 const tab: Record<Tab, { label: string; icon: string }> = {
   favorites: { label: "Favourites", icon: "star" },
   bought: { label: "Bought", icon: "shopping_cart" },
@@ -45,4 +32,5 @@ const tab: Record<Tab, { label: string; icon: string }> = {
 export const tabs = {
   label: "Personal set views",
   tab,
+  collections: "Collections",
 } as const;

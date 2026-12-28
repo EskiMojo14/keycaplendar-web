@@ -83,7 +83,8 @@ import { queryWithBackgroundRefresh } from "#/shared/lib/query";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { currentUtcDate, RenderUtcDateContext } from "#/shared/lib/utc-today";
 import type { AppStore } from "#/shared/store";
-import { useAppDispatch } from "#/shared/store/hooks";
+import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
+import { modalClosed, selectModalOpen } from "#/shared/store/ui";
 import { promiseAllKeyed } from "#/utils";
 import { defaultTab } from "#/utils/route";
 import type { AppSupabaseClient } from "#types/supabase";
@@ -411,6 +412,8 @@ function AccountAction({ account, accountLoading }: AccountActionProps) {
   const { supabase, queryClient } = router.options.context;
   const dispatch = useAppDispatch();
   const [openDialog, setOpenDialog] = useState<OpenAccountDialog | null>(null);
+  // Other pages can also ask for the profile dialog.
+  const profileRequested = useAppSelector((state) => selectModalOpen(state, "accountProfile"));
   const [dialogLoading, setDialogLoading] = useState(false);
   // Forget the dialog once its account leaves, so it cannot reopen if that account signs back in.
   if (openDialog && openDialog.accountId !== account?.id) setOpenDialog(null);
@@ -491,8 +494,11 @@ function AccountAction({ account, accountLoading }: AccountActionProps) {
         <Fragment key={account.id}>
           <ProfileDialog
             account={account}
-            open={isDialogOpen("profile")}
-            onClose={() => setOpenDialog(null)}
+            open={isDialogOpen("profile") || profileRequested}
+            onClose={() => {
+              setOpenDialog(null);
+              dispatch(modalClosed("accountProfile"));
+            }}
             onLoadingChange={setDialogLoading}
             onSaved={() => router.invalidate()}
           />
@@ -577,6 +583,10 @@ export function RootLayout({ children }: { children: ReactNode }) {
     useLocation({
       select: ({ pathname }) => statisticsTabs.find((tab) => pathname === `/statistics/${tab}`),
     }) ?? statisticsTabs[0];
+  // My Sets links to the current tab, so that its item stays marked as current.
+  const viewingCollections = useLocation({
+    select: ({ pathname }) => pathname.startsWith("/my-sets/collections"),
+  });
 
   useEffect(() => {
     let currentUserId = initialAccount?.id;
@@ -657,17 +667,22 @@ export function RootLayout({ children }: { children: ReactNode }) {
           <InternalLinkNavigationItem to="/search" icon={<SearchNavigationIcon />}>
             {copy.navigation.search}
           </InternalLinkNavigationItem>
-          {account && (
-            <InternalLinkNavigationItem
-              icon={<MySetsNavigationIcon />}
-              to="/my-sets/$tab"
-              params={({ tab }) => ({
-                tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
-              })}
-            >
-              {copy.navigation.mySets}
-            </InternalLinkNavigationItem>
-          )}
+          {account &&
+            (viewingCollections ? (
+              <InternalLinkNavigationItem icon={<MySetsNavigationIcon />} to="/my-sets/collections">
+                {copy.navigation.mySets}
+              </InternalLinkNavigationItem>
+            ) : (
+              <InternalLinkNavigationItem
+                icon={<MySetsNavigationIcon />}
+                to="/my-sets/$tab"
+                params={({ tab }) => ({
+                  tab: defaultTab(mySetsTabsSchema, tab, mySetsTabsSchema.options[0]),
+                })}
+              >
+                {copy.navigation.mySets}
+              </InternalLinkNavigationItem>
+            ))}
           <InternalLinkNavigationItem
             icon={<BarChartNavigationIcon />}
             to={`/statistics/${statisticsTab}`}

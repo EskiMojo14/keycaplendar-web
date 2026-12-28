@@ -4,6 +4,7 @@ export const keysetQueryRoots = {
   explore: "explore-keysets",
   search: "keyset-search",
   savedSets: "saved-sets",
+  collections: "collection-keysets",
   detail: "keyset-detail",
   statistics: "statistics",
 } as const;

@@ -1,0 +1,15 @@
+.collections-dialog {
+  &.dialog {
+    inline-size: min(25rem, calc(100% - 2rem));
+  }
+
+  &__loading {
+    display: grid;
+    place-items: center;
+    min-block-size: 56px;
+  }
+
+  &__empty {
+    margin: 0;
+  }
+}

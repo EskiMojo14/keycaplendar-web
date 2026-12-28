@@ -5,7 +5,7 @@ a pane: a rounded `surface` pane over a `surface-container` page. The pane fills
 the window below the tabs and scrolls on its own, so the tabs, app bar and
 any filter sheet stay put. The tab divider is dropped, as the pane's edge
 separates the content from the tabs. Below 905px the page scrolls as usual.
-Explore, Search, My Sets, Statistics, Updates, and the legal pages use one.
+Explore, Search, My Sets, collections, Statistics, Updates, and the legal pages use one.
 
 Wrap the page's content in [`Pane`](../src/shared/components/pane/pane.tsx), and
 set `pane: true` in the route's `staticData`:

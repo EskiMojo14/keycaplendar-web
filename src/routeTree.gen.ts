@@ -16,6 +16,7 @@ import { Route as legalPrivacyRouteImport } from './routes/(legal)/privacy'
 import { Route as legalTermsRouteImport } from './routes/(legal)/terms'
 import { Route as SignedInManageRouteRouteImport } from './routes/_signed-in/manage/route'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as CollectionsTokenRouteImport } from './routes/collections/$token'
 import { Route as StatisticsIndexRouteImport } from './routes/statistics/index'
 import { Route as UpdatesIndexRouteImport } from './routes/updates/index'
 import { Route as UpdatesSlugRouteImport } from './routes/updates/$slug'
@@ -26,7 +27,7 @@ import { Route as SignedInManageAdminRouteRouteImport } from './routes/_signed-i
 import { Route as SignedInManageDataRouteRouteImport } from './routes/_signed-in/manage/data/route'
 import { Route as SignedInManageKeysetsRouteRouteImport } from './routes/_signed-in/manage/keysets/route'
 import { Route as SignedInManageReviewRouteRouteImport } from './routes/_signed-in/manage/review/route'
-import { Route as SignedInMySetsTabRouteImport } from './routes/_signed-in/my-sets/$tab'
+import { Route as SignedInMySetsTabsRouteRouteImport } from './routes/_signed-in/my-sets/_tabs/route'
 import { Route as StatisticsDurationIndexRouteImport } from './routes/statistics/duration/index'
 import { Route as StatisticsShippingIndexRouteImport } from './routes/statistics/shipping/index'
 import { Route as StatisticsStatusIndexRouteImport } from './routes/statistics/status/index'
@@ -41,6 +42,8 @@ import { Route as SignedInManageDataIndexRouteImport } from './routes/_signed-in
 import { Route as SignedInManageKeysetsCreateRouteImport } from './routes/_signed-in/manage/keysets/create'
 import { Route as SignedInManageKeysetsThumbnailCandidatesRouteImport } from './routes/_signed-in/manage/keysets/thumbnail-candidates'
 import { Route as SignedInManageReviewIndexRouteImport } from './routes/_signed-in/manage/review/index'
+import { Route as SignedInMySetsTabsTabRouteImport } from './routes/_signed-in/my-sets/_tabs/$tab'
+import { Route as SignedInMySetsCollectionsShortIdRouteImport } from './routes/_signed-in/my-sets/collections/$shortId'
 import { Route as cssPalettesV1SeedChar123tertiaryChar125DotcssRouteImport } from './routes/(css)/palettes/v1/$seed.{$tertiary}[.]css'
 import { Route as SignedInManageAdminUsersIndexRouteImport } from './routes/_signed-in/manage/_admin/users/index'
 import { Route as SignedInManageDataColoursIndexRouteImport } from './routes/_signed-in/manage/data/colours/index'
@@ -52,6 +55,7 @@ import { Route as SignedInManageDataRegionsIndexRouteImport } from './routes/_si
 import { Route as SignedInManageDataVendorsIndexRouteImport } from './routes/_signed-in/manage/data/vendors/index'
 import { Route as SignedInManageKeysetsEditIdRouteImport } from './routes/_signed-in/manage/keysets/edit.$id'
 import { Route as SignedInManageReviewTypeIdRouteImport } from './routes/_signed-in/manage/review/$type/$id'
+import { Route as SignedInMySetsTabsCollectionsIndexRouteImport } from './routes/_signed-in/my-sets/_tabs/collections/index'
 
 const SignedInRouteRoute = SignedInRouteRouteImport.update({
   id: '/_signed-in',
@@ -85,6 +89,11 @@ const SignedInManageRouteRoute = SignedInManageRouteRouteImport.update({
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionsTokenRoute = CollectionsTokenRouteImport.update({
+  id: '/collections/$token',
+  path: '/collections/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatisticsIndexRoute = StatisticsIndexRouteImport.update({
@@ -140,9 +149,9 @@ const SignedInManageReviewRouteRoute =
     path: '/review',
     getParentRoute: () => SignedInManageRouteRoute,
   } as any)
-const SignedInMySetsTabRoute = SignedInMySetsTabRouteImport.update({
-  id: '/my-sets/$tab',
-  path: '/my-sets/$tab',
+const SignedInMySetsTabsRouteRoute = SignedInMySetsTabsRouteRouteImport.update({
+  id: '/my-sets/_tabs',
+  path: '/my-sets',
   getParentRoute: () => SignedInRouteRoute,
 } as any)
 const StatisticsDurationIndexRoute = StatisticsDurationIndexRouteImport.update({
@@ -223,6 +232,17 @@ const SignedInManageReviewIndexRoute =
     path: '/',
     getParentRoute: () => SignedInManageReviewRouteRoute,
   } as any)
+const SignedInMySetsTabsTabRoute = SignedInMySetsTabsTabRouteImport.update({
+  id: '/$tab',
+  path: '/$tab',
+  getParentRoute: () => SignedInMySetsTabsRouteRoute,
+} as any)
+const SignedInMySetsCollectionsShortIdRoute =
+  SignedInMySetsCollectionsShortIdRouteImport.update({
+    id: '/my-sets/collections/$shortId',
+    path: '/my-sets/collections/$shortId',
+    getParentRoute: () => SignedInRouteRoute,
+  } as any)
 const cssPalettesV1SeedChar123tertiaryChar125DotcssRoute =
   cssPalettesV1SeedChar123tertiaryChar125DotcssRouteImport.update({
     id: '/(css)/palettes/v1/$seed/{$tertiary}.css',
@@ -289,6 +309,12 @@ const SignedInManageReviewTypeIdRoute =
     path: '/$type/$id',
     getParentRoute: () => SignedInManageReviewRouteRoute,
   } as any)
+const SignedInMySetsTabsCollectionsIndexRoute =
+  SignedInMySetsTabsCollectionsIndexRouteImport.update({
+    id: '/collections/',
+    path: '/collections/',
+    getParentRoute: () => SignedInMySetsTabsRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SignedInRouteRouteWithChildren
@@ -298,14 +324,15 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof legalPrivacyRoute
   '/terms': typeof legalTermsRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/collections/$token': typeof CollectionsTokenRoute
   '/updates/$slug': typeof UpdatesSlugRoute
   '/statistics/': typeof StatisticsIndexRoute
   '/updates/': typeof UpdatesIndexRoute
   '/manage/data': typeof SignedInManageDataRouteRouteWithChildren
   '/manage/keysets': typeof SignedInManageKeysetsRouteRouteWithChildren
   '/manage/review': typeof SignedInManageReviewRouteRouteWithChildren
+  '/my-sets': typeof SignedInMySetsTabsRouteRouteWithChildren
   '/{-$tab}': typeof keysetsexploreChar123TabChar125Route
-  '/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/search/': typeof keysetsSearchIndexRoute
   '/manage/': typeof SignedInManageIndexRoute
   '/statistics/duration/': typeof StatisticsDurationIndexRoute
@@ -320,6 +347,8 @@ export interface FileRoutesByFullPath {
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
+  '/my-sets/$tab': typeof SignedInMySetsTabsTabRoute
+  '/my-sets/collections/$shortId': typeof SignedInMySetsCollectionsShortIdRoute
   '/manage/data/': typeof SignedInManageDataIndexRoute
   '/manage/review/': typeof SignedInManageReviewIndexRoute
   '/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
@@ -333,6 +362,7 @@ export interface FileRoutesByFullPath {
   '/manage/data/profiles/': typeof SignedInManageDataProfilesIndexRoute
   '/manage/data/regions/': typeof SignedInManageDataRegionsIndexRoute
   '/manage/data/vendors/': typeof SignedInManageDataVendorsIndexRoute
+  '/my-sets/collections/': typeof SignedInMySetsTabsCollectionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SignedInRouteRouteWithChildren
@@ -340,13 +370,14 @@ export interface FileRoutesByTo {
   '/privacy': typeof legalPrivacyRoute
   '/terms': typeof legalTermsRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/collections/$token': typeof CollectionsTokenRoute
   '/updates/$slug': typeof UpdatesSlugRoute
   '/statistics': typeof StatisticsIndexRoute
   '/updates': typeof UpdatesIndexRoute
   '/manage': typeof SignedInManageIndexRoute
   '/manage/keysets': typeof SignedInManageKeysetsRouteRouteWithChildren
+  '/my-sets': typeof SignedInMySetsTabsRouteRouteWithChildren
   '/{-$tab}': typeof keysetsexploreChar123TabChar125Route
-  '/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/search': typeof keysetsSearchIndexRoute
   '/statistics/duration': typeof StatisticsDurationIndexRoute
   '/statistics/shipping': typeof StatisticsShippingIndexRoute
@@ -360,6 +391,8 @@ export interface FileRoutesByTo {
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
+  '/my-sets/$tab': typeof SignedInMySetsTabsTabRoute
+  '/my-sets/collections/$shortId': typeof SignedInMySetsCollectionsShortIdRoute
   '/manage/data': typeof SignedInManageDataIndexRoute
   '/manage/review': typeof SignedInManageReviewIndexRoute
   '/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
@@ -373,6 +406,7 @@ export interface FileRoutesByTo {
   '/manage/data/profiles': typeof SignedInManageDataProfilesIndexRoute
   '/manage/data/regions': typeof SignedInManageDataRegionsIndexRoute
   '/manage/data/vendors': typeof SignedInManageDataVendorsIndexRoute
+  '/my-sets/collections': typeof SignedInMySetsTabsCollectionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -383,6 +417,7 @@ export interface FileRoutesById {
   '/(legal)/privacy': typeof legalPrivacyRoute
   '/(legal)/terms': typeof legalTermsRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/collections/$token': typeof CollectionsTokenRoute
   '/updates/$slug': typeof UpdatesSlugRoute
   '/statistics/': typeof StatisticsIndexRoute
   '/updates/': typeof UpdatesIndexRoute
@@ -390,8 +425,8 @@ export interface FileRoutesById {
   '/_signed-in/manage/data': typeof SignedInManageDataRouteRouteWithChildren
   '/_signed-in/manage/keysets': typeof SignedInManageKeysetsRouteRouteWithChildren
   '/_signed-in/manage/review': typeof SignedInManageReviewRouteRouteWithChildren
+  '/_signed-in/my-sets/_tabs': typeof SignedInMySetsTabsRouteRouteWithChildren
   '/(keysets)/(explore)/{-$tab}': typeof keysetsexploreChar123TabChar125Route
-  '/_signed-in/my-sets/$tab': typeof SignedInMySetsTabRoute
   '/(keysets)/search/': typeof keysetsSearchIndexRoute
   '/_signed-in/manage/': typeof SignedInManageIndexRoute
   '/statistics/duration/': typeof StatisticsDurationIndexRoute
@@ -406,6 +441,8 @@ export interface FileRoutesById {
   '/(keysets)/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/_signed-in/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/_signed-in/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
+  '/_signed-in/my-sets/_tabs/$tab': typeof SignedInMySetsTabsTabRoute
+  '/_signed-in/my-sets/collections/$shortId': typeof SignedInMySetsCollectionsShortIdRoute
   '/_signed-in/manage/data/': typeof SignedInManageDataIndexRoute
   '/_signed-in/manage/review/': typeof SignedInManageReviewIndexRoute
   '/(css)/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
@@ -419,6 +456,7 @@ export interface FileRoutesById {
   '/_signed-in/manage/data/profiles/': typeof SignedInManageDataProfilesIndexRoute
   '/_signed-in/manage/data/regions/': typeof SignedInManageDataRegionsIndexRoute
   '/_signed-in/manage/data/vendors/': typeof SignedInManageDataVendorsIndexRoute
+  '/_signed-in/my-sets/_tabs/collections/': typeof SignedInMySetsTabsCollectionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -430,14 +468,15 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/auth/callback'
+    | '/collections/$token'
     | '/updates/$slug'
     | '/statistics/'
     | '/updates/'
     | '/manage/data'
     | '/manage/keysets'
     | '/manage/review'
+    | '/my-sets'
     | '/{-$tab}'
-    | '/my-sets/$tab'
     | '/search/'
     | '/manage/'
     | '/statistics/duration/'
@@ -452,6 +491,8 @@ export interface FileRouteTypes {
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
     | '/manage/keysets/thumbnail-candidates'
+    | '/my-sets/$tab'
+    | '/my-sets/collections/$shortId'
     | '/manage/data/'
     | '/manage/review/'
     | '/palettes/v1/$seed/{$tertiary}.css'
@@ -465,6 +506,7 @@ export interface FileRouteTypes {
     | '/manage/data/profiles/'
     | '/manage/data/regions/'
     | '/manage/data/vendors/'
+    | '/my-sets/collections/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -472,13 +514,14 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/auth/callback'
+    | '/collections/$token'
     | '/updates/$slug'
     | '/statistics'
     | '/updates'
     | '/manage'
     | '/manage/keysets'
+    | '/my-sets'
     | '/{-$tab}'
-    | '/my-sets/$tab'
     | '/search'
     | '/statistics/duration'
     | '/statistics/shipping'
@@ -492,6 +535,8 @@ export interface FileRouteTypes {
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
     | '/manage/keysets/thumbnail-candidates'
+    | '/my-sets/$tab'
+    | '/my-sets/collections/$shortId'
     | '/manage/data'
     | '/manage/review'
     | '/palettes/v1/$seed/{$tertiary}.css'
@@ -505,6 +550,7 @@ export interface FileRouteTypes {
     | '/manage/data/profiles'
     | '/manage/data/regions'
     | '/manage/data/vendors'
+    | '/my-sets/collections'
   id:
     | '__root__'
     | '/_signed-in'
@@ -514,6 +560,7 @@ export interface FileRouteTypes {
     | '/(legal)/privacy'
     | '/(legal)/terms'
     | '/auth/callback'
+    | '/collections/$token'
     | '/updates/$slug'
     | '/statistics/'
     | '/updates/'
@@ -521,8 +568,8 @@ export interface FileRouteTypes {
     | '/_signed-in/manage/data'
     | '/_signed-in/manage/keysets'
     | '/_signed-in/manage/review'
+    | '/_signed-in/my-sets/_tabs'
     | '/(keysets)/(explore)/{-$tab}'
-    | '/_signed-in/my-sets/$tab'
     | '/(keysets)/search/'
     | '/_signed-in/manage/'
     | '/statistics/duration/'
@@ -537,6 +584,8 @@ export interface FileRouteTypes {
     | '/(keysets)/keysets/$id/{-$displayName}'
     | '/_signed-in/manage/keysets/create'
     | '/_signed-in/manage/keysets/thumbnail-candidates'
+    | '/_signed-in/my-sets/_tabs/$tab'
+    | '/_signed-in/my-sets/collections/$shortId'
     | '/_signed-in/manage/data/'
     | '/_signed-in/manage/review/'
     | '/(css)/palettes/v1/$seed/{$tertiary}.css'
@@ -550,6 +599,7 @@ export interface FileRouteTypes {
     | '/_signed-in/manage/data/profiles/'
     | '/_signed-in/manage/data/regions/'
     | '/_signed-in/manage/data/vendors/'
+    | '/_signed-in/my-sets/_tabs/collections/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -559,6 +609,7 @@ export interface RootRouteChildren {
   legalPrivacyRoute: typeof legalPrivacyRoute
   legalTermsRoute: typeof legalTermsRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  CollectionsTokenRoute: typeof CollectionsTokenRoute
   UpdatesSlugRoute: typeof UpdatesSlugRoute
   UpdatesIndexRoute: typeof UpdatesIndexRoute
   keysetsexploreChar123TabChar125Route: typeof keysetsexploreChar123TabChar125Route
@@ -619,6 +670,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collections/$token': {
+      id: '/collections/$token'
+      path: '/collections/$token'
+      fullPath: '/collections/$token'
+      preLoaderRoute: typeof CollectionsTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/statistics/': {
@@ -691,11 +749,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInManageReviewRouteRouteImport
       parentRoute: typeof SignedInManageRouteRoute
     }
-    '/_signed-in/my-sets/$tab': {
-      id: '/_signed-in/my-sets/$tab'
-      path: '/my-sets/$tab'
-      fullPath: '/my-sets/$tab'
-      preLoaderRoute: typeof SignedInMySetsTabRouteImport
+    '/_signed-in/my-sets/_tabs': {
+      id: '/_signed-in/my-sets/_tabs'
+      path: '/my-sets'
+      fullPath: '/my-sets'
+      preLoaderRoute: typeof SignedInMySetsTabsRouteRouteImport
       parentRoute: typeof SignedInRouteRoute
     }
     '/statistics/duration/': {
@@ -796,6 +854,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInManageReviewIndexRouteImport
       parentRoute: typeof SignedInManageReviewRouteRoute
     }
+    '/_signed-in/my-sets/_tabs/$tab': {
+      id: '/_signed-in/my-sets/_tabs/$tab'
+      path: '/$tab'
+      fullPath: '/my-sets/$tab'
+      preLoaderRoute: typeof SignedInMySetsTabsTabRouteImport
+      parentRoute: typeof SignedInMySetsTabsRouteRoute
+    }
+    '/_signed-in/my-sets/collections/$shortId': {
+      id: '/_signed-in/my-sets/collections/$shortId'
+      path: '/my-sets/collections/$shortId'
+      fullPath: '/my-sets/collections/$shortId'
+      preLoaderRoute: typeof SignedInMySetsCollectionsShortIdRouteImport
+      parentRoute: typeof SignedInRouteRoute
+    }
     '/(css)/palettes/v1/$seed/{$tertiary}.css': {
       id: '/(css)/palettes/v1/$seed/{$tertiary}.css'
       path: '/palettes/v1/$seed/{$tertiary}.css'
@@ -872,6 +944,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/manage/review/$type/$id'
       preLoaderRoute: typeof SignedInManageReviewTypeIdRouteImport
       parentRoute: typeof SignedInManageReviewRouteRoute
+    }
+    '/_signed-in/my-sets/_tabs/collections/': {
+      id: '/_signed-in/my-sets/_tabs/collections/'
+      path: '/collections'
+      fullPath: '/my-sets/collections/'
+      preLoaderRoute: typeof SignedInMySetsTabsCollectionsIndexRouteImport
+      parentRoute: typeof SignedInMySetsTabsRouteRoute
     }
   }
 }
@@ -975,14 +1054,33 @@ const SignedInManageRouteRouteChildren: SignedInManageRouteRouteChildren = {
 const SignedInManageRouteRouteWithChildren =
   SignedInManageRouteRoute._addFileChildren(SignedInManageRouteRouteChildren)
 
+interface SignedInMySetsTabsRouteRouteChildren {
+  SignedInMySetsTabsTabRoute: typeof SignedInMySetsTabsTabRoute
+  SignedInMySetsTabsCollectionsIndexRoute: typeof SignedInMySetsTabsCollectionsIndexRoute
+}
+
+const SignedInMySetsTabsRouteRouteChildren: SignedInMySetsTabsRouteRouteChildren =
+  {
+    SignedInMySetsTabsTabRoute: SignedInMySetsTabsTabRoute,
+    SignedInMySetsTabsCollectionsIndexRoute:
+      SignedInMySetsTabsCollectionsIndexRoute,
+  }
+
+const SignedInMySetsTabsRouteRouteWithChildren =
+  SignedInMySetsTabsRouteRoute._addFileChildren(
+    SignedInMySetsTabsRouteRouteChildren,
+  )
+
 interface SignedInRouteRouteChildren {
   SignedInManageRouteRoute: typeof SignedInManageRouteRouteWithChildren
-  SignedInMySetsTabRoute: typeof SignedInMySetsTabRoute
+  SignedInMySetsTabsRouteRoute: typeof SignedInMySetsTabsRouteRouteWithChildren
+  SignedInMySetsCollectionsShortIdRoute: typeof SignedInMySetsCollectionsShortIdRoute
 }
 
 const SignedInRouteRouteChildren: SignedInRouteRouteChildren = {
   SignedInManageRouteRoute: SignedInManageRouteRouteWithChildren,
-  SignedInMySetsTabRoute: SignedInMySetsTabRoute,
+  SignedInMySetsTabsRouteRoute: SignedInMySetsTabsRouteRouteWithChildren,
+  SignedInMySetsCollectionsShortIdRoute: SignedInMySetsCollectionsShortIdRoute,
 }
 
 const SignedInRouteRouteWithChildren = SignedInRouteRoute._addFileChildren(
@@ -1020,6 +1118,7 @@ const rootRouteChildren: RootRouteChildren = {
   legalPrivacyRoute: legalPrivacyRoute,
   legalTermsRoute: legalTermsRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  CollectionsTokenRoute: CollectionsTokenRoute,
   UpdatesSlugRoute: UpdatesSlugRoute,
   UpdatesIndexRoute: UpdatesIndexRoute,
   keysetsexploreChar123TabChar125Route: keysetsexploreChar123TabChar125Route,

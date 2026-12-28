@@ -1,7 +1,6 @@
+import * as copy from "#/routes/_signed-in/my-sets/-copy";
 import { pageTitle } from "#/shared/lib/metadata/copy";
 import { PageObjectModel } from "#e2e/fixtures/base";
-
-import * as copy from "./-copy";
 
 export class MySetsPage extends PageObjectModel {
   url = "/my-sets/favorites";

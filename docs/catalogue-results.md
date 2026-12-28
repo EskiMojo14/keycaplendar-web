@@ -138,6 +138,10 @@ Sorting by Vendor defaults to vendor grouping, which can be overridden.
 Catalogue results include a `vendors` array for local grouping; callers using
 complete local arrays must supply this metadata when grouping by vendor.
 
+My Sets tabs, collections and shared collections render `KeysetResults` and load
+through `loadKeysetResults`, both under `src/routes/(keysets)/`. They share its
+search parameters, sorting controls and loading, empty and error states.
+
 The account, filters, sorting, grouping and page size identify the query cache.
 The renderers consume `orderedEntries` directly instead of regrouping loaded
 sets or eagerly expanding all their designer memberships. Their existing
@@ -186,7 +190,7 @@ affected queries so loaded pages are refreshed.
 
 Catalogue-management mutations share the query-family predicate in
 `src/shared/lib/keysets/query-keys.ts`. Its roots also identify the Explore,
-Search, My Sets and detail queries, so changes to those keys remain aligned
+Search, My Sets, collection and detail queries, so changes to those keys remain aligned
 with invalidation.
 
 ## Access control
@@ -196,6 +200,12 @@ memberships for `auth.uid()` only and requires authentication; no account ID
 parameter can impersonate another user. Public catalogue and search results
 exclude the signed-in user's hidden sets, while My Sets can still show those
 sets in their saved categories.
+
+`p_collection` limits results to one of the caller's own collections, by its
+short ID, and requires authentication. `p_share_token` limits them to the collection shared with that
+token, and works signed out; the two cannot be combined. Both show every set in
+the collection, including any the viewer has hidden. See
+[Custom collections](data-authorization.md#custom-collections).
 
 Anonymous reads do not access `user_keysets`, which remains unavailable to the
 anonymous role. Signed-in membership reads retain the table's existing grants
