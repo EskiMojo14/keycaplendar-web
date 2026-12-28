@@ -226,7 +226,7 @@ keyset's ID cannot be changed. Each run:
 Saved sets whose keyset is not imported are dropped. Saved sets for an address
 that already has an account are added to it once, so a later run does not add
 back a saved set its owner removed; a run never removes saved sets from an
-account.
+account. Bought sets go to a private “Bought” collection.
 
 ## Mapping
 

@@ -329,7 +329,6 @@ export function SavedSetButtons({
       label: copy.savedSets.favourites,
       icon: <MdSymbol>favorite</MdSymbol>,
     },
-    { category: "bought", label: copy.savedSets.bought, icon: <MdSymbol>shopping_cart</MdSymbol> },
     { category: "hidden", label: copy.savedSets.hidden, icon: <MdSymbol>visibility_off</MdSymbol> },
   ] as const;
   const actions = categories.map((item) => ({
@@ -641,10 +640,9 @@ function SavedSetsData({
     setCollectionsOpen(true);
   }
   const favourites = useSavedSetDebouncer(save);
-  const bought = useSavedSetDebouncer(save);
   const hidden = useSavedSetDebouncer(save);
-  const debouncers = { favorites: favourites, bought, hidden };
-  const scheduled = [favourites.state.pending, bought.state.pending, hidden.state.pending].filter(
+  const debouncers = { favorites: favourites, hidden };
+  const scheduled = [favourites.state.pending, hidden.state.pending].filter(
     (request): request is SavedSetToggle => request !== undefined,
   );
   const displayedSelection = [...pending, ...scheduled].reduce((categories, request) => {

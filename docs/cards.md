@@ -226,7 +226,8 @@ initial errors offer a retry, and failed background refreshes leave the last
 loaded cards visible with a snackbar.
 List views expose the same share, role-gated edit and open-page controls as
 trailing actions. The results grid reserves a shared footer row for every card.
-Favourites, bought and hidden sets are saved from the keyset detail page.
+Favourites and hidden sets are saved, and sets added to collections, from the keyset
+detail page.
 
 The `(keysets)` route group contains Explore and Search without adding a URL
 segment. My Sets lives separately under the `_signed-in` layout.

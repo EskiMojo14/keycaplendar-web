@@ -42,12 +42,12 @@ SELECT lives_ok(
 );
 SELECT lives_ok(
   $$INSERT INTO public.user_keysets (keyset_id, category)
-    VALUES ('user-keysets-test-one', 'bought'), ('user-keysets-test-one', 'hidden')$$,
+    VALUES ('user-keysets-test-one', 'hidden')$$,
   'a set can belong to all categories simultaneously'
 );
 SELECT results_eq(
   $$SELECT category::text FROM public.user_keysets ORDER BY category::text$$,
-  ARRAY['bought', 'favorites', 'hidden']::text[],
+  ARRAY['favorites', 'hidden']::text[],
   'a user can read their memberships'
 );
 SELECT throws_ok(
@@ -56,7 +56,7 @@ SELECT throws_ok(
   '23503', NULL, 'a membership must reference a catalog set'
 );
 SELECT throws_ok(
-  $$UPDATE public.user_keysets SET category = 'bought'$$,
+  $$UPDATE public.user_keysets SET category = 'hidden'$$,
   '42501', NULL, 'users cannot update memberships'
 );
 SELECT throws_ok(
@@ -76,7 +76,7 @@ SELECT is_empty(
 );
 SELECT lives_ok(
   $$INSERT INTO public.user_keysets (keyset_id, category)
-    VALUES ('user-keysets-test-one', 'favorites'), ('user-keysets-test-two', 'bought')$$,
+    VALUES ('user-keysets-test-one', 'favorites'), ('user-keysets-test-two', 'hidden')$$,
   'another user can save the same set and their own sets'
 );
 SELECT results_eq(

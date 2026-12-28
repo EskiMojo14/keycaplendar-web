@@ -1,11 +1,9 @@
-import type { Enums } from "#types/supabase";
-
-import type { LegacySavedSet } from "./legacy-source";
+import type { LegacySavedSet, LegacySavedSetCategory } from "./legacy-source";
 
 export interface HeldSavedSet {
   email: string;
   keysetId: string;
-  category: Enums<"user_keyset_category">;
+  category: LegacySavedSetCategory;
 }
 
 export interface SavedSetPlan {

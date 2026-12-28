@@ -3,7 +3,6 @@ import { pluralise } from "#/utils";
 export const savedSets = {
   label: "Keyset actions",
   favourites: "Favourite",
-  bought: "Bought",
   hidden: "Hidden",
   loading: "Loading saved-set status…",
   loadError: "Could not load saved-set status.",

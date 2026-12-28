@@ -163,10 +163,6 @@ authenticatedTest(
     await expect(
       mySetsPage.main.getByRole("heading", { name: "No favourite sets yet" }),
     ).toBeVisible();
-    await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
-    await expect(
-      mySetsPage.main.getByRole("heading", { name: "No bought sets yet" }),
-    ).toBeVisible();
     await mySetsPage.tabs.getByRole("link", { name: "Hidden" }).click();
     await expect(
       mySetsPage.main.getByRole("heading", { name: "No hidden sets yet" }),
@@ -228,7 +224,6 @@ authenticatedTest(
       .insert([
         { user_id: testUser.id, keyset_id: ids[0], category: "favorites" },
         { user_id: testUser.id, keyset_id: ids[1], category: "favorites" },
-        { user_id: testUser.id, keyset_id: ids[2], category: "bought" },
         { user_id: testUser.id, keyset_id: ids[1], category: "hidden" },
       ])
       .throwOnError();
@@ -291,11 +286,8 @@ authenticatedTest(
     await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Beta`);
     await page.reload();
     await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Beta`);
-    await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
-    await expect(cards).toHaveCount(1);
-    await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Gamma`);
-    await expect(page).toHaveURL(/sortBy=ic_date/);
     await mySetsPage.tabs.getByRole("link", { name: "Hidden" }).click();
+    await expect(page).toHaveURL(/sortBy=ic_date/);
     await expect(cards).toHaveCount(1);
     await expect(cards.nth(0)).toHaveAccessibleName(`${profile} Beta`);
     await page.getByRole("link", { name: `${profile} Beta`, exact: true }).click();
@@ -407,8 +399,8 @@ for (const view of ["card", "list"] as const) {
         .insert([
           { user_id: testUser.id, keyset_id: first.id, category: "favorites" },
           { user_id: testUser.id, keyset_id: last.id, category: "favorites" },
-          { user_id: testUser.id, keyset_id: first.id, category: "bought" },
-          { user_id: testUser.id, keyset_id: other.id, category: "bought" },
+          { user_id: testUser.id, keyset_id: first.id, category: "hidden" },
+          { user_id: testUser.id, keyset_id: other.id, category: "hidden" },
         ])
         .throwOnError();
       await admin.from("user_settings").upsert({ user_id: testUser.id, view }).throwOnError();
@@ -469,15 +461,15 @@ for (const view of ["card", "list"] as const) {
         .elementHandle();
       if (!previousFirst) throw new Error("The shared keyset was not found.");
       // Preload the tab so the slide is between populated panels, not into its loading indicator.
-      const boughtPreloaded = page.waitForResponse(
+      const hiddenPreloaded = page.waitForResponse(
         (response) =>
           response.url().includes("/rest/v1/rpc/keyset_results") &&
-          response.request().postDataJSON()?.p_category === "bought",
+          response.request().postDataJSON()?.p_category === "hidden",
       );
-      await mySetsPage.tabs.getByRole("link", { name: "Bought" }).hover();
-      await boughtPreloaded;
-      await mySetsPage.tabs.getByRole("link", { name: "Bought" }).click();
-      await expect(page).toHaveURL(/\/my-sets\/bought/);
+      await mySetsPage.tabs.getByRole("link", { name: "Hidden" }).hover();
+      await hiddenPreloaded;
+      await mySetsPage.tabs.getByRole("link", { name: "Hidden" }).click();
+      await expect(page).toHaveURL(/\/my-sets\/hidden/);
       await expect(results).toHaveCount(2);
       await expect.poll(() => previousFirst.evaluate((element) => element.isConnected)).toBe(false);
       await expect
@@ -521,19 +513,19 @@ authenticatedTest(
   "switching to a tab that is still loading shows its loading indicator instead of the previous tab",
   async ({ page, mySetsPage, supabaseAdmin: admin, testUser, testStack }) => {
     const favourite = await seedOwnKeyset({ admin, testStack });
-    const bought = await seedOwnKeyset({ admin, testStack });
+    const hidden = await seedOwnKeyset({ admin, testStack });
     await admin
       .from("user_keysets")
       .insert([
         { user_id: testUser.id, keyset_id: favourite.id, category: "favorites" },
-        { user_id: testUser.id, keyset_id: bought.id, category: "bought" },
+        { user_id: testUser.id, keyset_id: hidden.id, category: "hidden" },
       ])
       .throwOnError();
     const requestStarted = Promise.withResolvers<void>();
     const response = Promise.withResolvers<void>();
     testStack.defer(() => response.resolve());
     await page.route("**/rest/v1/rpc/keyset_results*", async (route) => {
-      if (route.request().postDataJSON()?.p_category === "bought") {
+      if (route.request().postDataJSON()?.p_category === "hidden") {
         requestStarted.resolve();
         await response.promise;
       }
@@ -542,15 +534,15 @@ authenticatedTest(
     await mySetsPage.goto();
     await expect(page.getByRole("link", { name: favourite.name, exact: true })).toBeVisible();
     // Hovering starts an intent preload, which the navigation adopts.
-    const boughtTab = mySetsPage.tabs.getByRole("link", { name: "Bought" });
-    await boughtTab.hover();
+    const hiddenTab = mySetsPage.tabs.getByRole("link", { name: "Hidden" });
+    await hiddenTab.hover();
     await requestStarted.promise;
-    await boughtTab.click();
-    await expect(page).toHaveURL(/\/my-sets\/bought/);
+    await hiddenTab.click();
+    await expect(page).toHaveURL(/\/my-sets\/hidden/);
     await expect(page.getByRole("progressbar", { name: "Loading sets…" })).toBeVisible();
     await expect(page.getByRole("link", { name: favourite.name, exact: true })).toHaveCount(0);
     response.resolve();
-    await expect(page.getByRole("link", { name: bought.name, exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: hidden.name, exact: true })).toBeVisible();
   },
 );
 

@@ -110,6 +110,7 @@ export function CreateCollectionDialog({
                     {...field.props}
                     variant="outlined"
                     label={copy.name}
+                    supportingText={copy.nameExample}
                     required
                     disabled={form.isSubmitting}
                     value={field.input}

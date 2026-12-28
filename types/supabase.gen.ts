@@ -1527,7 +1527,7 @@ export type Database = {
       density_preference: "small" | "medium" | "large";
       keyset_status: "ic" | "future" | "ongoing" | "closed" | "canceled";
       theme_preference: "system" | "light" | "dark";
-      user_keyset_category: "favorites" | "bought" | "hidden";
+      user_keyset_category: "favorites" | "hidden";
       view_preference: "card" | "list";
     };
     CompositeTypes: {
@@ -1686,7 +1686,7 @@ export const Constants = {
       density_preference: ["small", "medium", "large"],
       keyset_status: ["ic", "future", "ongoing", "closed", "canceled"],
       theme_preference: ["system", "light", "dark"],
-      user_keyset_category: ["favorites", "bought", "hidden"],
+      user_keyset_category: ["favorites", "hidden"],
       view_preference: ["card", "list"],
     },
   },

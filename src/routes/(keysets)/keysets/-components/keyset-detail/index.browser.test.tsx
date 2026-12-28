@@ -731,7 +731,7 @@ test("failed saved-set refetches keep cached controls and report retryable snack
       requests += 1;
       return failing
         ? HttpResponse.json({ message: "Unavailable" }, { status: 400 })
-        : HttpResponse.json([{ category: "bought" }]);
+        : HttpResponse.json([{ category: "favorites" }]);
     }),
     http.get("*/rest/v1/collections", () => HttpResponse.json([])),
   );
@@ -753,15 +753,15 @@ test("failed saved-set refetches keep cached controls and report retryable snack
       <SnackbarHost />
     </>,
   );
-  const bought = page.getByRole("button", { name: "Bought", exact: true });
-  await expect.element(bought).toBePressed();
+  const favourite = page.getByRole("button", { name: "Favourite", exact: true });
+  await expect.element(favourite).toBePressed();
 
   failing = true;
   await queryClient.invalidateQueries({ queryKey: savedSetMembershipKey(accountId, katLich.id) });
   const notification = page.getByRole("region", { name: "Notifications" });
   const error = notification.getByText("Could not load saved-set status.", { exact: true });
   await expect.element(error).toBeVisible();
-  await expect.element(bought).toBePressed();
+  await expect.element(favourite).toBePressed();
   await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
   await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
 
@@ -772,14 +772,14 @@ test("failed saved-set refetches keep cached controls and report retryable snack
   failing = false;
   await notification.getByRole("button", { name: "Retry" }).click();
   await expect.element(error).not.toBeInTheDocument();
-  await expect.element(bought).toBePressed();
+  await expect.element(favourite).toBePressed();
   expect(log).toHaveBeenCalled();
 });
 
 test("collections that fail to load can still be opened, and mark the button once they load", async () => {
   let failing = true;
   network.use(
-    http.get("*/rest/v1/user_keysets", () => HttpResponse.json([{ category: "bought" }])),
+    http.get("*/rest/v1/user_keysets", () => HttpResponse.json([{ category: "favorites" }])),
     http.get("*/rest/v1/collections", () =>
       failing
         ? HttpResponse.json({ message: "Unavailable" }, { status: 400 })
@@ -813,7 +813,7 @@ test("collections that fail to load can still be opened, and mark the button onc
   await expect
     .poll(() => log.mock.calls)
     .toContainEqual(["Could not load collections.", expect.anything()]);
-  await expect.element(page.getByRole("button", { name: "Bought", exact: true })).toBePressed();
+  await expect.element(page.getByRole("button", { name: "Favourite", exact: true })).toBePressed();
   await expect.element(button).toHaveAccessibleDescription("");
 
   failing = false;
@@ -915,12 +915,12 @@ test("saved-set actions retain their selection across responsive layouts", async
   await expect.element(favourite).toBePressed();
   await favourite.click();
   await userEvent.keyboard("{ArrowDown}{Enter}");
-  await expect.element(page.getByRole("button", { name: "Bought" })).toBePressed();
+  await expect.element(page.getByRole("button", { name: "Hidden" })).toBePressed();
 
   await page.viewport(904, 800);
   await expect.element(page.getByRole("toolbar", { name: "Keyset actions" })).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Favourite" })).not.toBePressed();
-  await expect.element(page.getByRole("button", { name: "Bought" })).toBePressed();
+  await expect.element(page.getByRole("button", { name: "Hidden" })).toBePressed();
 });
 
 test("the seed-colour action updates the preference shown in the dialog", async () => {

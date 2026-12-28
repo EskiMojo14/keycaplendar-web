@@ -507,7 +507,7 @@ export async function replaceHeldSavedSets(db: DatabaseClient, rows: ReadonlyArr
         SELECT 1 FROM unnest(
           ${emails}::text[],
           ${keysetIds}::text[],
-          ${categories}::public.user_keyset_category[]
+          ${categories}::private.legacy_user_keyset_category[]
         ) AS source(email, keyset_id, category)
         WHERE source.email = held.email
           AND source.keyset_id = held.keyset_id
@@ -519,7 +519,7 @@ export async function replaceHeldSavedSets(db: DatabaseClient, rows: ReadonlyArr
       SELECT * FROM unnest(
         ${emails}::text[],
         ${keysetIds}::text[],
-        ${categories}::public.user_keyset_category[]
+        ${categories}::private.legacy_user_keyset_category[]
       )
       ON CONFLICT DO NOTHING
     `;

@@ -692,7 +692,6 @@ catalogueTest(
     await expect(toolbar.getByRole("button")).toHaveCount(2);
     await expect(toolbar.getByRole("button", { name: "Seed colour" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Favourite", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Bought", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Hidden", exact: true })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Edit keyset" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Search", exact: true })).toHaveCount(0);
@@ -758,7 +757,7 @@ authenticatedTest(
       http.get("*/rest/v1/user_keysets", async () => {
         requestStarted.resolve();
         await response.promise;
-        return HttpResponse.json([{ category: "bought" }]);
+        return HttpResponse.json([{ category: "hidden" }]);
       }),
     );
 
@@ -767,9 +766,8 @@ authenticatedTest(
     await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toHaveCount(0);
     response.resolve();
     await expect(page.getByRole("toolbar", { name: "Keyset actions" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Bought" })).toBePressed();
-    await expect(page.getByRole("button", { name: "Favourite" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Hidden" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Hidden" })).toBePressed();
+    await expect(page.getByRole("button", { name: "Favourite" })).not.toBePressed();
     await expect(page.getByRole("button", { name: "Seed colour" })).toBeVisible();
   },
 );
@@ -826,30 +824,26 @@ authenticatedTest(
     await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
     await page.getByRole("link", { name: keyset.name, exact: true }).click();
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
-    const bought = page.getByRole("button", { name: "Bought", exact: true });
     const hidden = page.getByRole("button", { name: "Hidden", exact: true });
     await expect(favourite).not.toBePressed();
     await favourite.focus();
     await page.keyboard.press("Space");
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
     await expect(favourite).toBePressed();
-    await bought.click();
-    await expect(bought).toHaveAttribute("aria-disabled", "false");
-    await expect(bought).toBePressed();
-    await expect(hidden).not.toBePressed();
-    await expect.poll(savedCategories).toEqual(["bought", "favorites"]);
+    await hidden.click();
+    await expect(hidden).toHaveAttribute("aria-disabled", "false");
+    await expect(hidden).toBePressed();
+    await expect.poll(savedCategories).toEqual(["favorites", "hidden"]);
     await page.reload();
     await expect(favourite).toBePressed();
-    await expect(bought).toBePressed();
-    await expect(hidden).not.toBePressed();
+    await expect(hidden).toBePressed();
     await favourite.click();
     await expect(favourite).toHaveAttribute("aria-disabled", "false");
     await expect(favourite).not.toBePressed();
-    await expect.poll(savedCategories).toEqual(["bought"]);
+    await expect.poll(savedCategories).toEqual(["hidden"]);
     await page.reload();
     await expect(favourite).not.toBePressed();
-    await expect(bought).toBePressed();
-    await expect(hidden).not.toBePressed();
+    await expect(hidden).toBePressed();
   },
 );
 
@@ -1061,13 +1055,13 @@ authenticatedTest(
     );
     await page.goto(`/keysets/${keyset.id}`);
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
-    const bought = page.getByRole("button", { name: "Bought", exact: true });
+    const hidden = page.getByRole("button", { name: "Hidden", exact: true });
     await page.clock.pauseAt(new Date());
     await favourite.click();
-    await bought.click();
+    await hidden.click();
     await favourite.click();
     await expect(favourite).not.toBePressed();
-    await expect(bought).toBePressed();
+    await expect(hidden).toBePressed();
     await page.clock.runFor(500);
     await expect
       .poll(async () => {
@@ -1079,7 +1073,7 @@ authenticatedTest(
         if (error) throw error;
         return data.map(({ category }) => category);
       })
-      .toEqual(["bought"]);
+      .toEqual(["hidden"]);
     expect(saves).toBe(1);
   },
 );
@@ -1141,7 +1135,7 @@ authenticatedTest(
     await page.goto(`/search?query=${encodeURIComponent(keyset.colorway)}`);
     await page.getByRole("link", { name: keyset.name, exact: true }).click();
     const favourite = page.getByRole("button", { name: "Favourite", exact: true });
-    const bought = page.getByRole("button", { name: "Bought", exact: true });
+    const hidden = page.getByRole("button", { name: "Hidden", exact: true });
     await expect(favourite).toHaveCount(1);
     await page.clock.pauseAt(new Date());
     await favourite.click();
@@ -1156,8 +1150,8 @@ authenticatedTest(
     await expect(favourite).toBePressed();
     await favourite.click();
     await expect(favourite).not.toBePressed();
-    await bought.click();
-    await expect(bought).toBePressed();
+    await hidden.click();
+    await expect(hidden).toBePressed();
     await favourite.click();
     await expect(favourite).toBePressed();
     await page.clock.runFor(400);
@@ -1175,14 +1169,14 @@ authenticatedTest(
         if (error) throw error;
         return data.map(({ category }) => category).toSorted();
       })
-      .toEqual(["bought", "favorites"]);
+      .toEqual(["favorites", "hidden"]);
     await page.goBack();
-    await expect(page.getByRole("link", { name: keyset.name, exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No keysets found" })).toBeVisible();
     expect(removeStarted).toBe(false);
     expect(addCount).toBe(2);
-    await page.getByRole("link", { name: keyset.name, exact: true }).click();
+    await page.goForward();
     await expect(favourite).toBePressed();
-    await expect(bought).toBePressed();
+    await expect(hidden).toBePressed();
   },
 );
 

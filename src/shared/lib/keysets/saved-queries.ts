@@ -25,9 +25,7 @@ export function isSavedSetToggle(value: unknown): value is SavedSetToggle {
   if (typeof value !== "object" || value === null) return false;
   if (!("category" in value) || !("selected" in value)) return false;
   return (
-    (value.category === "favorites" ||
-      value.category === "bought" ||
-      value.category === "hidden") &&
+    (value.category === "favorites" || value.category === "hidden") &&
     typeof value.selected === "boolean"
   );
 }
