@@ -396,7 +396,8 @@ Search uses its search input as the preferred target. A non-focusable
 target without `tabindex` receives `-1` so it can be focused without adding a
 Tab stop. These headings show no focus ring, because they aren't interactive.
 Returning from a keyset detail to Search focuses `main` instead of
-the search field, so the mobile keyboard does not open. Initial loading and
+the search field, so the mobile keyboard does not open. It shows no focus
+ring then, but keeps it when reached with Tab. Initial loading and
 same-path search/hash updates leave focus alone. This also applies without
 View Transitions support and when a navigation opts out of animation.
 

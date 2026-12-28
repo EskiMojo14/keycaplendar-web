@@ -123,7 +123,11 @@ export function getRouter({
       if (!target) return;
 
       if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.tabIndex = -1;
-      target.focus({ preventScroll: true });
+      target.focus({
+        preventScroll: true,
+        // Someone who tabs to the main region needs its focus ring, but not after navigating.
+        ...(target === main && { focusVisible: false }),
+      });
     });
   }
 
