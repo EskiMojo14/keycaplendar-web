@@ -313,9 +313,13 @@ authenticatedTest(
     const refreshed = page.waitForResponse("**/rest/v1/rpc/keyset_results?*");
     await hidden.hiddenToggle.click();
     await (await refreshed).finished();
+    let current = hidden;
     for (const keyset of keysets.slice(23)) {
+      // The last loaded result has no next one until more have loaded.
+      await expect(current.getResultLink("next", keyset)).toBeVisible();
       await page.keyboard.press("ArrowRight");
-      await expectOpen(page, keysetDetailPages.getKeyset(keyset));
+      current = keysetDetailPages.getKeyset(keyset);
+      await expectOpen(page, current);
     }
 
     await page.goBack();
