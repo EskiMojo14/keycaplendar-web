@@ -394,7 +394,8 @@ order, without scrolling. This keeps app-bar branding from receiving destination
 focus. Without a main landmark, the first visible page heading is used instead.
 Search uses its search input as the preferred target. A non-focusable
 target without `tabindex` receives `-1` so it can be focused without adding a
-Tab stop. Returning from a keyset detail to Search focuses `main` instead of
+Tab stop. These headings show no focus ring, because they aren't interactive.
+Returning from a keyset detail to Search focuses `main` instead of
 the search field, so the mobile keyboard does not open. Initial loading and
 same-path search/hash updates leave focus alone. This also applies without
 View Transitions support and when a navigation opts out of animation.
