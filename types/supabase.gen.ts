@@ -154,6 +154,7 @@ export type Database = {
           id: string;
           name: string;
           share_token: string | null;
+          short_id: string;
           user_id: string;
         };
         ComputedFields: never;
@@ -162,6 +163,7 @@ export type Database = {
           id?: string;
           name: string;
           share_token?: string | null;
+          short_id?: string;
           user_id?: string;
         };
         Update: {
@@ -169,6 +171,7 @@ export type Database = {
           id?: string;
           name?: string;
           share_token?: string | null;
+          short_id?: string;
           user_id?: string;
         };
         Relationships: [];
@@ -1098,6 +1101,7 @@ export type Database = {
         Args: {
           p_category?: Database["public"]["Enums"]["user_keyset_category"];
           p_cherry?: boolean;
+          p_collection?: string;
           p_colour_match?: string;
           p_colours?: Json;
           p_designers?: string[];
@@ -1112,6 +1116,7 @@ export type Database = {
           p_query?: string;
           p_regions?: string[];
           p_saved_categories?: Database["public"]["Enums"]["user_keyset_category"][];
+          p_share_token?: string;
           p_shipped?: boolean;
           p_sort_by?: string;
           p_sort_dir?: string;
@@ -1225,6 +1230,17 @@ export type Database = {
           p_primary_system?: string;
         };
         Returns: undefined;
+      };
+      shared_collection: {
+        Args: { p_token: string };
+        Returns: {
+          creator_avatar_color: Database["public"]["Enums"]["avatar_color"];
+          creator_avatar_path: string;
+          creator_avatar_url: string;
+          creator_name: string;
+          keyset_ids: string[];
+          name: string;
+        }[];
       };
       sort_designer: {
         Args: { "": Database["public"]["Views"]["keysets_with_status"]["Row"] };
