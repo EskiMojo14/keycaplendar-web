@@ -233,5 +233,17 @@ directly, or reloaded, have no loaded results, so the arrow keys do nothing.
 Hiding the open keyset removes it from the results, but its place is kept until
 the user moves away.
 
+While the details are open, the loaded results refresh when they're invalidated,
+such as after changing saved sets or editing a keyset. Later pages wait for that
+refresh, because each is requested by offset and would otherwise skip results
+that have moved to an earlier page. Results loaded for another account are
+ignored, so signing out leaves nothing to move through.
+
+The route keys the details by keyset ID, so each heading is a new element that
+takes focus, and screen readers announce it. The router carries the position of
+nested scrollers between pages with the same structure, so `scrollToTopSelectors`
+in `src/router.tsx` includes the images carousel, to start each keyset at its
+first image.
+
 The keys are ignored while a modal is open, in text fields, and in the images
-carousel, which scrolls with them.
+carousel and wide notes, which scroll with them.
