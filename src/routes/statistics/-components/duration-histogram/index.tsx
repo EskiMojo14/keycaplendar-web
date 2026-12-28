@@ -1,4 +1,5 @@
-import { barY, defineChart } from "@tanstack/charts";
+import { barY, defineChart, ruleX, text } from "@tanstack/charts";
+import { decorative } from "@tanstack/charts/mark/decorative";
 import { Chart } from "@tanstack/charts/react/tooltip";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
@@ -13,6 +14,9 @@ import * as copy from "#/routes/statistics/-copy";
 import { integer } from "#/shared/lib/intl/numbers";
 
 const bem = BEMHelper("duration-histogram");
+
+/** The space between bars and at each end, as a share of the distance between bars. */
+const barPadding = 0.1;
 
 /** Axis ticks fall on whole weeks for days and quarters for months. */
 const tickStep: Record<DurationMeasure, number> = { gb: 7, ic: 3, ship: 3, delay: 3, vendors: 2 };
@@ -29,6 +33,8 @@ export interface DurationHistogramProps {
   bins: ReadonlyArray<HistogramBin>;
   /** The years shown, as text for the chart's name. */
   yearRange: string;
+  /** Marks the median with a labelled line, for charts without the averages beside them. */
+  median?: number;
 }
 
 function binLabel(bin: HistogramBin) {
@@ -36,9 +42,12 @@ function binLabel(bin: HistogramBin) {
 }
 
 /** How many sets took each length, with the longest gathered into a final bar. */
-export function DurationHistogram({ measure, bins, yearRange }: DurationHistogramProps) {
+export function DurationHistogram({ measure, bins, yearRange, median }: DurationHistogramProps) {
   const values = bins.map(({ value }) => value);
   const labels = new Map(bins.map((bin) => [bin.value, binLabel(bin)]));
+  const medians = median === undefined ? [] : [median];
+  // From the middle of the first or last bar to the end of the axis.
+  const overhang = 0.5 + barPadding / 2;
   const definition = defineChart({
     svgAnimation: chartAnimation,
     marks: [
@@ -50,10 +59,39 @@ export function DurationHistogram({ measure, bins, yearRange }: DurationHistogra
         inset: 1,
         radius: 2,
       }),
+      // Separates the dashes from the bars they cross, but is narrow enough to leave a phone's thin bars visible.
+      ruleX(medians, {
+        id: "median-backdrop",
+        xScale: "length",
+        stroke: "var(--duration-histogram-median-backdrop)",
+        strokeOpacity: 1,
+        strokeWidth: 4,
+      }),
+      ruleX(medians, {
+        id: "median",
+        xScale: "length",
+        stroke: "var(--duration-histogram-median)",
+        strokeOpacity: 1,
+        strokeWidth: 2,
+        strokeDasharray: "6 4",
+      }),
+      decorative(
+        text(medians, {
+          id: "median-label",
+          x: (value) => value,
+          y: () => 1,
+          xScale: "length",
+          yScale: "height",
+          text: (value) => copy.duration.summary.medianLabel(measure, value),
+          key: () => "median",
+          fill: "var(--duration-histogram-median)",
+          dy: -10,
+        }),
+      ),
     ],
     scales: {
       x: {
-        scale: () => scaleBand<number>().domain(values).padding(0.1),
+        scale: () => scaleBand<number>().domain(values).padding(barPadding),
         axis: {
           label: copy.duration.unit(measure),
           ticks: {
@@ -68,6 +106,14 @@ export function DurationHistogram({ measure, bins, yearRange }: DurationHistogra
         grid: true,
         axis: { label: copy.duration.summary.sets },
       },
+      // Lines up with the bars, but can also place a median that falls between two of them.
+      length: {
+        channel: "x",
+        scale: scaleLinear().domain([(values[0] ?? 0) - overhang, (values.at(-1) ?? 0) + overhang]),
+        axis: false,
+      },
+      // The plot's full height, so the median's label sits above the tallest bar.
+      height: { channel: "y", scale: scaleLinear().domain([0, 1]), axis: false },
     },
     tooltip: {
       use: tooltip,
@@ -89,7 +135,7 @@ export function DurationHistogram({ measure, bins, yearRange }: DurationHistogra
       definition={definition}
       renderTooltipBody={({ content }) => <ChartTooltipBody content={content} />}
       ariaLabel={copy.duration.summary.chartLabel(measure, yearRange)}
-      ariaDescription={copy.duration.summary.chartDescription(measure)}
+      ariaDescription={copy.duration.summary.chartDescription(measure, median)}
       height={260}
     />
   );

@@ -143,7 +143,8 @@ buys, the share shipped of the sets with a GB end, and the median GB length and
 delay, each with the number of sets it's taken from where that isn't every set.
 A figure that no set can give, such as the median delay before any set has an
 original ETA, is left out until one can. Below it are compact versions of the
-status bar, group buys per month and the time-to-ship histogram. The months
+status bar, group buys per month and the time-to-ship histogram, which marks
+the median with a line because the averages aren't beside it. The months
 run from January of the first year with sets to the last month with sets, taken
 from every set in the chosen years rather than only those the filters match.
 The library only tweens a line or area between updates with the same number of

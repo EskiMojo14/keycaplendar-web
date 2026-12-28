@@ -319,10 +319,18 @@ export const duration = {
         : `${decimal.format(min)}–${durationValue(measure, max)}`,
     chartLabel: (measure: DurationMeasure, years: string) =>
       `${durationHeadings[measure]}, ${years}`,
-    chartDescription: (measure: DurationMeasure) =>
-      measure === "vendors"
-        ? "Each bar is a number of vendors, as tall as the number of sets that many vendors list."
-        : "Each bar is a length, as tall as the number of sets that took it.",
+    chartDescription: (measure: DurationMeasure, median?: number) => {
+      const bars =
+        measure === "vendors"
+          ? "Each bar is a number of vendors, as tall as the number of sets that many vendors list."
+          : "Each bar is a length, as tall as the number of sets that took it.";
+      return median === undefined
+        ? bars
+        : `${bars} A line marks the median, ${durationValue(measure, median)}.`;
+    },
+    /** Labels the median's line on a chart. */
+    medianLabel: (measure: DurationMeasure, median: number) =>
+      `Median: ${durationValue(measure, median)}`,
     /** The final bar, which gathers the longest durations. */
     overflow: (value: number) => `${integer.format(value)}+`,
     sets: "Sets",
