@@ -799,7 +799,8 @@ under RLS, through [`collections.ts`](../src/shared/lib/keysets/collections.ts).
 
 A collection is shared at `/collections/<share token>`. Sharing stores a new
 random token of 16 URL-safe characters (96 bits) and **Stop sharing** clears it, so an old link never
-works again, even if the collection is shared later. Anyone with the token can
+works again, even if the collection is shared later. Sharing a collection that is
+already shared, such as from an outdated tab, keeps its current link. Anyone with the token can
 read the collection through two RPCs, without signing in:
 
 - `shared_collection(p_token)` returns only the collection's name, keyset IDs,

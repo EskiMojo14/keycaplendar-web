@@ -1,5 +1,6 @@
 import * as crypto from "node:crypto";
 
+import * as formCopy from "#/routes/(keysets)/-components/collection-form/copy";
 import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName}.e2e.model";
 import * as detailCopy from "#/routes/(keysets)/keysets/-components/detail-actions/copy";
 import { ProfileDialog } from "#/routes/-components/profile-dialog/index.e2e.model";
@@ -101,6 +102,7 @@ test("collections can be renamed, emptied, deleted, and shared as they are creat
   page,
   collectionsPage,
   keysetDetailPages,
+  snackbar,
   supabaseAdmin: admin,
   testUser,
   testStack,
@@ -166,4 +168,70 @@ test("collections can be renamed, emptied, deleted, and shared as they are creat
   await expect(createDialog.getCreator("Alex Morgan")).toBeVisible();
   await createDialog.submit.click();
   await expect(collectionsPage.getItem("Shared from the start")).toContainText("0 sets · Shared");
+
+  const shared = snackbar.getMessage(formCopy.sharingStarted("Shared from the start"));
+  await expect(shared).toBeVisible();
+  await collectionsPage.stopSharing("Shared from the start");
+  await expect(shared).toBeHidden();
+});
+
+test("sharing from an outdated list keeps the link that is already shared", async ({
+  page,
+  collectionsPage,
+  snackbar,
+  supabaseAdmin: admin,
+  testUser,
+}) => {
+  await admin
+    .from("user_metadata")
+    .update({ display_name: "Alex Morgan" })
+    .eq("user_id", testUser.id)
+    .throwOnError();
+  const { data: collection } = await admin
+    .from("collections")
+    .insert({ name: "Wish list", user_id: testUser.id })
+    .select("id")
+    .single()
+    .throwOnError();
+  await collectionsPage.goto();
+  await expect(collectionsPage.getItem("Wish list")).not.toContainText("Shared");
+
+  const shareToken = crypto.randomBytes(12).toString("base64url");
+  await admin
+    .from("collections")
+    .update({ share_token: shareToken })
+    .eq("id", collection.id)
+    .throwOnError();
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await collectionsPage.share("Wish list", "Alex Morgan");
+  await snackbar.getAction(shareCopy.copyLink).click();
+  await expect(snackbar.getMessage(shareCopy.linkCopied)).toBeVisible();
+  const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(shareUrl).pathname).toBe(`/collections/${shareToken}`);
+});
+
+test("a collection that is slow to open shows the loading page until it is ready", async ({
+  page,
+  collectionsPage,
+  appBar,
+  supabaseAdmin: admin,
+  testUser,
+  testStack,
+}) => {
+  await admin
+    .from("collections")
+    .insert({ name: "Wish list", user_id: testUser.id })
+    .throwOnError();
+  const response = Promise.withResolvers<void>();
+  testStack.defer(() => response.resolve());
+  await page.route("**/rest/v1/collections?*", async (route) => {
+    if (new URL(route.request().url()).searchParams.has("short_id")) await response.promise;
+    await route.continue();
+  });
+  await collectionsPage.goto();
+  await collectionsPage.getLink("Wish list").click();
+  await expect(collectionsPage.loadingPage).toBeVisible();
+  await expect(appBar.banner).toBeVisible();
+  response.resolve();
+  await expect(appBar.title).toHaveText("Wish list");
 });

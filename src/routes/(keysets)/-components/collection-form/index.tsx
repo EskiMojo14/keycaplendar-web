@@ -54,7 +54,7 @@ export function CreateCollectionDialog({
   onClose,
 }: CreateCollectionDialogProps) {
   const dispatch = useAppDispatch();
-  const showShared = useCollectionSharedSnackbar();
+  const { showShared } = useCollectionSharedSnackbar();
   const formId = useId();
   const form = f.useForm({ schema: createSchema, initialInput: { name: "", shared: false } });
   const creation = useMutation({
@@ -92,9 +92,9 @@ export function CreateCollectionDialog({
               id={formId}
               of={form}
               onSubmit={async (collection) => {
-                const shareToken = await creation.mutateAsync(collection);
+                const { id, shareToken } = await creation.mutateAsync(collection);
                 close();
-                if (shareToken !== null) showShared(collection.name, shareToken);
+                if (shareToken !== null) showShared({ id, name: collection.name, shareToken });
                 else if (keysetId !== undefined)
                   dispatch(showSnackbar({ message: copy.added(collection.name) }));
               }}

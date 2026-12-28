@@ -1,17 +1,38 @@
 import * as shareCopy from "#/shared/components/buttons/share-button/copy";
 import { useCopyText } from "#/shared/hooks/use-copy-text";
 import { collectionShareUrl } from "#/shared/lib/keysets/collections";
-import { showSnackbar } from "#/shared/lib/snackbar";
+import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./copy";
 
-/** Announces that a collection is now shared, with an action that copies its link. */
+interface SharedCollection {
+  id: string;
+  name: string;
+  shareToken: string;
+}
+
+/** By collection ID. Shared by every page, as a message stays open when its owner navigates. */
+const snackbarIds = new Map<string, string>();
+
+/**
+ * Announces that a collection is now shared, with an action that copies its link. Dismiss the
+ * message once the link stops working.
+ */
 export function useCollectionSharedSnackbar() {
   const dispatch = useAppDispatch();
   const copyText = useCopyText();
-  return function showShared(name: string, shareToken: string) {
-    dispatch(
+
+  function dismissShared(id: string) {
+    const snackbarId = snackbarIds.get(id);
+    if (snackbarId === undefined) return;
+    dispatch(snackbarDismissed(snackbarId));
+    snackbarIds.delete(id);
+  }
+
+  function showShared({ id, name, shareToken }: SharedCollection) {
+    dismissShared(id);
+    const snackbarId = dispatch(
       showSnackbar({
         message: copy.sharingStarted(name),
         action: {
@@ -24,5 +45,8 @@ export function useCollectionSharedSnackbar() {
         },
       }),
     );
-  };
+    snackbarIds.set(id, snackbarId);
+  }
+
+  return { showShared, dismissShared };
 }

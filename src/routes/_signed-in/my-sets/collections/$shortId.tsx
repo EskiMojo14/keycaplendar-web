@@ -70,7 +70,8 @@ export const Route = createFileRoute("/_signed-in/my-sets/collections/$shortId")
 
 // oxlint-disable-next-line react/only-export-components
 function CollectionTitle() {
-  return Route.useLoaderData().name;
+  // The app bar also renders while the page is pending, before it has loader data.
+  return Route.useMatch({ select: ({ loaderData }) => loaderData?.name });
 }
 
 // oxlint-disable-next-line react/only-export-components
@@ -80,9 +81,9 @@ function CollectionSort() {
   return (
     <KeysetResultsSort
       search={search}
-      onSearchChange={(next) =>
+      onSearchChange={(update) =>
         navigate({
-          search: (previous) => ({ ...previous, ...next }),
+          search: (previous) => ({ ...previous, ...update(previous) }),
           replace: true,
           resetScroll: false,
           viewTransition: false,

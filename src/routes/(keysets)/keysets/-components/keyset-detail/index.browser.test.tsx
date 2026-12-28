@@ -14,6 +14,7 @@ import {
 import { SnackbarHost } from "#/shared/components/snackbar";
 import type { UserKeysetCategory } from "#/shared/lib/keysets/saved";
 import { savedSetMembershipKey } from "#/shared/lib/keysets/saved-queries";
+import { selectSnackbars } from "#/shared/lib/snackbar";
 import { PreferencesAction } from "#test/browser/preferences-action";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich as katLichFixture } from "#test/common/fixtures/keysets";
@@ -818,6 +819,57 @@ test("collections that fail to load can still be opened, and mark the button onc
   failing = false;
   await button.click();
   await expect.element(page.getByRole("option", { name: "Wish list Private" })).toBeVisible();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect.element(button).toHaveAccessibleDescription("In 1 collection");
+});
+
+test("a saved collection choice stays selected when refreshing the collections fails", async () => {
+  let failing = false;
+  network.use(
+    http.get("*/rest/v1/user_keysets", () => HttpResponse.json([])),
+    http.get("*/rest/v1/collections", () =>
+      failing
+        ? HttpResponse.json({ message: "Unavailable" }, { status: 400 })
+        : HttpResponse.json([
+            {
+              id: "00000000-0000-4000-8000-000000000002",
+              name: "Wish list",
+              share_token: null,
+              collection_keysets: [],
+            },
+          ]),
+    ),
+    http.post("*/rest/v1/collection_keysets", () => {
+      failing = true;
+      return new HttpResponse(null, { status: 201 });
+    }),
+  );
+  const supabase = createClient<Database>("https://example.test", "test-publishable-key", {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const { store } = await page.renderWithProviders(
+    <>
+      <DetailActions
+        keysetId={katLich.id}
+        creator={{ name: "Alex Morgan" }}
+        accountId="00000000-0000-4000-8000-000000000001"
+        supabase={supabase}
+        shareUrl={shareUrl}
+        seedColor={katLich.seed_color}
+      />
+      <SnackbarHost />
+    </>,
+    { queryClient },
+  );
+  const button = page.getByRole("button", { name: "Save to collection", exact: true });
+  await button.click();
+  const option = page.getByRole("option", { name: "Wish list Private" });
+  await option.click();
+  await expect
+    .poll(() => selectSnackbars(store.getState()).map(({ message }) => message))
+    .toEqual(["Could not refresh your collections."]);
+  await expect.element(option).toHaveAttribute("aria-selected", "true");
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect.element(button).toHaveAccessibleDescription("In 1 collection");
 });

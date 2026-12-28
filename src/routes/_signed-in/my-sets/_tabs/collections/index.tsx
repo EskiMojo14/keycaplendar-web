@@ -61,7 +61,7 @@ function CollectionsPage() {
   const owner = { supabase, accountId: account.id };
   const dispatch = useAppDispatch();
   const confirm = useConfirm();
-  const showShared = useCollectionSharedSnackbar();
+  const { showShared, dismissShared } = useCollectionSharedSnackbar();
   const collections = useSuspenseQuery(collectionsOptions(owner));
   useFetchErrorSnackbar({
     failed: collections.isRefetchError,
@@ -86,12 +86,24 @@ function CollectionsPage() {
     dispatch(showSnackbar({ message, showCloseButton: true, sound: "error" }));
   }
 
+  const deletionOptions = deleteCollection(owner);
   const deletion = useMutation({
-    ...deleteCollection(owner),
+    ...deletionOptions,
+    onSuccess: (...args) => {
+      const [, { id }] = args;
+      dismissShared(id);
+      return deletionOptions.onSuccess?.(...args);
+    },
     onError: (error, { name }) => reportError(copy.deletion.error(name), error),
   });
+  const sharingOptions = setCollectionSharing(owner);
   const sharing = useMutation({
-    ...setCollectionSharing(owner),
+    ...sharingOptions,
+    onSuccess: (...args) => {
+      const [, { id, shared }] = args;
+      if (!shared) dismissShared(id);
+      return sharingOptions.onSuccess?.(...args);
+    },
     onError: (error, { name, shared }) =>
       reportError(shared ? copy.sharing.startError(name) : copy.sharing.stopError(name), error),
   });
@@ -120,8 +132,8 @@ function CollectionsPage() {
     });
     if (!confirmed) return;
     // Failures are reported by the mutation.
-    const token = await sharing.mutateAsync({ id, name, shared: true }).catch(() => null);
-    if (token !== null) showShared(name, token);
+    const shareToken = await sharing.mutateAsync({ id, name, shared: true }).catch(() => null);
+    if (shareToken !== null) showShared({ id, name, shareToken });
   }
 
   async function stopSharing({ id, name }: Collection) {

@@ -12,8 +12,13 @@ import type { KeysetResultsSearch } from "./search";
 
 interface KeysetResultsSortProps {
   search: KeysetResultsSearch;
-  /** Navigates to the changed search params, resolving once the page has caught up. */
-  onSearchChange: (search: Partial<KeysetResultsSearch>) => Promise<void>;
+  /**
+   * Navigates to the changed search params, resolving once the page has caught up. The update
+   * receives the latest params, which can be ahead of `search` while a navigation is pending.
+   */
+  onSearchChange: (
+    update: (previous: KeysetResultsSearch) => Partial<KeysetResultsSearch>,
+  ) => Promise<void>;
 }
 
 export function KeysetResultsSort({ search, onSearchChange }: KeysetResultsSortProps) {
@@ -37,7 +42,7 @@ export function KeysetResultsSort({ search, onSearchChange }: KeysetResultsSortP
         value: selection.groupBy,
         options: keysetGroupingOptions,
         onChange: (next) => {
-          void onSearchChange({ groupBy: next }).catch((error: unknown) =>
+          void onSearchChange(() => ({ groupBy: next })).catch((error: unknown) =>
             console.error("Could not update grouping.", error),
           );
         },
@@ -50,7 +55,10 @@ export function KeysetResultsSort({ search, onSearchChange }: KeysetResultsSortP
             groupBy: sameField ? groupBy : defaultKeysetGrouping(next.sortBy),
           });
           try {
-            await onSearchChange({ ...next, groupBy: sameField ? search.groupBy : undefined });
+            await onSearchChange((previous) => ({
+              ...next,
+              groupBy: previous.sortBy === next.sortBy ? previous.groupBy : undefined,
+            }));
           } catch (error) {
             console.error("Could not update the sort order.", error);
           }

@@ -57,9 +57,9 @@ function MySetsSort() {
   return (
     <KeysetResultsSort
       search={search}
-      onSearchChange={(next) =>
+      onSearchChange={(update) =>
         navigate({
-          search: (previous) => ({ ...previous, ...next }),
+          search: (previous) => ({ ...previous, ...update(previous) }),
           replace: true,
           resetScroll: false,
           viewTransition: false,

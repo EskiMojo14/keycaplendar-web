@@ -4,6 +4,7 @@ import {
   CreateCollectionDialogModel,
   RenameCollectionDialogModel,
 } from "#/routes/(keysets)/-components/collection-form/index.e2e.model";
+import * as rootCopy from "#/routes/-copy";
 import { pageTitle } from "#/shared/lib/metadata/copy";
 import { PageObjectModel } from "#e2e/fixtures/base";
 
@@ -15,6 +16,10 @@ export class CollectionsPage extends PageObjectModel {
   url = "/my-sets/collections";
   title = pageTitle(copy.metadata.title);
   emptyTitle = this.page.getByRole("heading", { name: copy.emptyTitle });
+  loadingPage = this.page.getByRole("progressbar", {
+    name: rootCopy.fallback.loading,
+    exact: true,
+  });
   createButton = this.page.getByRole("button", { name: formCopy.create, exact: true });
   createDialog = new CreateCollectionDialogModel(this.page);
   renameDialog = new RenameCollectionDialogModel(this.page);
