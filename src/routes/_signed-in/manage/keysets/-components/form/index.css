@@ -398,6 +398,13 @@
     }
   }
 
+  &__images-error {
+    margin: 0;
+    color: var(--md-sys-color-error);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  }
+
   &__supplemental-name {
     flex: 1;
     min-inline-size: 0;

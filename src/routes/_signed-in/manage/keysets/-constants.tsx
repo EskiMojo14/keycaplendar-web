@@ -3,6 +3,8 @@ import * as v from "valibot";
 import { Constants } from "#types/supabase";
 
 import * as copy from "./-components/form/copy";
+import { formatMegabytes, imageUploadLimits } from "./-image-limits";
+import type { KeysetImageKind } from "./-image-paths";
 
 export const keysetFormId = "keyset-editor-form";
 export const seedColourSchema = v.pipe(v.string(), v.hexColor(), v.length(7), v.toLowerCase());
@@ -49,12 +51,42 @@ const optionalString = v.pipe(
   v.transform((value) => value || null),
 );
 
+const imageFile = (kind: KeysetImageKind) =>
+  v.pipe(
+    v.file(),
+    v.maxSize(
+      imageUploadLimits[kind],
+      copy.imageTooLarge(formatMegabytes(imageUploadLimits[kind])),
+    ),
+  );
+
+// Formisch uses the last union option's empty value; start with File selected.
+export const thumbnailSchema = v.union(
+  [
+    v.pipe(requiredString(copy.required.thumbnail), v.url(copy.invalid.thumbnail)),
+    imageFile("thumbnail"),
+  ],
+  copy.required.thumbnail,
+);
+
 export const supplementalImageSchema = v.union(
   [
     v.pipe(requiredString(copy.required.supplementalImage), v.url(copy.invalid.supplementalImage)),
-    v.file(),
+    imageFile("supplementalImage"),
   ],
   copy.required.supplementalImage,
+);
+
+export const salesImageSchema = v.nullable(
+  v.union([
+    v.pipe(
+      v.string(),
+      v.trim(),
+      v.transform((value) => value || null),
+      v.nullable(v.pipe(v.string(), v.url(copy.invalid.salesImage))),
+    ),
+    imageFile("salesGraph"),
+  ]),
 );
 
 export const listingSchema = v.pipe(
@@ -126,11 +158,7 @@ const keysetFormFields = v.object({
     v.url(copy.invalid.details),
     v.regex(webLink, copy.invalid.details),
   ),
-  // Formisch uses the last union option's empty value; start with File selected.
-  thumbnail: v.union(
-    [v.pipe(requiredString(copy.required.thumbnail), v.url(copy.invalid.thumbnail)), v.file()],
-    copy.required.thumbnail,
-  ),
+  thumbnail: thumbnailSchema,
   seed_color: v.optional(v.nullable(seedColourSchema), null),
   supplemental_images: v.optional(v.array(supplementalImageSchema), []),
   keyset_colors: v.optional(
@@ -146,20 +174,7 @@ const keysetFormFields = v.object({
   ),
   listings: v.optional(v.array(listingSchema), []),
   kit_prices: v.optional(v.array(kitPriceSchema), []),
-  sales_graph: v.optional(
-    v.nullable(
-      v.union([
-        v.pipe(
-          v.string(),
-          v.trim(),
-          v.transform((value) => value || null),
-          v.nullable(v.pipe(v.string(), v.url(copy.invalid.salesImage))),
-        ),
-        v.file(),
-      ]),
-    ),
-    null,
-  ),
+  sales_graph: v.optional(salesImageSchema, null),
   sales_graph_third_party: v.optional(v.nullable(v.boolean()), null),
   status_override: v.optional(v.nullable(v.picklist(Constants.public.Enums.keyset_status)), null),
   gb_launch: v.nullable(v.pipe(v.string(), v.isoDate(copy.invalid.gbStart))),

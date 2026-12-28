@@ -16,7 +16,8 @@ export type AccountMetadata = Pick<
 >;
 
 export const avatarBucket = "avatars";
-export const avatarUploadLimit = 5 * 1024 * 1024;
+/** Below the 4.5 MB of files that fit in a request, which Netlify limits to 6 MB once encoded. */
+export const avatarUploadLimit = 4 * 1024 * 1024;
 export const displayNameMaxLength = 50;
 
 /** The public URL of an uploaded avatar, from its path in the avatars bucket. */

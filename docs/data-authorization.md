@@ -85,8 +85,11 @@ The thumbnail, supplemental images, and sales graph are stored in the public
 or from the bucket root, where images stored before the folders existed are,
 when the keyset already uses it as that kind. Any other stored image is copied
 into the right folder. The save endpoint accepts PNG, JPEG, WebP, GIF, and AVIF
-up to 8 MiB per image (subject to the deployment's request-size limit for
-uploaded files). New images are decoded with a pixel limit before upload.
+up to 8 MB per image added by URL. Uploaded files have lower limits, because
+Netlify limits a request to 6 MB, or about 4.5 MB of files once encoded: 2 MB
+for a thumbnail or sales graph, 4 MB for a supplemental image, and 4 MB for all
+new files in one save. The form and the server share these limits, from
+`src/routes/_signed-in/manage/keysets/-image-limits.ts`. New images are decoded with a pixel limit before upload.
 New thumbnails are cropped to 480 × 270 and stored as WebP, keeping any
 animation; other images are stored as they are. Stored images never change at
 their URL, so they are cached for a year. The endpoint
@@ -657,7 +660,7 @@ users can edit freely and which OAuth sign-in overwrites:
 Authenticated users can update only those columns of their own row; the
 assigned avatar colour stays read-only. The `updateProfileFn` server function
 in [`profile.ts`](../src/shared/lib/auth/profile.ts) validates the name, crops an
-uploaded image of up to 5 MB to a 256px WebP (dropping embedded metadata such as
+uploaded image of up to 4 MB to a 256px WebP (dropping embedded metadata such as
 location), and uploads it with the admin client under a new path, so public
 URLs can be cached indefinitely. There are no client storage policies. After
 saving, it removes only the avatar that the save replaced, so overlapping saves

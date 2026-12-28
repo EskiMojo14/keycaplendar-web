@@ -1,9 +1,15 @@
 import * as f from "@formisch/react";
-import { useId, useRef, useState } from "react";
+import { useId, useState, type RefObject } from "react";
 import * as v from "valibot";
 
 import { supplementalImageSchema } from "#/routes/_signed-in/manage/keysets/-constants";
 import type { keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
+import {
+  exceedsUploadLimit,
+  formatMegabytes,
+  imageUploadLimits,
+  totalUploadLimit,
+} from "#/routes/_signed-in/manage/keysets/-image-limits";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { Dialog, DialogContent } from "#/shared/components/dialog";
@@ -28,11 +34,14 @@ function imageName(value: string | File) {
 
 interface SupplementalImagesProps {
   form: KeysetFormStore;
+  addRef: RefObject<HTMLButtonElement | null>;
+  /** Whether the form's new images are too large to save together. */
+  tooLarge: boolean;
   onEdit: (index: number | "new") => void;
 }
 
-export function SupplementalImages({ form, onEdit }: SupplementalImagesProps) {
-  const addRef = useRef<HTMLButtonElement>(null);
+export function SupplementalImages({ form, addRef, tooLarge, onEdit }: SupplementalImagesProps) {
+  const errorId = useId();
   const fieldArray = f.useFieldArray(form, { path: ["supplemental_images"] });
   const values = f.useField(form, { path: ["supplemental_images"] }).input ?? [];
   const items = fieldArray.items.map((id, index) => {
@@ -113,8 +122,14 @@ export function SupplementalImages({ form, onEdit }: SupplementalImagesProps) {
           )}
         </DraggableList>
       )}
+      {tooLarge && (
+        <p className="keyset-form__images-error" id={errorId} role="alert">
+          {copy.imagesTooLarge(formatMegabytes(totalUploadLimit))}
+        </p>
+      )}
       <Button
         ref={addRef}
+        aria-describedby={tooLarge ? errorId : undefined}
         color="text"
         icon={<MdSymbol>add</MdSymbol>}
         disabled={form.isSubmitting}
@@ -187,7 +202,11 @@ export function SupplementalImageDialog({ form, index, onClose }: SupplementalIm
                   setValue(next);
                   setError(undefined);
                 }}
-                error={error}
+                error={
+                  exceedsUploadLimit(value, "supplementalImage")
+                    ? copy.imageTooLarge(formatMegabytes(imageUploadLimits.supplementalImage))
+                    : error
+                }
               >
                 <ImagePreview value={value} label={copy.supplementalImagePreview} />
               </FileOrUrlInput>

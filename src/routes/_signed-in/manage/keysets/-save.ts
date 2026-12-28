@@ -4,8 +4,15 @@ import * as v from "valibot";
 import { requireCurrentUser } from "#/shared/lib/auth/current-user";
 import { createAdminClient } from "#/shared/lib/supabase";
 
-import { keysetSaveFields, listingReference, supplementalImageSchema } from "./-constants";
+import {
+  keysetSaveFields,
+  listingReference,
+  salesImageSchema,
+  supplementalImageSchema,
+  thumbnailSchema,
+} from "./-constants";
 import * as copy from "./-copy";
+import { exceedsTotalUploadLimit } from "./-image-limits";
 import {
   type KeysetImageKind,
   keysetImageBucket,
@@ -24,15 +31,18 @@ import {
   ThumbnailTooSmallError,
 } from "./-images.server";
 
-const requestSchema = v.object({
-  id: v.optional(v.pipe(v.string(), v.nonEmpty())),
-  expectedVersion: v.optional(v.pipe(v.string(), v.nonEmpty())),
-  createRequestId: v.optional(v.pipe(v.string(), v.uuid())),
-  fields: keysetSaveFields,
-  thumbnail: supplementalImageSchema,
-  supplementalImages: v.array(supplementalImageSchema),
-  salesGraph: v.nullable(supplementalImageSchema),
-});
+const requestSchema = v.pipe(
+  v.object({
+    id: v.optional(v.pipe(v.string(), v.nonEmpty())),
+    expectedVersion: v.optional(v.pipe(v.string(), v.nonEmpty())),
+    createRequestId: v.optional(v.pipe(v.string(), v.uuid())),
+    fields: keysetSaveFields,
+    thumbnail: thumbnailSchema,
+    supplementalImages: v.array(supplementalImageSchema),
+    salesGraph: salesImageSchema,
+  }),
+  v.check((images) => !exceedsTotalUploadLimit(images), copy.imageSaveError),
+);
 
 export const saveKeysetFn = createServerFn({ method: "POST" })
   .middleware([requireCurrentUser])

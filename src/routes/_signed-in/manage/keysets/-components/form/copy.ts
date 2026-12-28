@@ -127,6 +127,9 @@ export const invalid = {
   kitAmount: "Enter a valid non-negative amount",
   kitCurrency: "Enter a three-letter currency code",
 };
+export const imageTooLarge = (limit: string) => `Choose an image up to ${limit}.`;
+export const imagesTooLarge = (limit: string) =>
+  `New images can total up to ${limit} per save. Remove some, then add them in a later save.`;
 export const duplicateKitPrice =
   "A price for this kit and currency already exists for this listing.";
 export const listingPriceConflict =

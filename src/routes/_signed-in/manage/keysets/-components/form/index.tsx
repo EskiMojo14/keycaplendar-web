@@ -33,6 +33,12 @@ import {
   staleSaveError,
 } from "#/routes/_signed-in/manage/keysets/-copy";
 import {
+  exceedsTotalUploadLimit,
+  exceedsUploadLimit,
+  formatMegabytes,
+  imageUploadLimits,
+} from "#/routes/_signed-in/manage/keysets/-image-limits";
+import {
   ThumbnailCandidateImageError,
   ThumbnailCandidateSizeError,
   thumbnailCandidatesOptions,
@@ -243,6 +249,7 @@ export function KeysetForm({
   const addVendorRef = useRef<HTMLButtonElement>(null);
   const createColourRef = useRef<HTMLButtonElement>(null);
   const addColourSystemRef = useRef<HTMLButtonElement>(null);
+  const addImageRef = useRef<HTMLButtonElement>(null);
   const salesThirdPartyRef = useRef<HTMLInputElement>(null);
   const [imageDialog, setImageDialog] = useState<"new" | number | null>(null);
   const [listingDialog, setListingDialog] = useState<"new" | number | null>(null);
@@ -346,12 +353,21 @@ export function KeysetForm({
     },
   });
   const thumbnail = f.useField(form, { path: ["thumbnail"] });
+  const salesGraph = f.useField(form, { path: ["sales_graph"] });
+  const supplementalImages = f.useField(form, { path: ["supplemental_images"] });
+  const thumbnailTooLarge = exceedsUploadLimit(thumbnail.input, "thumbnail");
+  const imagesTooLarge = exceedsTotalUploadLimit({
+    thumbnail: thumbnail.input,
+    salesGraph: salesGraph.input,
+    supplementalImages: supplementalImages.input ?? [],
+  });
   const seed = f.useField(form, { path: ["seed_color"] });
   const seedValue = seed.input ?? null;
   const [debouncedThumbnail] = useDebouncedValue(thumbnail.input, { wait: 600 });
   const candidateImage = thumbnail.input === debouncedThumbnail ? thumbnail.input : undefined;
   const candidateOptions =
     candidateImage &&
+    !thumbnailTooLarge &&
     (typeof candidateImage !== "string" ||
       (URL.canParse(candidateImage) && imageUrlPattern.test(candidateImage)))
       ? thumbnailCandidatesOptions(candidateImage, keysetId)
@@ -403,6 +419,10 @@ export function KeysetForm({
             if (form.isSubmitting || reportInvalidDateDraft(event.currentTarget)) {
               event.preventDefault();
               event.stopPropagation();
+            } else if (imagesTooLarge) {
+              event.preventDefault();
+              event.stopPropagation();
+              addImageRef.current?.focus();
             }
           }}
           onSubmit={async (output) => {
@@ -731,6 +751,9 @@ export function KeysetForm({
                 required
                 disabled={form.isSubmitting && !form.isValidating}
                 error={
+                  (thumbnailTooLarge
+                    ? copy.imageTooLarge(formatMegabytes(imageUploadLimits.thumbnail))
+                    : undefined) ??
                   f.getDeepError(form, { path: ["thumbnail"] }) ??
                   thumbnailValidationError ??
                   thumbnailError
@@ -958,7 +981,12 @@ export function KeysetForm({
               />
             )}
           </f.Field>
-          <SupplementalImages form={form} onEdit={setImageDialog} />
+          <SupplementalImages
+            form={form}
+            addRef={addImageRef}
+            tooLarge={imagesTooLarge}
+            onEdit={setImageDialog}
+          />
           <f.Field of={form} path={["sales_graph"]}>
             {(field) => (
               <FileOrUrlInput
@@ -968,7 +996,11 @@ export function KeysetForm({
                 value={field.input ?? null}
                 onValueChange={(value) => field.onChange(value)}
                 disabled={form.isSubmitting && !form.isValidating}
-                error={f.getDeepError(form, { path: ["sales_graph"] }) ?? undefined}
+                error={
+                  exceedsUploadLimit(field.input, "salesGraph")
+                    ? copy.imageTooLarge(formatMegabytes(imageUploadLimits.salesGraph))
+                    : (f.getDeepError(form, { path: ["sales_graph"] }) ?? undefined)
+                }
               >
                 <div {...bem({ element: "sales-image-content" })}>
                   <ImagePreview value={field.input ?? null} label={copy.salesImagePreview} />

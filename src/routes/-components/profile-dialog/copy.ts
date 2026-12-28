@@ -8,8 +8,8 @@ export const profile = {
   avatar: {
     label: "Profile picture",
     upload: "Upload",
-    supportingText: "PNG, JPEG, WebP, GIF, or AVIF, up to 5 MB.",
-    tooLarge: "Choose a picture smaller than 5 MB.",
+    supportingText: "PNG, JPEG, WebP, GIF, or AVIF, up to 4 MB.",
+    tooLarge: "Choose a picture smaller than 4 MB.",
     notImage: "Choose an image file.",
     invalid: "We couldn't read that picture. Try a different image.",
     missing: "Your uploaded picture has been removed. Upload a new one or choose another option.",
