@@ -3,7 +3,7 @@
 The public Updates page at `/updates` lists news posts, newest first, and each
 post has its own page at `/updates/<slug>`. Posts are MDX files in the
 repository, so publishing one means merging it and deploying. The list and each
-post sit in a [pane](panes.md) that is only as wide as its content and padding.
+post sit in a [`ReadingPane`](panes.md).
 
 ## Write a post
 
@@ -127,4 +127,5 @@ alone. Components that a post imports are compiled as usual.
 [Markdown previews](markdown-preview.md).
 
 Storybook compiles MDX as documentation, so `.storybook/main.ts` looks for it
-only in `src/shared`, and the application's MDX plugin handles only posts.
+only in `src/shared`, and the application's MDX plugin handles only posts and
+[legal pages](legal-pages.md).

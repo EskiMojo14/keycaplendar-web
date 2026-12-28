@@ -28,7 +28,8 @@ routes do.
 
 Sign-in, all My Sets tabs, Manage, Users, and the editor's
 `/manage/keysets/create` and `/manage/keysets/edit/$id` pages set
-`noIndex: true`. Layouts without page heads inherit metadata from their children.
+`noIndex: true`. The [legal pages](legal-pages.md) set it while they are
+placeholders. Layouts without page heads inherit metadata from their children.
 The authentication callback is a server-only redirect endpoint, not an HTML
 page, so it does not generate a document head. Likewise, palette stylesheets
 under `/palettes/v1/`, `/extended-colors/v1/`, and `/harmonized-colors/v1/` are

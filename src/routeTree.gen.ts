@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignedInRouteRouteImport } from './routes/_signed-in/route'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as StatisticsRouteRouteImport } from './routes/statistics/route'
+import { Route as legalPrivacyRouteImport } from './routes/(legal)/privacy'
+import { Route as legalTermsRouteImport } from './routes/(legal)/terms'
 import { Route as SignedInManageRouteRouteImport } from './routes/_signed-in/manage/route'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as StatisticsIndexRouteImport } from './routes/statistics/index'
@@ -63,6 +65,16 @@ const SignInRoute = SignInRouteImport.update({
 const StatisticsRouteRoute = StatisticsRouteRouteImport.update({
   id: '/statistics',
   path: '/statistics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const legalPrivacyRoute = legalPrivacyRouteImport.update({
+  id: '/(legal)/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const legalTermsRoute = legalTermsRouteImport.update({
+  id: '/(legal)/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignedInManageRouteRoute = SignedInManageRouteRouteImport.update({
@@ -283,6 +295,8 @@ export interface FileRoutesByFullPath {
   '/statistics': typeof StatisticsRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/manage': typeof SignedInManageRouteRouteWithChildren
+  '/privacy': typeof legalPrivacyRoute
+  '/terms': typeof legalTermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/updates/$slug': typeof UpdatesSlugRoute
   '/statistics/': typeof StatisticsIndexRoute
@@ -323,6 +337,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof SignedInRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
+  '/privacy': typeof legalPrivacyRoute
+  '/terms': typeof legalTermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/updates/$slug': typeof UpdatesSlugRoute
   '/statistics': typeof StatisticsIndexRoute
@@ -364,6 +380,8 @@ export interface FileRoutesById {
   '/statistics': typeof StatisticsRouteRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/_signed-in/manage': typeof SignedInManageRouteRouteWithChildren
+  '/(legal)/privacy': typeof legalPrivacyRoute
+  '/(legal)/terms': typeof legalTermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/updates/$slug': typeof UpdatesSlugRoute
   '/statistics/': typeof StatisticsIndexRoute
@@ -409,6 +427,8 @@ export interface FileRouteTypes {
     | '/statistics'
     | '/sign-in'
     | '/manage'
+    | '/privacy'
+    | '/terms'
     | '/auth/callback'
     | '/updates/$slug'
     | '/statistics/'
@@ -449,6 +469,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/sign-in'
+    | '/privacy'
+    | '/terms'
     | '/auth/callback'
     | '/updates/$slug'
     | '/statistics'
@@ -489,6 +511,8 @@ export interface FileRouteTypes {
     | '/statistics'
     | '/sign-in'
     | '/_signed-in/manage'
+    | '/(legal)/privacy'
+    | '/(legal)/terms'
     | '/auth/callback'
     | '/updates/$slug'
     | '/statistics/'
@@ -532,6 +556,8 @@ export interface RootRouteChildren {
   SignedInRouteRoute: typeof SignedInRouteRouteWithChildren
   StatisticsRouteRoute: typeof StatisticsRouteRouteWithChildren
   SignInRoute: typeof SignInRoute
+  legalPrivacyRoute: typeof legalPrivacyRoute
+  legalTermsRoute: typeof legalTermsRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   UpdatesSlugRoute: typeof UpdatesSlugRoute
   UpdatesIndexRoute: typeof UpdatesIndexRoute
@@ -565,6 +591,20 @@ declare module '@tanstack/react-router' {
       path: '/statistics'
       fullPath: '/statistics'
       preLoaderRoute: typeof StatisticsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(legal)/privacy': {
+      id: '/(legal)/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof legalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(legal)/terms': {
+      id: '/(legal)/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof legalTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_signed-in/manage': {
@@ -977,6 +1017,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignedInRouteRoute: SignedInRouteRouteWithChildren,
   StatisticsRouteRoute: StatisticsRouteRouteWithChildren,
   SignInRoute: SignInRoute,
+  legalPrivacyRoute: legalPrivacyRoute,
+  legalTermsRoute: legalTermsRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   UpdatesSlugRoute: UpdatesSlugRoute,
   UpdatesIndexRoute: UpdatesIndexRoute,

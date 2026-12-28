@@ -32,6 +32,8 @@ verified project decisions.
   dates, and lists.
 - [Updates](updates.md): Writing news posts in MDX, their metadata, and how
   their content loads.
+- [Legal pages](legal-pages.md): Where the privacy policy and terms of service
+  are written, and what to change when replacing their placeholders.
 - [Route metadata](route-metadata.md): Page and tab metadata, shared social
   tags, indexing policy, and document-head inheritance.
 - [Route components](route-components.md): Placement of route-specific components

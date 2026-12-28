@@ -14,7 +14,7 @@
       "content-collections": ["./config/.content-collections/generated"]
     },
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["vite-plus/client", "vite-plugin-svgr/client", "@total-typescript/ts-reset"],
+    "types": ["vite-plus/client", "vite-plugin-svgr/client", "mdx", "@total-typescript/ts-reset"],
 
     /* Bundler mode */
     "moduleResolution": "bundler",
