@@ -1045,6 +1045,40 @@ export const Listings = Edit.extend({
   },
 });
 
+export const MissingListingRegion = Edit.extend({
+  args: {
+    initialInput: {
+      ...Edit.input.args.initialInput,
+      listings: [
+        {
+          listing_id: 42,
+          vendor_name: "Example Vendor",
+          regions: ["Europe", "Oceania"],
+          url: null,
+          gb_end: null,
+          eta: null,
+          eta_precision: null,
+          ship_date: null,
+          ship_date_precision: null,
+        },
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit listing for Example Vendor" }));
+    const regions = canvas.getByRole("combobox", { name: "Regions" });
+    await expect(regions).toHaveAccessibleDescription(
+      "Oceania no longer exists. Remove it to save the keyset.",
+    );
+    await userEvent.click(regions);
+    await userEvent.click(canvas.getByRole("option", { name: "Oceania" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(regions).toHaveValue("Europe");
+    await expect(regions).not.toHaveAccessibleDescription();
+    await expect(canvas.queryByRole("option", { name: "Oceania" })).not.toBeInTheDocument();
+  },
+});
+
 export const InvalidListingDateDraft = Listings.extend({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit listing for Example Vendor" }));

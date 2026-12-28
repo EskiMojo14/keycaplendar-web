@@ -601,7 +601,9 @@ or one that differs from another region only by case; the region form collapses
 spacing before saving. Everyone can read both tables; editors and admins manage
 them at `/manage/data/regions`. The keyset editor can also create a region from
 its listings section; the refreshed region is then available in the listing
-dialog, which offers only known regions.
+dialog, which offers only known regions. A draft can name a region that another
+editor has since renamed or deleted. Saving it is rejected with a message saying
+so, and the listing dialog names the region to remove.
 
 Renaming a region updates its listings and counts as an edit of their keysets. A
 region cannot be deleted while listings use it. Region filters in URLs hold

@@ -79,7 +79,7 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
         replace: true,
       });
     },
-    onError: (error) => {
+    onError: (error, _output, _result, { client }) => {
       if (!active.current) return;
       if (error.message === copy.staleSaveError) {
         setStaleDraft({ id, version: expectedVersion });
@@ -97,7 +97,13 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
         setMissingConflict(true);
         return;
       }
-      const message = error.message === copy.imageSaveError ? error.message : copy.saveError;
+      if (error.message === copy.missingRegionSaveError) {
+        // The listing dialog compares a listing's regions with these to find the missing one.
+        void client.invalidateQueries({ queryKey: ["regions"] });
+      }
+      const message = [copy.imageSaveError, copy.missingRegionSaveError].includes(error.message)
+        ? error.message
+        : copy.saveError;
       saveError.current = dispatch(
         showSnackbar({ message, sound: "error", showCloseButton: true }),
       );
