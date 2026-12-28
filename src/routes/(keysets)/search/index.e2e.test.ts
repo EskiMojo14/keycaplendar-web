@@ -1423,7 +1423,9 @@ catalogueTest(
     await grouping.click();
     await page.getByRole("option", { name: "Group-buy month" }).click();
     await expect(page).toHaveURL(/groupBy=gb_launch/);
-    const headings = page.getByRole("main").getByRole("heading");
+    const headings = page
+      .getByRole("region", { name: "Search results", exact: true })
+      .getByRole("heading");
     await expect(headings).toHaveText([
       "Search results",
       "January 2020 (1)",
