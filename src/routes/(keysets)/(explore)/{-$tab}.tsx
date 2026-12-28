@@ -68,7 +68,6 @@ const searchSchema = v.looseObject({
   designers: v.fallback(v.optional(filterSelectionSchema), undefined),
   excludeDesigners: v.fallback(v.optional(v.literal(true)), undefined),
   shipped: v.fallback(v.optional(v.boolean()), undefined),
-  saved: v.fallback(v.optional(v.array(v.picklist(["favorites", "bought"]))), undefined),
   colours: v.fallback(v.optional(colourSelectionSchema), undefined),
   colourMatch: v.fallback(v.optional(v.picklist(["every", "exclude"])), undefined),
 });
@@ -95,7 +94,6 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     designers: search.designers,
     excludeDesigners: search.excludeDesigners,
     shipped: search.shipped,
-    saved: search.saved,
     colours: search.colours,
     colourMatch: search.colourMatch,
   }),
@@ -104,7 +102,6 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
     const sortBy = deps.sortBy ?? exploreSortDefaults[tab].sortBy;
     const sortDir = deps.sortDir ?? defaultExploreSortDir(tab, sortBy);
     const groupBy = deps.groupBy ?? defaultKeysetGrouping(sortBy);
-    const savedCategories = account && deps.saved?.length ? deps.saved : undefined;
     const options = exploreKeysetsOptions({
       supabase,
       accountId: account?.id ?? null,
@@ -118,7 +115,6 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
       designers: deps.designers,
       shipped: deps.shipped,
       cherry: deps.cherry,
-      savedCategories,
       excludeProfiles: deps.excludeProfiles,
       excludeMaterials: deps.excludeMaterials,
       excludeDesigners: deps.excludeDesigners,
@@ -253,11 +249,9 @@ function ExploreFilters() {
     designers,
     excludeDesigners,
     shipped,
-    saved,
     colours,
     colourMatch,
   } = Route.useSearch();
-  const { account } = Route.useRouteContext();
   const filtersModified =
     profiles !== undefined ||
     cherry !== undefined ||
@@ -272,8 +266,7 @@ function ExploreFilters() {
     excludeDesigners !== undefined ||
     shipped !== undefined ||
     Boolean(colours?.length) ||
-    colourMatch !== undefined ||
-    (Boolean(account) && Boolean(saved?.length));
+    colourMatch !== undefined;
   return <ExploreFiltersAction modified={modified} filtersModified={filtersModified} />;
 }
 
@@ -294,11 +287,9 @@ function RouteComponent() {
     designers,
     excludeDesigners,
     shipped,
-    saved,
     colours,
     colourMatch,
   } = Route.useSearch();
-  const { account } = Route.useRouteContext();
 
   return (
     <ExploreContent
@@ -332,21 +323,6 @@ function RouteComponent() {
           resetScroll: false,
           viewTransition: false,
         }).catch((error: unknown) => console.error("Could not update colour filter mode.", error));
-      }}
-      savedCategories={account && saved?.length ? saved : undefined}
-      onSavedCategoryToggle={(category) => {
-        void navigate({
-          search: (previous) => {
-            const current = previous.saved ?? [];
-            const next = current.includes(category)
-              ? current.filter((value) => value !== category)
-              : [...current, category];
-            return { ...previous, saved: next.length ? next : undefined };
-          },
-          replace: true,
-          resetScroll: false,
-          viewTransition: false,
-        }).catch((error: unknown) => console.error("Could not update saved-set filters.", error));
       }}
       onShippedChange={(next) => {
         void navigate({

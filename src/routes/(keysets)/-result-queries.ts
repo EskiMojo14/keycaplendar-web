@@ -43,7 +43,6 @@ interface KeysetResultSelection {
   shipped?: boolean;
   /** Keeps only Cherry profiles when `true`, and leaves them out when `false`. */
   cherry?: boolean;
-  savedCategories?: ReadonlyArray<UserKeysetCategory>;
   colours?: ReadonlyArray<string>;
   colourMatch?: ColourMatch;
 }
@@ -94,7 +93,6 @@ export function keysetResultsOptions(
         excludeDesigners,
         shipped,
         cherry,
-        savedCategories,
         colours,
         colourMatch,
       } = selection;
@@ -120,7 +118,6 @@ export function keysetResultsOptions(
           p_exclude_designers: excludeDesigners,
           p_shipped: shipped,
           p_cherry: cherry,
-          p_saved_categories: savedCategories ? [...savedCategories] : undefined,
           p_colours: colours?.map((colour) => v.parse(colourValueSchema, colour)),
           p_colour_match: colourMatch,
         })

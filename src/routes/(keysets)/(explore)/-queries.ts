@@ -1,4 +1,4 @@
-import { queryOptions, type Query } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 
 import type { ColourMatch } from "#/routes/(keysets)/(explore)/-colour-filter";
 import type { Tab } from "#/routes/(keysets)/(explore)/-constants";
@@ -7,13 +7,11 @@ import type { KeysetSortBy } from "#/routes/(keysets)/-components/keyset-sort";
 import { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { keysetQueryRoots } from "#/shared/lib/keysets/query-keys";
-import type { UserKeysetCategory } from "#/shared/lib/keysets/saved";
 import { sortByRainbow } from "#/shared/lib/palette/rainbow";
 import { batchQuery } from "#/shared/lib/supabase/pagination";
 import type { AppSupabaseClient } from "#types/supabase";
 
 export type { KeysetResultPage as ExploreKeysetPage } from "#/routes/(keysets)/-result-queries";
-export type ExploreSavedCategory = Extract<UserKeysetCategory, "favorites" | "bought">;
 
 export const catalogueFilterOptionsKey = "explore-filter-options";
 
@@ -97,22 +95,6 @@ export function exploreKeysetsAccountKey(accountId: string | null) {
   return [keysetQueryRoots.explore, accountId] as const;
 }
 
-export function exploreFavouriteResultsFilter(accountId: string) {
-  return {
-    queryKey: exploreKeysetsAccountKey(accountId),
-    predicate: (query: Query) => {
-      const selection = query.queryKey[2];
-      return (
-        typeof selection === "object" &&
-        selection !== null &&
-        "savedCategories" in selection &&
-        Array.isArray(selection.savedCategories) &&
-        selection.savedCategories.includes("favorites")
-      );
-    },
-  };
-}
-
 interface ExploreKeysetsOptions {
   supabase: AppSupabaseClient;
   accountId: string | null;
@@ -126,7 +108,6 @@ interface ExploreKeysetsOptions {
   designers?: ReadonlyArray<string>;
   shipped?: boolean;
   cherry?: boolean;
-  savedCategories?: ReadonlyArray<ExploreSavedCategory>;
   excludeProfiles?: boolean;
   excludeMaterials?: boolean;
   excludeDesigners?: boolean;

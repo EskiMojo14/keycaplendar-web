@@ -6,10 +6,7 @@ import * as v from "valibot";
 import { colourValueSchema, type ColourMatch } from "#/routes/(keysets)/(explore)/-colour-filter";
 import { exploreSortDefaults, type Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
-import {
-  catalogueColourOptions,
-  type ExploreSavedCategory,
-} from "#/routes/(keysets)/(explore)/-queries";
+import { catalogueColourOptions } from "#/routes/(keysets)/(explore)/-queries";
 import {
   CatalogueFilter,
   CatalogueFilterList,
@@ -28,7 +25,6 @@ import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { Button } from "#/shared/components/buttons/button";
 import { ButtonGroup } from "#/shared/components/buttons/button-group";
-import { FilterChip } from "#/shared/components/chip";
 import { FilterControls } from "#/shared/components/filter-controls";
 import * as controlsCopy from "#/shared/components/filter-controls/copy";
 import { SortControls, type SortSelection } from "#/shared/components/sort-controls";
@@ -66,8 +62,6 @@ export interface ExploreFilterControlsProps extends SortSelection<KeysetSortBy> 
   onExcludeDesignersChange: (exclude: boolean) => void;
   shipped?: boolean;
   onShippedChange: (shipped: boolean | undefined) => void;
-  savedCategories?: ReadonlyArray<ExploreSavedCategory>;
-  onSavedCategoryToggle: (category: ExploreSavedCategory) => void;
   colours?: ReadonlyArray<string>;
   onColoursChange: (colours: ReadonlyArray<string>) => void;
   colourMatch?: ColourMatch;
@@ -106,15 +100,11 @@ export function ExploreFilterControls({
   onExcludeDesignersChange,
   shipped,
   onShippedChange,
-  savedCategories,
-  onSavedCategoryToggle,
   colours,
   onColoursChange,
   colourMatch,
   onColourMatchChange,
 }: ExploreFilterControlsProps) {
-  const { account } = rootRouteApi.useRouteContext();
-
   const defaults = exploreSortDefaults[tab];
   const sortOptions = keysetSortOptions.map((option) =>
     option.value === defaults.sortBy ? { ...option, defaultOrder: defaults.sortDir } : option,
@@ -153,32 +143,6 @@ export function ExploreFilterControls({
       <section {...bem({ element: "section" })}>
         <h2>{copy.filters.filter.heading}</h2>
         <CatalogueFilterList>
-          {account && (
-            <>
-              <fieldset {...bem({ element: "chip-group" })}>
-                <legend {...bem({ element: "filter-label" })}>{copy.filters.filter.saved}</legend>
-                <div {...bem({ element: "chips" })}>
-                  <FilterChip
-                    type="button"
-                    selected={savedCategories?.includes("favorites") ?? false}
-                    icon={<MdSymbol>star</MdSymbol>}
-                    onClick={() => onSavedCategoryToggle("favorites")}
-                  >
-                    {copy.filters.filter.favorites}
-                  </FilterChip>
-                  <FilterChip
-                    type="button"
-                    selected={savedCategories?.includes("bought") ?? false}
-                    icon={<MdSymbol>shopping_cart</MdSymbol>}
-                    onClick={() => onSavedCategoryToggle("bought")}
-                  >
-                    {copy.filters.filter.bought}
-                  </FilterChip>
-                </div>
-              </fieldset>
-              <hr aria-hidden="true" />
-            </>
-          )}
           <ProfileFilter
             profiles={profiles}
             excludeProfiles={excludeProfiles}

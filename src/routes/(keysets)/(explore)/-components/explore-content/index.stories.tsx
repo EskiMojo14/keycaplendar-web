@@ -37,7 +37,6 @@ const supabase = createClient<Database>("https://explore.storybook.test", "story
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 const endpoint = "https://explore.storybook.test/rest/v1/rpc/keyset_results";
-const favouritesEndpoint = "https://explore.storybook.test/rest/v1/user_keysets";
 const examples = [
   { ...katLich, material: "PBT", thumbnail: katLichThumbnail, group_count: 1 },
   { ...wsMizu, material: "ABS", shipped: null, thumbnail: wsMizuThumbnail, group_count: 1 },
@@ -59,7 +58,6 @@ interface ResultRequest {
   p_exclude_designers?: boolean;
   p_shipped?: boolean;
   p_cherry?: boolean;
-  p_saved_categories?: Array<"favorites" | "bought">;
   p_colours?: Array<[string, string]>;
   p_colour_match?: "some" | "every" | "exclude";
 }
@@ -101,7 +99,6 @@ function ExploreStory(args: ExploreStoryProps) {
     designers: args.designers,
     excludeDesigners: args.excludeDesigners,
     shipped: args.shipped,
-    savedCategories: args.savedCategories,
     colours: args.colours,
     colourMatch: args.colourMatch,
   });
@@ -130,7 +127,6 @@ function ExploreStory(args: ExploreStoryProps) {
               selection.designers !== undefined ||
               Boolean(selection.excludeDesigners) ||
               selection.shipped !== undefined ||
-              Boolean(selection.savedCategories?.length) ||
               Boolean(selection.colours?.length) ||
               (selection.colourMatch ?? "some") !== "some"
             }
@@ -212,16 +208,6 @@ function ExploreStory(args: ExploreStoryProps) {
           setSelection((previous) => ({ ...previous, colourMatch }));
           args.onColourMatchChange(colourMatch);
         }}
-        onSavedCategoryToggle={(category) => {
-          setSelection((previous) => {
-            const current = previous.savedCategories ?? [];
-            const next = current.includes(category)
-              ? current.filter((value) => value !== category)
-              : [...current, category];
-            return { ...previous, savedCategories: next.length ? next : undefined };
-          });
-          args.onSavedCategoryToggle(category);
-        }}
       />
     </>
   );
@@ -249,7 +235,6 @@ const meta = preview.meta({
     onDesignersChange: fn(),
     onExcludeDesignersChange: fn(),
     onShippedChange: fn(),
-    onSavedCategoryToggle: fn(),
     onColoursChange: fn(),
     onColourMatchChange: fn(),
   },
@@ -292,7 +277,6 @@ const meta = preview.meta({
           p_exclude_designers: excludeDesigners,
           p_shipped: shipped,
           p_cherry: cherry,
-          p_saved_categories: savedCategories,
           p_colours: colours,
           p_colour_match: colourMatch,
         } = await request.json();
@@ -310,9 +294,6 @@ const meta = preview.meta({
                 colourMatch,
               )) &&
             (cherry === undefined || (item.profile === "WS") === cherry) &&
-            (savedCategories === undefined ||
-              (savedCategories.includes("favorites") && item.id === katLich.id) ||
-              (savedCategories.includes("bought") && item.id === wsMizu.id)) &&
             (shipped === undefined || (item.shipped ?? false) === shipped) &&
             matchesSelection([item.profile], profiles, excludeProfiles) &&
             matchesSelection([item.material], materials, excludeMaterials) &&
@@ -419,50 +400,6 @@ export const Sorting = meta.story({
       await expect(articles[0]).toHaveAccessibleName("WS Mizu");
       await expect(articles[1]).toHaveAccessibleName("KAT Lich");
     });
-  },
-});
-
-export const SavedFiltering = meta.story({
-  parameters: {
-    tanstack: {
-      router: {
-        context: {
-          account: {
-            id: "storybook-account",
-            name: "Example user",
-            metadata: { avatar_color: null },
-            roles: new Set(),
-          },
-        },
-      },
-    },
-  },
-  beforeEach({ msw }) {
-    msw.use(http.get(favouritesEndpoint, () => HttpResponse.json([{ keyset_id: katLich.id }])));
-  },
-  play: async ({ canvas, userEvent, args }) => {
-    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
-    const favourites = canvas.getByRole("button", { name: "Favourites" });
-    const bought = canvas.getByRole("button", { name: "Bought" });
-    await userEvent.click(favourites);
-    await expect(favourites).toHaveAttribute("aria-pressed", "true");
-    await waitFor(() =>
-      expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
-    );
-    await userEvent.click(bought);
-    await expect(bought).toHaveAttribute("aria-pressed", "true");
-    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
-    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
-    await userEvent.click(favourites);
-    await waitFor(() =>
-      expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument(),
-    );
-    await expect(args.onSavedCategoryToggle).toHaveBeenLastCalledWith("favorites");
-    await userEvent.click(bought);
-    await expect(bought).toHaveAttribute("aria-pressed", "false");
-    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
-    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
   },
 });
 

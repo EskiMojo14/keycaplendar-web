@@ -11,7 +11,6 @@ import type { ColourMatch } from "#/routes/(keysets)/(explore)/-colour-filter";
 import type { Tab } from "#/routes/(keysets)/(explore)/-constants";
 import * as copy from "#/routes/(keysets)/(explore)/-copy";
 import { exploreKeysetsOptions } from "#/routes/(keysets)/(explore)/-queries";
-import type { ExploreSavedCategory } from "#/routes/(keysets)/(explore)/-queries";
 import { KeysetGrid } from "#/routes/(keysets)/-components/keyset-grid";
 import type { KeysetGridEntry, KeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
@@ -47,7 +46,6 @@ export interface ExploreResultsProps {
   designers?: ReadonlyArray<string>;
   excludeDesigners?: boolean;
   shipped?: boolean;
-  savedCategories?: ReadonlyArray<ExploreSavedCategory>;
   colours?: ReadonlyArray<string>;
   colourMatch?: ColourMatch;
 }
@@ -76,7 +74,6 @@ export function ExploreResults(props: ExploreResultsProps) {
               props.designers,
               props.excludeDesigners,
               props.shipped,
-              props.savedCategories,
               props.colours,
               props.colourMatch,
             ])
@@ -138,7 +135,6 @@ function ResultsData({
   designers,
   excludeDesigners,
   shipped,
-  savedCategories,
   colours,
   colourMatch,
 }: ExploreResultsProps) {
@@ -157,7 +153,6 @@ function ResultsData({
     designers,
     shipped,
     cherry,
-    savedCategories,
     excludeProfiles,
     excludeMaterials,
     excludeDesigners,
@@ -192,7 +187,6 @@ function ResultsData({
       vendors !== undefined ||
       designers !== undefined ||
       shipped !== undefined ||
-      savedCategories !== undefined ||
       Boolean(colours?.length);
     if (filtered) {
       return (

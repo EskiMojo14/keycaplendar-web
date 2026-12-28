@@ -9,9 +9,6 @@ export const filters = {
   },
   filter: {
     heading: "Filters",
-    saved: "My sets",
-    favorites: "Favourites",
-    bought: "Bought",
     colours: "Colours",
     colourMatch: "Match colours",
     someColours: "Some",

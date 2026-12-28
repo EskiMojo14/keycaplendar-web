@@ -1118,7 +1118,6 @@ export type Database = {
           p_profiles?: string[];
           p_query?: string;
           p_regions?: string[];
-          p_saved_categories?: Database["public"]["Enums"]["user_keyset_category"][];
           p_share_token?: string;
           p_shipped?: boolean;
           p_sort_by?: string;
