@@ -6,7 +6,6 @@ import {
   isDateUnavailable,
   parseInputDate,
   parseIsoDate,
-  toIsoDate,
 } from "#/shared/components/date-time-pickers/date-picker/lib";
 
 const { values } = util.parseArgs({
@@ -27,11 +26,11 @@ const constraints = { bounds: getDateBounds(stored, stored) };
 const typed = parseInputDate(input, constraints);
 const typedResult =
   typed.status === "valid"
-    ? { status: typed.status, value: toIsoDate(typed.date), formatted: formatInputDate(typed.date) }
+    ? { status: typed.status, value: typed.date.toString(), formatted: formatInputDate(typed.date) }
     : typed;
 const result = {
   timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-  stored: toIsoDate(date),
+  stored: date.toString(),
   formatted: formatInputDate(date),
   unavailable: isDateUnavailable(date, constraints),
   typed: typedResult,

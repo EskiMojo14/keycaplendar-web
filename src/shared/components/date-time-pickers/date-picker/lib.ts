@@ -1,62 +1,53 @@
-import { addDays, format, isValid, parse, startOfWeek, type Day } from "date-fns";
+import { CalendarDate, getLocalTimeZone, parseDate, today } from "@internationalized/date";
 
 import * as copy from "./copy";
 
 /** A calendar date in `YYYY-MM-DD` form, matching the native date input value. */
 export type IsoDate = string;
 
-const isoPattern = "yyyy-MM-dd";
 const strictIsoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
 const strictInputDatePattern = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
-const referenceDate = new Date(2000, 0, 1);
-// Preserve the civil value when a time zone normalises a skipped calendar day.
-const parsedIsoDates = new WeakMap<Date, { timestamp: number; value: IsoDate }>();
 export const pickerLocale = copy.enGbLocale;
 export const defaultMinDate: IsoDate = "1900-01-01";
 export const defaultMaxDate: IsoDate = "2100-12-31";
-const weekStartsOn: Day = 1;
 
 export function parseIsoDate(value: IsoDate | null | undefined) {
   if (!value || !strictIsoDatePattern.test(value)) return null;
 
+  // parseDate moves year 0 to year 1 instead of rejecting it.
   if (Number(value.slice(0, 4)) < 1) return null;
 
-  const date = parse(value, isoPattern, referenceDate);
-  if (!isValid(date)) return null;
-
-  parsedIsoDates.set(date, { timestamp: date.getTime(), value });
-  return date;
+  try {
+    return parseDate(value);
+  } catch {
+    return null;
+  }
 }
 
-export function toIsoDate(date: Date): IsoDate {
-  const parsedValue = parsedIsoDates.get(date);
-  if (parsedValue?.timestamp === date.getTime()) return parsedValue.value;
-
-  return format(date, isoPattern);
+export function getToday() {
+  return today(getLocalTimeZone());
 }
 
 export interface DateBounds {
-  min: Date;
-  max: Date;
+  min: CalendarDate;
+  max: CalendarDate;
 }
 
 export function getDateBounds(min: IsoDate | undefined, max: IsoDate | undefined): DateBounds {
-  const minDate = parseIsoDate(min) ?? parse(defaultMinDate, isoPattern, referenceDate);
-  const maxDate = parseIsoDate(max) ?? parse(defaultMaxDate, isoPattern, referenceDate);
-
-  return { min: minDate, max: maxDate };
+  return {
+    min: parseIsoDate(min) ?? parseDate(defaultMinDate),
+    max: parseIsoDate(max) ?? parseDate(defaultMaxDate),
+  };
 }
 
-export function clampDate(date: Date, bounds: DateBounds) {
-  const value = toIsoDate(date);
-  if (value < toIsoDate(bounds.min)) return bounds.min;
-  if (value > toIsoDate(bounds.max)) return bounds.max;
+export function clampDate(date: CalendarDate, { min, max }: DateBounds) {
+  if (date.compare(min) < 0) return min;
+  if (date.compare(max) > 0) return max;
   return date;
 }
 
-export function isOutOfBounds(date: Date, bounds: DateBounds) {
-  const value = toIsoDate(date);
-  return value < toIsoDate(bounds.min) || value > toIsoDate(bounds.max);
+export function isOutOfBounds(date: CalendarDate, { min, max }: DateBounds) {
+  return date.compare(min) < 0 || date.compare(max) > 0;
 }
 
 export interface WeekdayLabel {
@@ -65,13 +56,13 @@ export interface WeekdayLabel {
 }
 
 export function getWeekdayLabels() {
-  const narrow = new Intl.DateTimeFormat(pickerLocale, { weekday: "narrow" });
-  const long = new Intl.DateTimeFormat(pickerLocale, { weekday: "long" });
-  const firstDay = startOfWeek(referenceDate, { weekStartsOn });
+  const narrow = new Intl.DateTimeFormat(pickerLocale, { weekday: "narrow", timeZone: "UTC" });
+  const long = new Intl.DateTimeFormat(pickerLocale, { weekday: "long", timeZone: "UTC" });
+  const monday = new CalendarDate(2000, 1, 3);
   const labels: Array<WeekdayLabel> = [];
 
   for (let offset = 0; offset < 7; offset++) {
-    const day = addDays(firstDay, offset);
+    const day = monday.add({ days: offset }).toDate("UTC");
     labels.push({ narrow: narrow.format(day), long: long.format(day) });
   }
 
@@ -79,83 +70,66 @@ export function getWeekdayLabels() {
 }
 
 export function getMonthNames() {
-  const formatter = new Intl.DateTimeFormat(pickerLocale, { month: "long" });
+  const formatter = new Intl.DateTimeFormat(pickerLocale, { month: "long", timeZone: "UTC" });
   const names: Array<string> = [];
 
-  for (let month = 0; month < 12; month++) {
-    names.push(formatter.format(new Date(2000, month, 1)));
+  for (let month = 1; month <= 12; month++) {
+    names.push(formatter.format(new CalendarDate(2000, month, 1).toDate("UTC")));
   }
 
   return names;
 }
 
-export function formatMonthYear(date: Date) {
+export function formatMonthYear(date: CalendarDate) {
   return new Intl.DateTimeFormat(pickerLocale, {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(toUtcCalendarDate(date));
+  }).format(date.toDate("UTC"));
 }
 
 export function formatYear(year: number) {
-  const date = new Date(0);
-  date.setUTCFullYear(year, 0, 1);
-  return new Intl.DateTimeFormat(pickerLocale, { year: "numeric", timeZone: "UTC" }).format(date);
+  return new Intl.DateTimeFormat(pickerLocale, { year: "numeric", timeZone: "UTC" }).format(
+    new CalendarDate(year, 1, 1).toDate("UTC"),
+  );
 }
 
-export function formatHeadline(date: Date) {
+export function formatHeadline(date: CalendarDate) {
   return new Intl.DateTimeFormat(pickerLocale, {
     weekday: "short",
     day: "numeric",
     month: "short",
     year: "numeric",
     timeZone: "UTC",
-  }).format(toUtcCalendarDate(date));
+  }).format(date.toDate("UTC"));
 }
 
-export function formatRangeHeadline(date: Date, includeYear = false) {
+export function formatRangeHeadline(date: CalendarDate, includeYear = false) {
   return new Intl.DateTimeFormat(pickerLocale, {
     day: "numeric",
     month: "short",
     year: includeYear ? "numeric" : undefined,
     timeZone: "UTC",
-  }).format(toUtcCalendarDate(date));
+  }).format(date.toDate("UTC"));
 }
 
-export function formatFullDate(date: Date) {
+export function formatFullDate(date: CalendarDate) {
   return new Intl.DateTimeFormat(pickerLocale, { dateStyle: "full", timeZone: "UTC" }).format(
-    toUtcCalendarDate(date),
+    date.toDate("UTC"),
   );
 }
 
-function toUtcCalendarDate(date: Date) {
-  const [year, month, day] = toIsoDate(date).split("-").map(Number);
-  const utcDate = new Date(0);
-  utcDate.setUTCFullYear(year!, month! - 1, day);
-  utcDate.setUTCHours(0, 0, 0, 0);
-  return utcDate;
-}
+/** The localized pattern shown to users for typed dates. */
+export const dateInputPlaceholder = "dd/mm/yyyy";
 
-export interface DateInputFormat {
-  /** A date-fns pattern for formatting and parsing typed dates. */
-  pattern: string;
-  /** The localized pattern shown to users, such as `dd/mm/yyyy`. */
-  placeholder: string;
-}
-
-export const dateInputFormat: DateInputFormat = {
-  pattern: "dd/MM/yyyy",
-  placeholder: "dd/mm/yyyy",
-};
-
-export function formatInputDate(date: Date) {
-  const [year, month, day] = toIsoDate(date).split("-");
+export function formatInputDate(date: CalendarDate) {
+  const [year, month, day] = date.toString().split("-");
   return `${day}/${month}/${year}`;
 }
 
 export type DateInputResult =
   | { status: "empty" }
-  | { status: "valid"; date: Date }
+  | { status: "valid"; date: CalendarDate }
   | { status: "invalid"; message: string };
 
 export interface DateConstraints {
@@ -163,12 +137,11 @@ export interface DateConstraints {
   isDateDisabled?: (date: IsoDate) => boolean;
 }
 
-export function isDateUnavailable(date: Date, constraints: DateConstraints) {
+export function isDateUnavailable(date: CalendarDate, constraints: DateConstraints) {
   if (isOutOfBounds(date, constraints.bounds)) return true;
   if (!constraints.isDateDisabled) return false;
-  const isoDate = toIsoDate(date);
 
-  return constraints.isDateDisabled(isoDate);
+  return constraints.isDateDisabled(date.toString());
 }
 
 export function parseInputDate(text: string, constraints: DateConstraints): DateInputResult {
@@ -177,18 +150,14 @@ export function parseInputDate(text: string, constraints: DateConstraints): Date
   if (!trimmed) return { status: "empty" };
 
   const inputParts = strictInputDatePattern.exec(trimmed);
-  if (!inputParts) {
+  const date =
+    inputParts &&
+    parseIsoDate(
+      `${inputParts[3]}-${inputParts[2]!.padStart(2, "0")}-${inputParts[1]!.padStart(2, "0")}`,
+    );
+  if (!date || date.year < 1000) {
     return { status: "invalid", message: copy.validation.invalidDate(copy.input.format) };
   }
-
-  const date = parse(trimmed, dateInputFormat.pattern, referenceDate);
-
-  if (!isValid(date) || date.getFullYear() < 1000) {
-    return { status: "invalid", message: copy.validation.invalidDate(copy.input.format) };
-  }
-
-  const value = `${inputParts[3]}-${inputParts[2]!.padStart(2, "0")}-${inputParts[1]!.padStart(2, "0")}`;
-  parsedIsoDates.set(date, { timestamp: date.getTime(), value });
 
   const { bounds } = constraints;
 

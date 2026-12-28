@@ -1,3 +1,4 @@
+import type { CalendarDate } from "@internationalized/date";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FocusEventHandler, ReactNode, Ref } from "react";
 import BEMHelper from "react-bem-helper";
@@ -10,14 +11,13 @@ import { mergeRefs } from "#/shared/lib/merge-refs";
 
 import * as copy from "./copy";
 import {
-  dateInputFormat,
+  dateInputPlaceholder,
   formatInputDate,
   getDateBounds,
   isDateUnavailable,
   isOutOfBounds,
   parseInputDate,
   parseIsoDate,
-  toIsoDate,
 } from "./lib";
 import type { DateConstraints, DateInputResult, IsoDate } from "./lib";
 import { ModalDatePicker } from "./modal";
@@ -30,13 +30,9 @@ function getInputError(result: DateInputResult, required: boolean | undefined) {
   return "";
 }
 
-function getInputResult(text: string, selected: Date | null, constraints: DateConstraints) {
+function getInputResult(text: string, selected: CalendarDate | null, constraints: DateConstraints) {
   // Calendar selections can predate the range supported by the typed-date parser.
-  if (
-    selected &&
-    Number(toIsoDate(selected).slice(0, 4)) < 1000 &&
-    text === formatInputDate(selected)
-  ) {
+  if (selected && selected.year < 1000 && text === formatInputDate(selected)) {
     if (isOutOfBounds(selected, constraints.bounds)) {
       const { min, max } = constraints.bounds;
       return {
@@ -99,7 +95,7 @@ export function DateField({
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMemo(() => mergeRefs(inputRef, ref), [ref]);
   const date = parseIsoDate(value);
-  if (value !== null && (!date || toIsoDate(date) !== value)) {
+  if (value !== null && !date) {
     throw new Error("DateField requires a valid YYYY-MM-DD date.");
   }
   const formattedValue = date ? formatInputDate(date) : "";
@@ -120,7 +116,7 @@ export function DateField({
       setValidationError(inputError);
       return;
     }
-    const nextValue = inputResult.status === "valid" ? toIsoDate(inputResult.date) : null;
+    const nextValue = inputResult.status === "valid" ? inputResult.date.toString() : null;
     const text = inputResult.status === "valid" ? formatInputDate(inputResult.date) : "";
     setEditedInput({ value: nextValue, text });
     setValidationError("");
@@ -139,7 +135,7 @@ export function DateField({
         disabled={disabled}
         autoComplete="off"
         inputMode="numeric"
-        placeholder={dateInputFormat.placeholder}
+        placeholder={dateInputPlaceholder}
         supportingText={copy.input.format}
         error={error || validationError}
         trailingIcon={

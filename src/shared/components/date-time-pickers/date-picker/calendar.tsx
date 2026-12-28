@@ -2,7 +2,7 @@ import {
   createCalendar,
   endOfMonth,
   endOfYear,
-  parseDate,
+  isSameMonth,
   startOfMonth,
   startOfYear,
 } from "@internationalized/date";
@@ -23,15 +23,16 @@ import { CalendarDay } from "./calendar-day";
 import * as copy from "./copy";
 import {
   getDateBounds,
+  getToday,
   getWeekdayLabels,
   getMonthNames,
   isDateUnavailable,
+  isOutOfBounds,
   formatMonthYear,
   formatYear,
   clampDate,
   parseIsoDate,
   pickerLocale,
-  toIsoDate,
 } from "./lib";
 import type { DateConstraints, IsoDate } from "./lib";
 import { transitionDatePickerElement } from "./transition";
@@ -51,97 +52,74 @@ export interface DateCalendarProps {
   className?: string;
 }
 
-function getToday() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  return today;
-}
-
-function findNearestAvailableDate(date: Date, constraints: DateConstraints) {
-  const boundedDate = clampDate(date, constraints.bounds);
+function findNearestAvailableDate(date: CalendarDate, constraints: DateConstraints) {
   const { min, max } = constraints.bounds;
-  const boundedCalendarDate = parseDate(toIsoDate(boundedDate));
-  const minCalendarDate = parseDate(toIsoDate(min));
-  const maxCalendarDate = parseDate(toIsoDate(max));
-  const boundedDay = boundedCalendarDate.calendar.toJulianDay(boundedCalendarDate);
+  const boundedDate = clampDate(date, constraints.bounds);
+  const boundedDay = boundedDate.calendar.toJulianDay(boundedDate);
   const maxDistance = Math.max(
-    boundedDay - minCalendarDate.calendar.toJulianDay(minCalendarDate),
-    maxCalendarDate.calendar.toJulianDay(maxCalendarDate) - boundedDay,
+    boundedDay - min.calendar.toJulianDay(min),
+    max.calendar.toJulianDay(max) - boundedDay,
   );
 
   for (let distance = 0; distance <= maxDistance; distance++) {
-    const before = boundedCalendarDate.subtract({ days: distance });
-    if (before.compare(minCalendarDate) >= 0) {
-      const candidate = fromCalendarDate(before);
-      if (!isDateUnavailable(candidate, constraints)) return candidate;
-    }
+    const before = boundedDate.subtract({ days: distance });
+    if (before.compare(min) >= 0 && !isDateUnavailable(before, constraints)) return before;
 
     if (distance === 0) continue;
 
-    const after = boundedCalendarDate.add({ days: distance });
-    if (after.compare(maxCalendarDate) <= 0) {
-      const candidate = fromCalendarDate(after);
-      if (!isDateUnavailable(candidate, constraints)) return candidate;
-    }
+    const after = boundedDate.add({ days: distance });
+    if (after.compare(max) <= 0 && !isDateUnavailable(after, constraints)) return after;
   }
 
   return null;
 }
 
-function fromCalendarDate(date: CalendarDate) {
-  const result = parseIsoDate(date.toString());
-  if (!result) throw new Error("Expected a valid Gregorian calendar date");
-  return result;
-}
-
-function findAvailableDateInDirection(date: Date, direction: -1 | 1, constraints: DateConstraints) {
-  const { min, max } = constraints.bounds;
-  let calendarDate = parseDate(toIsoDate(date));
-  while (calendarDate.toString() >= toIsoDate(min) && calendarDate.toString() <= toIsoDate(max)) {
-    const candidate = fromCalendarDate(calendarDate);
+function findAvailableDateInDirection(
+  date: CalendarDate,
+  direction: -1 | 1,
+  constraints: DateConstraints,
+) {
+  let candidate = date;
+  while (!isOutOfBounds(candidate, constraints.bounds)) {
     if (!isDateUnavailable(candidate, constraints)) return candidate;
-    const next = calendarDate.add({ days: direction });
-    if (next.compare(calendarDate) === 0) break;
-    calendarDate = next;
+    const next = candidate.add({ days: direction });
+    // Dates stop moving at the ends of the supported calendar.
+    if (next.compare(candidate) === 0) break;
+    candidate = next;
   }
 
   return null;
 }
 
-function getActiveDate(date: Date, constraints: DateConstraints) {
+function getActiveDate(date: CalendarDate, constraints: DateConstraints) {
   return findNearestAvailableDate(date, constraints) ?? clampDate(date, constraints.bounds);
 }
 
 type CalendarPeriod = "month" | "year";
 
 function findAvailablePeriodDate(
-  target: Date,
+  target: CalendarDate,
   period: CalendarPeriod,
   step: -1 | 1,
   constraints: DateConstraints,
 ) {
   const { min, max } = constraints.bounds;
-  const calendarTarget = parseDate(toIsoDate(target));
-  const calendarMin = parseDate(toIsoDate(min));
-  const calendarMax = parseDate(toIsoDate(max));
-  const periodStart =
-    period === "month" ? startOfMonth(calendarTarget) : startOfYear(calendarTarget);
-  const periodEnd = period === "month" ? endOfMonth(calendarTarget) : endOfYear(calendarTarget);
-  if (periodEnd.compare(calendarMin) < 0 || periodStart.compare(calendarMax) > 0) return null;
+  const periodStart = period === "month" ? startOfMonth(target) : startOfYear(target);
+  const periodEnd = period === "month" ? endOfMonth(target) : endOfYear(target);
+  if (periodEnd.compare(min) < 0 || periodStart.compare(max) > 0) return null;
 
   const periodBounds = {
-    min: periodStart.compare(calendarMin) < 0 ? min : fromCalendarDate(periodStart),
-    max: periodEnd.compare(calendarMax) > 0 ? max : fromCalendarDate(periodEnd),
+    min: periodStart.compare(min) < 0 ? min : periodStart,
+    max: periodEnd.compare(max) > 0 ? max : periodEnd,
   };
   const inPeriod = findNearestAvailableDate(target, { ...constraints, bounds: periodBounds });
   if (inPeriod) return inPeriod;
 
   // Only an empty period can be skipped, and only in the direction of travel.
-  const edge = parseDate(toIsoDate(step === 1 ? periodBounds.max : periodBounds.min));
+  const edge = step === 1 ? periodBounds.max : periodBounds.min;
   const next = edge.add({ days: step });
   if (next.compare(edge) === 0) return null;
-  return findAvailableDateInDirection(fromCalendarDate(next), step, constraints);
+  return findAvailableDateInDirection(next, step, constraints);
 }
 
 function centerSelectedYear(years: HTMLFieldSetElement | null, variant: "modal" | "docked") {
@@ -204,22 +182,17 @@ function DateCalendarContent({
     [variant],
   );
   const weekdays = useMemo(() => getWeekdayLabels(), []);
-  const minCalendarDate = parseDate(toIsoDate(bounds.min));
-  const maxCalendarDate = parseDate(toIsoDate(bounds.max));
-  const activeCalendarDate = parseDate(toIsoDate(activeDate));
-  const firstYear = minCalendarDate.year;
-  const lastYear = maxCalendarDate.year;
+  const firstYear = bounds.min.year;
+  const lastYear = bounds.max.year;
   const today = getToday();
   const monthNames = useMemo(() => getMonthNames(), []);
 
-  const updateActiveDate = (date: Date) => {
-    const nextValue = toIsoDate(date);
-    const activeValue = toIsoDate(activeDate);
-    if (nextValue === activeValue) return;
-    if (nextValue.slice(0, 7) === activeValue.slice(0, 7)) {
+  const updateActiveDate = (date: CalendarDate) => {
+    if (date.compare(activeDate) === 0) return;
+    if (isSameMonth(date, activeDate)) {
       setActiveDate(date);
     } else {
-      const direction = nextValue < activeValue ? "previous" : "next";
+      const direction = date.compare(activeDate) < 0 ? "previous" : "next";
       transitionDatePickerElement(calendarRef.current, () => setActiveDate(date), direction);
     }
   };
@@ -227,14 +200,14 @@ function DateCalendarContent({
     (date: DateValue) => isDateDisabled?.(date.toString()) ?? false,
     [isDateDisabled],
   );
-  const firstDay = startOfMonth(activeCalendarDate);
-  const lastDay = endOfMonth(activeCalendarDate);
-  const previousMonthDisabled = firstDay.compare(startOfMonth(minCalendarDate)) <= 0;
-  const nextMonthDisabled = firstDay.compare(startOfMonth(maxCalendarDate)) >= 0;
+  const firstDay = startOfMonth(activeDate);
+  const lastDay = endOfMonth(activeDate);
+  const previousMonthDisabled = firstDay.compare(startOfMonth(bounds.min)) <= 0;
+  const nextMonthDisabled = firstDay.compare(startOfMonth(bounds.max)) >= 0;
   const focusMonthEdge = (direction: 1 | -1) => {
     const monthBounds = {
-      min: firstDay.compare(minCalendarDate) > 0 ? fromCalendarDate(firstDay) : bounds.min,
-      max: lastDay.compare(maxCalendarDate) < 0 ? fromCalendarDate(lastDay) : bounds.max,
+      min: firstDay.compare(bounds.min) > 0 ? firstDay : bounds.min,
+      max: lastDay.compare(bounds.max) < 0 ? lastDay : bounds.max,
     };
     const edge = direction === 1 ? monthBounds.min : monthBounds.max;
     const date = findAvailableDateInDirection(edge, direction, {
@@ -248,20 +221,19 @@ function DateCalendarContent({
     locale: pickerLocale,
     createCalendar,
     firstDayOfWeek: "mon" as const,
-    minValue: parseDate(toIsoDate(bounds.min)),
-    maxValue: parseDate(toIsoDate(bounds.max)),
-    value: parsedValue && parseDate(toIsoDate(parsedValue)),
-    focusedValue: parseDate(toIsoDate(activeDate)),
+    minValue: bounds.min,
+    maxValue: bounds.max,
+    value: parsedValue,
+    focusedValue: activeDate,
     isDateUnavailable: availability,
   };
   const calendarState = useCalendarState({
     ...calendarOptions,
     onChange: (date) => onValueChange(date.toString()),
     onFocusChange: (date) => {
-      const target = fromCalendarDate(date);
-      if (toIsoDate(target) === toIsoDate(activeDate)) return;
-      const direction = toIsoDate(target) < toIsoDate(activeDate) ? -1 : 1;
-      const availableDate = findAvailableDateInDirection(target, direction, constraints);
+      if (date.compare(activeDate) === 0) return;
+      const direction = date.compare(activeDate) < 0 ? -1 : 1;
+      const availableDate = findAvailableDateInDirection(date, direction, constraints);
       if (availableDate) updateActiveDate(availableDate);
     },
   });
@@ -274,10 +246,9 @@ function DateCalendarContent({
   };
   const { calendarProps } = useCalendar(calendarOptions, state);
   const { gridProps } = useCalendarGrid(calendarOptions, state);
-  const todayIso = toIsoDate(today);
+  const todayIso = today.toString();
   const movePeriod = (period: CalendarPeriod, step: -1 | 1) => {
-    const next = activeCalendarDate.add(period === "month" ? { months: step } : { years: step });
-    const target = fromCalendarDate(next);
+    const target = activeDate.add(period === "month" ? { months: step } : { years: step });
     const availableDate = findAvailablePeriodDate(target, period, step, constraints);
     if (!availableDate) return;
 
@@ -285,13 +256,10 @@ function DateCalendarContent({
     transitionDatePickerElement(calendarRef.current, () => setActiveDate(availableDate), direction);
   };
   const chooseMonth = (month: number) => {
-    const monthStart = activeCalendarDate.set({ month: month + 1, day: 1 });
-    if (
-      endOfMonth(monthStart).compare(minCalendarDate) < 0 ||
-      monthStart.compare(maxCalendarDate) > 0
-    )
+    const monthStart = activeDate.set({ month: month + 1, day: 1 });
+    if (endOfMonth(monthStart).compare(bounds.min) < 0 || monthStart.compare(bounds.max) > 0)
       return;
-    const target = fromCalendarDate(activeCalendarDate.set({ month: month + 1 }));
+    const target = activeDate.set({ month: month + 1 });
     const boundedTarget = getActiveDate(target, constraints);
     transitionDatePickerElement(calendarRef.current, () => {
       setActiveDate(boundedTarget);
@@ -302,7 +270,7 @@ function DateCalendarContent({
     });
   };
   const chooseYear = (year: number) => {
-    const target = fromCalendarDate(activeCalendarDate.set({ year }));
+    const target = activeDate.set({ year });
     const boundedTarget = getActiveDate(target, constraints);
 
     // The modal's combined period button asks for a year, then a month.
@@ -367,7 +335,7 @@ function DateCalendarContent({
                   )
                 }
               >
-                {monthNames[activeCalendarDate.month - 1]}
+                {monthNames[activeDate.month - 1]}
                 <MdSymbol size={18}>expand_more</MdSymbol>
               </PeriodButton>
               <IconButton
@@ -385,7 +353,7 @@ function DateCalendarContent({
                 size="small"
                 icon={<MdSymbol size={24}>chevron_left</MdSymbol>}
                 tooltip={copy.navigation.previousYearHint}
-                disabled={activeCalendarDate.year <= firstYear}
+                disabled={activeDate.year <= firstYear}
                 onClick={() => movePeriod("year", -1)}
               />
               <PeriodButton
@@ -404,7 +372,7 @@ function DateCalendarContent({
                   )
                 }
               >
-                {formatYear(activeCalendarDate.year)}
+                {formatYear(activeDate.year)}
                 <MdSymbol size={18}>expand_more</MdSymbol>
               </PeriodButton>
               <IconButton
@@ -412,7 +380,7 @@ function DateCalendarContent({
                 size="small"
                 icon={<MdSymbol size={24}>chevron_right</MdSymbol>}
                 tooltip={copy.navigation.nextYearHint}
-                disabled={activeCalendarDate.year >= lastYear}
+                disabled={activeDate.year >= lastYear}
                 onClick={() => movePeriod("year", 1)}
               />
             </div>
@@ -471,11 +439,11 @@ function DateCalendarContent({
           <fieldset {...bem({ element: "months" })} ref={monthsRef}>
             <legend {...bem({ element: "visually-hidden" })}>{copy.navigation.chooseMonth}</legend>
             {monthNames.map((name, month) => {
-              const monthStart = activeCalendarDate.set({ month: month + 1, day: 1 });
-              const selected = month + 1 === activeCalendarDate.month;
+              const monthStart = activeDate.set({ month: month + 1, day: 1 });
+              const selected = month + 1 === activeDate.month;
               const disabled =
-                endOfMonth(monthStart).compare(minCalendarDate) < 0 ||
-                monthStart.compare(maxCalendarDate) > 0;
+                endOfMonth(monthStart).compare(bounds.min) < 0 ||
+                monthStart.compare(bounds.max) > 0;
 
               return (
                 <PickerButton
@@ -506,7 +474,7 @@ function DateCalendarContent({
                   if (isDateUnavailable(activeDate, constraints)) return;
                   event.preventDefault();
                   event.stopPropagation();
-                  onConfirm(toIsoDate(activeDate));
+                  onConfirm(activeDate.toString());
                   return;
                 }
 
@@ -586,8 +554,8 @@ function DateCalendarContent({
           <fieldset {...bem({ element: "years" })} ref={setYearsRef}>
             <legend {...bem({ element: "visually-hidden" })}>{copy.navigation.chooseYear}</legend>
             {yearOptions.map((year) => {
-              const selected = activeCalendarDate.year === year;
-              const currentYear = today.getFullYear() === year;
+              const selected = activeDate.year === year;
+              const currentYear = today.year === year;
 
               return (
                 <PickerButton

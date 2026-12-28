@@ -1,3 +1,4 @@
+import type { CalendarDate } from "@internationalized/date";
 import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
@@ -14,13 +15,13 @@ import { useHapticFeedback } from "#/shared/lib/feedback/haptics";
 import { DateCalendar } from "./calendar";
 import * as copy from "./copy";
 import {
-  dateInputFormat,
+  dateInputPlaceholder,
   formatHeadline,
   formatInputDate,
   getDateBounds,
+  getToday,
   parseInputDate,
   parseIsoDate,
-  toIsoDate,
 } from "./lib";
 import type { DateConstraints, IsoDate } from "./lib";
 import { transitionDatePickerMode } from "./transition";
@@ -41,7 +42,7 @@ export interface ModalDatePickerProps {
 }
 
 interface DateDraft {
-  date: Date;
+  date: CalendarDate;
   inputValue: string;
 }
 
@@ -107,7 +108,7 @@ function ModalDatePickerContent({
 }: ModalDatePickerContentProps) {
   const triggerHaptic = useHapticFeedback();
   const [draft, setDraft] = useState<DateDraft>(() => {
-    const date = parseIsoDate(value) ?? new Date();
+    const date = parseIsoDate(value) ?? getToday();
 
     return { date, inputValue: formatInputDate(date) };
   });
@@ -120,7 +121,7 @@ function ModalDatePickerContent({
     [bounds, isDateDisabled],
   );
 
-  const updateDate = (date: Date) => {
+  const updateDate = (date: CalendarDate) => {
     setDraft({ date, inputValue: formatInputDate(date) });
     setInputError(undefined);
   };
@@ -155,8 +156,7 @@ function ModalDatePickerContent({
   const commit = () => {
     const date = mode === "input" ? commitInput() : validateCalendarDate();
     if (!date) return;
-    const nextValue = toIsoDate(date);
-    confirmDate(nextValue);
+    confirmDate(date.toString());
   };
 
   return (
@@ -197,7 +197,7 @@ function ModalDatePickerContent({
       <div {...bem({ element: "content" })}>
         {mode === "calendar" ? (
           <DateCalendar
-            value={toIsoDate(draft.date)}
+            value={draft.date.toString()}
             onValueChange={(nextValue) => {
               const nextDate = parseIsoDate(nextValue);
               if (nextDate) updateDate(nextDate);
@@ -218,7 +218,7 @@ function ModalDatePickerContent({
               value={draft.inputValue}
               autoComplete="off"
               inputMode="numeric"
-              placeholder={dateInputFormat.placeholder}
+              placeholder={dateInputPlaceholder}
               supportingText={inputError ?? copy.input.format}
               error={inputError}
               onChange={(event) => {

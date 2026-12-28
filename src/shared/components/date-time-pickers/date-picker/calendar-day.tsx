@@ -1,3 +1,4 @@
+import { fromDate, toCalendarDate } from "@internationalized/date";
 import type { CalendarDate } from "@internationalized/date";
 import { useRef } from "react";
 import { useCalendarCell } from "react-aria/useCalendar";
@@ -6,7 +7,7 @@ import type { CalendarState } from "react-stately/useCalendarState";
 import { PickerButton } from "#/shared/components/date-time-pickers/picker-button";
 import { WillEmphasize } from "#/shared/components/will-emphasize";
 
-import { formatFullDate, parseIsoDate, pickerLocale, toIsoDate } from "./lib";
+import { formatFullDate, pickerLocale } from "./lib";
 
 interface CalendarDayProps {
   date: CalendarDate;
@@ -33,12 +34,12 @@ export function CalendarDay({
     state,
     ref,
   );
-  const nativeDate = date.toDate(state.timeZone);
-  const canonicalDate = parseIsoDate(date.toString());
-  const shifted = canonicalDate && toIsoDate(nativeDate) !== date.toString();
+  // React Aria labels days through the local time zone, which can skip a calendar day.
+  const localDate = toCalendarDate(fromDate(date.toDate(state.timeZone), state.timeZone));
+  const shifted = localDate.compare(date) !== 0;
   const label =
     shifted && buttonProps["aria-label"]
-      ? buttonProps["aria-label"].replace(formatFullDate(nativeDate), formatFullDate(canonicalDate))
+      ? buttonProps["aria-label"].replace(formatFullDate(localDate), formatFullDate(date))
       : buttonProps["aria-label"];
 
   return (

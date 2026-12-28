@@ -1,4 +1,4 @@
-import { createCalendar, endOfMonth, parseDate } from "@internationalized/date";
+import { createCalendar, endOfMonth } from "@internationalized/date";
 import type { CalendarDate, DateValue } from "@internationalized/date";
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -10,23 +10,16 @@ import type { CalendarState } from "react-stately/useCalendarState";
 
 import { CalendarDay } from "./calendar-day";
 import * as copy from "./copy";
-import {
-  clampDate,
-  formatMonthYear,
-  getWeekdayLabels,
-  parseIsoDate,
-  pickerLocale,
-  toIsoDate,
-} from "./lib";
+import { clampDate, formatMonthYear, getWeekdayLabels, pickerLocale } from "./lib";
 import type { DateConstraints, WeekdayLabel } from "./lib";
 
 const bem = BEMHelper("date-range-picker");
 const estimatedMonthHeight = 400;
 
 interface DateRangeCalendarProps {
-  startDate: Date | null;
-  endDate: Date | null;
-  today: Date;
+  startDate: CalendarDate | null;
+  endDate: CalendarDate | null;
+  today: CalendarDate;
   constraints: DateConstraints;
   onChooseDate: (date: string) => void;
 }
@@ -50,21 +43,18 @@ function DateRangeCalendarContent({
 
   const { bounds, isDateDisabled } = constraints;
   const { min, max } = bounds;
-  const firstMonth = useMemo(() => parseDate(toIsoDate(min)).set({ day: 1 }), [min]);
-  const lastMonth = parseDate(toIsoDate(max));
+  const firstMonth = useMemo(() => min.set({ day: 1 }), [min]);
   const monthCount = Math.max(
     0,
-    (lastMonth.year - firstMonth.year) * 12 + lastMonth.month - firstMonth.month + 1,
+    (max.year - firstMonth.year) * 12 + max.month - firstMonth.month + 1,
   );
   const [anchor] = useState(() => clampDate(startDate ?? today, bounds));
-  const anchorMonth = parseDate(toIsoDate(anchor));
-  const initialIndex =
-    (anchorMonth.year - firstMonth.year) * 12 + anchorMonth.month - firstMonth.month;
+  const initialIndex = (anchor.year - firstMonth.year) * 12 + anchor.month - firstMonth.month;
   const scrollRef = useRef<HTMLElement>(null);
   const weekdays = useMemo(getWeekdayLabels, []);
-  const start = startDate && toIsoDate(startDate);
-  const end = endDate && toIsoDate(endDate);
-  const todayIso = toIsoDate(today);
+  const start = startDate && startDate.toString();
+  const end = endDate && endDate.toString();
+  const todayIso = today.toString();
   const availability = useCallback(
     (date: DateValue) => isDateDisabled?.(date.toString()) ?? false,
     [isDateDisabled],
@@ -74,14 +64,14 @@ function DateRangeCalendarContent({
     locale: pickerLocale,
     createCalendar,
     firstDayOfWeek: "mon" as const,
-    minValue: parseDate(toIsoDate(min)),
-    maxValue: parseDate(toIsoDate(max)),
+    minValue: min,
+    maxValue: max,
     isDateUnavailable: availability,
   };
   // Keep the Material start-then-end draft policy independent of day activation.
   const calendarState = useCalendarState<CalendarDate>({
     ...calendarOptions,
-    defaultFocusedValue: parseDate(toIsoDate(anchor)),
+    defaultFocusedValue: anchor,
     value: null,
     onChange: (date) => onChooseDate(date.toString()),
   });
@@ -171,9 +161,7 @@ interface RangeMonthProps {
 }
 
 function RangeMonth({ month, state, weekdays, start, end, today }: RangeMonthProps) {
-  const monthDate = parseIsoDate(month.toString());
-  if (!monthDate) throw new Error("Expected a valid Gregorian calendar month");
-  const monthLabel = formatMonthYear(monthDate);
+  const monthLabel = formatMonthYear(month);
   const { gridProps } = useCalendarGrid({ startDate: month, endDate: endOfMonth(month) }, state);
 
   return (
