@@ -66,10 +66,12 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 - Do not push without explicit permission. Do not force push or otherwise
   rewrite published history.
-- Never rebase, including with `gh stack rebase` or `gh stack sync`, even on
-  unpublished branches. This overrides the gh-stack skill. When an upper stack
-  branch needs a lower branch's commit, cherry-pick it, then ask the user to
-  rebase later, which drops the duplicate.
+- Never rebase, including with `gh stack rebase` or `gh stack sync`, or create
+  merge commits, even on unpublished branches. This overrides the gh-stack and
+  git-like-corbin skills. Fast-forwards are fine. When an upper stack branch
+  needs a lower branch's commit, cherry-pick it, then ask the user to rebase
+  later, which drops the duplicate. If a branch needs newer commits from `main`,
+  ask the user to rebase it.
 - If you find a bug unrelated to the changes you’re making, mention it briefly
   and track it in an issue. Don’t stop to fix it.
 - Before opening an issue, search open and recently closed issues for the same
