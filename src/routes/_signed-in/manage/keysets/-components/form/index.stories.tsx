@@ -99,6 +99,7 @@ const materialRows = [
 const vendorRows: Array<Vendor> = [
   { name: "Example Vendor", country: null, created_at: "2026-01-01", listings: [] },
 ];
+const regionRows = [{ name: "Europe", created_at: "2026-01-01", listing_regions: [{ count: 0 }] }];
 const designerRows = ["Alice", "Bob"].map((username) => ({
   username,
   created_at: "2026-01-01T00:00:00Z",
@@ -215,9 +216,7 @@ const meta = preview.meta({
         HttpResponse.json(vendorRows),
       ),
       http.get("https://keysets.storybook.test/rest/v1/regions", () =>
-        HttpResponse.json([
-          { name: "Europe", created_at: "2026-01-01", listing_regions: [{ count: 0 }] },
-        ]),
+        HttpResponse.json(regionRows),
       ),
       http.get("https://keysets.storybook.test/rest/v1/manufacturers", () =>
         HttpResponse.json(manufacturerRows),
@@ -2218,6 +2217,45 @@ export const AddVendor = meta.story({
     await userEvent.click(canvas.getByRole("option", { name: "New Vendor" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save listing" }));
     await expect(canvas.getByRole("button", { name: "Edit listing for New Vendor" })).toBeVisible();
+    await expect(colourway).toHaveValue("Retro");
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+});
+
+export const AddRegion = meta.story({
+  args: { onSubmit: fn() },
+  beforeEach({ msw }) {
+    msw.use(
+      ...creatableRows({
+        url: "https://keysets.storybook.test/rest/v1/regions",
+        rows: regionRows,
+        toRow: (region: { name: string }) => ({
+          ...region,
+          created_at: "2026-01-01",
+          listing_regions: [{ count: 0 }],
+        }),
+      }),
+    );
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const colourway = canvas.getByRole("textbox", { name: "Colourway" });
+    await userEvent.type(colourway, "Retro");
+    const addRegion = canvas.getByRole("button", { name: "Create region" });
+    await userEvent.click(addRegion);
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(addRegion).toHaveFocus());
+    await userEvent.click(addRegion);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Oceania");
+    await userEvent.click(canvas.getByRole("button", { name: /^Create$/ }));
+    await waitFor(() =>
+      expect(canvas.queryByRole("dialog", { name: "Create region" })).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(addRegion).toHaveFocus());
+    await userEvent.click(canvas.getByRole("button", { name: "Add listing" }));
+    await userEvent.click(canvas.getByRole("combobox", { name: "Regions" }));
+    await userEvent.click(canvas.getByRole("option", { name: "Oceania" }));
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("combobox", { name: "Regions" })).toHaveValue("Oceania");
     await expect(colourway).toHaveValue("Retro");
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },

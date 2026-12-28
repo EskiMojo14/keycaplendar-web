@@ -75,6 +75,7 @@ export const fields = {
   listingUrl: "Listing URL",
   addListing: "Add listing",
   addVendor: "Create vendor",
+  addRegion: "Create region",
   editListing: "Edit listing",
   editNamedListing: (vendor: string) => `Edit listing for ${vendor}`,
   deleteListing: (vendor: string) => `Delete listing for ${vendor}`,
