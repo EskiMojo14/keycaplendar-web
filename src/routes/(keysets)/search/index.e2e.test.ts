@@ -434,6 +434,7 @@ catalogueTest(
 
 catalogueTest(
   "a card opens its keyset using pointer and keyboard",
+  { tag: "@cross-browser" },
   async ({ page, supabaseAdmin, testStack }) => {
     const designer = `Designer ${crypto.randomUUID()}`;
     const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack, designers: [designer] });
@@ -1799,24 +1800,25 @@ test("the search page shows an editable search bar in place of its app bar title
   await expect(searchPage.search).toHaveCount(0);
 });
 
-test("an unmatched query shows the no-results state until it is cleared", async ({
-  searchPage,
-  page,
-}) => {
-  const unmatchedQuery = `Missing keyset ${crypto.randomUUID()}`;
-  await page.goto(`/search?query=${encodeURIComponent(unmatchedQuery)}`);
-  await page.waitForLoadState("networkidle");
-  await expect(searchPage.search).toHaveValue(unmatchedQuery);
-  await expect(searchPage.noResults).toBeVisible();
-  await expect(page.getByText("Try a different search.")).toBeVisible();
+test(
+  "an unmatched query shows the no-results state until it is cleared",
+  { tag: "@cross-browser" },
+  async ({ searchPage, page }) => {
+    const unmatchedQuery = `Missing keyset ${crypto.randomUUID()}`;
+    await page.goto(`/search?query=${encodeURIComponent(unmatchedQuery)}`);
+    await page.waitForLoadState("networkidle");
+    await expect(searchPage.search).toHaveValue(unmatchedQuery);
+    await expect(searchPage.noResults).toBeVisible();
+    await expect(page.getByText("Try a different search.")).toBeVisible();
 
-  await searchPage.search.fill("   ");
-  await expect(searchPage.prompt).toBeVisible();
-  await searchPage.search.fill(`${unmatchedQuery} again`);
-  await expect(searchPage.noResults).toBeVisible();
-  await searchPage.clear.click();
-  await expect(searchPage.prompt).toBeVisible();
-});
+    await searchPage.search.fill("   ");
+    await expect(searchPage.prompt).toBeVisible();
+    await searchPage.search.fill(`${unmatchedQuery} again`);
+    await expect(searchPage.noResults).toBeVisible();
+    await searchPage.clear.click();
+    await expect(searchPage.prompt).toBeVisible();
+  },
+);
 
 catalogueTest(
   "renders only the top 24 ranked cards and preloads their palette stylesheets",

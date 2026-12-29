@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 
+import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
+import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as rootCopy from "#/routes/-copy";
 import { paneSelector } from "#/shared/components/pane";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
@@ -57,6 +59,16 @@ export class ExplorePage extends PageObjectModel {
   excludeColoursButton = this.page.getByRole("button", {
     name: copy.filters.filter.excludeColoursLabel,
   });
+
+  /** The contents of a result's card, by the keyset's full name. */
+  getCard(name: string, designers: ReadonlyArray<string>) {
+    const root = this.main.getByRole("article", { name, exact: true });
+    return {
+      root,
+      image: root.getByRole("img", { name: cardCopy.thumbnailAlt(name), exact: true }),
+      designer: root.getByText(formatKeysetDesigners(designers) ?? "", { exact: true }),
+    };
+  }
 
   getTab(tab: Tab) {
     return new ExploreTab(this.page, this, tab);

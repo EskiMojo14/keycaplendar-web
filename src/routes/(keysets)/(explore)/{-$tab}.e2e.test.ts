@@ -4,7 +4,14 @@ import { SearchPage } from "#/routes/(keysets)/search/index.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
-import { createTest, expect, seedKeysets, supabaseFixtures, testDesigners } from "#e2e/fixtures";
+import {
+  createTest,
+  expect,
+  seedKeysets,
+  seedOwnKeyset,
+  supabaseFixtures,
+  testDesigners,
+} from "#e2e/fixtures";
 import { createDisposablePromise } from "#test/common/disposable-promise";
 import type { AppSupabaseClient } from "#types/supabase";
 
@@ -161,6 +168,7 @@ catalogueTest(
 
 catalogueTest(
   "opening a keyset starts at the top and returning restores the results position",
+  { tag: "@cross-browser" },
   async ({ page, explorePage, supabaseAdmin, testStack }) => {
     const suffix = crypto.randomUUID();
     const profile = `Scroll ${suffix}`;
@@ -219,6 +227,7 @@ catalogueTest(
 
 catalogueTest(
   "material filters match or exclude a set's own material or its profile's default",
+  { tag: "@cross-browser" },
   async ({ page, supabaseAdmin, testStack }) => {
     const suffix = crypto.randomUUID();
     const profile = `Material filter ${suffix}`;
@@ -341,6 +350,34 @@ catalogueTest(
     await expect(matching).toBeHidden();
     await page.getByRole("button", { name: "Sort and filter" }).click();
     await expect(explorePage.excludeColoursButton).toBePressed();
+  },
+);
+
+catalogueTest(
+  "a card's text starts just below its image",
+  { tag: "@cross-browser" },
+  async ({ explorePage, page, supabaseAdmin, testStack }) => {
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack });
+    // Wide enough for several columns, whose cards put their text below the image.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const search = new URLSearchParams({ profiles: JSON.stringify([keyset.profile]) });
+    await page.goto(`/archive?${search}`);
+
+    const { image, designer } = explorePage.getCard(keyset.name, testDesigners);
+    // The displayed size has to differ from the image's own, which rows must not be sized from.
+    await expect
+      .poll(() =>
+        image.evaluate(
+          (element: HTMLImageElement) => element.naturalHeight - element.clientHeight > 50,
+        ),
+      )
+      .toBe(true);
+    const imageBox = await image.boundingBox();
+    const designerBox = await designer.boundingBox();
+    if (!imageBox || !designerBox) throw new Error("Card contents unavailable.");
+    const gap = designerBox.y - (imageBox.y + imageBox.height);
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(32);
   },
 );
 
@@ -701,32 +738,32 @@ catalogueTest(
   },
 );
 
-test("filters remain available alongside the explore views", async ({
-  explorePage,
-  appBar,
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await explorePage.goto();
-  const filters = appBar.banner.getByRole("button", { name: "Sort and filter" });
-  await expect(appBar.banner.getByRole("button", { name: "Sort", exact: true })).toHaveCount(0);
-  await filters.click();
-  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
-  await expect(sheet.getByRole("heading", { name: "Sort", exact: true })).toBeVisible();
-  await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("Group-buy launch");
-  await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Group-buy month");
-  await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
-  await expect(sheet.getByRole("button", { name: "Favourites" })).toHaveCount(0);
-  await expect(sheet.getByRole("combobox", { name: "Profiles" })).toHaveValue("Any");
-  await explorePage.getTab("live").select();
-  await expect(sheet).toBeVisible();
-  await filters.click();
-  await expect(sheet).toBeHidden();
-  await filters.click();
-  await expect(sheet).toBeVisible();
-  await sheet.getByRole("button", { name: "Close" }).click();
-  await expect(sheet).toBeHidden();
-});
+test(
+  "filters remain available alongside the explore views",
+  { tag: "@cross-browser" },
+  async ({ explorePage, appBar, page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await explorePage.goto();
+    const filters = appBar.banner.getByRole("button", { name: "Sort and filter" });
+    await expect(appBar.banner.getByRole("button", { name: "Sort", exact: true })).toHaveCount(0);
+    await filters.click();
+    const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+    await expect(sheet.getByRole("heading", { name: "Sort", exact: true })).toBeVisible();
+    await expect(sheet.getByRole("combobox", { name: "Sort by" })).toHaveValue("Group-buy launch");
+    await expect(sheet.getByRole("combobox", { name: "Group by" })).toHaveValue("Group-buy month");
+    await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Favourites" })).toHaveCount(0);
+    await expect(sheet.getByRole("combobox", { name: "Profiles" })).toHaveValue("Any");
+    await explorePage.getTab("live").select();
+    await expect(sheet).toBeVisible();
+    await filters.click();
+    await expect(sheet).toBeHidden();
+    await filters.click();
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("button", { name: "Close" }).click();
+    await expect(sheet).toBeHidden();
+  },
+);
 
 test("filter options load before the filters are opened", async ({ explorePage, page }) => {
   const options = page.waitForResponse((response) => response.url().includes("/rest/v1/profiles"));
@@ -1232,21 +1269,22 @@ test("Explore marks changed sort settings and resets to the current tab's defaul
   await expect(reset).toBeDisabled();
 });
 
-test("the filters sheet closes with Escape on smaller screens", async ({
-  explorePage,
-  appBar,
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await explorePage.goto();
-  const filters = appBar.banner.getByRole("button", { name: "Sort and filter" });
-  await filters.click();
-  const sheet = page.getByRole("dialog", { name: "Sort and filter" });
-  await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(sheet).toBeHidden();
-  await expect(filters).toBeFocused();
-});
+test(
+  "the filters sheet closes with Escape on smaller screens",
+  { tag: "@cross-browser" },
+  async ({ explorePage, appBar, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await explorePage.goto();
+    const filters = appBar.banner.getByRole("button", { name: "Sort and filter" });
+    // Safari only focuses a button when it is used from the keyboard.
+    await filters.press("Enter");
+    const sheet = page.getByRole("dialog", { name: "Sort and filter" });
+    await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(filters).toBeFocused();
+  },
+);
 
 test("leaving Explore closes the filters sheet", async ({
   explorePage,

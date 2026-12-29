@@ -3,6 +3,7 @@ import type { Locator } from "@playwright/test";
 import * as materialsCopy from "#/routes/_signed-in/manage/data/materials/-copy";
 import * as regionsCopy from "#/routes/_signed-in/manage/data/regions/-copy";
 import { DataDialog } from "#/routes/_signed-in/manage/data/route.e2e.model";
+import { DockedDatePickerModel } from "#/shared/components/date-time-pickers/date-picker/index.e2e.model";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 import { pageTitle } from "#/shared/lib/metadata/copy";
 import { PageObjectModel } from "#e2e/fixtures/base";
@@ -28,6 +29,9 @@ export class EditKeysetPage extends PageObjectModel {
   keysetId = "";
   title = pageTitle(copy.edit.title);
   colourway = this.page.getByRole("textbox", { name: formCopy.fields.colorway });
+  icDate = new DockedDatePickerModel(
+    this.page.getByRole("textbox", { name: formCopy.fields.icDate }),
+  );
   material = new AutocompleteField(
     this.page.getByRole("combobox", { name: formCopy.fields.material }),
   );

@@ -247,6 +247,7 @@ catalogueTest(
 
 catalogueTest(
   "the lightbox and images carousel keep their arrow keys",
+  { tag: "@cross-browser" },
   async ({ keysetDetailPages, page, searchPage, supabaseAdmin: admin, testStack }) => {
     const designers = sameDesigners(3);
     const { profile, keysets } = await seedResults({ admin, testStack, designers });
@@ -262,7 +263,8 @@ catalogueTest(
     await searchPage.getResultLink(keysets[0]!).click();
     await expectOpen(page, first);
 
-    await first.getOpenImageButton(0).click();
+    // Safari only focuses a button when it is used from the keyboard.
+    await first.getOpenImageButton(0).press("Enter");
     await expect(first.getLightbox(0)).toBeVisible();
     await page.keyboard.press("ArrowRight");
     await expect(first.getLightbox(1)).toBeVisible();
