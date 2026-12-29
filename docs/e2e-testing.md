@@ -152,9 +152,10 @@ such as Realtime, Studio and analytics, to limit registry pulls. A failed
 start is retried once after a clean stop. Each shard then runs
 `vp run test:e2e --shard=<n>/3`,
 uploading its failure traces as a separately numbered artifact. The required
-`End-to-end tests` check passes only when every shard passes.
-The E2E and browser-test jobs use the same Playwright browser cache key; each
-still installs the required system dependencies on its own runner.
+`End-to-end tests` check passes only when every shard passes. A separate job
+runs the [cross-browser tests](#cross-browser-tests) alongside the shards.
+Jobs that install the same browsers share a Playwright cache key; each still
+installs the required system dependencies on its own runner.
 The E2E server disables TanStack Devtools console forwarding to avoid feedback
 loops between concurrently open test tabs; server errors remain in its output.
 It also disables the application's development MSW interception using
@@ -324,7 +325,47 @@ test("opens the Live view", async ({ explorePage, navigationBar, appBar }) => {
 Keep page-specific locators and actions in the model; keep scenarios and
 user-facing assertions in the test. Add shared fixtures and helpers under
 `e2e/fixtures/` and `e2e/helpers/` when the suite needs them. Tests run against
-Chromium using the project's desktop viewport.
+Chromium using the project's desktop viewport, and those tagged for it also run
+in Firefox and WebKit.
+
+## Cross-browser tests
+
+Tests tagged `@cross-browser` also run in Firefox and WebKit, to catch layout
+and interaction problems specific to those browsers. Install the browsers once,
+then run them with the E2E stack started:
+
+```bash
+pnpm exec playwright install firefox webkit
+vp run test:e2e:cross-browser
+```
+
+`vp run test:e2e` runs every test, tagged or not, in Chromium only.
+
+Tag a test when it covers a main journey, or relies on something browsers
+implement differently, such as intrinsic sizing, popovers and dialogs, focus,
+scroll restoration, or date input. Leave tests of application logic, data, and
+server responses untagged, as they don't vary by browser. Keep the set small,
+and prefer tagging an existing test to writing another:
+
+```ts
+test("opens the filters sheet", { tag: "@cross-browser" }, async ({ explorePage }) => {
+  await explorePage.goto();
+});
+```
+
+A problem that leaves the page working, such as a gap in a card, needs an
+assertion about layout: compare the bounding boxes of the elements involved.
+
+Tagged tests have to work in every browser:
+
+- Safari doesn't focus a button when it is clicked. To check that focus returns
+  to the button that opened a dialog, open it with `press("Enter")`.
+- Chrome DevTools Protocol sessions, such as the one behind a detail page's
+  `swipe()`, only work in Chromium.
+
+The `Cross-browser end-to-end tests` CI job isn't a required check, so look at
+its result even when a pull request can merge. Playwright's WebKit is close to
+Safari but not identical, so it doesn't replace checking on a real device.
 
 ## Write tests with object models
 
