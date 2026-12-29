@@ -1,0 +1,37 @@
+name: Start E2E Supabase
+description: Start the local Supabase stack that end-to-end tests use, retrying once.
+
+runs:
+  using: composite
+  steps:
+    - name: Start local Supabase for end-to-end tests
+      # The E2E stack leaves out services the tests don't use, which cuts
+      # image pulls that can hit the registry's rate limit when several runs
+      # start at once. A failed pull can leave a half-started stack holding
+      # ports, so retry once from a stop. Pull progress is only useful on
+      # failure, as are the processes using the stack's ports, which show
+      # what else holds one when the stack can't bind it.
+      shell: bash
+      run: |
+        start_supabase() {
+          vp run test:e2e:supabase > "$RUNNER_TEMP/supabase-start.log" 2>&1
+        }
+        show_port_users() {
+          echo "Sockets using the E2E stack's ports (see e2e/start-supabase.ts):"
+          sudo ss -tanp '( sport >= :25320 and sport <= :25329 ) or sport = :25083' || true
+        }
+        if ! start_supabase; then
+          cat "$RUNNER_TEMP/supabase-start.log"
+          show_port_users
+          echo "::warning::Local Supabase failed to start; retrying once."
+          vpx supabase stop --stack e2e
+          sleep 30
+          if ! start_supabase; then
+            cat "$RUNNER_TEMP/supabase-start.log"
+            show_port_users
+            exit 1
+          fi
+        fi
+      env:
+        SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: e2e-unused
+        SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: e2e-unused

@@ -1,11 +1,11 @@
 name: Set up project
-description: Install project dependencies and optionally prepare Chromium for tests.
+description: Install project dependencies and optionally prepare browsers for tests.
 
 inputs:
-  chromium:
-    description: Install Chromium and its system dependencies.
+  browsers:
+    description: Playwright browsers to install with their system dependencies, separated by spaces.
     required: false
-    default: "false"
+    default: ""
 
 runs:
   using: composite
@@ -22,13 +22,16 @@ runs:
       run: vp install --frozen-lockfile
 
     - name: Cache Playwright browsers
-      if: inputs.chromium == 'true'
+      if: inputs.browsers != ''
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/ms-playwright
-        key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+        key: ${{ runner.os }}-playwright-${{ inputs.browsers }}-${{ hashFiles('pnpm-lock.yaml') }}
 
-    - name: Install Chromium
-      if: inputs.chromium == 'true'
+    - name: Install browsers
+      if: inputs.browsers != ''
       shell: bash
-      run: vpx playwright install --with-deps --no-shell chromium
+      # Unquoted, so that each browser is its own argument.
+      run: vpx playwright install --with-deps --no-shell $BROWSERS
+      env:
+        BROWSERS: ${{ inputs.browsers }}
