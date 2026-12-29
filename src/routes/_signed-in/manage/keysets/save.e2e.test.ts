@@ -12,6 +12,7 @@ import {
   databaseFixtures,
   expect,
   seedKeysets,
+  seedOwnKeyset,
   supabaseFixtures,
   testDesigners,
 } from "#e2e/fixtures";
@@ -63,6 +64,25 @@ test("the keyset form recovers when an option list fails to load once", async ({
   await expect(editKeysetPage.colourway).toBeVisible();
   expect(requests).toBe(2);
 });
+
+test(
+  "a date can be chosen from the calendar beside its field",
+  { tag: "@cross-browser" },
+  async ({ editKeysetPage, localDatabase, testUser, testStack, supabaseAdmin }) => {
+    await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
+    testStack.defer(async () => {
+      await localDatabase.sql`DELETE FROM private.user_roles WHERE user_id = ${testUser.id} AND role = 'editor'`;
+    });
+    const keyset = await seedOwnKeyset({ admin: supabaseAdmin, testStack, icDate: "2024-07-10" });
+    await editKeysetPage.gotoKeyset(keyset.id);
+
+    const { icDate } = editKeysetPage;
+    await icDate.calendarButton.click();
+    await icDate.getDay("2024-07-24").click();
+    await expect(icDate.calendar).toBeHidden();
+    await expect(icDate.input).toHaveValue("24/07/2024");
+  },
+);
 
 test("creates a keyset with an uploaded image and retains that image on edit", async ({
   page,

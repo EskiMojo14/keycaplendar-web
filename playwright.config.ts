@@ -5,6 +5,7 @@ import { getE2eSupabase } from "./e2e/fixtures/local-supabase";
 const supabase = getE2eSupabase();
 const port = 3002;
 const baseURL = `http://127.0.0.1:${port}`;
+const crossBrowser = /@cross-browser/;
 
 export default defineConfig({
   testDir: ".",
@@ -24,6 +25,9 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"], channel: "chromium" },
     },
+    // These run only the tagged tests. See "Cross-browser tests" in docs/e2e-testing.md.
+    { name: "firefox", grep: crossBrowser, use: devices["Desktop Firefox"] },
+    { name: "webkit", grep: crossBrowser, use: devices["Desktop Safari"] },
   ],
   webServer: {
     command: `vp preview --host 127.0.0.1 --port ${port} --strictPort`,
