@@ -10,7 +10,11 @@ import { RadioButton } from "#/shared/components/radio-button";
 test("selection feedback follows changes, not repeated radio clicks or native resets", async () => {
   using trigger = vi.spyOn(WebHaptics.prototype, "trigger").mockResolvedValue();
   using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
-  await page.render(<DeliveryForm />);
+  await page.render(
+    <SoundContext value={{ sound: true, setSound: () => {} }}>
+      <DeliveryForm />
+    </SoundContext>,
+  );
   expect(trigger).not.toHaveBeenCalled();
   expect(start).not.toHaveBeenCalled();
 
@@ -79,14 +83,16 @@ test("controlled selection updates and disabled controls stay silent", async () 
   const changed = vi.fn<() => void>();
   let disabled = false;
   const renderControls = (checked: boolean) => (
-    <fieldset disabled={disabled}>
-      <Checkbox checked={checked} onChange={changed}>
-        Gift wrap
-      </Checkbox>
-      <RadioButton name="delivery" value="express" checked={checked} onChange={changed}>
-        Express
-      </RadioButton>
-    </fieldset>
+    <SoundContext value={{ sound: true, setSound: () => {} }}>
+      <fieldset disabled={disabled}>
+        <Checkbox checked={checked} onChange={changed}>
+          Gift wrap
+        </Checkbox>
+        <RadioButton name="delivery" value="express" checked={checked} onChange={changed}>
+          Express
+        </RadioButton>
+      </fieldset>
+    </SoundContext>
   );
   const { rerender } = await page.render(renderControls(false));
   await rerender(renderControls(true));
