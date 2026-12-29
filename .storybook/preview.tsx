@@ -5,6 +5,7 @@ import addonMsw from "msw-storybook-addon";
 import { useLayoutEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useGlobals } from "storybook/preview-api";
+import { configure } from "storybook/test";
 import { themes } from "storybook/theming";
 import * as v from "valibot";
 import { network } from "virtual:msw";
@@ -38,6 +39,9 @@ import { unsafeKeys } from "#/utils";
 import { bypassLocalRequests, devAppUrls, enableMsw } from "#test/common/msw";
 
 import "../src/shared/styles/index.css";
+
+// Mocked responses can take over a second, the default, when the whole suite runs in CI.
+configure({ asyncUtilTimeout: 5000 });
 
 type PreviewGlobalsProps = {
   direction: string;
