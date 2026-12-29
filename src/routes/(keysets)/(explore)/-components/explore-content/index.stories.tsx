@@ -9,6 +9,10 @@ import { expect, fn, waitFor, within } from "storybook/test";
 import { ExploreFilterDrawer } from "#/routes/(keysets)/(explore)/-components/explore-filter-drawer";
 import { ExploreFiltersAction } from "#/routes/(keysets)/(explore)/-components/explore-filters-action";
 import { exploreSortDefaults } from "#/routes/(keysets)/(explore)/-constants";
+import {
+  catalogueColourOptions,
+  catalogueFilterOptions,
+} from "#/routes/(keysets)/(explore)/-queries";
 import { defaultKeysetGrouping } from "#/routes/(keysets)/-components/keyset-group";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { TopAppBar } from "#/shared/components/top-app-bar";
@@ -41,6 +45,43 @@ const examples = [
   { ...katLich, material: "PBT", thumbnail: katLichThumbnail, group_count: 1 },
   { ...wsMizu, material: "ABS", shipped: null, thumbnail: wsMizuThumbnail, group_count: 1 },
 ];
+
+/**
+ * Seeds the filter options, so stories that use a filter don't wait for them to load. Regions still
+ * load from the mocked network, for the stories that test loading failures.
+ */
+function makeStoryQueryClient() {
+  const client = makeQueryClient();
+  client.setQueryData(
+    catalogueFilterOptions(supabase, "profiles").queryKey,
+    [
+      { name: "KAT", cherry: false },
+      { name: "WS", cherry: true },
+    ].map(({ name, cherry }) => ({ value: name, label: name, cherry })),
+  );
+  client.setQueryData(
+    catalogueFilterOptions(supabase, "materials").queryKey,
+    ["ABS", "Aluminium", "PBT"].map((name) => ({ value: name, label: name })),
+  );
+  client.setQueryData(
+    catalogueFilterOptions(supabase, "vendors").queryKey,
+    ["Example Keys", "Other Keys"].map((name) => ({ value: name, label: name })),
+  );
+  client.setQueryData(
+    catalogueFilterOptions(supabase, "designers").queryKey,
+    ["eskimojo", "Rensuya"].map((name) => ({ value: name, label: name })),
+  );
+  client.setQueryData(
+    catalogueColourOptions(supabase).queryKey,
+    [
+      { group: "Generic", label: "Purple", hex: "#800080" },
+      { group: "Generic", label: "Blue", hex: "#4169e1" },
+      { group: "Generic", label: "Yellow", hex: null },
+      { group: "RAL", label: "Purple", hex: "#663399" },
+    ].map((colour) => ({ ...colour, value: JSON.stringify([colour.group, colour.label]) })),
+  );
+  return client;
+}
 
 type ExploreStoryProps = ComponentProps<typeof ExploreContent>;
 interface ResultRequest {
@@ -247,7 +288,7 @@ const meta = preview.meta({
   decorators: [
     (Story) => {
       const [store] = useState(makeStore);
-      const [queryClient] = useState(makeQueryClient);
+      const [queryClient] = useState(makeStoryQueryClient);
       return (
         <Provider store={store}>
           <QueryClientProvider client={queryClient}>
@@ -318,31 +359,8 @@ const meta = preview.meta({
         );
         return HttpResponse.json(entries);
       }),
-      http.get("https://explore.storybook.test/rest/v1/profiles", () =>
-        HttpResponse.json([
-          { name: "KAT", cherry: false },
-          { name: "WS", cherry: true },
-        ]),
-      ),
-      http.get("https://explore.storybook.test/rest/v1/materials", () =>
-        HttpResponse.json([{ name: "ABS" }, { name: "Aluminium" }, { name: "PBT" }]),
-      ),
-      http.get("https://explore.storybook.test/rest/v1/colors", () =>
-        HttpResponse.json([
-          { system_name: "Generic", code: "Blue", hex: "#4169e1" },
-          { system_name: "Generic", code: "Purple", hex: "#800080" },
-          { system_name: "Generic", code: "Yellow", hex: null },
-          { system_name: "RAL", code: "Purple", hex: "#663399" },
-        ]),
-      ),
       http.get("https://explore.storybook.test/rest/v1/regions", () =>
         HttpResponse.json([{ name: "Asia" }, { name: "Europe" }, { name: "United Kingdom" }]),
-      ),
-      http.get("https://explore.storybook.test/rest/v1/vendors", () =>
-        HttpResponse.json([{ name: "Example Keys" }, { name: "Other Keys" }]),
-      ),
-      http.get("https://explore.storybook.test/rest/v1/designers", () =>
-        HttpResponse.json([{ username: "eskimojo" }, { username: "Rensuya" }]),
       ),
     );
   },

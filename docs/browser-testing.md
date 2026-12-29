@@ -103,6 +103,9 @@ the cause rather than raising a timeout.
 - **Lazily loaded content:** in stories that open it, import the module the
   component loads on demand. Otherwise the first story to open it has to load it
   within Testing Library's one-second lookup.
+- **Supporting data:** seed queries that a story uses but doesn't test loading with
+  `setQueryData`, so its lookups don't wait for mocked responses. Keep network
+  mocks for the queries whose loading or failure it tests.
 - **Requests in sequence:** stories don't run route loaders, so nothing is
   preloaded. A story's first lookup has to outlast every request the component
   makes in turn, so a few slow responses can exceed one second.
