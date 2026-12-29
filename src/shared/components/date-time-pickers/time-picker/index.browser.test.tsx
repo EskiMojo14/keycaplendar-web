@@ -3,7 +3,7 @@ import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
-import { HapticsContext } from "#/shared/components/prefs/context";
+import { HapticsContext, SoundContext } from "#/shared/components/prefs/context";
 
 import { TimeField, TimePicker } from ".";
 import type { TimeFieldProps } from ".";
@@ -64,7 +64,9 @@ test.each([true, false])("clock dial confirms a 24-hour time (haptics: %s)", asy
 
   await page.render(
     <HapticsContext value={{ haptics, setHaptics: () => {} }}>
-      <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={onValueChange} />
+      <SoundContext value={{ sound: true, setSound: () => {} }}>
+        <TimePicker open value="14:30" onOpenChange={() => {}} onValueChange={onValueChange} />
+      </SoundContext>
     </HapticsContext>,
   );
   await page.getByRole("button", { name: "OK", exact: true }).click();

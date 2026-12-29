@@ -10,7 +10,8 @@ with `?url`, so only the sounds in use are emitted with hashed names.
 
 Call the function returned by `useSoundEffect` from
 [`src/shared/lib/feedback/sounds.ts`](../src/shared/lib/feedback/sounds.ts) with a semantic
-effect name. It does nothing while the user's sound preference is off.
+effect name. It does nothing while the user's sound preference is off,
+which is the default.
 
 ```tsx
 const playSoundEffect = useSoundEffect();
@@ -62,8 +63,9 @@ disabled controls and native form resets do not play sounds.
 
 ## Storybook and tests
 
-Storybook's Sound toolbar control injects `SoundContext`; it defaults to on.
-Browser tests can do the same, and observe playback at the Web Audio boundary:
+Storybook's Sound toolbar control injects `SoundContext`; it defaults to on,
+unlike the application. Browser tests must turn sound on through the context,
+even when asserting that an interaction is silent, and can observe playback at the Web Audio boundary:
 
 ```ts
 using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");

@@ -3,7 +3,7 @@ import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
-import { HapticsContext } from "#/shared/components/prefs/context";
+import { HapticsContext, SoundContext } from "#/shared/components/prefs/context";
 
 import { RangeSlider, Slider } from ".";
 import type { RangeSliderProps, SliderProps } from ".";
@@ -182,13 +182,15 @@ test("discrete track selection is haptic-only and honours the haptics preference
   using changed = vi.fn<(value: number) => void>();
   const renderSlider = (haptics: boolean) => (
     <HapticsContext value={{ haptics, setHaptics: () => {} }}>
-      <ControlledSlider
-        label="Brightness"
-        value={0}
-        maxValue={100}
-        step={10}
-        onValueChange={changed}
-      />
+      <SoundContext value={{ sound: true, setSound: () => {} }}>
+        <ControlledSlider
+          label="Brightness"
+          value={0}
+          maxValue={100}
+          step={10}
+          onValueChange={changed}
+        />
+      </SoundContext>
     </HapticsContext>
   );
   const { rerender } = await page.render(renderSlider(true));

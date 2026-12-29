@@ -17,6 +17,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
 import { Fab } from "#/shared/components/buttons/fab";
+import { SoundContext } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
 
 import {
@@ -512,7 +513,11 @@ test("router destinations navigate and update the current page without local sel
   const history = createMemoryHistory({ initialEntries: ["/"] });
   const router = createRouter({ routeTree, history });
   await router.load();
-  await page.render(<RouterProvider router={router} />);
+  await page.render(
+    <SoundContext value={{ sound: true, setSound: () => {} }}>
+      <RouterProvider router={router} />
+    </SoundContext>,
+  );
   const calendar = page.getByRole("link", { name: "Calendar" });
   const saved = page.getByRole("link", { name: "Saved" });
   await expect.element(calendar).toHaveAttribute("aria-current", "page");

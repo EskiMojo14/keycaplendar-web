@@ -4,7 +4,7 @@ import { expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
 
-import { HapticsContext } from "#/shared/components/prefs/context";
+import { HapticsContext, SoundContext } from "#/shared/components/prefs/context";
 import { useFakeTimers } from "#test/common/fake-timers";
 
 import {
@@ -1136,7 +1136,9 @@ test("unchanged confirmation, cancelled drafts and controlled date updates stay 
   await page.viewport(1280, 900);
   const changed = vi.fn<(value: IsoDate) => void>();
   const renderPicker = (value: IsoDate) => (
-    <ModalDatePicker open value={value} onOpenChange={() => {}} onValueChange={changed} />
+    <SoundContext value={{ sound: true, setSound: () => {} }}>
+      <ModalDatePicker open value={value} onOpenChange={() => {}} onValueChange={changed} />
+    </SoundContext>
   );
   const { rerender } = await page.render(renderPicker("2026-12-02"));
   await page.getByRole("button", { name: "OK", exact: true }).click();

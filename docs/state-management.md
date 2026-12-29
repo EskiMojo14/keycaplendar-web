@@ -82,7 +82,8 @@ The General tab in the Preferences dialog edits theme, contrast, and density
 through these hooks. Connected button groups are shown on larger screens; phone layouts
 use autocomplete fields bound to the same values. Selections save immediately;
 closing the dialog does not apply or discard changes.
-The same tab has sound and haptic feedback [switches](switches.md), on by default. Sound's
+The same tab has sound and haptic feedback [switches](switches.md). Sound is
+off by default and haptics are on. Sound's
 supporting text credits the Google sound resources under CC BY 4.0 and links to
 the license; the switch uses that text as its accessible description.
 Both boolean preference cookies store `"true"` or `"false"`, parsed with
