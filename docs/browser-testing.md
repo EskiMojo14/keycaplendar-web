@@ -94,6 +94,9 @@ A test must not depend on how quickly something loads or renders. When one fails
 only sometimes, add a delay before the failing step to find the race, then remove
 the cause rather than raising a timeout.
 
+Story lookups such as `findByRole` and `waitFor` wait up to five seconds, set in
+`.storybook/preview.tsx`, to allow for slow mocked responses in CI.
+
 - **Held responses:** apply a mock's change, such as deleting a record, after the
   promise that holds its response. Otherwise a refetch by another request sees the
   change while the first still looks pending.
@@ -102,13 +105,10 @@ the cause rather than raising a timeout.
   requests, so one left pending also times out the shared `afterAll` hook.
 - **Lazily loaded content:** in stories that open it, import the module the
   component loads on demand. Otherwise the first story to open it has to load it
-  within Testing Library's one-second lookup.
-- **Supporting data:** seed queries that a story uses but doesn't test loading with
-  `setQueryData`, so its lookups don't wait for mocked responses. Keep network
-  mocks for the queries whose loading or failure it tests.
+  before its lookup times out.
 - **Requests in sequence:** stories don't run route loaders, so nothing is
   preloaded. A story's first lookup has to outlast every request the component
-  makes in turn, so a few slow responses can exceed one second.
+  makes in turn, so several slow responses can exceed its timeout.
   Load independent queries together with `useSuspenseQueries`. When the rest
   depend on a query the story isn't about, such as the statistics year bounds,
   add its result to the story's query client with `setQueryData`.
