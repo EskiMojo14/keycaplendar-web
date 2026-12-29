@@ -41,12 +41,9 @@ test("queues messages and gives each its full duration", async () => {
 test("plays the configured notification or error sound when shown", async () => {
   using fetchSound = vi.spyOn(globalThis, "fetch");
   using start = vi.spyOn(AudioBufferSourceNode.prototype, "start");
-  const store = makeStore();
-  await page.render(
-    <Provider store={store}>
-      <SnackbarHost />
-    </Provider>,
-  );
+  const { store } = await page.renderWithProviders(<SnackbarHost />, {
+    preferences: { sound: true },
+  });
   const failed = store.dispatch(showSnackbar({ message: "Could not save", sound: "error" }));
 
   await expect.element(page.getByText("Could not save", { exact: true })).toBeVisible();
