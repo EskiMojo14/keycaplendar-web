@@ -231,6 +231,9 @@ is shared, or to a new private one.
 
 ## Mapping
 
+- The Firestore document's creation time becomes `created_at`, so it gives when
+  a set was added to the legacy site rather than when it was imported. The
+  legacy changelog and last-edited times are not imported.
 - A colourway ending in `CANCELED` or `CANCELLED`, with or without a dash,
   becomes the `canceled` status override. Otherwise the override is cleared.
 - A colourway ending in an R-number, such as `Burgundy r2`, becomes revision

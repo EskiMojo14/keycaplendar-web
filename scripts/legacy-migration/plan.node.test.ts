@@ -29,6 +29,7 @@ function imported(overrides: Partial<ImportedKeyset> = {}): ImportedKeyset {
   return {
     id: "legacy-one",
     columns: {
+      created_at: "2025-12-31T09:30:00.120Z",
       profile: "GMK",
       colorway: "Olivia",
       revision: null,

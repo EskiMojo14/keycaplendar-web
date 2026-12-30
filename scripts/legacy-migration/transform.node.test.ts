@@ -16,6 +16,7 @@ import {
 function legacyKeyset(overrides: Partial<LegacyKeyset> = {}): LegacyKeyset {
   return {
     id: "legacy-one",
+    createdAt: "2025-12-31T09:30:00.120Z",
     alias: "aliasOne01",
     colorway: "Olivia",
     designer: ["Olivia"],
@@ -132,6 +133,7 @@ describe("mapLegacyKeyset", () => {
     ).toEqual({
       id: "legacy-one",
       columns: {
+        created_at: "2025-12-31T09:30:00.120Z",
         profile: "GMK",
         colorway: "Olivia",
         revision: "r2",

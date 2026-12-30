@@ -31,7 +31,11 @@ const legacyKeysetSchema = v.object({
 });
 
 export type LegacyVendor = v.InferOutput<typeof legacyVendorSchema>;
-export type LegacyKeyset = v.InferOutput<typeof legacyKeysetSchema> & { id: string };
+export type LegacyKeyset = v.InferOutput<typeof legacyKeysetSchema> & {
+  id: string;
+  /** When the keyset was added to the legacy site, as an ISO timestamp in milliseconds. */
+  createdAt: string;
+};
 
 /** Matches `private.legacy_user_keyset_category`, which the generated types leave out. */
 const savedSetCategories = ["favorites", "bought", "hidden"] as const;
@@ -90,7 +94,11 @@ export async function readLegacyData(): Promise<LegacyData> {
   for (const doc of keysetDocs.docs) {
     const result = v.safeParse(legacyKeysetSchema, doc.data());
     if (result.success) {
-      keysets.push({ ...result.output, id: doc.id });
+      keysets.push({
+        ...result.output,
+        id: doc.id,
+        createdAt: doc.createTime.toDate().toISOString(),
+      });
     } else {
       rejected.push({ legacyId: doc.id, reason: v.summarize(result.issues) });
     }
