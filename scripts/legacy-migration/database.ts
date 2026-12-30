@@ -56,7 +56,8 @@ export async function readCurrentState(
       supabase
         .from("keysets")
         .select(
-          `id, created_at, short_id, profile, colorway, revision, status_override, ic_date, gb_launch,
+          `id, created_at, updated_at, short_id, profile, colorway, revision, status_override,
+          ic_date, gb_launch,
           gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
           sales_graph_third_party, notes, shipped, ship_date, ship_date_precision, eta,
           eta_precision, sculpt, material,
@@ -99,6 +100,7 @@ export async function readCurrentState(
           ...keyset,
           // Matches the format of legacy timestamps, so unchanged ones compare equal.
           created_at: new Date(keyset.created_at).toISOString(),
+          updated_at: new Date(keyset.updated_at).toISOString(),
           designers: designs.map((design) => design.designer_name),
           listings: listings.map((listing) => ({
             ...listing,
@@ -361,6 +363,14 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
       VALUES (${id})
       ON CONFLICT (keyset_id) DO NOTHING
     `;
+
+    // The writes above set the update time to now, and a trigger ignores direct
+    // changes to it, so the legacy time is written last with triggers off.
+    await db.sql`SET LOCAL session_replication_role = replica`;
+    await db.sql`
+      UPDATE public.keysets SET updated_at = ${c.updated_at}::timestamptz WHERE id = ${id}
+    `;
+    await db.sql`SET LOCAL session_replication_role = origin`;
   });
 }
 

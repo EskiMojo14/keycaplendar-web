@@ -14,6 +14,7 @@ type DatePrecision = Enums<"date_precision">;
 export type KeysetColumns = Pick<
   Tables<"keysets">,
   | "created_at"
+  | "updated_at"
   | "profile"
   | "colorway"
   | "revision"
@@ -277,6 +278,7 @@ export function mapLegacyKeyset(legacy: LegacyKeyset): MappedKeyset {
       id: legacy.id,
       columns: {
         created_at: legacy.createdAt,
+        updated_at: legacy.updatedAt,
         profile,
         colorway,
         revision,

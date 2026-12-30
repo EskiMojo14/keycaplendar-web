@@ -442,8 +442,9 @@ Changes to shared catalogue records, including cascaded renames or removals,
 and personal saved-set activity do not update affected sets. A date-derived
 status changing as time passes does not count as an edit either.
 
-Existing sets use `created_at` as their baseline because their historical edit
-times are unavailable. New sets start with the current time. These timestamps
+Sets imported from the legacy site take their last edit time there; see
+[Legacy migration](legacy-migration.md#mapping). New sets start with the current
+time. These timestamps
 are not an edit history and should not be interpreted as one. Database triggers
 maintain them transactionally; the direct-edit trigger compares stored inputs
 rather than generated date columns, so its comparison must include any new
