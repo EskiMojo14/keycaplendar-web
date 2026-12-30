@@ -56,7 +56,7 @@ export async function readCurrentState(
       supabase
         .from("keysets")
         .select(
-          `id, short_id, profile, colorway, revision, status_override, ic_date, gb_launch,
+          `id, created_at, short_id, profile, colorway, revision, status_override, ic_date, gb_launch,
           gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
           sales_graph_third_party, notes, shipped, ship_date, ship_date_precision, eta,
           eta_precision, sculpt, material,
@@ -97,6 +97,8 @@ export async function readCurrentState(
         keyset.id,
         {
           ...keyset,
+          // Matches the format of legacy timestamps, so unchanged ones compare equal.
+          created_at: new Date(keyset.created_at).toISOString(),
           designers: designs.map((design) => design.designer_name),
           listings: listings.map((listing) => ({
             ...listing,
@@ -247,13 +249,13 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
   await inTransaction(db, async () => {
     await db.sql`
       INSERT INTO public.keysets (
-        id, profile, colorway, revision, status_override, ic_date, gb_launch,
+        id, created_at, profile, colorway, revision, status_override, ic_date, gb_launch,
         gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
         sales_graph_third_party, notes, shipped, short_id, ship_date, ship_date_precision,
         eta, eta_precision, sculpt, material
       )
       VALUES (
-        ${id}, ${c.profile}, ${c.colorway}, ${c.revision},
+        ${id}, ${c.created_at}::timestamptz, ${c.profile}, ${c.colorway}, ${c.revision},
         ${c.status_override}::public.keyset_status, ${c.ic_date}::date, ${c.gb_launch}::date,
         ${c.gb_launch_precision}::public.date_precision, ${c.gb_end}::date, ${c.thumbnail},
         ${write.seedColor}, ${c.details}, ${c.sales_graph}, ${c.sales_graph_third_party},
@@ -262,6 +264,7 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         ${c.eta_precision}::public.date_precision, ${c.sculpt}, ${write.material}
       )
       ON CONFLICT (id) DO UPDATE SET
+        created_at = EXCLUDED.created_at,
         profile = EXCLUDED.profile,
         colorway = EXCLUDED.colorway,
         revision = EXCLUDED.revision,

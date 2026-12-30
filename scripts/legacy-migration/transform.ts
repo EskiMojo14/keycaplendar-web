@@ -13,6 +13,7 @@ type DatePrecision = Enums<"date_precision">;
 /** The keyset columns the legacy site owns. Other columns are left as they are. */
 export type KeysetColumns = Pick<
   Tables<"keysets">,
+  | "created_at"
   | "profile"
   | "colorway"
   | "revision"
@@ -275,6 +276,7 @@ export function mapLegacyKeyset(legacy: LegacyKeyset): MappedKeyset {
     keyset: {
       id: legacy.id,
       columns: {
+        created_at: legacy.createdAt,
         profile,
         colorway,
         revision,
