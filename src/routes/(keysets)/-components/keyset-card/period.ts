@@ -1,6 +1,8 @@
 import { parseDate, type CalendarDate } from "@internationalized/date";
 
+import type { KeysetRecordDate } from "#/routes/(keysets)/-components/keyset-group";
 import { dayMonth, dayMonthYear, monthYear, yearOnly } from "#/shared/lib/intl/dates";
+import type { Keyset } from "#/shared/lib/keysets";
 import type { Enums } from "#types/supabase";
 
 import * as copy from "./copy";
@@ -19,6 +21,15 @@ export function formatKeysetSupportingDate({ icDate, ...period }: KeysetSupporti
   const groupBuyPeriod = formatKeysetPeriod(period);
   if (groupBuyPeriod) return groupBuyPeriod;
   return formatInterestCheckDate(icDate);
+}
+
+/** Formats when a keyset was added to the catalogue or last updated. */
+export function formatKeysetRecordDate(
+  keyset: Pick<Keyset, KeysetRecordDate>,
+  recordDate: KeysetRecordDate,
+) {
+  const date = dayMonthYear.format(new Date(keyset[recordDate]));
+  return recordDate === "created_at" ? copy.added(date) : copy.updated(date);
 }
 
 export function formatInterestCheckDate(icDate: string) {

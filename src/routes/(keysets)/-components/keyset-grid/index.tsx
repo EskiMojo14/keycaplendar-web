@@ -57,7 +57,7 @@ export function KeysetGrid({
           ref={gridRef}
           data-keyset-detail-source={detailSource ? "" : undefined}
         >
-          {displayedEntries.flatMap(({ keyset, group, groupCount }, index) => {
+          {displayedEntries.flatMap(({ keyset, recordDate, group, groupCount }, index) => {
             const previousGroup = displayedEntries[index - 1]?.group;
             const heading = group !== undefined && group !== previousGroup;
             const firstInstance = !renderedIds.has(keyset.id);
@@ -88,6 +88,7 @@ export function KeysetGrid({
               >
                 <KeysetCard
                   keyset={keyset}
+                  recordDate={recordDate}
                   headingLevel={displayedGroupBy ? 3 : 2}
                   suspendPalette={suspendPalette}
                   transitionEnabled={detailTransitionEnabled}

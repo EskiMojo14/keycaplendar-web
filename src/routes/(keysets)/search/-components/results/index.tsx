@@ -159,6 +159,8 @@ function ResultsGrid({ query, keysets, entries, resultsKey, sort, groupBy }: Res
     gb_launch: copy.sort.groupBuy,
     gb_end: copy.sort.groupBuyEnd,
     ic_date: copy.sort.interestCheck,
+    created_at: copy.sort.added,
+    updated_at: copy.sort.updated,
   };
   const sortOrder =
     sort.sortBy === "name" || sort.sortBy === "designer" || sort.sortBy === "vendor"

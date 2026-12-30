@@ -9,6 +9,9 @@ export function interestCheckPosted(date: string) {
   return `IC posted ${date}`;
 }
 
+export const added = (date: string) => `Added ${date}`;
+export const updated = (date: string) => `Updated ${date}`;
+
 export function quarterPeriod(quarter: number, year: number) {
   return `Q${quarter} ${year}`;
 }

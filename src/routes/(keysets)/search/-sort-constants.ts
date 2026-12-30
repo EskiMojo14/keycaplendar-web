@@ -8,5 +8,7 @@ export const searchSortBySchema = v.picklist([
   "gb_launch",
   "gb_end",
   "ic_date",
+  "created_at",
+  "updated_at",
 ]);
 export type SearchSortBy = v.InferOutput<typeof searchSortBySchema>;

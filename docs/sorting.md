@@ -70,7 +70,7 @@ Changing grouping never calls the sorting callback. Consumers without grouping,
 such as the admin user list, omit the prop.
 
 Explore, Search and My Sets offer **None**, **Profile**, **Designer**, **Vendor**,
-**Group-buy month** and **IC month**. Picking a different sort field resets grouping to its default:
+**Group-buy month**, **IC month**, **Month added** and **Month updated**. Picking a different sort field resets grouping to its default:
 Profile for Name, Designer for Designer, Vendor for Vendor, the matching month for a date field,
 Group-buy month for Group-buy end, and None for Best match.
 After that, grouping can be overridden independently, including when sorting by
@@ -105,8 +105,13 @@ first. Sets without an end date remain last in either direction, and ID
 breaks ties. It groups by Group-buy month by default, so sets are ordered by
 end date within each launch month.
 
+Sorting by Date added or Last updated defaults to newest first. While either is
+the sort, cards and list items show that date in place of the group buy or
+interest check. Its days and months are in UTC. Last updated follows
+[`updated_at`](data-authorization.md#keyset-update-times), so it includes small edits.
+
 All three routes persist grouping in `groupBy`, with values `none`, `profile`,
-`designer`, `vendor`, `gb_launch` and `ic_date`. When absent, it uses the current sort's default.
+`designer`, `vendor`, `gb_launch`, `ic_date`, `created_at` and `updated_at`. When absent, it uses the current sort's default.
 Search and My Sets' existing `grouped=false` links are read as `groupBy=none`, while `grouped=true`
 retains the default. An explicit `groupBy` takes precedence.
 

@@ -3,6 +3,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
+import type { KeysetRecordDate } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetLiveIndicator } from "#/routes/(keysets)/-components/keyset-live-indicator";
 import { KeysetShareButton } from "#/routes/(keysets)/-components/keyset-share-action";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
@@ -26,7 +27,7 @@ import { canEditKeysets } from "#/shared/lib/auth/account";
 import { keysetPalette, type Keyset } from "#/shared/lib/keysets";
 
 import * as copy from "./copy";
-import { formatKeysetSupportingDate } from "./period";
+import { formatKeysetRecordDate, formatKeysetSupportingDate } from "./period";
 
 const bem = BEMHelper("keyset-card");
 const thumbnailShape = materialShape("Cookie6Sided");
@@ -50,10 +51,13 @@ export type KeysetCardData = Pick<
   | "seed_color"
   | "keyset_colors"
   | "details"
+  | KeysetRecordDate
 >;
 
 export interface KeysetCardProps extends Omit<CardProps, "children" | "variant" | "hasAction"> {
   keyset: KeysetCardData;
+  /** Shows when the keyset was added or last updated instead of its group buy or interest check. */
+  recordDate?: KeysetRecordDate;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   suspendPalette?: boolean;
   transitionEnabled?: boolean;
@@ -65,6 +69,7 @@ export interface KeysetCardProps extends Omit<CardProps, "children" | "variant" 
 const routeApi = getRouteApi("__root__");
 export function KeysetCard({
   keyset,
+  recordDate,
   headingLevel = 2,
   suspendPalette = false,
   transitionEnabled = true,
@@ -90,12 +95,14 @@ export function KeysetCard({
   const nameTransition = transitionEnabled ? `${transitionName}-name` : "none";
   const periodTransition = transitionEnabled ? `${transitionName}-period` : "none";
   const liveTransition = transitionEnabled ? `${transitionName}-live` : "none";
-  const period = formatKeysetSupportingDate({
-    icDate: keyset.ic_date,
-    start: keyset.gb_launch,
-    startPrecision: keyset.gb_launch_precision,
-    end: keyset.gb_end,
-  });
+  const period = recordDate
+    ? formatKeysetRecordDate(keyset, recordDate)
+    : formatKeysetSupportingDate({
+        icDate: keyset.ic_date,
+        start: keyset.gb_launch,
+        startPrecision: keyset.gb_launch_precision,
+        end: keyset.gb_end,
+      });
 
   const content = (
     <>

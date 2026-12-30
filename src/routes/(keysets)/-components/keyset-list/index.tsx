@@ -54,7 +54,7 @@ export function KeysetList({
               )}
               <List aria-labelledby={group === undefined ? undefined : groupHeadingId}>
                 {members.map((entry, memberIndex) => {
-                  const { keyset } = entry;
+                  const { keyset, recordDate } = entry;
                   const firstInstance = !renderedIds.has(keyset.id);
                   const occurrence = keysetOccurrence(entry);
                   const detailTransitionEnabled =
@@ -66,6 +66,7 @@ export function KeysetList({
                     <KeysetListItem
                       key={occurrence}
                       keyset={keyset}
+                      recordDate={recordDate}
                       suspendPalette={suspendPalette}
                       transitionEnabled={detailTransitionEnabled}
                       transitionOccurrence={occurrence}

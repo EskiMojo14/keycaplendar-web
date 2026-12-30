@@ -12,6 +12,8 @@ export const keysetSortBySchema = v.picklist([
   "gb_launch",
   "gb_end",
   "ic_date",
+  "created_at",
+  "updated_at",
 ]);
 export type KeysetSortBy = v.InferOutput<typeof keysetSortBySchema>;
 
@@ -64,7 +66,7 @@ export const keysetSortOptions: ReadonlyArray<SortOption<KeysetSortBy>> = [
     value: "gb_launch",
     label: copy.sort.groupBuy,
     defaultOrder: "desc",
-    icon: <MdSymbol>event</MdSymbol>,
+    icon: <MdSymbol>event_available</MdSymbol>,
     order: dateOrder,
   },
   {
@@ -79,6 +81,20 @@ export const keysetSortOptions: ReadonlyArray<SortOption<KeysetSortBy>> = [
     label: copy.sort.interestCheck,
     defaultOrder: "desc",
     icon: <MdSymbol>campaign</MdSymbol>,
+    order: dateOrder,
+  },
+  {
+    value: "created_at",
+    label: copy.sort.added,
+    defaultOrder: "desc",
+    icon: <MdSymbol>calendar_add_on</MdSymbol>,
+    order: dateOrder,
+  },
+  {
+    value: "updated_at",
+    label: copy.sort.updated,
+    defaultOrder: "desc",
+    icon: <MdSymbol>edit_calendar</MdSymbol>,
     order: dateOrder,
   },
 ];

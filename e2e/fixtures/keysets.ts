@@ -16,6 +16,8 @@ type SeedKeyset = Pick<
   | "seed_color"
   | "manufacturer"
   | "material"
+  | "created_at"
+  | "updated_at"
 > & { id: string; designers: ReadonlyArray<string> };
 
 /** A designer for sets whose designer a test does not care about. */
@@ -70,13 +72,14 @@ export async function seedKeysets(keysets: ReadonlyArray<SeedKeyset>) {
   await client.sql`
     INSERT INTO public.keysets (
       id, profile, colorway, ic_date, thumbnail, details, gb_launch, gb_end, seed_color,
-      manufacturer, material
+      manufacturer, material, created_at
     )
     SELECT id, profile, colorway, ic_date, thumbnail, details, gb_launch, gb_end, seed_color,
-      manufacturer, material
+      manufacturer, material, coalesce(created_at, now())
     FROM jsonb_to_recordset(${rows}::jsonb) AS fixture(
       id text, profile text, colorway text, ic_date date, thumbnail text,
-      details text, gb_launch date, gb_end date, seed_color text, manufacturer text, material text
+      details text, gb_launch date, gb_end date, seed_color text, manufacturer text, material text,
+      created_at timestamptz
     )
   `;
   await client.sql`
@@ -85,6 +88,15 @@ export async function seedKeysets(keysets: ReadonlyArray<SeedKeyset>) {
     FROM jsonb_array_elements(${rows}::jsonb) AS fixture,
       LATERAL jsonb_array_elements_text(fixture->'designers') AS designer
   `;
+  // Adding designers sets the update time to now, and a trigger ignores direct
+  // changes to it, so chosen times are written last with triggers off.
+  await client.sql`SET LOCAL session_replication_role = replica`;
+  await client.sql`
+    UPDATE public.keysets SET updated_at = fixture.updated_at
+    FROM jsonb_to_recordset(${rows}::jsonb) AS fixture(id text, updated_at timestamptz)
+    WHERE keysets.id = fixture.id AND fixture.updated_at IS NOT NULL
+  `;
+  await client.sql`SET LOCAL session_replication_role = origin`;
   await client.sql`COMMIT`;
 }
 

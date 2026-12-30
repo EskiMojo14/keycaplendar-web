@@ -1,5 +1,7 @@
 import * as crypto from "node:crypto";
 
+import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
+import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { SearchPage } from "#/routes/(keysets)/search/index.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
@@ -1215,6 +1217,66 @@ test("Explore sorting and grouping persist in the URL across tabs and reloads", 
   await expect(sort).toHaveValue("Name");
   await expect(sheet.getByRole("button", { name: "A-Z" })).toBePressed();
 });
+
+catalogueTest(
+  "sets sort and group by when they were added and last updated",
+  async ({ explorePage, page, supabaseAdmin, testStack }) => {
+    const suffix = crypto.randomUUID();
+    const profile = `Dates ${suffix}`;
+    const set = { profile, ic_date: "2020-01-01", thumbnail: "", details: "" };
+    const keysets = [
+      // Added in the last hour of January in UTC, before being updated most recently.
+      { colorway: "First", created_at: "2026-01-31T23:30:00Z", updated_at: "2026-05-20T12:00:00Z" },
+      {
+        colorway: "Second",
+        created_at: "2026-02-01T00:30:00Z",
+        updated_at: "2026-04-02T12:00:00Z",
+      },
+      { colorway: "Third", created_at: "2026-02-10T12:00:00Z", updated_at: "2026-04-01T12:00:00Z" },
+    ].map((dates) => ({
+      ...set,
+      ...dates,
+      id: `dates-${suffix}-${dates.colorway}`,
+      designers: testDesigners,
+    }));
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin.from("keysets").delete().eq("profile", profile).throwOnError();
+    });
+    await seedKeysets(keysets);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/archive?${new URLSearchParams({ profiles: JSON.stringify([profile]) })}`);
+    await explorePage.filtersButton.click();
+
+    await explorePage.sortField.choose(sortCopy.sort.added);
+    await expect(explorePage.groupField.combobox).toHaveValue(sortCopy.grouping.added);
+    await expect(explorePage.resultHeadings).toHaveText([
+      "February 2026 (2)",
+      `${profile} Third`,
+      `${profile} Second`,
+      "January 2026 (1)",
+      `${profile} First`,
+    ]);
+    await expect(explorePage.getCard(`${profile} First`, testDesigners).root).toContainText(
+      cardCopy.added("31 Jan 2026"),
+    );
+
+    await explorePage.sortField.choose(sortCopy.sort.updated);
+    await expect(explorePage.groupField.combobox).toHaveValue(sortCopy.grouping.updated);
+    await expect(explorePage.resultHeadings).toHaveText([
+      "May 2026 (1)",
+      `${profile} First`,
+      "April 2026 (2)",
+      `${profile} Second`,
+      `${profile} Third`,
+    ]);
+    await expect(explorePage.getCard(`${profile} First`, testDesigners).root).toContainText(
+      cardCopy.updated("20 May 2026"),
+    );
+  },
+);
 
 test("Explore validates deep-linked sort and grouping selections", async ({ page }) => {
   await page.goto("/ic?sortBy=ic_date&sortDir=desc&groupBy=profile");

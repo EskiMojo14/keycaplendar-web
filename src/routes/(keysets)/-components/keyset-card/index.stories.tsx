@@ -61,6 +61,7 @@ const meta = preview.meta({
     containerWidth: { control: { type: "range", min: 190, max: 720, step: 1 } },
     keysetOverrides: { table: { disable: true } },
     headingLevel: { control: "select", options: [2, 3, 4, 5, 6] },
+    recordDate: { control: "select", options: [undefined, "created_at", "updated_at"] },
     dragged: { table: { disable: true } },
     transitionOccurrence: { table: { disable: true } },
   },
@@ -158,6 +159,20 @@ export const DesignerAndPeriod = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Example designer and Collaborator")).toBeVisible();
+  },
+});
+
+export const Added = meta.story({
+  args: { recordDate: "created_at", keysetOverrides: { created_at: "2026-03-04T23:30:00Z" } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Added 4 Mar 2026")).toBeVisible();
+  },
+});
+
+export const Updated = meta.story({
+  args: { recordDate: "updated_at", keysetOverrides: { updated_at: "2026-12-30T20:47:00Z" } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Updated 30 Dec 2026")).toBeVisible();
   },
 });
 
