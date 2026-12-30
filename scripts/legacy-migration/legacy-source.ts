@@ -35,6 +35,8 @@ export type LegacyKeyset = v.InferOutput<typeof legacyKeysetSchema> & {
   id: string;
   /** When the keyset was added to the legacy site, as an ISO timestamp in milliseconds. */
   createdAt: string;
+  /** When the keyset was last edited on the legacy site, in the same format. */
+  updatedAt: string;
 };
 
 /** Matches `private.legacy_user_keyset_category`, which the generated types leave out. */
@@ -98,6 +100,7 @@ export async function readLegacyData(): Promise<LegacyData> {
         ...result.output,
         id: doc.id,
         createdAt: doc.createTime.toDate().toISOString(),
+        updatedAt: doc.updateTime.toDate().toISOString(),
       });
     } else {
       rejected.push({ legacyId: doc.id, reason: v.summarize(result.issues) });
