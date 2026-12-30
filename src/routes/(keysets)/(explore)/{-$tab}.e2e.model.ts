@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
+import * as sortCopy from "#/routes/(keysets)/-components/keyset-sort-copy";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as rootCopy from "#/routes/-copy";
 import { paneSelector } from "#/shared/components/pane";
@@ -52,6 +53,16 @@ export class ExplorePage extends PageObjectModel {
   addKeysetLink = this.page.getByRole("link", { name: rootCopy.navigation.addKeyset });
   /** Scrolls the results on its own from 905px, beside the filter sheet. */
   resultsPane = this.page.locator(paneSelector);
+
+  filtersButton = this.page.getByRole("button", { name: copy.filters.label });
+  sortField = new AutocompleteField(
+    this.page.getByRole("combobox", { name: sortCopy.sort.sortBy }),
+  );
+  groupField = new AutocompleteField(
+    this.page.getByRole("combobox", { name: sortCopy.grouping.label }),
+  );
+  /** Every group heading and set name in the results, in order. */
+  resultHeadings = this.main.getByRole("heading");
 
   coloursField = new AutocompleteField(
     this.page.getByRole("combobox", { name: copy.filters.filter.colours }),

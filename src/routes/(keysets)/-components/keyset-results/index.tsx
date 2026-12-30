@@ -106,6 +106,8 @@ function ResultsData({ options, label, empty }: KeysetResultsProps) {
     gb_launch: sortCopy.sort.groupBuy,
     gb_end: sortCopy.sort.groupBuyEnd,
     ic_date: sortCopy.sort.interestCheck,
+    created_at: sortCopy.sort.added,
+    updated_at: sortCopy.sort.updated,
   };
   const order =
     sort.sortBy === "name" || sort.sortBy === "designer" || sort.sortBy === "vendor"

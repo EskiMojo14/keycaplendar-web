@@ -15,12 +15,19 @@ export const keysetGroupingSchema = v.picklist([
   "vendor",
   "gb_launch",
   "ic_date",
+  "created_at",
+  "updated_at",
 ]);
 export type KeysetGrouping = v.InferOutput<typeof keysetGroupingSchema>;
 export type KeysetGroupBy = Exclude<KeysetGrouping, "none">;
 
+/** The dates a keyset can show in place of its group buy or interest check. */
+export type KeysetRecordDate = "created_at" | "updated_at";
+
 export interface KeysetGridEntry {
   keyset: Keyset;
+  /** The date to show instead of the group buy or interest check, when sorting by it. */
+  recordDate?: KeysetRecordDate;
   group: string | undefined;
   groupCount: number;
 }
@@ -37,6 +44,8 @@ export const keysetGroupingOptions: ReadonlyArray<AutocompleteFieldOption<Keyset
   { value: "vendor", label: copy.grouping.vendor },
   { value: "gb_launch", label: copy.grouping.groupBuy },
   { value: "ic_date", label: copy.grouping.interestCheck },
+  { value: "created_at", label: copy.grouping.added },
+  { value: "updated_at", label: copy.grouping.updated },
 ];
 
 export function migrateKeysetGrouping(search: Record<string, unknown>) {
@@ -67,6 +76,9 @@ export function keysetGroups(keyset: Keyset, groupBy: KeysetGroupBy): Array<stri
     return [...new Set(keyset.designers)];
   }
   if (groupBy === "profile") return [keyset.profile];
+  if (groupBy === "created_at" || groupBy === "updated_at") {
+    return [monthYear.format(new Date(keyset[groupBy]))];
+  }
   const date = keyset[groupBy];
   if (!date) return [copy.sort.noDate];
   const parsed = parseDate(date);

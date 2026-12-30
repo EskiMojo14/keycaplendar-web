@@ -25,15 +25,16 @@ interface StoryArgs {
   fixture: keyof typeof fixtures;
   keysetOverrides?: Partial<KeysetListItemProps["keyset"]>;
   /** The list's width in pixels, before fitting it to the viewport. */
+  recordDate?: KeysetListItemProps["recordDate"];
   width?: number;
 }
 
-function ListItemStory({ fixture, keysetOverrides, width = 600 }: StoryArgs) {
+function ListItemStory({ fixture, keysetOverrides, recordDate, width = 600 }: StoryArgs) {
   const keyset = { ...fixtures[fixture], ...keysetOverrides };
 
   return (
     <List aria-label="Keycap sets" style={{ inlineSize: `min(${width}px, calc(100vw - 32px))` }}>
-      <KeysetListItem keyset={keyset} suspendPalette />
+      <KeysetListItem keyset={keyset} recordDate={recordDate} suspendPalette />
     </List>
   );
 }
@@ -47,6 +48,7 @@ const meta = preview.meta({
   argTypes: {
     fixture: { control: "select", options: ["katLich", "wsMizu"] },
     keysetOverrides: { table: { disable: true } },
+    recordDate: { control: "select", options: [undefined, "created_at", "updated_at"] },
     width: { control: { type: "range", min: 280, max: 600, step: 8 } },
   },
   // Sharing reports its outcome in a snackbar; stories copy links unless they opt into native sharing.
@@ -169,6 +171,20 @@ export const Material = SignedIn.extend({
     ).toBeVisible();
   },
 });
+export const Added = meta.story({
+  args: { recordDate: "created_at", keysetOverrides: { created_at: "2026-03-04T23:30:00Z" } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Added 4 Mar 2026")).toBeVisible();
+  },
+});
+
+export const Updated = meta.story({
+  args: { recordDate: "updated_at", keysetOverrides: { updated_at: "2026-12-30T20:47:00Z" } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Updated 30 Dec 2026")).toBeVisible();
+  },
+});
+
 export const WithoutSeedColour = meta.story({
   args: { keysetOverrides: { seed_color: null, keyset_colors: [] } },
 });

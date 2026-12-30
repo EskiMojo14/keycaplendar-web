@@ -128,24 +128,31 @@ export function keysetResultsOptions(
         if (!signal.aborted) console.error("Could not load keyset results.", error);
         throw error;
       }
+      const recordDate =
+        sort.sortBy === "created_at" || sort.sortBy === "updated_at" ? sort.sortBy : undefined;
       return {
         entries: data.slice(0, pageSize).map((keyset): KeysetGridEntry => {
           const groupCount = keyset.group_count;
           if (groupCount === null || !Number.isSafeInteger(groupCount) || groupCount < 1) {
             throw new Error(`Keyset ${keyset.id} is missing a valid group count.`);
           }
-          if (groupBy === "none") return { keyset, group: undefined, groupCount };
+          if (groupBy === "none") return { keyset, recordDate, group: undefined, groupCount };
           if (groupBy === "vendor") {
-            return { keyset, group: keyset.group_value ?? copy.grouping.noVendor, groupCount };
+            return {
+              keyset,
+              recordDate,
+              group: keyset.group_value ?? copy.grouping.noVendor,
+              groupCount,
+            };
           }
           if (groupBy === "designer") {
             if (keyset.group_value === null) {
               throw new Error(`Keyset ${keyset.id} is missing its designer occurrence.`);
             }
-            return { keyset, group: keyset.group_value, groupCount };
+            return { keyset, recordDate, group: keyset.group_value, groupCount };
           }
           const [group] = keysetGroups(keyset, groupBy);
-          return { keyset, group, groupCount };
+          return { keyset, recordDate, group, groupCount };
         }),
         next: data.length > pageSize ? pageParam + pageSize : undefined,
       };

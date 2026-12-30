@@ -4,7 +4,11 @@ import BEMHelper from "react-bem-helper";
 
 import type { KeysetCardData } from "#/routes/(keysets)/-components/keyset-card";
 import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
-import { formatKeysetSupportingDate } from "#/routes/(keysets)/-components/keyset-card/period";
+import {
+  formatKeysetRecordDate,
+  formatKeysetSupportingDate,
+} from "#/routes/(keysets)/-components/keyset-card/period";
+import type { KeysetRecordDate } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetLiveIndicator } from "#/routes/(keysets)/-components/keyset-live-indicator";
 import { KeysetShareIconButton } from "#/routes/(keysets)/-components/keyset-share-action";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
@@ -30,6 +34,8 @@ const bem = BEMHelper("keyset-list-item");
 
 export interface KeysetListItemProps {
   keyset: KeysetCardData;
+  /** Shows when the keyset was added or last updated instead of its group buy or interest check. */
+  recordDate?: KeysetRecordDate;
   suspendPalette?: boolean;
   transitionEnabled?: boolean;
   transitionOccurrence?: string;
@@ -43,6 +49,7 @@ export interface KeysetListItemProps {
 const routeApi = getRouteApi("__root__");
 export function KeysetListItem({
   keyset,
+  recordDate,
   suspendPalette = false,
   transitionEnabled = true,
   transitionOccurrence,
@@ -61,12 +68,14 @@ export function KeysetListItem({
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
   const mediaTransition = transitionEnabled ? `${transitionName}-media` : "none";
-  const period = formatKeysetSupportingDate({
-    icDate: keyset.ic_date,
-    start: keyset.gb_launch,
-    startPrecision: keyset.gb_launch_precision,
-    end: keyset.gb_end,
-  });
+  const period = recordDate
+    ? formatKeysetRecordDate(keyset, recordDate)
+    : formatKeysetSupportingDate({
+        icDate: keyset.ic_date,
+        start: keyset.gb_launch,
+        startPrecision: keyset.gb_launch_precision,
+        end: keyset.gb_end,
+      });
 
   const canEdit = canEditKeysets(account);
 

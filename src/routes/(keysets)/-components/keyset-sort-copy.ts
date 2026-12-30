@@ -13,6 +13,8 @@ export const sort = {
   groupBuy: "Group-buy launch",
   groupBuyEnd: "Group-buy end",
   interestCheck: "IC date",
+  added: "Date added",
+  updated: "Last updated",
   ascending: "A-Z",
   descending: "Z-A",
   oldest: "Oldest",
@@ -29,4 +31,6 @@ export const grouping = {
   noVendor: "No vendor",
   groupBuy: "Group-buy month",
   interestCheck: "IC month",
+  added: "Month added",
+  updated: "Month updated",
 } as const;
