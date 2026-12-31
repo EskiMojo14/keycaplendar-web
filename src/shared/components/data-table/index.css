@@ -1,10 +1,12 @@
 /* MD2 data table, adapted to MD3 tokens. See docs/data-tables.md. */
 .data-table {
-  --data-table-container-color: var(--md-sys-color-surface);
-  --data-table-outline-color: var(--md-sys-color-outline-variant);
-  --data-table-row-height: calc(52px + var(--md-density-px, 0px));
-  --data-table-header-row-height: calc(56px + var(--md-density-px, 0px));
-  --data-table-max-block-size: none;
+  --md-comp-data-table-container-color: var(--md-sys-color-surface);
+  --md-comp-data-table-container-shape: var(--md-sys-shape-medium);
+  --md-comp-data-table-outline-width: 1px;
+  --md-comp-data-table-outline-color: var(--md-sys-color-outline-variant);
+  --md-comp-data-table-row-height: calc(52px + var(--md-density-px, 0px));
+  --md-comp-data-table-header-row-height: calc(56px + var(--md-density-px, 0px));
+  --md-comp-data-table-max-block-size: none;
   --unselected-font: var(--md-sys-typescale-title-small);
   --unselected-font-letter-spacing: var(--md-sys-typescale-title-small-letter-spacing);
   --selected-font: var(--md-sys-typescale-emphasized-title-small);
@@ -16,20 +18,20 @@
   min-inline-size: 0;
   max-inline-size: 100%;
   overflow: clip;
-  border: 1px solid var(--data-table-outline-color);
-  border-radius: var(--md-sys-shape-medium);
-  background-color: var(--data-table-container-color);
+  border: var(--md-comp-data-table-outline-width) solid var(--md-comp-data-table-outline-color);
+  border-radius: var(--md-comp-data-table-container-shape);
+  background-color: var(--md-comp-data-table-container-color);
   color: var(--md-sys-color-on-surface);
 
   &--sticky-header {
     .data-table__scroller {
-      max-block-size: var(--data-table-max-block-size);
+      max-block-size: var(--md-comp-data-table-max-block-size);
     }
 
     .data-table__header-cell {
       position: sticky;
       inset-block-start: calc(
-        var(--data-table-header-depth, 0) * var(--data-table-header-row-height)
+        var(--data-table-header-depth, 0) * var(--md-comp-data-table-header-row-height)
       );
       /* Above pinned body cells, which scroll up beneath the header. */
       z-index: 2;
@@ -104,9 +106,9 @@
   }
 
   &__header-cell {
-    block-size: var(--data-table-header-row-height);
-    border-block-end: 1px solid var(--data-table-outline-color);
-    background-color: var(--data-table-container-color);
+    block-size: var(--md-comp-data-table-header-row-height);
+    border-block-end: 1px solid var(--md-comp-data-table-outline-color);
+    background-color: var(--md-comp-data-table-container-color);
     color: var(--md-sys-color-on-surface-variant);
     font: var(--unselected-font);
     letter-spacing: var(--unselected-font-letter-spacing);
@@ -134,8 +136,8 @@
   }
 
   &__cell {
-    block-size: var(--data-table-row-height);
-    border-block-end: 1px solid var(--data-table-outline-color);
+    block-size: var(--md-comp-data-table-row-height);
+    border-block-end: 1px solid var(--md-comp-data-table-outline-color);
     font: var(--md-sys-typescale-body-medium);
     letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
 
@@ -156,9 +158,9 @@
     align-items: center;
     justify-content: flex-end;
     column-gap: 24px;
-    min-block-size: var(--data-table-row-height);
+    min-block-size: var(--md-comp-data-table-row-height);
     padding-inline: 16px 8px;
-    border-block-start: 1px solid var(--data-table-outline-color);
+    border-block-start: 1px solid var(--md-comp-data-table-outline-color);
     color: var(--md-sys-color-on-surface-variant);
     font: var(--md-sys-typescale-body-small);
     letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
@@ -205,17 +207,17 @@
     &--pinned-end {
       position: sticky;
       z-index: 1;
-      background-color: var(--data-table-container-color);
+      background-color: var(--md-comp-data-table-container-color);
     }
 
     &--pinned-start {
       inset-inline-start: 0;
-      border-inline-end: 1px solid var(--data-table-outline-color);
+      border-inline-end: 1px solid var(--md-comp-data-table-outline-color);
     }
 
     &--pinned-end {
       inset-inline-end: 0;
-      border-inline-start: 1px solid var(--data-table-outline-color);
+      border-inline-start: 1px solid var(--md-comp-data-table-outline-color);
     }
   }
 
@@ -223,7 +225,7 @@
     background-color: color-mix(
       in srgb,
       var(--md-sys-color-primary) 8%,
-      var(--data-table-container-color)
+      var(--md-comp-data-table-container-color)
     );
   }
 
