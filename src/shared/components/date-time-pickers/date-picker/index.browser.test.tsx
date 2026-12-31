@@ -681,8 +681,9 @@ test.each([
 
     const calendar = page.getByRole("grid", { name: month });
     await expect.element(calendar).toBeVisible();
+    // A date's name starts with "Today, " when it is the current date.
     await expect
-      .element(calendar.getByRole("button", { name: day }))
+      .element(calendar.getByRole("button", { name: day, exact: false }))
       .toHaveAttribute("tabindex", "0");
   },
 );
