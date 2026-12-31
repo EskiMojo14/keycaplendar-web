@@ -1,4 +1,3 @@
-import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
 import { useId, useState } from "react";
 import type { DOMAttributes, ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
@@ -8,6 +7,7 @@ import {
   formatKeysetPeriod,
 } from "#/routes/(keysets)/-components/keyset-card/period";
 import { KeysetLiveIndicator } from "#/routes/(keysets)/-components/keyset-live-indicator";
+import { fittedShapePath } from "#/routes/(keysets)/-fitted-shape-path";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
@@ -27,17 +27,7 @@ import { KeysetImages } from "./images";
 import { KeysetListings } from "./listings";
 
 const bem = BEMHelper("keyset-detail");
-const thumbnailShape = materialShape("ClamShell");
-const thumbnailBounds: [number, number, number, number] = [0, 0, 0, 0];
-thumbnailShape.calculateBounds(thumbnailBounds, false);
-const [left, top, right, bottom] = thumbnailBounds;
-// Remove the preset's square-viewBox padding before fitting the landscape frame.
-const fittedThumbnailShape = thumbnailShape.transformed((x, y) => [
-  (x - left) / (right - left),
-  (y - top) / (bottom - top),
-]);
-const thumbnailPath = polygonToPath(fittedThumbnailShape);
-const thumbnailPathData = toSvgPathData(thumbnailPath);
+const thumbnailPathData = fittedShapePath("Slanted");
 
 interface KeysetDetailProps {
   keyset: Pick<

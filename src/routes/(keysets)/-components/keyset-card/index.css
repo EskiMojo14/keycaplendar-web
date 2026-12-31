@@ -4,10 +4,10 @@
       --keyset-card-primary-rows: [designer] 1fr [name] auto [period] 1fr;
 
       display: grid;
-      grid-template-columns: clamp(96px, 42cqi, 160px) minmax(0, 1fr);
+      grid-template-columns: calc(clamp(96px, 42cqi, 160px) - 8px) minmax(0, 1fr);
       grid-template-rows: var(--keyset-card-primary-rows);
       column-gap: 16px;
-      padding-inline-start: 0;
+      padding-inline-start: 8px;
     }
 
     /* Keep the text clear of the live indicator in the top trailing corner. */
@@ -42,7 +42,7 @@
       max-inline-size: 100%;
       block-size: auto;
       aspect-ratio: 1;
-      margin: -16px 0;
+      margin: -8px 0;
       border-radius: 0;
       clip-path: var(--keyset-thumbnail-clip);
     }
