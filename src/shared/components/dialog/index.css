@@ -1,5 +1,5 @@
 .dialog {
-  --dialog-transition-duration: max(
+  --_dialog-transition-duration: max(
     var(--md-sys-motion-spring-default-spatial-duration),
     var(--md-sys-motion-spring-default-effects-duration)
   );
@@ -21,8 +21,8 @@
       var(--md-sys-motion-spring-default-effects),
     scale var(--md-sys-motion-spring-default-spatial-duration)
       var(--md-sys-motion-spring-default-spatial),
-    display var(--dialog-transition-duration) linear,
-    overlay var(--dialog-transition-duration) linear;
+    display var(--_dialog-transition-duration) linear,
+    overlay var(--_dialog-transition-duration) linear;
   transition-behavior: allow-discrete;
 
   @media (prefers-reduced-motion: reduce) {
@@ -55,8 +55,8 @@
     transition:
       opacity var(--md-sys-motion-spring-default-effects-duration)
         var(--md-sys-motion-spring-default-effects),
-      display var(--dialog-transition-duration) linear,
-      overlay var(--dialog-transition-duration) linear;
+      display var(--_dialog-transition-duration) linear,
+      overlay var(--_dialog-transition-duration) linear;
     transition-behavior: allow-discrete;
   }
 

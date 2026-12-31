@@ -121,10 +121,10 @@ interface SliderThumbProps {
 }
 
 interface SliderStyle extends CSSProperties {
-  "--slider-segment-end-gap": string;
-  "--slider-segment-size": string;
-  "--slider-segment-start": string;
-  "--slider-segment-start-gap": string;
+  "--_slider-segment-end-gap": string;
+  "--_slider-segment-size": string;
+  "--_slider-segment-start": string;
+  "--_slider-segment-start-gap": string;
 }
 
 interface SliderTrackSegment {
@@ -136,7 +136,7 @@ interface SliderTrackSegment {
 }
 
 interface SliderThumbStyle extends CSSProperties {
-  "--slider-thumb-position": string;
+  "--_slider-thumb-position": string;
 }
 
 interface SliderPointerOrigin {
@@ -146,8 +146,8 @@ interface SliderPointerOrigin {
 }
 
 interface SliderDecorationStyle extends CSSProperties {
-  "--slider-decoration-mask": string;
-  "--slider-icon-thumb-position": string;
+  "--_slider-decoration-mask": string;
+  "--_slider-icon-thumb-position": string;
 }
 
 function getTrackSegments(
@@ -208,7 +208,7 @@ function getStopPositions(minValue: number, maxValue: number, step?: number) {
 }
 
 function getRailPosition(percent: number) {
-  return `calc(var(--slider-end-inset) + ${percent} * (100% - 2 * var(--slider-end-inset)))`;
+  return `calc(var(--_slider-end-inset) + ${percent} * (100% - 2 * var(--_slider-end-inset)))`;
 }
 
 function SliderThumb({
@@ -237,7 +237,7 @@ function SliderThumb({
   const inputLabelledBy = labelledBy && thumbLabel ? `${inputProps.id} ${labelledBy}` : labelledBy;
   const percent = state.getThumbPercent(index);
   const thumbStyle: SliderThumbStyle = {
-    "--slider-thumb-position": `${percent * 100}%`,
+    "--_slider-thumb-position": `${percent * 100}%`,
   };
   const valueLabel = state.getThumbValueLabel(index);
 
@@ -389,8 +389,8 @@ function SliderVisual({
   }
   maskStops.push("#000 100%");
   const decorationStyle: SliderDecorationStyle = {
-    "--slider-decoration-mask": `linear-gradient(var(--slider-mask-direction), ${maskStops.join(", ")})`,
-    "--slider-icon-thumb-position": getRailPosition(thumbPercent),
+    "--_slider-decoration-mask": `linear-gradient(var(--_slider-mask-direction), ${maskStops.join(", ")})`,
+    "--_slider-icon-thumb-position": getRailPosition(thumbPercent),
   };
   const modifiers = [
     `size-${size}`,
@@ -432,12 +432,12 @@ function SliderVisual({
                 ? "100%"
                 : getRailPosition(segment.endPercent);
             const segmentStyle: SliderStyle = {
-              "--slider-segment-end-gap": segment.endAtThumb
+              "--_slider-segment-end-gap": segment.endAtThumb
                 ? "var(--md-comp-slider-track-space)"
                 : "0px",
-              "--slider-segment-size": `calc(${end} - ${start})`,
-              "--slider-segment-start": start,
-              "--slider-segment-start-gap": segment.startAtThumb
+              "--_slider-segment-size": `calc(${end} - ${start})`,
+              "--_slider-segment-start": start,
+              "--_slider-segment-start-gap": segment.startAtThumb
                 ? "var(--md-comp-slider-track-space)"
                 : "0px",
             };

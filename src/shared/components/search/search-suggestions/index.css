@@ -40,11 +40,11 @@
 
 @media (--phone), (--tablet-small) {
   .search-suggestions__panel {
-    inset: var(--search-suggestions-top, 64px) 0 var(--search-suggestions-bottom, 0px);
+    inset: var(--_search-suggestions-top, 64px) 0 var(--_search-suggestions-bottom, 0px);
     inline-size: 100%;
     block-size: max(
       0px,
-      calc(100dvh - var(--search-suggestions-top, 64px) - var(--search-suggestions-bottom, 0px))
+      calc(100dvh - var(--_search-suggestions-top, 64px) - var(--_search-suggestions-bottom, 0px))
     );
     max-inline-size: none;
     max-block-size: none;

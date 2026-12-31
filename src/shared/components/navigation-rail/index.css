@@ -1,5 +1,5 @@
 /* Selection progress for current-destination icon motion, from 0 to 1. */
-@property --navigation-rail-selection {
+@property --_navigation-rail-selection {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
@@ -60,7 +60,7 @@
 
     /* Browsing content uses more of wide windows than reading pages. */
     &--wide {
-      --main-laptop-margin: var(--main-margin);
+      --_main-laptop-margin: var(--main-margin);
       --main-desktop-max-inline-size: 100rem;
     }
 
@@ -94,7 +94,7 @@
   }
 
   @media (--laptop) {
-    margin-inline: var(--main-laptop-margin, 12.5rem);
+    margin-inline: var(--_main-laptop-margin, 12.5rem);
   }
 
   @media (--desktop) {
@@ -267,7 +267,7 @@
        * Transitioning only into the current state plays icon motion on selection,
        * but not on initial render or when another destination is selected.
        */
-      --navigation-rail-selection: 1;
+      --_navigation-rail-selection: 1;
       --md-comp-navigation-rail-label-text-color: var(--md-sys-color-secondary);
 
       font: var(--selected-font);
@@ -275,7 +275,7 @@
       transition:
         color var(--md-sys-motion-spring-fast-effects-duration)
           var(--md-sys-motion-spring-fast-effects),
-        --navigation-rail-selection var(--md-sys-motion-spring-slow-spatial-duration)
+        --_navigation-rail-selection var(--md-sys-motion-spring-slow-spatial-duration)
           var(--md-sys-motion-spring-slow-spatial);
 
       .navigation-rail__icon {
@@ -420,31 +420,31 @@
 
 /* Each motion returns to rest at both 0 and 1, so selection never leaves icons displaced. */
 .navigation-icon {
-  --navigation-icon-swing: sin(var(--navigation-rail-selection) * 180deg);
-  --navigation-icon-bounce: sin(var(--navigation-rail-selection) * 360deg);
-  --navigation-icon-bounce-fast: sin(var(--navigation-rail-selection) * 540deg);
+  --_navigation-icon-swing: sin(var(--_navigation-rail-selection) * 180deg);
+  --_navigation-icon-bounce: sin(var(--_navigation-rail-selection) * 360deg);
+  --_navigation-icon-bounce-fast: sin(var(--_navigation-rail-selection) * 540deg);
 
   translate: 0 0;
   rotate: 0deg;
   scale: 1;
 
   &--explore {
-    rotate: calc(var(--navigation-icon-swing) * 45deg);
+    rotate: calc(var(--_navigation-icon-swing) * 45deg);
   }
 
   &--search {
-    translate: calc(var(--navigation-icon-bounce) * 2px) 0;
-    rotate: calc(var(--navigation-icon-bounce) * 12deg);
-    scale: calc(1 + var(--navigation-icon-swing) * 0.12);
+    translate: calc(var(--_navigation-icon-bounce) * 2px) 0;
+    rotate: calc(var(--_navigation-icon-bounce) * 12deg);
+    scale: calc(1 + var(--_navigation-icon-swing) * 0.12);
   }
 
   &--management {
-    --tune-selection: var(--navigation-rail-selection);
+    --tune-selection: var(--_navigation-rail-selection);
   }
 
   &--my-sets {
     transform-origin: center top;
-    scale: 1 calc(1 + var(--navigation-icon-swing) * 0.24);
+    scale: 1 calc(1 + var(--_navigation-icon-swing) * 0.24);
   }
 
   &--bar-chart {
@@ -462,18 +462,18 @@
 
     &--start {
       clip-path: inset(0 62.5% 0 0);
-      scale: 1 calc(1 + var(--navigation-icon-bounce) * 0.3);
+      scale: 1 calc(1 + var(--_navigation-icon-bounce) * 0.3);
     }
 
     &--middle {
       clip-path: inset(0 37.5% 0 37.5%);
       /* Leave room for the tallest bar's rounded end at peak stretch. */
-      scale: 1 calc(1 - var(--navigation-icon-bounce) * 0.18);
+      scale: 1 calc(1 - var(--_navigation-icon-bounce) * 0.18);
     }
 
     &--end {
       clip-path: inset(0 0 0 62.5%);
-      scale: 1 calc(1 + var(--navigation-icon-bounce-fast) * 0.45);
+      scale: 1 calc(1 + var(--_navigation-icon-bounce-fast) * 0.45);
     }
   }
 }

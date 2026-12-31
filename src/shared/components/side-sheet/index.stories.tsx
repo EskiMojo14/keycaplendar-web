@@ -33,7 +33,7 @@ function SideSheetDemo({
         {animateLayout && (
           <ol className="side-sheet-story__releases">
             {Array.from({ length: 12 }, (_, index) => (
-              <li key={index} style={{ "--release-transition-name": `release-${index}` }}>
+              <li key={index} style={{ "--_release-transition-name": `release-${index}` }}>
                 Release {index + 1}
               </li>
             ))}

@@ -25,6 +25,6 @@
   }
 
   &:active-view-transition-type(side-sheet-layout) &__releases > li {
-    view-transition-name: var(--release-transition-name);
+    view-transition-name: var(--_release-transition-name);
   }
 }

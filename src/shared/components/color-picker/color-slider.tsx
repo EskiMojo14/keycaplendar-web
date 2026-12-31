@@ -36,7 +36,7 @@ export function ColorSlider({
   return (
     <div
       {...sliderBem()}
-      style={{ "--color-slider-track": gradient, "--color-slider-fraction": fraction }}
+      style={{ "--_color-slider-track": gradient, "--_color-slider-fraction": fraction }}
     >
       <input
         {...sliderBem({ element: "input" })}

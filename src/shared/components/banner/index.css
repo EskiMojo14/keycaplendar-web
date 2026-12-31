@@ -1,25 +1,25 @@
 .banner-host {
-  --banner-margin: 2rem;
+  --_banner-margin: 2rem;
   /* The inline start of the main content column; keep in step with .navigation-rail-layout__main. */
-  --banner-align: var(--banner-margin);
+  --_banner-align: var(--_banner-margin);
 
   position: relative;
 
   @media (--phone) {
-    --banner-margin: 1rem;
+    --_banner-margin: 1rem;
   }
 
   @media (--tablet-large) {
-    --banner-align: calc(max(0px, (100% - 56.5rem) / 2) + var(--banner-margin));
+    --_banner-align: calc(max(0px, (100% - 56.5rem) / 2) + var(--_banner-margin));
   }
 
   @media (--laptop) {
-    --banner-align: var(--banner-laptop-margin, 12.5rem);
+    --_banner-align: var(--_banner-laptop-margin, 12.5rem);
   }
 
   @media (--desktop) {
-    --banner-align: calc(
-      max(0px, (100% - var(--banner-desktop-max-inline-size, 1024px)) / 2) + var(--banner-margin)
+    --_banner-align: calc(
+      max(0px, (100% - var(--_banner-desktop-max-inline-size, 1024px)) / 2) + var(--_banner-margin)
     );
   }
 
@@ -32,8 +32,8 @@
 }
 
 .navigation-rail-layout__content:has(> .navigation-rail-layout__main--wide) > .banner-host {
-  --banner-laptop-margin: 2rem;
-  --banner-desktop-max-inline-size: 100rem;
+  --_banner-laptop-margin: 2rem;
+  --_banner-desktop-max-inline-size: 100rem;
 }
 
 .banner {
@@ -81,7 +81,7 @@
     gap: 2px 36px;
     padding-block: 8px;
     /* Match the page content's width. */
-    padding-inline: var(--banner-align);
+    padding-inline: var(--_banner-align);
 
     /* Wider layouts keep up to three lines of text beside the buttons. */
     @media (--tablet-large), (--laptop), (--desktop) {

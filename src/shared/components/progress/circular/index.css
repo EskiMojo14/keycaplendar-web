@@ -2,27 +2,27 @@
  * Adapted from EskiMojo14/eskimojo, revision 20f7ad2d1bebd7495eb4025840b34aaf70a2272d.
  * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
  */
-@property --circular-progress-length {
+@property --_circular-progress-length {
   syntax: "<number>";
   inherits: true;
   initial-value: 25;
 }
 
-@property --circular-progress-wave-current {
+@property --_circular-progress-wave-current {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
-@property --circular-progress-wave-amplitude {
+@property --_circular-progress-wave-amplitude {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
 .circular-progress {
-  --circular-progress-rotation-duration: 1568ms;
-  --circular-progress-sweep-duration: 1333ms;
+  --_circular-progress-rotation-duration: 1568ms;
+  --_circular-progress-sweep-duration: 1333ms;
 
   position: relative;
   display: inline-flex;
@@ -38,19 +38,19 @@
   }
 
   &--wave-flat .circular-progress__wave {
-    --circular-progress-wave-amplitude-easing: var(--md-sys-motion-easing-emphasized-accelerate);
+    --_circular-progress-wave-amplitude-easing: var(--md-sys-motion-easing-emphasized-accelerate);
   }
 
   &--indeterminate .circular-progress__visual {
     animation:
-      circular-progress-rotate var(--circular-progress-rotation-duration)
+      circular-progress-rotate var(--_circular-progress-rotation-duration)
         var(--md-sys-motion-easing-linear) infinite,
-      circular-progress-sweep var(--circular-progress-sweep-duration)
+      circular-progress-sweep var(--_circular-progress-sweep-duration)
         var(--md-sys-motion-easing-legacy) infinite;
   }
 
   &--determinate .circular-progress__visual {
-    transition: --circular-progress-length var(--md-sys-motion-spring-default-effects-duration)
+    transition: --_circular-progress-length var(--md-sys-motion-spring-default-effects-duration)
       var(--md-sys-motion-spring-default-effects);
   }
 
@@ -74,9 +74,9 @@
   }
 
   &__visual {
-    --circular-progress-length: var(--circular-progress-value, 25);
+    --_circular-progress-length: var(--_circular-progress-value, 25);
     /* Converts percentages to user units along the r=16 ring. */
-    --circular-progress-unit: calc(pi * 32 / 100);
+    --_circular-progress-unit: calc(pi * 32 / 100);
 
     inline-size: 100%;
     block-size: 100%;
@@ -90,25 +90,25 @@
 
   &__indicator {
     stroke: currentColor;
-    stroke-dasharray: calc(var(--circular-progress-length) * var(--circular-progress-unit)) 200;
+    stroke-dasharray: calc(var(--_circular-progress-length) * var(--_circular-progress-unit)) 200;
   }
 
   &__track {
     stroke: var(--md-sys-color-secondary-container);
     stroke-dasharray: max(
         0,
-        calc((100 - var(--circular-progress-length) - 8) * var(--circular-progress-unit))
+        calc((100 - var(--_circular-progress-length) - 8) * var(--_circular-progress-unit))
       )
       200;
     stroke-dashoffset: calc(
-      -1 * min(var(--circular-progress-length) + 4, 96) * var(--circular-progress-unit)
+      -1 * min(var(--_circular-progress-length) + 4, 96) * var(--_circular-progress-unit)
     );
   }
 
   &__wave {
-    --circular-progress-wave-current: var(--circular-progress-fraction, 0.25);
-    --circular-progress-wave-amplitude: var(--circular-progress-wave-target, 1);
-    --circular-progress-wave-amplitude-easing: var(--md-sys-motion-easing-standard);
+    --_circular-progress-wave-current: var(--_circular-progress-fraction, 0.25);
+    --_circular-progress-wave-amplitude: var(--_circular-progress-wave-target, 1);
+    --_circular-progress-wave-amplitude-easing: var(--md-sys-motion-easing-standard);
 
     inline-size: 100%;
     block-size: 100%;
@@ -121,10 +121,10 @@
     );
     stroke-linecap: round;
     transition:
-      --circular-progress-wave-current var(--md-sys-motion-spring-default-effects-duration)
+      --_circular-progress-wave-current var(--md-sys-motion-spring-default-effects-duration)
         var(--md-sys-motion-spring-default-effects),
-      --circular-progress-wave-amplitude var(--md-sys-motion-duration-long2)
-        var(--circular-progress-wave-amplitude-easing);
+      --_circular-progress-wave-amplitude var(--md-sys-motion-duration-long2)
+        var(--_circular-progress-wave-amplitude-easing);
   }
 
   &__wave-rotation {
@@ -154,11 +154,11 @@
 @keyframes circular-progress-sweep {
   0%,
   100% {
-    --circular-progress-length: 10;
+    --_circular-progress-length: 10;
   }
 
   50% {
-    --circular-progress-length: 75;
+    --_circular-progress-length: 75;
   }
 }
 
@@ -171,11 +171,11 @@
 @keyframes circular-wave-sweep {
   0%,
   100% {
-    --circular-progress-wave-current: 0.1;
+    --_circular-progress-wave-current: 0.1;
   }
 
   50% {
-    --circular-progress-wave-current: 0.87;
+    --_circular-progress-wave-current: 0.87;
     animation-timing-function: var(--md-sys-motion-easing-standard);
   }
 }
@@ -218,10 +218,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .circular-progress {
-    --circular-progress-rotation-duration: 6s;
+    --_circular-progress-rotation-duration: 6s;
 
     &--indeterminate .circular-progress__visual {
-      animation: circular-progress-rotate var(--circular-progress-rotation-duration)
+      animation: circular-progress-rotate var(--_circular-progress-rotation-duration)
         var(--md-sys-motion-easing-linear) infinite;
     }
 

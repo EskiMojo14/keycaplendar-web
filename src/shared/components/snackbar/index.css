@@ -5,8 +5,8 @@
 }
 
 .snackbar {
-  --snackbar-max-block-size: calc(100dvh - 32px);
-  --snackbar-controls-block-size: 0px;
+  --_snackbar-max-block-size: calc(100dvh - 32px);
+  --_snackbar-controls-block-size: 0px;
 
   position: fixed;
   inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
@@ -16,7 +16,7 @@
   min-inline-size: min(344px, 100% - 32px);
   max-inline-size: min(100% - 32px, 600px);
   min-block-size: 48px;
-  max-block-size: var(--snackbar-max-block-size);
+  max-block-size: var(--_snackbar-max-block-size);
   margin: 0 auto;
   padding-block: 0;
   padding-inline: 16px 8px;
@@ -38,7 +38,7 @@
   }
 
   &:has(.snackbar__controls) {
-    --snackbar-controls-block-size: max(48px, 2.625rem);
+    --_snackbar-controls-block-size: max(48px, 2.625rem);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -86,7 +86,7 @@
     display: block;
     max-block-size: max(
       1lh,
-      var(--snackbar-max-block-size) - var(--snackbar-controls-block-size) - 28px
+      var(--_snackbar-max-block-size) - var(--_snackbar-controls-block-size) - 28px
     );
     overflow: clip;
 
@@ -95,7 +95,7 @@
         1lh,
         round(
           down,
-          var(--snackbar-max-block-size) - var(--snackbar-controls-block-size) - 28px,
+          var(--_snackbar-max-block-size) - var(--_snackbar-controls-block-size) - 28px,
           1lh
         )
       );
@@ -113,7 +113,7 @@
 
   @keyframes snackbar-content-move {
     from {
-      translate: 0 min(100%, var(--snackbar-max-block-size));
+      translate: 0 min(100%, var(--_snackbar-max-block-size));
     }
     to {
       translate: 0;
@@ -189,13 +189,13 @@
 
 @media (--tablet-large), (--laptop), (--desktop) {
   .snackbar {
-    --snackbar-inline-gap: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --_snackbar-inline-gap: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
 
-    inset-inline-start: calc(var(--navigation-rail-inline-size, 0px) + var(--snackbar-inline-gap));
+    inset-inline-start: calc(var(--navigation-rail-inline-size, 0px) + var(--_snackbar-inline-gap));
     inset-inline-end: auto;
     max-inline-size: min(
       600px,
-      100% - var(--navigation-rail-inline-size, 0px) - 2 * var(--snackbar-inline-gap)
+      100% - var(--navigation-rail-inline-size, 0px) - 2 * var(--_snackbar-inline-gap)
     );
     margin-inline: 0;
   }
@@ -219,7 +219,7 @@
   }
 
   .snackbar {
-    --snackbar-max-block-size: calc(
+    --_snackbar-max-block-size: calc(
       100dvh - var(--navigation-rail-block-size, 64px) - 32px - var(--snackbar-fab-offset, 0px)
     );
 

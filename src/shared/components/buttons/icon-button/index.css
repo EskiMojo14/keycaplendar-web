@@ -6,7 +6,7 @@
   --md-comp-icon-button-icon-size: 24;
   --md-comp-icon-button-square-container-shape: var(--md-sys-shape-medium);
   --md-comp-icon-button-pressed-container-shape: var(--md-sys-shape-small);
-  --icon-button-space: var(--md-comp-icon-button-default-space);
+  --_icon-button-space: var(--md-comp-icon-button-default-space);
   --md-comp-icon-button-narrow-space: 4px;
   --md-comp-icon-button-default-space: 8px;
   --md-comp-icon-button-wide-space: 14px;
@@ -22,7 +22,7 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  inline-size: calc(var(--md-comp-icon-button-icon-size) * 1px + var(--icon-button-space) * 2);
+  inline-size: calc(var(--md-comp-icon-button-icon-size) * 1px + var(--_icon-button-space) * 2);
   block-size: var(--md-comp-icon-button-container-height);
   padding: 0;
   border: 0;
@@ -164,11 +164,11 @@
   }
 
   &--width-narrow {
-    --icon-button-space: var(--md-comp-icon-button-narrow-space);
+    --_icon-button-space: var(--md-comp-icon-button-narrow-space);
   }
 
   &--width-wide {
-    --icon-button-space: var(--md-comp-icon-button-wide-space);
+    --_icon-button-space: var(--md-comp-icon-button-wide-space);
   }
 
   &--loading {
@@ -266,7 +266,7 @@
     &::before,
     & > .ripple {
       border-radius: 0;
-      clip-path: var(--icon-button-shape-clip);
+      clip-path: var(--_icon-button-shape-clip);
     }
 
     @media (forced-colors: active) {

@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from "react";
 
-const edges = { start: "--data-table-pinned-start-size", end: "--data-table-pinned-end-size" };
+const edges = { start: "--_data-table-pinned-start-size", end: "--_data-table-pinned-end-size" };
 
 /** The header cell of the column pinned to each edge, with the property that carries its width. */
 function pinnedCells(table: HTMLTableElement) {

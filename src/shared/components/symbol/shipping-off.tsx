@@ -69,7 +69,7 @@ export function ShippingOffSymbol({
         <MdSymbol
           fill={fill}
           size={24}
-          style={{ "--md-comp-symbol-optical-size": "var(--shipping-off-optical-size)" }}
+          style={{ "--md-comp-symbol-optical-size": "var(--_shipping-off-optical-size)" }}
         >
           local_shipping
         </MdSymbol>

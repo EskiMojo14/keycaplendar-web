@@ -48,7 +48,7 @@ interface TabsAppearance {
 
 type TabsLabel = { "aria-label": string } | { "aria-labelledby": string };
 type TabsOrientation = "horizontal" | "vertical";
-type TabListStyle = CSSProperties & { "--tabs-active-label": string };
+type TabListStyle = CSSProperties & { "--_tabs-active-label": string };
 
 interface TabContentProps {
   icon?: ReactNode;
@@ -82,7 +82,7 @@ export function TabNav({
   ...props
 }: TabNavProps) {
   const anchorId = useId().replaceAll(":", "");
-  const listStyle: TabListStyle = { "--tabs-active-label": `--tabs-label-${anchorId}` };
+  const listStyle: TabListStyle = { "--_tabs-active-label": `--tabs-label-${anchorId}` };
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -349,7 +349,7 @@ function LocalTabList({
   const focusManager = useFocusManager();
   const listRef = useRef<HTMLDivElement>(null);
   const anchorId = useId().replaceAll(":", "");
-  const listStyle: TabListStyle = { ...style, "--tabs-active-label": `--tabs-label-${anchorId}` };
+  const listStyle: TabListStyle = { ...style, "--_tabs-active-label": `--tabs-label-${anchorId}` };
 
   useEffect(() => {
     const list = listRef.current;

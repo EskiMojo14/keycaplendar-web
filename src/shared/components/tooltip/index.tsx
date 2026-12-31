@@ -35,7 +35,7 @@ export type TooltipProps = {
 );
 
 type TriggerProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
-type TriggerStyle = CSSProperties & { "--tooltip-delay"?: string };
+type TriggerStyle = CSSProperties & { "--_tooltip-delay"?: string };
 
 interface TouchPress {
   pointerId: number;
@@ -234,7 +234,7 @@ export function withTooltip<P extends TriggerProps>(
 
     const triggerStyle: TriggerStyle = { ...style };
     if (hasTooltip) {
-      triggerStyle["--tooltip-delay"] = `${delay}ms`;
+      triggerStyle["--_tooltip-delay"] = `${delay}ms`;
       triggerStyle.anchorName = anchorName;
       componentProps.title = "";
     } else if (tooltip === "") {

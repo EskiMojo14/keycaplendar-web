@@ -1,9 +1,9 @@
 .site-footer {
   /* One wavelength, from crest to crest, so the ends join up when it repeats. */
-  --site-footer-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='8' viewBox='0 0 30 8'%3E%3Cpath d='M-1 1H0C5.5 1 9.5 7 15 7S24.5 1 30 1H31' fill='none' stroke='%23000'/%3E%3C/svg%3E");
+  --_site-footer-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='8' viewBox='0 0 30 8'%3E%3Cpath d='M-1 1H0C5.5 1 9.5 7 15 7S24.5 1 30 1H31' fill='none' stroke='%23000'/%3E%3C/svg%3E");
 
   /* The inline padding of the text buttons, so their labels line up with the text. */
-  --site-footer-link-inset: 12px;
+  --_site-footer-link-inset: 12px;
 
   container: site-footer / inline-size;
   position: relative;
@@ -17,7 +17,7 @@
     inset-inline: 8px;
     block-size: 8px;
     background-color: var(--md-sys-color-outline-variant);
-    mask: var(--site-footer-wave) center / 30px 8px repeat-x;
+    mask: var(--_site-footer-wave) center / 30px 8px repeat-x;
     pointer-events: none;
 
     @media (forced-colors: active) {
@@ -83,13 +83,13 @@
   }
 
   &__links {
-    margin-inline-start: calc(-1 * var(--site-footer-link-inset));
+    margin-inline-start: calc(-1 * var(--_site-footer-link-inset));
   }
 
   &__legal {
     display: flex;
     flex-wrap: wrap;
-    margin-inline-start: calc(-1 * var(--site-footer-link-inset));
+    margin-inline-start: calc(-1 * var(--_site-footer-link-inset));
   }
 }
 

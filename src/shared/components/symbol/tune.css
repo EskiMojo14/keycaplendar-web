@@ -10,79 +10,81 @@
 
   &__slider {
     grid-area: 1 / 1;
-    clip-path: inset(var(--slider-top) var(--slider-right) var(--slider-bottom) var(--slider-left));
+    clip-path: inset(
+      var(--_slider-top) var(--_slider-right) var(--_slider-bottom) var(--_slider-left)
+    );
 
     /* Clip between the 24px glyph's handles and tracks; scale tracks from their outer ends. */
     &[data-row="top"] {
-      --slider-top: 0%;
-      --slider-bottom: 66.6667%;
-      --slider-handle-top: 0%;
-      --slider-handle-bottom: 58.3333%;
-      --slider-start-end: 41.6667%;
-      --slider-handle-end: 25%;
-      --slider-start-factor: 0.090909;
-      --slider-end-factor: 0.333333;
-      --slider-direction: -1;
+      --_slider-top: 0%;
+      --_slider-bottom: 66.6667%;
+      --_slider-handle-top: 0%;
+      --_slider-handle-bottom: 58.3333%;
+      --_slider-start-end: 41.6667%;
+      --_slider-handle-end: 25%;
+      --_slider-start-factor: 0.090909;
+      --_slider-end-factor: 0.333333;
+      --_slider-direction: -1;
     }
 
     &[data-row="middle"] {
-      --slider-top: 41.6667%;
-      --slider-bottom: 41.6667%;
-      --slider-handle-top: 33.3333%;
-      --slider-handle-bottom: 33.3333%;
-      --slider-start-end: 75%;
-      --slider-handle-end: 58.3333%;
-      --slider-start-factor: 0.333333;
-      --slider-end-factor: 0.090909;
-      --slider-direction: 1;
+      --_slider-top: 41.6667%;
+      --_slider-bottom: 41.6667%;
+      --_slider-handle-top: 33.3333%;
+      --_slider-handle-bottom: 33.3333%;
+      --_slider-start-end: 75%;
+      --_slider-handle-end: 58.3333%;
+      --_slider-start-factor: 0.333333;
+      --_slider-end-factor: 0.090909;
+      --_slider-direction: 1;
     }
 
     &[data-row="bottom"] {
-      --slider-top: 66.6667%;
-      --slider-bottom: 0%;
-      --slider-handle-top: 58.3333%;
-      --slider-handle-bottom: 0%;
-      --slider-start-end: 58.3333%;
-      --slider-handle-end: 41.6667%;
-      --slider-start-factor: 0.142857;
-      --slider-end-factor: 0.142857;
-      --slider-direction: -1;
+      --_slider-top: 66.6667%;
+      --_slider-bottom: 0%;
+      --_slider-handle-top: 58.3333%;
+      --_slider-handle-bottom: 0%;
+      --_slider-start-end: 58.3333%;
+      --_slider-handle-end: 41.6667%;
+      --_slider-start-factor: 0.142857;
+      --_slider-end-factor: 0.142857;
+      --_slider-direction: -1;
     }
 
     &[data-part="start"] {
-      --slider-left: 0%;
-      --slider-right: var(--slider-start-end);
+      --_slider-left: 0%;
+      --_slider-right: var(--_slider-start-end);
       transform-origin: 12.5% center;
     }
 
     &[data-part="handle"] {
-      --slider-top: var(--slider-handle-top);
-      --slider-bottom: var(--slider-handle-bottom);
-      --slider-left: calc(100% - var(--slider-start-end));
-      --slider-right: var(--slider-handle-end);
+      --_slider-top: var(--_slider-handle-top);
+      --_slider-bottom: var(--_slider-handle-bottom);
+      --_slider-left: calc(100% - var(--_slider-start-end));
+      --_slider-right: var(--_slider-handle-end);
     }
 
     &[data-part="end"] {
-      --slider-left: calc(100% - var(--slider-handle-end));
-      --slider-right: 0%;
+      --_slider-left: calc(100% - var(--_slider-handle-end));
+      --_slider-right: 0%;
       transform-origin: 87.5% center;
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      --slider-distance: calc(
-        sin(var(--tune-selection, 0) * 360deg) * var(--slider-direction) * 1.5
+      --_slider-distance: calc(
+        sin(var(--tune-selection, 0) * 360deg) * var(--_slider-direction) * 1.5
       );
 
       &[data-part="start"] {
-        scale: calc(1 + var(--slider-distance) * var(--slider-start-factor)) 1;
+        scale: calc(1 + var(--_slider-distance) * var(--_slider-start-factor)) 1;
       }
 
       &[data-part="handle"] {
-        translate: calc(var(--md-comp-symbol-size, 24) * var(--slider-distance) * 0.0416667px) 0;
+        translate: calc(var(--md-comp-symbol-size, 24) * var(--_slider-distance) * 0.0416667px) 0;
       }
 
       &[data-part="end"] {
-        scale: calc(1 - var(--slider-distance) * var(--slider-end-factor)) 1;
+        scale: calc(1 - var(--_slider-distance) * var(--_slider-end-factor)) 1;
       }
     }
   }

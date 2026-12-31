@@ -29,15 +29,15 @@ export const TextPulse = ({
         ...style,
         font: `var(--md-sys-typescale-${token})`,
         letterSpacing: `var(--md-sys-typescale-${token}-letter-spacing)`,
-        "--font-weight-start": typeScale[token].start,
-        "--font-weight-end": typeScale[token].end,
-        "--font-weight-fallback": typeScale[token].fallback,
+        "--_font-weight-start": typeScale[token].start,
+        "--_font-weight-end": typeScale[token].end,
+        "--_font-weight-fallback": typeScale[token].fallback,
       }}
     >
       <span {...textBem("content")}>{children}</span>
       <span {...textBem("pulses")} aria-hidden="true">
         {Array.from(segmenter.segment(children), ({ segment }, index) => (
-          <span key={index} style={{ "--idx": index }}>
+          <span key={index} style={{ "--_idx": index }}>
             {segment}
           </span>
         ))}

@@ -1,14 +1,14 @@
 .selection-control {
   --md-comp-selection-control-container-size: 20px;
   --md-comp-selection-control-container-shape: var(--md-sys-shape-full);
-  --selection-corner-shape: round;
+  --_selection-corner-shape: round;
   --md-comp-selection-control-outline-color: var(--md-sys-color-on-surface-variant);
   --md-comp-selection-control-selected-color: var(--md-sys-color-primary);
   --md-comp-selection-control-icon-color: var(--md-sys-color-on-primary);
   --md-comp-selection-control-state-layer-color: var(--md-sys-color-on-surface);
   --md-comp-selection-control-pressed-state-layer-color: var(--md-sys-color-primary);
   --md-comp-selection-control-state-layer-opacity: 0;
-  --selection-selected: 0;
+  --_selection-selected: 0;
   --md-comp-selection-control-label-text-color: var(--md-sys-color-on-surface);
 
   display: inline-flex;
@@ -48,13 +48,13 @@
     --md-comp-selection-control-outline-color: var(--md-comp-selection-control-selected-color);
     --md-comp-selection-control-state-layer-color: var(--md-comp-selection-control-selected-color);
     --md-comp-selection-control-pressed-state-layer-color: var(--md-sys-color-on-surface);
-    --selection-selected: 1;
+    --_selection-selected: 1;
   }
 
   &--checkbox {
     --md-comp-selection-control-container-size: 18px;
     --md-comp-selection-control-container-shape: 2px;
-    --selection-corner-shape: squircle;
+    --_selection-corner-shape: squircle;
 
     &:where(
       :has(.selection-control__input:is(:user-invalid, [aria-invalid]:not([aria-invalid="false"])))
@@ -72,7 +72,7 @@
 
     .selection-control__indicator {
       &::before {
-        opacity: calc(1 - var(--selection-selected));
+        opacity: calc(1 - var(--_selection-selected));
       }
 
       &::after {
@@ -81,7 +81,7 @@
         border-radius: inherit;
         corner-shape: inherit;
         background: var(--md-comp-selection-control-selected-color);
-        opacity: var(--selection-selected);
+        opacity: var(--_selection-selected);
         content: "";
         transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
           var(--md-sys-motion-spring-fast-effects);
@@ -103,7 +103,7 @@
     border-radius: inherit;
     corner-shape: inherit;
     background: var(--md-comp-selection-control-selected-color);
-    scale: var(--selection-selected);
+    scale: var(--_selection-selected);
     content: "";
     transition: scale var(--md-sys-motion-spring-fast-spatial-duration)
       var(--md-sys-motion-spring-fast-spatial);
@@ -185,7 +185,7 @@
     inline-size: var(--md-comp-selection-control-container-size);
     aspect-ratio: 1;
     border-radius: var(--md-comp-selection-control-container-shape);
-    corner-shape: var(--selection-corner-shape);
+    corner-shape: var(--_selection-corner-shape);
     pointer-events: none;
 
     &::before {

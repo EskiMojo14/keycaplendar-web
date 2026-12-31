@@ -342,7 +342,8 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 - Where a component exposes a `--md-comp-*` token, override the token rather than
   the property it sets. Add tokens for design values that are overridden from
   outside, change between variants or states, or are shared by several rules,
-  not for values used once. See [Component tokens](docs/component-tokens.md).
+  not for values used once. Prefix properties that only their own component uses
+  with `--_`. See [Component tokens](docs/component-tokens.md).
 - Always give a symbol in an empty state a backdrop shape. Do not add a
   backdrop to custom illustrations, such as the 404 artwork or `empty.svg`.
   See [Empty states](docs/empty-states.md).

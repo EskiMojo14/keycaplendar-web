@@ -67,8 +67,8 @@
   &--display {
     --md-comp-chip-outline-color: transparent;
     --md-comp-chip-icon-color: currentColor;
-    --md-comp-chip-container-color: var(--chip-display-background);
-    --md-comp-chip-label-text-color: var(--chip-display-foreground);
+    --md-comp-chip-container-color: var(--_chip-display-background);
+    --md-comp-chip-label-text-color: var(--_chip-display-foreground);
 
     align-items: center;
     gap: 8px;
