@@ -200,7 +200,7 @@
     }
 
     &:is([aria-selected="true"], [aria-current="page"]) {
-      --icon-fill: 1;
+      --md-comp-symbol-fill: 1;
       --md-comp-tabs-label-text-color: var(--md-sys-color-primary);
 
       font: var(--selected-font);
@@ -292,7 +292,7 @@
   }
 
   &__icon {
-    --icon-size: 24;
+    --md-comp-symbol-size: 24;
 
     display: inline-flex;
     flex: none;

@@ -33,10 +33,10 @@ export function TuneSymbol({
       role={role ?? (labelled ? "img" : undefined)}
       data-flip-rtl={flipRtl || undefined}
       style={{
-        "--icon-fill": typeof fill === "boolean" ? Number(fill) : undefined,
-        "--icon-grade": grade,
-        "--icon-optical-size": opticalSize,
-        "--icon-size": size,
+        "--md-comp-symbol-fill": typeof fill === "boolean" ? Number(fill) : undefined,
+        "--md-comp-symbol-grade": grade,
+        "--md-comp-symbol-optical-size": opticalSize,
+        "--md-comp-symbol-size": size,
         ...style,
       }}
     >

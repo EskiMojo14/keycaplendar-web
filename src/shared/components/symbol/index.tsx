@@ -55,10 +55,10 @@ export function MdSymbol({
       data-flip-rtl={flipRtl || undefined}
       data-can-fill={canFill ? undefined : "false"}
       style={{
-        "--icon-fill": typeof fill === "boolean" ? Number(fill) : undefined,
-        "--icon-grade": grade,
-        "--icon-optical-size": opticalSize,
-        "--icon-size": size,
+        "--md-comp-symbol-fill": typeof fill === "boolean" ? Number(fill) : undefined,
+        "--md-comp-symbol-grade": grade,
+        "--md-comp-symbol-optical-size": opticalSize,
+        "--md-comp-symbol-size": size,
         ...style,
       }}
     >

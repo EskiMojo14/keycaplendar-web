@@ -183,7 +183,7 @@
   }
 
   &__image-symbol {
-    --icon-size: 48;
+    --md-comp-symbol-size: 48;
   }
 
   &__designer {

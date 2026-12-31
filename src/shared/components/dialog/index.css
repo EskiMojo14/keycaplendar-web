@@ -119,7 +119,7 @@
   }
 
   &__hero-icon {
-    --icon-size: 24;
+    --md-comp-symbol-size: 24;
 
     display: flex;
     align-items: center;

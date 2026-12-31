@@ -319,7 +319,7 @@
   }
 
   &__icon {
-    --icon-size: 20;
+    --md-comp-symbol-size: 20;
 
     display: inline-flex;
     flex: none;
@@ -403,7 +403,7 @@
   }
 
   &__trailing-icon {
-    --icon-size: 20;
+    --md-comp-symbol-size: 20;
 
     display: inline-flex;
     flex: none;

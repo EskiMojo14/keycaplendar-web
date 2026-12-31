@@ -83,7 +83,7 @@
   }
 
   &__icon {
-    --icon-size: var(--md-comp-file-input-icon-size);
+    --md-comp-symbol-size: var(--md-comp-file-input-icon-size);
   }
 
   &__label {

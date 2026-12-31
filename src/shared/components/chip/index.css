@@ -284,7 +284,7 @@
   }
 
   &__icon {
-    --icon-size: 18;
+    --md-comp-symbol-size: 18;
 
     display: inline-flex;
     align-items: center;

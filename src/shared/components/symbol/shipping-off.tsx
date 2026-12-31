@@ -43,9 +43,9 @@ export function ShippingOffSymbol({
       aria-labelledby={ariaLabelledBy}
       role={role ?? (labelled ? "img" : undefined)}
       style={{
-        "--icon-grade": grade,
-        "--icon-size": size,
-        "--icon-optical-size": opticalSize,
+        "--md-comp-symbol-grade": grade,
+        "--md-comp-symbol-size": size,
+        "--md-comp-symbol-optical-size": opticalSize,
         ...style,
       }}
     >
@@ -69,7 +69,7 @@ export function ShippingOffSymbol({
         <MdSymbol
           fill={fill}
           size={24}
-          style={{ "--icon-optical-size": "var(--shipping-off-optical-size)" }}
+          style={{ "--md-comp-symbol-optical-size": "var(--shipping-off-optical-size)" }}
         >
           local_shipping
         </MdSymbol>

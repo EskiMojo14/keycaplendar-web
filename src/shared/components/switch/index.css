@@ -13,7 +13,7 @@
   --md-comp-switch-icon-color: var(--md-sys-color-surface-container-highest);
   --md-comp-switch-state-layer-color: var(--md-sys-color-on-surface);
   --md-comp-switch-track-opacity: 1;
-  --icon-fill: 1;
+  --md-comp-symbol-fill: 1;
 
   position: relative;
   isolation: isolate;
@@ -232,7 +232,7 @@
   }
 
   &__icon {
-    --icon-size: var(--md-comp-switch-icon-size);
+    --md-comp-symbol-size: var(--md-comp-switch-icon-size);
 
     display: inline-flex;
     font-size: calc(var(--md-comp-switch-icon-size) * 1px);

@@ -242,7 +242,7 @@
   }
 
   &__icon {
-    --icon-size: 24;
+    --md-comp-symbol-size: 24;
     --slider-icon-inset: 6px;
 
     position: absolute;
@@ -267,7 +267,7 @@
     }
 
     .slider--size-xl & {
-      --icon-size: 32;
+      --md-comp-symbol-size: 32;
       --slider-icon-inset: 8px;
 
       font-size: 32px;

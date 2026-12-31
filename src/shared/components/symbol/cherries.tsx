@@ -41,9 +41,9 @@ export function CherriesSymbol({
       aria-labelledby={ariaLabelledBy}
       role={role ?? (labelled ? "img" : undefined)}
       style={{
-        "--icon-fill": typeof fill === "boolean" ? Number(fill) : undefined,
-        "--icon-grade": grade,
-        "--icon-size": size,
+        "--md-comp-symbol-fill": typeof fill === "boolean" ? Number(fill) : undefined,
+        "--md-comp-symbol-grade": grade,
+        "--md-comp-symbol-size": size,
         ...style,
       }}
     >
