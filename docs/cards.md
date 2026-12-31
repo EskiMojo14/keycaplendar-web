@@ -265,7 +265,7 @@ Thumbnail media is lazy-loaded by default. `KeysetGrid` and `KeysetList` set
 load eagerly at normal priority; the rest stay lazy. In stacked cards, it has a fixed 16:9 crop;
 it and its placeholder use the card's corner radius. Missing or failed images show only a
 `broken_image` symbol, labelled for assistive technology, without hiding the
-title or actions.
+title or actions. If only the square thumbnail fails, the card shows the 16:9 one.
 Single-column results between 240px and 387px wide show the keyset's
 [square thumbnail](image-palettes.md#square-thumbnails) at the leading edge,
 clipped to the `Cookie6Sided` Material shape. A `<picture>` chooses between the
