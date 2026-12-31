@@ -202,6 +202,9 @@ and their palettes, during server rendering; in the browser, it shows a loading
 indicator instead of delaying navigation. If they can't be loaded, the page shows the
 usual search prompt and a snackbar with a retry action.
 
+They are cached under `keysetSearchAccountKey`, beside search results but in a different
+shape, so anything that updates that whole family has to handle both.
+
 Cards use the fixed colour roles of each set's palette, which are the same in the
 light and dark themes. Each carousel masks its square thumbnails with one shape:
 `Cookie9Sided` for added sets and `Gem` for updated ones. Thumbnails are 160px wide,
