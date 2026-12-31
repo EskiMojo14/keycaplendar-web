@@ -149,10 +149,11 @@
   }
 
   &__action.button {
+    --md-comp-button-label-text-color: var(--md-sys-color-inverse-primary);
+
     flex: 0 1 auto;
     min-inline-size: 0;
     max-inline-size: 100%;
-    color: var(--md-sys-color-inverse-primary);
     overflow-wrap: anywhere;
   }
 

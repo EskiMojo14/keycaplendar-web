@@ -3,11 +3,13 @@
   --unselected-font-letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
   --selected-font: var(--md-sys-typescale-emphasized-label-large);
   --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-label-large-letter-spacing);
-  --button-container-height: calc(40px + var(--md-density-px));
-  --button-icon-size: 20;
-  --button-outline-width: 1px;
-  --button-selected-corner: var(--md-sys-shape-medium);
-  --button-pressed-corner: var(--md-sys-shape-small);
+  --md-comp-button-container-color: var(--md-sys-color-primary);
+  --md-comp-button-label-text-color: var(--md-sys-color-on-primary);
+  --md-comp-button-container-height: calc(40px + var(--md-density-px));
+  --md-comp-button-icon-size: 20;
+  --md-comp-button-outline-width: 1px;
+  --md-comp-button-selected-container-shape: var(--md-sys-shape-medium);
+  --md-comp-button-pressed-container-shape: var(--md-sys-shape-small);
   --icon-fill: 0;
 
   position: relative;
@@ -17,13 +19,13 @@
   justify-content: center;
   gap: 8px;
   min-inline-size: 64px;
-  min-block-size: var(--button-container-height);
+  min-block-size: var(--md-comp-button-container-height);
   padding-inline: 16px;
   border: 0;
   /* A finite radius lets the shape interpolate immediately instead of from 99999px. */
-  border-radius: calc(var(--button-container-height) / 2);
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
+  border-radius: calc(var(--md-comp-button-container-height) / 2);
+  background: var(--md-comp-button-container-color);
+  color: var(--md-comp-button-label-text-color);
   font: var(--unselected-font);
   letter-spacing: var(--unselected-font-letter-spacing);
   text-decoration: none;
@@ -57,7 +59,7 @@
     inset: 0;
     border-radius: inherit;
     background: currentColor;
-    opacity: var(--button-state-layer-opacity, 0);
+    opacity: var(--md-comp-button-state-layer-opacity, 0);
     content: "";
     pointer-events: none;
     transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
@@ -78,70 +80,73 @@
   &:is([aria-pressed="true"], [aria-current="page"]) {
     --icon-fill: 1;
 
-    border-radius: var(--button-selected-corner);
+    border-radius: var(--md-comp-button-selected-container-shape);
     font: var(--selected-font);
     letter-spacing: var(--selected-font-letter-spacing);
   }
 
   &--color-elevated {
-    background: var(--md-sys-color-surface-container-low);
-    color: var(--md-sys-color-primary);
+    --md-comp-button-container-color: var(--md-sys-color-surface-container-low);
+    --md-comp-button-label-text-color: var(--md-sys-color-primary);
+
     box-shadow: var(--md-sys-elevation-shadow-level1);
 
     &:is([aria-pressed="true"], [aria-current="page"]):is(
         :not(:disabled, [aria-disabled="true"]),
         .button--loading
       ) {
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
+      --md-comp-button-container-color: var(--md-sys-color-primary);
+      --md-comp-button-label-text-color: var(--md-sys-color-on-primary);
     }
   }
 
   &--color-filled {
-    background: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
+    --md-comp-button-container-color: var(--md-sys-color-primary);
+    --md-comp-button-label-text-color: var(--md-sys-color-on-primary);
 
     &[aria-pressed="false"]:is(:not(:disabled, [aria-disabled="true"]), .button--loading) {
-      background: var(--md-sys-color-surface-container);
-      color: var(--md-sys-color-on-surface-variant);
+      --md-comp-button-container-color: var(--md-sys-color-surface-container);
+      --md-comp-button-label-text-color: var(--md-sys-color-on-surface-variant);
     }
   }
 
   &--color-tonal {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    --md-comp-button-container-color: var(--md-sys-color-secondary-container);
+    --md-comp-button-label-text-color: var(--md-sys-color-on-secondary-container);
 
     &:is([aria-pressed="true"], [aria-current="page"]):is(
         :not(:disabled, [aria-disabled="true"]),
         .button--loading
       ) {
-      background: var(--md-sys-color-secondary);
-      color: var(--md-sys-color-on-secondary);
+      --md-comp-button-container-color: var(--md-sys-color-secondary);
+      --md-comp-button-label-text-color: var(--md-sys-color-on-secondary);
     }
   }
 
   &--color-outlined {
-    border: var(--button-outline-width) solid var(--md-sys-color-outline-variant);
-    background: transparent;
-    color: var(--md-sys-color-on-surface-variant);
+    --md-comp-button-container-color: transparent;
+    --md-comp-button-label-text-color: var(--md-sys-color-on-surface-variant);
+    --md-comp-button-outline-color: var(--md-sys-color-outline-variant);
+
+    border: var(--md-comp-button-outline-width) solid var(--md-comp-button-outline-color);
 
     &:is([aria-pressed="true"], [aria-current="page"]):is(
         :not(:disabled, [aria-disabled="true"]),
         .button--loading
       ) {
-      border-color: transparent;
-      background: var(--md-sys-color-inverse-surface);
-      color: var(--md-sys-color-inverse-on-surface);
+      --md-comp-button-outline-color: transparent;
+      --md-comp-button-container-color: var(--md-sys-color-inverse-surface);
+      --md-comp-button-label-text-color: var(--md-sys-color-inverse-on-surface);
     }
   }
 
   &--color-text {
-    background: transparent;
-    color: var(--md-sys-color-primary);
+    --md-comp-button-container-color: transparent;
+    --md-comp-button-label-text-color: var(--md-sys-color-primary);
   }
 
   &--size-extra-small {
-    --button-container-height: calc(32px + var(--md-density-px));
+    --md-comp-button-container-height: calc(32px + var(--md-density-px));
 
     gap: 4px;
     padding-inline: 12px;
@@ -156,10 +161,10 @@
     --unselected-font-letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
     --selected-font: var(--md-sys-typescale-emphasized-title-medium);
     --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-title-medium-letter-spacing);
-    --button-container-height: calc(56px + var(--md-density-px));
-    --button-icon-size: 24;
-    --button-selected-corner: var(--md-sys-shape-large);
-    --button-pressed-corner: var(--md-sys-shape-medium);
+    --md-comp-button-container-height: calc(56px + var(--md-density-px));
+    --md-comp-button-icon-size: 24;
+    --md-comp-button-selected-container-shape: var(--md-sys-shape-large);
+    --md-comp-button-pressed-container-shape: var(--md-sys-shape-medium);
 
     padding-inline: 24px;
   }
@@ -171,11 +176,11 @@
     --selected-font-letter-spacing: var(
       --md-sys-typescale-emphasized-headline-small-letter-spacing
     );
-    --button-container-height: calc(96px + var(--md-density-px));
-    --button-icon-size: 32;
-    --button-outline-width: 2px;
-    --button-selected-corner: var(--md-sys-shape-extra-large);
-    --button-pressed-corner: var(--md-sys-shape-large);
+    --md-comp-button-container-height: calc(96px + var(--md-density-px));
+    --md-comp-button-icon-size: 32;
+    --md-comp-button-outline-width: 2px;
+    --md-comp-button-selected-container-shape: var(--md-sys-shape-extra-large);
+    --md-comp-button-pressed-container-shape: var(--md-sys-shape-large);
 
     gap: 12px;
     padding-inline: 48px;
@@ -188,11 +193,11 @@
     --selected-font-letter-spacing: var(
       --md-sys-typescale-emphasized-headline-large-letter-spacing
     );
-    --button-container-height: calc(136px + var(--md-density-px));
-    --button-icon-size: 40;
-    --button-outline-width: 3px;
-    --button-selected-corner: var(--md-sys-shape-extra-large);
-    --button-pressed-corner: var(--md-sys-shape-large);
+    --md-comp-button-container-height: calc(136px + var(--md-density-px));
+    --md-comp-button-icon-size: 40;
+    --md-comp-button-outline-width: 3px;
+    --md-comp-button-selected-container-shape: var(--md-sys-shape-extra-large);
+    --md-comp-button-pressed-container-shape: var(--md-sys-shape-large);
 
     gap: 16px;
     padding-inline: 64px;
@@ -213,29 +218,30 @@
 
   @media (hover: hover) {
     &:not(:disabled, [aria-disabled="true"]):hover {
-      --button-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+      --md-comp-button-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
     }
   }
 
   &:not(:disabled):is(:not([aria-disabled="true"]), .button--loading):focus-visible {
-    --button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+    --md-comp-button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
 
     outline: 2px solid var(--md-sys-color-primary);
     outline-offset: 3px;
   }
 
   &:not(:disabled, [aria-disabled="true"]):active {
-    --button-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    --md-comp-button-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
 
-    border-radius: var(--button-pressed-corner);
+    border-radius: var(--md-comp-button-pressed-container-shape);
   }
 
   &:is(:disabled, [aria-disabled="true"]):not(.button--loading) {
-    color: color-mix(
+    --md-comp-button-label-text-color: color-mix(
       in srgb,
-      var(--button-disabled-color, var(--md-sys-color-on-surface)) 38%,
+      var(--md-comp-button-disabled-color, var(--md-sys-color-on-surface)) 38%,
       transparent
     );
+
     cursor: not-allowed;
     box-shadow: var(--md-sys-elevation-shadow-level0);
   }
@@ -247,39 +253,39 @@
   &--color-elevated:is(:disabled, [aria-disabled="true"]):not(.button--loading),
   &--color-filled:is(:disabled, [aria-disabled="true"]):not(.button--loading),
   &--color-tonal:is(:disabled, [aria-disabled="true"]):not(.button--loading) {
-    background: color-mix(
+    --md-comp-button-container-color: color-mix(
       in srgb,
-      var(--button-disabled-color, var(--md-sys-color-on-surface)) 12%,
+      var(--md-comp-button-disabled-color, var(--md-sys-color-on-surface)) 12%,
       transparent
     );
   }
 
   &--color-outlined:is(:disabled, [aria-disabled="true"]):not(.button--loading) {
-    border-color: color-mix(
+    --md-comp-button-outline-color: color-mix(
       in srgb,
-      var(--button-disabled-color, var(--md-sys-color-on-surface)) 12%,
+      var(--md-comp-button-disabled-color, var(--md-sys-color-on-surface)) 12%,
       transparent
     );
   }
 
   &--color-text:is(:disabled, [aria-disabled="true"]):not(.button--loading) {
-    background: transparent;
+    --md-comp-button-container-color: transparent;
   }
 
   &__icon {
-    --icon-size: var(--button-icon-size);
+    --icon-size: var(--md-comp-button-icon-size);
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: none;
-    font-size: calc(var(--button-icon-size) * 1px);
+    font-size: calc(var(--md-comp-button-icon-size) * 1px);
   }
 
   &__progress {
     --circular-progress-size: min(
-      calc(var(--button-icon-size) * 1px),
-      var(--button-container-height)
+      calc(var(--md-comp-button-icon-size) * 1px),
+      var(--md-comp-button-container-height)
     );
 
     position: absolute;
