@@ -5,8 +5,8 @@
 }
 
 .menu-sheet {
-  --menu-container-color: var(--md-sys-color-surface-container-low);
-  --menu-content-color: var(--md-sys-color-on-surface);
+  --md-comp-menu-container-color: var(--md-sys-color-surface-container-low);
+  --md-comp-menu-label-text-color: var(--md-sys-color-on-surface);
 
   position: fixed;
   display: none;
@@ -18,8 +18,8 @@
   padding: 2px 0;
   border: 0;
   border-radius: var(--md-sys-shape-large);
-  background: var(--menu-container-color);
-  color: var(--menu-content-color);
+  background: var(--md-comp-menu-container-color);
+  color: var(--md-comp-menu-label-text-color);
   box-shadow: var(--md-sys-elevation-shadow-level2);
 
   @supports (position-area: block-end) {
@@ -86,27 +86,27 @@
 }
 
 .menu {
-  --menu-icon-color: var(--md-sys-color-on-surface-variant);
-  --menu-state-color: var(--md-sys-color-on-surface);
-  --menu-focus-color: var(--md-sys-color-secondary);
-  --menu-selected-container-color: var(--md-sys-color-tertiary-container);
-  --menu-selected-content-color: var(--md-sys-color-on-tertiary-container);
-  --menu-selected-disabled-container-color: color-mix(
+  --md-comp-menu-icon-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-menu-state-layer-color: var(--md-sys-color-on-surface);
+  --md-comp-menu-focus-indicator-color: var(--md-sys-color-secondary);
+  --md-comp-menu-selected-item-container-color: var(--md-sys-color-tertiary-container);
+  --md-comp-menu-selected-item-label-text-color: var(--md-sys-color-on-tertiary-container);
+  --md-comp-menu-disabled-selected-item-container-color: color-mix(
     in srgb,
     var(--md-sys-color-tertiary-container) 38%,
     var(--md-sys-color-surface-container-low)
   );
 
   &--color-vibrant {
-    --menu-container-color: var(--md-sys-color-tertiary-container);
-    --menu-content-color: var(--md-sys-color-on-tertiary-container);
-    --menu-icon-color: var(--md-sys-color-on-tertiary-container);
+    --md-comp-menu-container-color: var(--md-sys-color-tertiary-container);
+    --md-comp-menu-label-text-color: var(--md-sys-color-on-tertiary-container);
+    --md-comp-menu-icon-color: var(--md-sys-color-on-tertiary-container);
     /* On-tertiary-container layers reduce medium-palette text contrast below 4.5:1. */
-    --menu-state-color: var(--md-sys-color-on-surface);
-    --menu-focus-color: var(--md-sys-color-on-tertiary-container);
-    --menu-selected-container-color: var(--md-sys-color-tertiary);
-    --menu-selected-content-color: var(--md-sys-color-on-tertiary);
-    --menu-selected-disabled-container-color: var(--md-sys-color-tertiary);
+    --md-comp-menu-state-layer-color: var(--md-sys-color-on-surface);
+    --md-comp-menu-focus-indicator-color: var(--md-sys-color-on-tertiary-container);
+    --md-comp-menu-selected-item-container-color: var(--md-sys-color-tertiary);
+    --md-comp-menu-selected-item-label-text-color: var(--md-sys-color-on-tertiary);
+    --md-comp-menu-disabled-selected-item-container-color: var(--md-sys-color-tertiary);
   }
 
   &:has(> .menu__items > .menu__group) {
@@ -130,7 +130,7 @@
     }
 
     &:focus-visible {
-      outline: 3px solid var(--menu-focus-color);
+      outline: 3px solid var(--md-comp-menu-focus-indicator-color);
       outline-offset: -3px;
     }
   }
@@ -144,7 +144,7 @@
   &__group {
     padding: 2px 0;
     border-radius: var(--md-sys-shape-small);
-    background: var(--menu-container-color);
+    background: var(--md-comp-menu-container-color);
     box-shadow: var(--md-sys-elevation-shadow-level2);
 
     &:first-child {
@@ -167,7 +167,7 @@
     align-items: center;
     min-block-size: 32px;
     padding-inline: 12px;
-    color: var(--menu-icon-color);
+    color: var(--md-comp-menu-icon-color);
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     overflow-wrap: anywhere;
@@ -179,7 +179,8 @@
   --unselected-font-letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
   --selected-font: var(--md-sys-typescale-emphasized-body-large);
   --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-body-large-letter-spacing);
-  --menu-item-content-color: var(--menu-content-color);
+  --md-comp-menu-item-container-color: transparent;
+  --md-comp-menu-item-label-text-color: var(--md-comp-menu-label-text-color);
 
   position: relative;
   isolation: isolate;
@@ -192,8 +193,8 @@
   padding: 12px;
   border: 0;
   border-radius: var(--md-sys-shape-extra-small);
-  background: transparent;
-  color: var(--menu-item-content-color);
+  background: var(--md-comp-menu-item-container-color);
+  color: var(--md-comp-menu-item-label-text-color);
   font: var(--unselected-font);
   letter-spacing: var(--unselected-font-letter-spacing);
   text-align: start;
@@ -233,8 +234,8 @@
     z-index: -1;
     inset: 0;
     border-radius: inherit;
-    background: var(--menu-state-color);
-    opacity: var(--menu-item-state-opacity, 0);
+    background: var(--md-comp-menu-state-layer-color);
+    opacity: var(--md-comp-menu-item-state-layer-opacity, 0);
     content: "";
     pointer-events: none;
     transition:
@@ -245,7 +246,7 @@
   }
 
   > .ripple {
-    color: var(--menu-state-color);
+    color: var(--md-comp-menu-state-layer-color);
   }
 
   &:has(> .ripple[data-active])::before {
@@ -255,20 +256,20 @@
 
   &:not(:disabled, [aria-disabled="true"]) {
     &:hover {
-      --menu-item-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+      --md-comp-menu-item-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
     }
 
     &:active {
-      --menu-item-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+      --md-comp-menu-item-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
     }
   }
 
   :where(.menu[data-keyboard-navigation="true"]) &:is(:focus, [data-active="true"]) {
-    outline: 3px solid var(--menu-focus-color);
+    outline: 3px solid var(--md-comp-menu-focus-indicator-color);
     outline-offset: -3px;
 
     &:not([aria-disabled="true"]) {
-      --menu-item-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      --md-comp-menu-item-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
     }
   }
 
@@ -277,10 +278,10 @@
   }
 
   &:is([aria-selected="true"], [aria-checked="true"]) {
-    --menu-item-content-color: var(--menu-selected-content-color);
+    --md-comp-menu-item-container-color: var(--md-comp-menu-selected-item-container-color);
+    --md-comp-menu-item-label-text-color: var(--md-comp-menu-selected-item-label-text-color);
 
     border-radius: var(--md-sys-shape-medium);
-    background: var(--menu-selected-container-color);
     font: var(--selected-font);
     letter-spacing: var(--selected-font-letter-spacing);
 
@@ -289,11 +290,11 @@
       color: inherit;
     }
 
-    --menu-focus-color: var(--menu-selected-content-color);
+    --md-comp-menu-focus-indicator-color: var(--md-comp-menu-selected-item-label-text-color);
   }
 
   &:is(:disabled, [aria-disabled="true"]) {
-    color: color-mix(in srgb, var(--menu-item-content-color) 38%, transparent);
+    color: color-mix(in srgb, var(--md-comp-menu-item-label-text-color) 38%, transparent);
     cursor: default;
 
     .menu-item__icon,
@@ -302,7 +303,9 @@
     }
 
     &:is([aria-selected="true"], [aria-checked="true"]) {
-      background: var(--menu-selected-disabled-container-color);
+      --md-comp-menu-item-container-color: var(
+        --md-comp-menu-disabled-selected-item-container-color
+      );
     }
 
     @media (forced-colors: active) {
@@ -321,7 +324,7 @@
     display: inline-flex;
     flex: none;
     inline-size: 20px;
-    color: var(--menu-icon-color);
+    color: var(--md-comp-menu-icon-color);
     transition: color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
 
@@ -392,7 +395,7 @@
     flex: none;
     gap: 8px;
     margin-inline-start: auto;
-    color: var(--menu-icon-color);
+    color: var(--md-comp-menu-icon-color);
     font: var(--md-sys-typescale-label-small);
     letter-spacing: var(--md-sys-typescale-label-small-letter-spacing);
     transition: color var(--md-sys-motion-spring-fast-effects-duration)
@@ -417,10 +420,10 @@
       color: HighlightText;
       forced-color-adjust: none;
 
-      --menu-focus-color: HighlightText;
+      --md-comp-menu-focus-indicator-color: HighlightText;
     }
 
-    --menu-focus-color: CanvasText;
+    --md-comp-menu-focus-indicator-color: CanvasText;
 
     &:is(:disabled, [aria-disabled="true"]) {
       color: GrayText;

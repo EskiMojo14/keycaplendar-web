@@ -126,8 +126,8 @@
     --popover-align-offset: 4px;
     --md-comp-fab-menu-item-container-color: var(--md-sys-color-primary-container);
     --md-comp-fab-menu-item-label-text-color: var(--md-sys-color-on-primary-container);
-    --menu-state-color: var(--md-comp-fab-menu-item-label-text-color);
-    --menu-focus-color: var(--md-comp-fab-menu-item-label-text-color);
+    --md-comp-menu-state-layer-color: var(--md-comp-fab-menu-item-label-text-color);
+    --md-comp-menu-focus-indicator-color: var(--md-comp-fab-menu-item-label-text-color);
 
     min-inline-size: 0;
     min-block-size: min(64px, calc(100dvh - 16px));
@@ -163,8 +163,8 @@
     & .fab-menu-item {
       --unselected-font: var(--md-sys-typescale-title-medium);
       --unselected-font-letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
-      --menu-item-content-color: var(--md-comp-fab-menu-item-label-text-color);
-      --menu-icon-color: var(--md-comp-fab-menu-item-label-text-color);
+      --md-comp-menu-item-label-text-color: var(--md-comp-fab-menu-item-label-text-color);
+      --md-comp-menu-icon-color: var(--md-comp-fab-menu-item-label-text-color);
       --md-comp-button-container-color: var(--md-comp-fab-menu-item-container-color);
       --md-comp-button-label-text-color: var(--md-comp-fab-menu-item-label-text-color);
       --md-comp-button-container-height: 56px;
