@@ -221,7 +221,11 @@ export const EmptyWithMessage = meta.story({
 });
 
 export const StickyHeader = meta.story({
-  args: { data: manyRows, stickyHeader: true, style: { "--data-table-max-block-size": "360px" } },
+  args: {
+    data: manyRows,
+    stickyHeader: true,
+    style: { "--md-comp-data-table-max-block-size": "360px" },
+  },
 });
 
 /** Grouped header rows stack while the body scrolls beneath them. */
@@ -230,7 +234,7 @@ export const StickyGroupedHeader = meta.story({
     columns: groupedColumns,
     data: manyRows,
     stickyHeader: true,
-    style: { "--data-table-max-block-size": "360px" },
+    style: { "--md-comp-data-table-max-block-size": "360px" },
   },
 });
 
@@ -240,7 +244,7 @@ export const PinnedColumns = meta.story({
     columns: pinnedColumns,
     data: manyRows,
     stickyHeader: true,
-    style: { "--data-table-max-block-size": "360px" },
+    style: { "--md-comp-data-table-max-block-size": "360px" },
   },
   decorators: [(Story) => <div style={{ inlineSize: "360px" }}>{Story()}</div>],
 });

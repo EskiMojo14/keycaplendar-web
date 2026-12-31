@@ -52,7 +52,7 @@ const columns = helper.columns([
   `EmptyState` as `empty` for a more specific message or a heading level that
   fits the page outline.
 - **Long tables:** pass `pageSize` to split the rows into pages, or pass
-  `stickyHeader` and set `--data-table-max-block-size` in the table's `style`
+  `stickyHeader` and set `--md-comp-data-table-max-block-size` in the table's `style`
   to keep the header visible while the rows scroll. Grouped header rows stack,
   so each group stays above its columns.
 - **Pages:** `pageSize` takes one of the rows-per-page choices in
@@ -85,8 +85,12 @@ const columns = helper.columns([
   `options.getRowId` so IDs stay stable as the data changes. The caller owns
   what a choice means, such as filtering other content.
 - **Container colour:** the table fills with `surface`. Set
-  `--data-table-container-color` in its `style` or class to match a different
-  surface, such as a card's.
+  `--md-comp-data-table-container-color` in its `style` or class to match a
+  different surface, such as a card's.
+- **Tables that fill a card:** also set `--md-comp-data-table-outline-width` to
+  `0` and `--md-comp-data-table-container-shape` to `--md-sys-shape-none`, so
+  the card is the only visible container. See
+  [Component tokens](component-tokens.md).
 
 Wide tables scroll sideways rather than squeezing their columns. The scroller
 is focusable, so keyboard users can scroll it.

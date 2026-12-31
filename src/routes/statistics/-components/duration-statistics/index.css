@@ -20,14 +20,14 @@
     /* Tables run to the card's edges, so the card is their only container. Cells keep their own
        16px inset, which lines them up with the card's text. */
     > .data-table {
-      --data-table-container-color: var(--card-container-color);
+      --md-comp-data-table-container-color: var(--card-container-color);
+      --md-comp-data-table-container-shape: var(--md-sys-shape-none);
+      --md-comp-data-table-outline-width: 0;
       /* Rows scroll beneath the sticky header within roughly the window's visible content. */
-      --data-table-max-block-size: max(320px, 100dvh - 20rem);
+      --md-comp-data-table-max-block-size: max(320px, 100dvh - 20rem);
 
       margin: 0 -16px -16px;
       max-inline-size: none;
-      border: 0;
-      border-radius: 0;
     }
   }
 

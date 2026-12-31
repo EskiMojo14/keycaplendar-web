@@ -66,7 +66,7 @@ export interface DataTableProps<TData extends RowData> extends Omit<
   /** Names the table. Keep it visible unless a nearby heading already says the same. */
   caption: ReactNode;
   hideCaption?: boolean;
-  /** Keeps the header row visible while the rows scroll within `--data-table-max-block-size`. */
+  /** Keeps the header row visible while the rows scroll within `--md-comp-data-table-max-block-size`. */
   stickyHeader?: boolean;
   /** Replaces the default empty state shown when there are no rows, such as with a more specific `EmptyState`. */
   empty?: ReactNode;
