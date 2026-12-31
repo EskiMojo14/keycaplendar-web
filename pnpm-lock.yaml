@@ -244,8 +244,8 @@ importers:
         specifier: ^2.121.0
         version: 2.121.0(@opentelemetry/api@1.9.1)
       '@tanstack/charts':
-        specifier: 1.6.1
-        version: 1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.21)
+        specifier: 1.7.2
+        version: 1.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.21)
       '@tanstack/react-devtools':
         specifier: 0.10.17
         version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3356,8 +3356,8 @@ packages:
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
 
-  '@tanstack/charts@1.6.1':
-    resolution: {integrity: sha512-2D0M/GRbNBhJRW/Xxd5ns1xNcoMQK4zzmD6DCDWV7HM8wLIaynpCjBZpQsZd/w5wWNzdbrND2M/Usz2DWOMFyw==}
+  '@tanstack/charts@1.7.2':
+    resolution: {integrity: sha512-YZKYFUvItKJJd1sfrLV5uCjFxVsAjwvmzIl4flqRgMFQYdft1xeUUJTxo3THuZ+XUeO7/P/gMmKJ56e6JNXCLQ==}
     peerDependencies:
       '@angular/core': '>=19'
       '@angular/platform-browser': '>=19'
@@ -10360,7 +10360,7 @@ snapshots:
 
   '@swc/helpers@0.5.24': {}
 
-  '@tanstack/charts@1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.21)':
+  '@tanstack/charts@1.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.21)':
     dependencies:
       '@types/d3-force': 3.0.10
       '@types/d3-geo': 3.1.1
