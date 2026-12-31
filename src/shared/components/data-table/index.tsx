@@ -175,7 +175,7 @@ export function DataTable<TData extends RowData>({
                 key={group.id}
                 {...bem("header-row")}
                 // A sticky header stacks its rows, so grouped headers stay above their columns.
-                style={{ "--data-table-header-depth": group.depth }}
+                style={{ "--_data-table-header-depth": group.depth }}
               >
                 {selection && group.depth === 0 && (
                   <td rowSpan={headerRowCount} {...bem("header-cell", "checkbox")}>

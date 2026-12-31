@@ -72,9 +72,9 @@ export function ColourChip({
         {...bem({ extra: className })}
         data-extended-color={paletteHex}
         style={{
-          "--chip-display-background": `var(--md-extended-color-${tonalRolePrefix}color-container)`,
-          "--chip-display-foreground": `var(${foreground})`,
-          "--chip-display-foreground-is-light": schemeLightnessValue(foreground),
+          "--_chip-display-background": `var(--md-extended-color-${tonalRolePrefix}color-container)`,
+          "--_chip-display-foreground": `var(${foreground})`,
+          "--_chip-display-foreground-is-light": schemeLightnessValue(foreground),
           ...style,
         }}
         icon={<span {...bem("swatch")} style={{ backgroundColor: hex }} />}

@@ -192,8 +192,8 @@ export function SearchSuggestions({
       positionPopover(panel, root, "start");
       const top = header?.getBoundingClientRect().bottom ?? root.getBoundingClientRect().bottom;
       const bottom = navigation ? window.innerHeight - navigation.getBoundingClientRect().top : 0;
-      panel.style.setProperty("--search-suggestions-top", `${Math.max(0, top)}px`);
-      panel.style.setProperty("--search-suggestions-bottom", `${Math.max(0, bottom)}px`);
+      panel.style.setProperty("--_search-suggestions-top", `${Math.max(0, top)}px`);
+      panel.style.setProperty("--_search-suggestions-bottom", `${Math.max(0, bottom)}px`);
     };
     const observer = new ResizeObserver(position);
     observer.observe(root);

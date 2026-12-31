@@ -6,7 +6,7 @@
   --md-comp-switch-handle-size: 16px;
   --md-comp-switch-icon-size: 16;
   --md-comp-switch-state-layer-size: 40px;
-  --switch-direction: 1;
+  --_switch-direction: 1;
   --md-comp-switch-track-color: var(--md-sys-color-surface-container-highest);
   --md-comp-switch-track-outline-color: var(--md-sys-color-outline);
   --md-comp-switch-handle-color: var(--md-sys-color-outline);
@@ -26,7 +26,7 @@
   -webkit-tap-highlight-color: transparent;
 
   &:dir(rtl) {
-    --switch-direction: -1;
+    --_switch-direction: -1;
   }
 
   /* Expand the hit target without changing the visible MD3 track dimensions. */
@@ -181,7 +181,7 @@
     .switch__input:checked ~ .switch__track > & {
       translate: calc(
           (var(--md-comp-switch-track-width) - var(--md-comp-switch-track-height)) *
-            var(--switch-direction)
+            var(--_switch-direction)
         )
         0;
     }

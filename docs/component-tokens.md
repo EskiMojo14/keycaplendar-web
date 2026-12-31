@@ -27,10 +27,7 @@ never changes doesn't need a token.
 
 Name tokens `--md-comp-<component>-<part>-<property>`, using Material's name for
 the part and property where it has one, such as
-`--md-comp-button-label-text-color`. Leave the `--md-comp-` prefix off internal
-working values: measurements, positions set from JavaScript, and animation
-progress, such as `--data-table-header-depth` and `--slider-thumb-position`.
-Other components and routes shouldn't set those.
+`--md-comp-button-label-text-color`.
 
 A component built on another has its own tokens and feeds them to the inner
 one's. A floating action button is an icon button, so its variants set
@@ -40,6 +37,17 @@ one's. A floating action button is an icon button, so its variants set
 Labels in `WillEmphasize` keep the shared `--selected-font` and
 `--unselected-font` properties, which it reads. See
 [Selection typography](selection-typography.md).
+
+## Private and shared properties
+
+Start a property with `--_` when only its own component uses it, such as a
+measurement, a position set from JavaScript, or animation progress:
+`--_data-table-header-depth`, `--_slider-thumb-position`. Never set or read these
+from another component or a route. Keep the component's name after the prefix,
+because custom properties inherit into nested components.
+
+Properties that several components share for layout have no prefix, such as
+`--navigation-rail-block-size`, `--main-margin` and `--popover-gap`.
 
 ## Declaring tokens
 

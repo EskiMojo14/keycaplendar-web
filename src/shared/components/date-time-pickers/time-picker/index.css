@@ -1,10 +1,10 @@
-@property --time-picker-rotation {
+@property --_time-picker-rotation {
   syntax: "<angle>";
   inherits: true;
   initial-value: 0deg;
 }
 
-@property --time-picker-radius {
+@property --_time-picker-radius {
   syntax: "<length>";
   inherits: true;
   initial-value: 101px;
@@ -299,9 +299,9 @@
     touch-action: none;
     user-select: none;
     transition:
-      --time-picker-rotation var(--md-sys-motion-spring-default-spatial-duration)
+      --_time-picker-rotation var(--md-sys-motion-spring-default-spatial-duration)
         var(--md-sys-motion-spring-default-spatial),
-      --time-picker-radius var(--md-sys-motion-spring-default-spatial-duration)
+      --_time-picker-radius var(--md-sys-motion-spring-default-spatial-duration)
         var(--md-sys-motion-spring-default-spatial);
   }
 
@@ -310,7 +310,7 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    rotate: var(--time-picker-rotation);
+    rotate: var(--_time-picker-rotation);
     pointer-events: none;
 
     &--highlight {
@@ -323,14 +323,14 @@
     bottom: 0;
     left: -1px;
     inline-size: 2px;
-    block-size: var(--time-picker-radius);
+    block-size: var(--_time-picker-radius);
     background: var(--md-sys-color-primary);
   }
 
   &__handle,
   &__highlight {
     position: absolute;
-    top: calc(-1 * var(--time-picker-radius) - 24px);
+    top: calc(-1 * var(--_time-picker-radius) - 24px);
     left: -24px;
     inline-size: 48px;
     block-size: 48px;
@@ -360,11 +360,11 @@
   /* Places the dial-sized copy so its centre is the dial centre, then turns it back. */
   &__highlight-face {
     position: absolute;
-    top: calc(var(--time-picker-radius) + 24px - 128px);
+    top: calc(var(--_time-picker-radius) + 24px - 128px);
     left: -104px;
     inline-size: 256px;
     block-size: 256px;
-    rotate: calc(var(--time-picker-rotation) * -1);
+    rotate: calc(var(--_time-picker-rotation) * -1);
   }
 
   &__dial-label,

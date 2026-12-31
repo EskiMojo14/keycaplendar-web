@@ -1,19 +1,19 @@
 .tooltip-trigger {
-  --interest-delay-start: var(--tooltip-delay);
-  --interest-delay-end: 1500ms;
+  --_interest-delay-start: var(--_tooltip-delay);
+  --_interest-delay-end: 1500ms;
 
-  interest-delay-start: var(--interest-delay-start);
-  interest-delay-end: var(--interest-delay-end);
+  interest-delay-start: var(--_interest-delay-start);
+  interest-delay-end: var(--_interest-delay-end);
 
   &:focus-visible {
-    --interest-delay-start: 0ms;
+    --_interest-delay-start: 0ms;
   }
 }
 
 /* Set by the component: `:root:has()` would restyle every trigger as unrelated elements change. */
 :root[data-tooltip-open] {
   .tooltip-trigger {
-    --interest-delay-start: 0ms;
+    --_interest-delay-start: 0ms;
   }
 
   .tooltip:not(:is(:popover-open, .\:popover-open)) {

@@ -1,4 +1,4 @@
-@property --loading-indicator-progress {
+@property --_loading-indicator-progress {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
@@ -6,8 +6,8 @@
 
 .loading-indicator {
   --md-comp-loading-indicator-active-indicator-color: var(--md-sys-color-primary);
-  --loading-indicator-morph-interval: 650ms;
-  --loading-indicator-rotation-duration: 4666ms;
+  --_loading-indicator-morph-interval: 650ms;
+  --_loading-indicator-rotation-duration: 4666ms;
 
   position: relative;
   display: inline-flex;
@@ -39,7 +39,7 @@
     block-size: 100%;
     direction: ltr;
     fill: currentColor;
-    animation: loading-indicator-rotate var(--loading-indicator-rotation-duration)
+    animation: loading-indicator-rotate var(--_loading-indicator-rotation-duration)
       var(--md-sys-motion-easing-linear) infinite;
 
     @media (prefers-reduced-motion: reduce) {
@@ -49,7 +49,7 @@
 
   &__shape {
     transform-origin: 50% 50%;
-    rotate: calc((var(--loading-indicator-step, 1) + var(--loading-indicator-progress)) * 90deg);
+    rotate: calc((var(--_loading-indicator-step, 1) + var(--_loading-indicator-progress)) * 90deg);
   }
 }
 

@@ -25,7 +25,7 @@ These also combine: each can look cheap alone and be expensive beside another.
 - **Depends on another component or an event:** toggle an attribute from
   JavaScript. An open tooltip sets `data-tooltip-open` on the root.
 - **Affects only the element with `:has()`:** set a custom property there and
-  read it in the other rule. Expandable lists set `--list-expandable-duration`.
+  read it in the other rule. Expandable lists set `--_list-expandable-duration`.
 
 ## Checking a page
 

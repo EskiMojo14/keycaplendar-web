@@ -6,7 +6,7 @@
 
 .text-field {
   --md-comp-text-field-container-color: transparent;
-  --text-field-container-fill: var(--md-comp-text-field-container-color);
+  --_text-field-container-fill: var(--md-comp-text-field-container-color);
   --md-comp-text-field-outline-color: var(--md-sys-color-outline);
   --md-comp-text-field-resting-outline-width: 1px;
   --md-comp-text-field-outline-width: var(--md-comp-text-field-resting-outline-width);
@@ -20,9 +20,9 @@
   --md-comp-text-field-caret-color: var(--md-sys-color-primary);
   --md-comp-text-field-leading-space: 16px;
   --md-comp-text-field-trailing-space: 16px;
-  --text-field-label-start: 16px;
-  --text-field-label-end: 16px;
-  --text-field-cursor: text;
+  --_text-field-label-start: 16px;
+  --_text-field-label-end: 16px;
+  --_text-field-cursor: text;
   --md-comp-text-field-block-space: max(12px, calc(16px + var(--md-density-px) / 2));
 
   display: inline-flex;
@@ -105,16 +105,16 @@
   }
 
   &--with-leading-icon {
-    --text-field-label-start: 56px;
+    --_text-field-label-start: 56px;
   }
 
   &--with-trailing-icon {
-    --text-field-label-end: 56px;
+    --_text-field-label-end: 56px;
   }
 
   @media (hover: hover) {
     &:where(:hover:has(.text-field__input:not(:disabled, [aria-disabled="true"]))) {
-      --text-field-container-fill: color-mix(
+      --_text-field-container-fill: color-mix(
         in srgb,
         var(--md-sys-color-on-surface) 8%,
         var(--md-comp-text-field-container-color)
@@ -203,7 +203,7 @@
     --md-comp-text-field-leading-icon-color: var(--md-comp-text-field-label-text-color);
     --md-comp-text-field-trailing-icon-color: var(--md-comp-text-field-label-text-color);
     --md-comp-text-field-supporting-text-color: var(--md-comp-text-field-label-text-color);
-    --text-field-cursor: not-allowed;
+    --_text-field-cursor: not-allowed;
   }
 
   &:where(:has(.text-field__input[aria-disabled="true"]:focus-visible)) .text-field__outline {
@@ -268,8 +268,8 @@
       --md-comp-text-field-container-shape-end-end,
       var(--md-sys-shape-large)
     );
-    background: var(--text-field-container-fill);
-    cursor: var(--text-field-cursor);
+    background: var(--_text-field-container-fill);
+    cursor: var(--_text-field-cursor);
     transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
   }
@@ -284,8 +284,8 @@
     position: absolute;
     z-index: 2;
     inset-block-start: 50%;
-    inset-inline-start: var(--text-field-label-start);
-    max-inline-size: calc(100% - var(--text-field-label-start) - var(--text-field-label-end));
+    inset-inline-start: var(--_text-field-label-start);
+    max-inline-size: calc(100% - var(--_text-field-label-start) - var(--_text-field-label-end));
     translate: 0 -50%;
     overflow: hidden;
     color: var(--md-comp-text-field-label-text-color);

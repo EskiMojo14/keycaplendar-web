@@ -1,9 +1,9 @@
 .md-symbol.material-symbols-rounded {
-  --icon-font-family: "Material Symbols Rounded";
+  --_icon-font-family: "Material Symbols Rounded";
 
   display: inline-block;
   user-select: none;
-  font-family: var(--icon-font-family);
+  font-family: var(--_icon-font-family);
   font-weight: 400;
   font-style: normal;
   font-size: calc(var(--md-comp-symbol-size, 24) * 1px);
@@ -15,13 +15,13 @@
   direction: ltr;
   font-feature-settings: "liga";
   font-variation-settings:
-    "FILL" var(--icon-effective-fill, var(--md-comp-symbol-fill, 0)),
+    "FILL" var(--_icon-effective-fill, var(--md-comp-symbol-fill, 0)),
     "GRAD"
       clamp(
         -25,
         var(
           --md-comp-symbol-grade,
-          var(--icon-fallback-grade, calc(var(--md-sys-color-foreground-is-light, 0) * -25))
+          var(--_icon-fallback-grade, calc(var(--md-sys-color-foreground-is-light, 0) * -25))
         ),
         200
       ),
@@ -32,11 +32,11 @@
   width: 1em;
 
   &[data-can-fill="false"] {
-    --icon-effective-fill: 0;
-    --icon-unselected-grade: calc(var(--md-sys-color-foreground-is-light, 0) * -25);
-    --icon-fallback-grade: calc(
-      var(--icon-unselected-grade) + var(--md-comp-symbol-fill, 0) *
-        (200 - var(--icon-unselected-grade))
+    --_icon-effective-fill: 0;
+    --_icon-unselected-grade: calc(var(--md-sys-color-foreground-is-light, 0) * -25);
+    --_icon-fallback-grade: calc(
+      var(--_icon-unselected-grade) + var(--md-comp-symbol-fill, 0) *
+        (200 - var(--_icon-unselected-grade))
     );
   }
 
@@ -52,25 +52,25 @@
 }
 
 .shipping-off-symbol {
-  --shipping-off-optical-size: clamp(
+  --_shipping-off-optical-size: clamp(
     20,
     var(--md-comp-symbol-optical-size, var(--md-comp-symbol-size, 24)),
     48
   );
-  --shipping-off-grade: clamp(
+  --_shipping-off-grade: clamp(
     -25,
     var(--md-comp-symbol-grade, calc(var(--md-sys-color-foreground-is-light, 0) * -25)),
     200
   );
   /* Approximate the rounded off-symbol stroke and clearance across font axes. */
-  --shipping-off-strike-width: max(
+  --_shipping-off-strike-width: max(
     0.1px,
     calc(
-      2px - max(0, var(--shipping-off-optical-size) - 24) / 24 * 0.46px +
-        var(--shipping-off-grade) * 0.0052px
+      2px - max(0, var(--_shipping-off-optical-size) - 24) / 24 * 0.46px +
+        var(--_shipping-off-grade) * 0.0052px
     )
   );
-  --shipping-off-clearance: calc(2px + var(--shipping-off-grade) * 0.0052px);
+  --_shipping-off-clearance: calc(2px + var(--_shipping-off-grade) * 0.0052px);
 
   width: calc(var(--md-comp-symbol-size, 24) * 1px);
   height: calc(var(--md-comp-symbol-size, 24) * 1px);
@@ -82,11 +82,11 @@
   }
 
   &__cutout {
-    stroke-width: calc(var(--shipping-off-strike-width) + 2 * var(--shipping-off-clearance));
+    stroke-width: calc(var(--_shipping-off-strike-width) + 2 * var(--_shipping-off-clearance));
   }
 
   &__strike {
-    stroke-width: var(--shipping-off-strike-width);
+    stroke-width: var(--_shipping-off-strike-width);
   }
 }
 
@@ -98,20 +98,20 @@
 }
 
 .cherries-symbol {
-  --cherries-grade: clamp(
+  --_cherries-grade: clamp(
     -25,
     var(--md-comp-symbol-grade, calc(var(--md-sys-color-foreground-is-light, 0) * -25)),
     200
   );
-  --cherries-stroke: max(0.1px, calc(2px + var(--cherries-grade) * 0.0052px));
-  --cherries-clearance: calc(2px + var(--cherries-grade) * 0.0052px);
+  --_cherries-stroke: max(0.1px, calc(2px + var(--_cherries-grade) * 0.0052px));
+  --_cherries-clearance: calc(2px + var(--_cherries-grade) * 0.0052px);
 
   width: calc(var(--md-comp-symbol-size, 24) * 1px);
   height: calc(var(--md-comp-symbol-size, 24) * 1px);
 
   &__outline,
   &__strike {
-    stroke-width: var(--cherries-stroke);
+    stroke-width: var(--_cherries-stroke);
     transition: stroke-width var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
   }
@@ -123,7 +123,7 @@
   }
 
   &__cutout {
-    stroke-width: calc(var(--cherries-stroke) + 2 * var(--cherries-clearance));
+    stroke-width: calc(var(--_cherries-stroke) + 2 * var(--_cherries-clearance));
     transition: stroke-width var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
   }

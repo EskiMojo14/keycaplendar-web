@@ -226,7 +226,7 @@ passing SVG-specific attributes should use span attributes and CSS instead;
 refs should use `HTMLSpanElement`, and size can be set with `--md-comp-symbol-size`.
 
 Icons can drive their own motion from the inherited
-`--navigation-rail-selection` number, which transitions from 0 to 1 with the
+`--_navigation-rail-selection` number, which transitions from 0 to 1 with the
 slow spatial spring only when a link becomes current. It does not animate on
 initial render or deselection, so motion must return to rest at both 0 and 1.
 Reduced motion skips straight to 1.

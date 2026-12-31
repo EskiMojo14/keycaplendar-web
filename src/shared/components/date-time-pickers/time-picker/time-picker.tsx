@@ -135,8 +135,8 @@ interface DialProps {
 }
 
 interface DialStyle extends CSSProperties {
-  "--time-picker-rotation": string;
-  "--time-picker-radius": string;
+  "--_time-picker-rotation": string;
+  "--_time-picker-radius": string;
 }
 
 function TimeDial({
@@ -270,8 +270,8 @@ function TimeDial({
   });
   const labels = selection === "hour" ? hourLabels : minuteLabels;
   const dialStyle: DialStyle = {
-    "--time-picker-rotation": `${rotation}deg`,
-    "--time-picker-radius": `${selectedRadius}px`,
+    "--_time-picker-rotation": `${rotation}deg`,
+    "--_time-picker-radius": `${selectedRadius}px`,
   };
 
   return (

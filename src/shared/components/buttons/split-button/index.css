@@ -1,4 +1,4 @@
-@property --split-button-inner-corner {
+@property --_split-button-inner-corner {
   syntax: "<length>";
   inherits: true;
   initial-value: 0px;
@@ -13,7 +13,7 @@
   --md-comp-split-button-trailing-button-space: 13px;
   --md-comp-split-button-trailing-icon-size: 22;
   --md-comp-split-button-outline-width: 1px;
-  --split-button-open-rotation: 180deg;
+  --_split-button-open-rotation: 180deg;
 
   display: inline-flex;
   align-items: stretch;
@@ -79,18 +79,18 @@
   }
 
   &:dir(rtl) {
-    --split-button-open-rotation: -180deg;
+    --_split-button-open-rotation: -180deg;
   }
 
   > :is(.split-button__leading, .split-button__trailing) {
-    --split-button-inner-corner: var(--md-comp-split-button-inner-corner-shape);
-    --split-button-outer-corner: calc(var(--md-comp-split-button-container-height) / 2);
+    --_split-button-inner-corner: var(--md-comp-split-button-inner-corner-shape);
+    --_split-button-outer-corner: calc(var(--md-comp-split-button-container-height) / 2);
 
     min-inline-size: 48px;
     min-block-size: var(--md-comp-split-button-container-height);
     padding-block: 0;
     transition:
-      --split-button-inner-corner var(--md-sys-motion-spring-fast-spatial-duration)
+      --_split-button-inner-corner var(--md-sys-motion-spring-fast-spatial-duration)
         var(--md-sys-motion-spring-fast-spatial),
       background-color var(--md-sys-motion-spring-fast-effects-duration)
         var(--md-sys-motion-spring-fast-effects),
@@ -103,12 +103,12 @@
 
     @media (hover: hover) {
       &:not(:disabled, [aria-disabled="true"]):hover {
-        --split-button-inner-corner: var(--md-comp-split-button-pressed-inner-corner-shape);
+        --_split-button-inner-corner: var(--md-comp-split-button-pressed-inner-corner-shape);
       }
     }
 
     &:not(:disabled, [aria-disabled="true"]):active {
-      --split-button-inner-corner: var(--md-comp-split-button-pressed-inner-corner-shape);
+      --_split-button-inner-corner: var(--md-comp-split-button-pressed-inner-corner-shape);
     }
   }
 
@@ -116,10 +116,10 @@
     flex: 1 1 auto;
     padding-inline: var(--md-comp-split-button-leading-button-leading-space)
       var(--md-comp-split-button-leading-button-trailing-space);
-    border-start-start-radius: var(--split-button-outer-corner);
-    border-end-start-radius: var(--split-button-outer-corner);
-    border-start-end-radius: var(--split-button-inner-corner);
-    border-end-end-radius: var(--split-button-inner-corner);
+    border-start-start-radius: var(--_split-button-outer-corner);
+    border-end-start-radius: var(--_split-button-outer-corner);
+    border-start-end-radius: var(--_split-button-inner-corner);
+    border-end-end-radius: var(--_split-button-inner-corner);
 
     > .button__label {
       min-inline-size: 0;
@@ -130,8 +130,8 @@
   & > &__trailing.icon-button {
     --md-comp-icon-button-icon-size: var(--md-comp-split-button-trailing-icon-size);
     /* Balance the unequal corners without changing the segment's width. */
-    --split-button-optical-offset: calc(
-      0.11 * (var(--split-button-inner-corner) - var(--split-button-outer-corner))
+    --_split-button-optical-offset: calc(
+      0.11 * (var(--_split-button-inner-corner) - var(--_split-button-outer-corner))
     );
 
     flex: none;
@@ -144,24 +144,24 @@
     );
     block-size: auto;
     padding-inline: calc(
-        var(--md-comp-split-button-trailing-button-space) + var(--split-button-optical-offset)
+        var(--md-comp-split-button-trailing-button-space) + var(--_split-button-optical-offset)
       )
-      calc(var(--md-comp-split-button-trailing-button-space) - var(--split-button-optical-offset));
-    border-start-start-radius: var(--split-button-inner-corner);
-    border-end-start-radius: var(--split-button-inner-corner);
-    border-start-end-radius: var(--split-button-outer-corner);
-    border-end-end-radius: var(--split-button-outer-corner);
+      calc(var(--md-comp-split-button-trailing-button-space) - var(--_split-button-optical-offset));
+    border-start-start-radius: var(--_split-button-inner-corner);
+    border-end-start-radius: var(--_split-button-inner-corner);
+    border-start-end-radius: var(--_split-button-outer-corner);
+    border-end-end-radius: var(--_split-button-outer-corner);
 
     &[aria-expanded="true"]:not(:disabled, [aria-disabled="true"]) {
-      --split-button-inner-corner: var(--split-button-outer-corner);
+      --_split-button-inner-corner: var(--_split-button-outer-corner);
       --md-comp-icon-button-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
 
       .split-button__indicator {
-        rotate: var(--split-button-open-rotation);
+        rotate: var(--_split-button-open-rotation);
       }
 
       &:active {
-        --split-button-inner-corner: var(--md-comp-split-button-pressed-inner-corner-shape);
+        --_split-button-inner-corner: var(--md-comp-split-button-pressed-inner-corner-shape);
       }
     }
   }

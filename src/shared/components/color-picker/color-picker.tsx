@@ -157,12 +157,12 @@ function PresetColorPalette({ selectedHex, onSelect, resetAction }: PresetColorP
               size="small"
               color="outlined"
               style={{
-                "--preset-color": `var(--md-extended-color-${preset}-color)`,
-                "--preset-on-color": `var(${onColor})`,
-                "--preset-on-color-is-light": schemeLightnessValue(onColor),
-                "--preset-color-container": `var(--md-extended-color-${preset}-color-container)`,
-                "--preset-on-color-container": `var(${onContainer})`,
-                "--preset-on-color-container-is-light": schemeLightnessValue(onContainer),
+                "--_preset-color": `var(--md-extended-color-${preset}-color)`,
+                "--_preset-on-color": `var(${onColor})`,
+                "--_preset-on-color-is-light": schemeLightnessValue(onColor),
+                "--_preset-color-container": `var(--md-extended-color-${preset}-color-container)`,
+                "--_preset-on-color-container": `var(${onContainer})`,
+                "--_preset-on-color-container-is-light": schemeLightnessValue(onContainer),
               }}
               icon={
                 <MdSymbol className={pickerBem({ element: "preset-icon" }).className}>

@@ -46,8 +46,8 @@ function revealPopover(popover: HTMLElement, placement: PopoverPlacement) {
   popover.animate(
     {
       clipPath: [
-        style.getPropertyValue(`--date-picker-docked-clip-${placement}`),
-        style.getPropertyValue("--date-picker-docked-clip-open"),
+        style.getPropertyValue(`--_date-picker-docked-clip-${placement}`),
+        style.getPropertyValue("--_date-picker-docked-clip-open"),
       ],
     },
     {

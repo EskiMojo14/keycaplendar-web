@@ -162,7 +162,7 @@ function IconButtonBase({
         extra: className ?? "",
       })}
       disabled={disabled}
-      style={{ ...style, ...(customShape && { "--icon-button-shape-clip": shaped.clip }) }}
+      style={{ ...style, ...(customShape && { "--_icon-button-shape-clip": shaped.clip }) }}
       onClick={handleClick}
       title={title}
       type={type}
@@ -281,7 +281,7 @@ function ExternalLinkIconButtonBase({
       aria-busy={loading || linkProps["aria-busy"]}
       aria-disabled={isDisabled || ariaDisabled}
       href={isDisabled ? undefined : href}
-      style={{ ...style, ...(customShape && { "--icon-button-shape-clip": shaped.clip }) }}
+      style={{ ...style, ...(customShape && { "--_icon-button-shape-clip": shaped.clip }) }}
       onAuxClick={isDisabled ? handleClick : onAuxClick}
       onClick={handleClick}
       role={isDisabled ? "link" : role}

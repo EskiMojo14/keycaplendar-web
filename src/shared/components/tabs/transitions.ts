@@ -108,7 +108,7 @@ function markOffscreenParts(scope: HTMLElement) {
   for (const part of offscreen) part.setAttribute(offscreenPartAttribute, "");
 }
 
-const scrollShiftProperty = "--tabs-scroll-shift";
+const scrollShiftProperty = "--_tabs-scroll-shift";
 
 function scrollToTop(scope: HTMLElement) {
   for (let element = scope.parentElement; element; element = element.parentElement) {

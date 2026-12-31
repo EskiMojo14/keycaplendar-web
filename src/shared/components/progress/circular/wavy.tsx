@@ -54,8 +54,8 @@ export function WavyCircularVisual({ progress, track }: WavyCircularVisualProps)
       const size = Math.min(width, height);
       const style = getComputedStyle(visual);
       const stroke = readWaveNumber(style, "stroke-width");
-      const current = readWaveNumber(style, "--circular-progress-wave-current");
-      const amplitude = readWaveNumber(style, "--circular-progress-wave-amplitude");
+      const current = readWaveNumber(style, "--_circular-progress-wave-current");
+      const amplitude = readWaveNumber(style, "--_circular-progress-wave-amplitude");
       const scale = (size - stroke) / 44;
       if (scale <= 0) {
         throw new RangeError("Circular progress stroke must be smaller than its size.");

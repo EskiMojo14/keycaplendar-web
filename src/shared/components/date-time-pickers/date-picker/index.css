@@ -5,7 +5,7 @@
   color: var(--md-sys-color-on-surface);
 
   &--docked {
-    --date-picker-docked-toolbar-block-size: 64px;
+    --_date-picker-docked-toolbar-block-size: 64px;
 
     inline-size: 100%;
 
@@ -17,8 +17,8 @@
       max-block-size: max(
         0px,
         calc(
-          var(--date-picker-docked-max-block-size, 456px) -
-            var(--date-picker-docked-toolbar-block-size)
+          var(--_date-picker-docked-max-block-size, 456px) -
+            var(--_date-picker-docked-toolbar-block-size)
         )
       );
       overflow-y: auto;
@@ -348,7 +348,7 @@
 
 @media (max-width: 320px) {
   .date-picker-calendar--docked {
-    --date-picker-docked-toolbar-block-size: 80px;
+    --_date-picker-docked-toolbar-block-size: 80px;
 
     .date-picker-calendar__navigation--docked {
       flex-wrap: wrap;
@@ -533,24 +533,24 @@
   min-inline-size: 0;
 
   &__popover {
-    --date-picker-docked-max-block-size: min(456px, calc(100dvh - 16px));
-    --date-picker-docked-clip-open: inset(0 round var(--md-sys-shape-large));
-    --date-picker-docked-clip-below: inset(0 0 100% round var(--md-sys-shape-large));
-    --date-picker-docked-clip-above: inset(100% 0 0 round var(--md-sys-shape-large));
+    --_date-picker-docked-max-block-size: min(456px, calc(100dvh - 16px));
+    --_date-picker-docked-clip-open: inset(0 round var(--md-sys-shape-large));
+    --_date-picker-docked-clip-below: inset(0 0 100% round var(--md-sys-shape-large));
+    --_date-picker-docked-clip-above: inset(100% 0 0 round var(--md-sys-shape-large));
 
     position: fixed;
     z-index: 1;
     display: none;
     inline-size: min(360px, calc(100vw - 16px));
     block-size: auto;
-    max-block-size: var(--date-picker-docked-max-block-size);
+    max-block-size: var(--_date-picker-docked-max-block-size);
     overflow: hidden;
     padding: 0;
     border: 0;
     border-radius: var(--md-sys-shape-large);
     background: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
-    clip-path: var(--date-picker-docked-clip-below);
+    clip-path: var(--_date-picker-docked-clip-below);
     opacity: 0;
     transition:
       block-size var(--md-sys-motion-spring-default-spatial-duration)
@@ -564,7 +564,7 @@
     transition-behavior: allow-discrete;
 
     &[data-placement="above"] {
-      clip-path: var(--date-picker-docked-clip-above);
+      clip-path: var(--_date-picker-docked-clip-above);
     }
 
     @supports (position-area: block-end) {
@@ -586,7 +586,7 @@
 
     &:popover-open {
       display: block;
-      clip-path: var(--date-picker-docked-clip-open);
+      clip-path: var(--_date-picker-docked-clip-open);
       opacity: 1;
     }
 

@@ -582,19 +582,19 @@
     }
 
     &__details {
-      --list-expandable-duration: var(--md-sys-motion-spring-fast-spatial-duration);
+      --_list-expandable-duration: var(--md-sys-motion-spring-fast-spatial-duration);
 
       /* Set on the details, as `:has()` before `::details-content` makes the browser restyle the
          whole page whenever any element is added or removed. */
       &:has(> summary:focus-visible) {
-        --list-expandable-duration: 0s;
+        --_list-expandable-duration: 0s;
       }
 
       &::details-content {
         transition:
-          block-size var(--list-expandable-duration) var(--md-sys-motion-spring-fast-spatial),
-          content-visibility var(--list-expandable-duration),
-          display var(--list-expandable-duration);
+          block-size var(--_list-expandable-duration) var(--md-sys-motion-spring-fast-spatial),
+          content-visibility var(--_list-expandable-duration),
+          display var(--_list-expandable-duration);
         transition-behavior: allow-discrete;
       }
     }

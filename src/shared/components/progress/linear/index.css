@@ -2,56 +2,56 @@
  * Adapted from EskiMojo14/eskimojo, revision 20f7ad2d1bebd7495eb4025840b34aaf70a2272d.
  * Copyright (c) 2026 eskimojo. Licensed under MIT; see THIRD_PARTY_NOTICES.
  */
-@property --linear-progress-start {
+@property --_linear-progress-start {
   syntax: "<percentage>";
   inherits: true;
   initial-value: 0%;
 }
 
-@property --linear-progress-end {
+@property --_linear-progress-end {
   syntax: "<length-percentage>";
   inherits: true;
   initial-value: 0%;
 }
 
-@property --linear-progress-wave-current {
+@property --_linear-progress-wave-current {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
-@property --linear-progress-wave-amplitude {
+@property --_linear-progress-wave-amplitude {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
-@property --linear-progress-wave-first-head {
+@property --_linear-progress-wave-first-head {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
-@property --linear-progress-wave-first-tail {
+@property --_linear-progress-wave-first-tail {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
-@property --linear-progress-wave-second-head {
+@property --_linear-progress-wave-second-head {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
-@property --linear-progress-wave-second-tail {
+@property --_linear-progress-wave-second-tail {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
 .linear-progress {
-  --linear-progress-travel-duration: 1800ms;
+  --_linear-progress-travel-duration: 1800ms;
 
   position: relative;
   display: block;
@@ -65,18 +65,18 @@
   }
 
   &--wave-flat .linear-progress__wave {
-    --linear-progress-wave-amplitude-easing: var(--md-sys-motion-easing-emphasized-accelerate);
+    --_linear-progress-wave-amplitude-easing: var(--md-sys-motion-easing-emphasized-accelerate);
   }
 
   &--indeterminate .linear-progress__visual {
-    --linear-progress-start: 25%;
+    --_linear-progress-start: 25%;
 
-    animation: linear-progress-travel var(--linear-progress-travel-duration)
+    animation: linear-progress-travel var(--_linear-progress-travel-duration)
       var(--md-sys-motion-easing-legacy) infinite;
   }
 
   &--determinate .linear-progress__visual {
-    transition: --linear-progress-end var(--md-sys-motion-spring-default-effects-duration)
+    transition: --_linear-progress-end var(--md-sys-motion-spring-default-effects-duration)
       var(--md-sys-motion-spring-default-effects);
   }
 
@@ -98,8 +98,8 @@
   }
 
   &__visual {
-    --linear-progress-start: 0%;
-    --linear-progress-end: clamp(4px, var(--linear-progress-value, 65%), 100%);
+    --_linear-progress-start: 0%;
+    --_linear-progress-end: clamp(4px, var(--_linear-progress-value, 65%), 100%);
 
     position: absolute;
     inset: 0;
@@ -120,18 +120,18 @@
 
     &--leading {
       inset-inline-start: 0;
-      inline-size: max(0px, calc(var(--linear-progress-start) - 4px));
+      inline-size: max(0px, calc(var(--_linear-progress-start) - 4px));
     }
 
     &--trailing {
-      inset-inline-start: min(100%, calc(var(--linear-progress-end) + 4px));
+      inset-inline-start: min(100%, calc(var(--_linear-progress-end) + 4px));
       inset-inline-end: 0;
     }
   }
 
   &__indicator {
-    inset-inline-start: var(--linear-progress-start);
-    inline-size: max(0%, calc(var(--linear-progress-end) - var(--linear-progress-start)));
+    inset-inline-start: var(--_linear-progress-start);
+    inline-size: max(0%, calc(var(--_linear-progress-end) - var(--_linear-progress-start)));
     background-color: currentColor;
 
     &[hidden] {
@@ -149,9 +149,9 @@
   }
 
   &__wave {
-    --linear-progress-wave-current: var(--linear-progress-fraction, 0);
-    --linear-progress-wave-amplitude: var(--linear-progress-wave-target, 1);
-    --linear-progress-wave-amplitude-easing: var(--md-sys-motion-easing-standard);
+    --_linear-progress-wave-current: var(--_linear-progress-fraction, 0);
+    --_linear-progress-wave-amplitude: var(--_linear-progress-wave-target, 1);
+    --_linear-progress-wave-amplitude-easing: var(--md-sys-motion-easing-standard);
 
     position: absolute;
     inset: 0;
@@ -162,10 +162,10 @@
     stroke-width: var(--md-comp-linear-progress-thickness, 4px);
     stroke-linecap: round;
     transition:
-      --linear-progress-wave-current var(--md-sys-motion-spring-default-effects-duration)
+      --_linear-progress-wave-current var(--md-sys-motion-spring-default-effects-duration)
         var(--md-sys-motion-spring-default-effects),
-      --linear-progress-wave-amplitude var(--md-sys-motion-duration-long2)
-        var(--linear-progress-wave-amplitude-easing);
+      --_linear-progress-wave-amplitude var(--md-sys-motion-duration-long2)
+        var(--_linear-progress-wave-amplitude-easing);
   }
 
   &:dir(rtl) .linear-progress__wave {
@@ -192,74 +192,74 @@
 
 @keyframes linear-progress-travel {
   0% {
-    --linear-progress-start: 0%;
-    --linear-progress-end: 0%;
+    --_linear-progress-start: 0%;
+    --_linear-progress-end: 0%;
   }
 
   50% {
-    --linear-progress-start: 20%;
-    --linear-progress-end: 75%;
+    --_linear-progress-start: 20%;
+    --_linear-progress-end: 75%;
   }
 
   100% {
-    --linear-progress-start: 100%;
-    --linear-progress-end: 100%;
+    --_linear-progress-start: 100%;
+    --_linear-progress-end: 100%;
   }
 }
 
 @keyframes linear-wave-first-head {
   0% {
-    --linear-progress-wave-first-head: 0;
+    --_linear-progress-wave-first-head: 0;
     animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
   }
 
   57.142857%,
   100% {
-    --linear-progress-wave-first-head: 1;
+    --_linear-progress-wave-first-head: 1;
   }
 }
 
 @keyframes linear-wave-first-tail {
   0%,
   14.285714% {
-    --linear-progress-wave-first-tail: 0;
+    --_linear-progress-wave-first-tail: 0;
     animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
   }
 
   71.428571%,
   100% {
-    --linear-progress-wave-first-tail: 1;
+    --_linear-progress-wave-first-tail: 1;
   }
 }
 
 @keyframes linear-wave-second-head {
   0%,
   37.142857% {
-    --linear-progress-wave-second-head: 0;
+    --_linear-progress-wave-second-head: 0;
     animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
   }
 
   85.714286%,
   100% {
-    --linear-progress-wave-second-head: 1;
+    --_linear-progress-wave-second-head: 1;
   }
 }
 
 @keyframes linear-wave-second-tail {
   0%,
   51.428571% {
-    --linear-progress-wave-second-tail: 0;
+    --_linear-progress-wave-second-tail: 0;
     animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate);
   }
 
   100% {
-    --linear-progress-wave-second-tail: 1;
+    --_linear-progress-wave-second-tail: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .linear-progress {
-    --linear-progress-travel-duration: 10s;
+    --_linear-progress-travel-duration: 10s;
 
     &--determinate .linear-progress__visual {
       transition: none;

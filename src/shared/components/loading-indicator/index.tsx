@@ -56,7 +56,7 @@ export function LoadingIndicator({
     const start = () => {
       stop();
       path.setAttribute("d", initialPath);
-      shape.style.removeProperty("--loading-indicator-step");
+      shape.style.removeProperty("--_loading-indicator-step");
       if (preference.matches) return;
 
       const style = getComputedStyle(shape);
@@ -66,16 +66,16 @@ export function LoadingIndicator({
       );
       const interval = Math.max(
         duration,
-        durationInMilliseconds(style, "--loading-indicator-morph-interval"),
+        durationInMilliseconds(style, "--_loading-indicator-morph-interval"),
       );
       const easing = style.getPropertyValue("--md-sys-motion-spring-default-spatial").trim();
 
       // The native spring drives geometry and quarter turns together, then rests until the next morph.
       animation = shape.animate(
         [
-          { "--loading-indicator-progress": 0, easing },
-          { "--loading-indicator-progress": 1, offset: duration / interval },
-          { "--loading-indicator-progress": 1 },
+          { "--_loading-indicator-progress": 0, easing },
+          { "--_loading-indicator-progress": 1, offset: duration / interval },
+          { "--_loading-indicator-progress": 1 },
         ],
         { duration: interval, iterations: Infinity },
       );
@@ -85,11 +85,11 @@ export function LoadingIndicator({
         if (typeof time === "number") {
           const cycle = Math.floor(Math.max(time, 0) / interval);
           const progress = Number.parseFloat(
-            getComputedStyle(shape).getPropertyValue("--loading-indicator-progress"),
+            getComputedStyle(shape).getPropertyValue("--_loading-indicator-progress"),
           );
           const data = shapes.pathData(cycle % shapes.morphs.length, progress, 100);
           path.setAttribute("d", data);
-          shape.style.setProperty("--loading-indicator-step", String((cycle + 1) % 4));
+          shape.style.setProperty("--_loading-indicator-step", String((cycle + 1) % 4));
         }
         frame = requestAnimationFrame(draw);
       };

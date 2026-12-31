@@ -49,16 +49,16 @@ export function WavyLinearVisual({ progress }: WavyLinearVisualProps) {
     ({ visual, width, height, time, reducedMotion }: WaveFrame) => {
       const style = getComputedStyle(visual);
       const stroke = readWaveNumber(style, "stroke-width");
-      const amplitude = readWaveNumber(style, "--linear-progress-wave-amplitude");
-      const current = readWaveNumber(style, "--linear-progress-wave-current");
+      const amplitude = readWaveNumber(style, "--_linear-progress-wave-amplitude");
+      const current = readWaveNumber(style, "--_linear-progress-wave-current");
       const offset = advanceWave(clockRef.current, time, 1000, !reducedMotion && amplitude > 0);
       const fractions =
         progress === undefined
           ? [
-              readWaveNumber(style, "--linear-progress-wave-first-tail"),
-              readWaveNumber(style, "--linear-progress-wave-first-head"),
-              readWaveNumber(style, "--linear-progress-wave-second-tail"),
-              readWaveNumber(style, "--linear-progress-wave-second-head"),
+              readWaveNumber(style, "--_linear-progress-wave-first-tail"),
+              readWaveNumber(style, "--_linear-progress-wave-first-head"),
+              readWaveNumber(style, "--_linear-progress-wave-second-tail"),
+              readWaveNumber(style, "--_linear-progress-wave-second-head"),
             ]
           : [0, current];
       const paths = initial.cache.paths({

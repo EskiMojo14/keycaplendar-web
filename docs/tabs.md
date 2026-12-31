@@ -178,7 +178,7 @@ Connected-group navigation, including Back/Forward, always opens the destination
 at the top and skips router scroll restoration for that navigation. The adapter
 resets the panel's scrolling ancestors inside the update callback, before the
 new state is captured. Old snapshots are positioned against the scope, so it
-offsets them by the reset distance (`--tabs-scroll-shift`) to keep them where
+offsets them by the reset distance (`--_tabs-scroll-shift`) to keep them where
 they were captured. Horizontal slides never bring off-screen content into view,
 so named panel parts outside the visible part of the scope are marked with
 `data-tabs-offscreen` and excluded from both captures. Vertical transitions

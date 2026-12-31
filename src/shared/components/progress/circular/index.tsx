@@ -49,9 +49,9 @@ export function CircularProgress({
         extra: className,
       })}
       style={{
-        "--circular-progress-value": fraction === undefined ? undefined : fraction * 100,
-        "--circular-progress-fraction": fraction,
-        "--circular-progress-wave-target": amplitude,
+        "--_circular-progress-value": fraction === undefined ? undefined : fraction * 100,
+        "--_circular-progress-fraction": fraction,
+        "--_circular-progress-wave-target": amplitude,
         ...style,
       }}
     >

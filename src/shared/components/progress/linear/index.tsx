@@ -45,9 +45,9 @@ export function LinearProgress({
         extra: className,
       })}
       style={{
-        "--linear-progress-value": fraction === undefined ? undefined : `${fraction * 100}%`,
-        "--linear-progress-fraction": fraction,
-        "--linear-progress-wave-target": amplitude,
+        "--_linear-progress-value": fraction === undefined ? undefined : `${fraction * 100}%`,
+        "--_linear-progress-fraction": fraction,
+        "--_linear-progress-wave-target": amplitude,
         ...style,
       }}
     >
