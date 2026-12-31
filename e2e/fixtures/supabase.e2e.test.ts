@@ -31,6 +31,7 @@ test("concurrent retries create only one keyset", async ({ localDatabase, testSt
     ic_date: "2026-01-01",
     details: "https://example.com",
     thumbnail: "https://example.com/image.png",
+    square_thumbnail: "https://example.com/square-image.png",
     supplemental_images: [],
     gb_launch_precision: "day",
     designers: [designer],
