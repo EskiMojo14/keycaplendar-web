@@ -337,10 +337,16 @@ for (const [index, write] of plan.writes.entries()) {
         `Kept the stored ${column} of ${write.keysetId}, which could not be copied again: ${copy.reason}`,
       );
     } else if (copy) {
+      let used = "still uses its legacy URL";
+      if (column === "square_thumbnail") {
+        // `copies` holds thumbnails first, so this is the stored copy unless that failed too.
+        write.columns.square_thumbnail = write.columns.thumbnail;
+        used = "uses its 16:9 thumbnail instead";
+      }
       const issues = plan.issues.get(write.keysetId) ?? [];
       issues.push({
         reason: imageLabels[column].unavailable,
-        details: `The legacy ${imageLabels[column].singular} could not be copied, so the keyset still uses its legacy URL: ${copy.reason}.`,
+        details: `The legacy ${imageLabels[column].singular} could not be copied, so the keyset ${used}: ${copy.reason}.`,
       });
       plan.issues.set(write.keysetId, issues);
     }
