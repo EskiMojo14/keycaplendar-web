@@ -510,6 +510,8 @@ test("keeps root images on edit and returns to the detail page that opened the e
       ic_date: "2019-10-31",
       details: "https://example.com/details",
       thumbnail,
+      // An unreachable square is replaced with a crop of the thumbnail.
+      square_thumbnail: "https://images.invalid/square.png",
     },
   ]);
   await supabaseAdmin
@@ -543,7 +545,7 @@ test("keeps root images on edit and returns to the detail page that opened the e
     .poll(async () => {
       const { data } = await supabaseAdmin
         .from("keysets")
-        .select("colorway, thumbnail, supplemental_images, sales_graph")
+        .select("colorway, thumbnail, square_thumbnail, supplemental_images, sales_graph")
         .eq("id", keysetId)
         .single()
         .throwOnError();
@@ -552,6 +554,7 @@ test("keeps root images on edit and returns to the detail page that opened the e
     .toEqual({
       colorway: editedColourway,
       thumbnail,
+      square_thumbnail: expect.stringMatching(/\/square-thumbnails\/[^/]+\.webp$/),
       supplemental_images: [supplementalImage],
       sales_graph: salesGraph,
     });
