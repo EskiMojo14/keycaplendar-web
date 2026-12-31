@@ -1,0 +1,92 @@
+.recent-keysets {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-inline-size: 0;
+
+  &__heading {
+    margin: 0;
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-headline-small);
+    letter-spacing: var(--md-sys-typescale-headline-small-letter-spacing);
+  }
+
+  &__section {
+    min-inline-size: 0;
+
+    /* Cards scroll to the edges of the page, while the rest keeps to its margins. */
+    & > .carousel {
+      --carousel-item-shape: var(--md-sys-shape-large);
+      --m3e-comp-carousel-content-padding-start: var(--main-margin, 0px);
+      --m3e-comp-carousel-content-padding-end: var(--main-margin, 0px);
+
+      margin-inline: calc(-1 * var(--main-margin, 0px));
+    }
+
+    & .carousel__controls {
+      padding-inline: var(--main-margin, 0px);
+    }
+  }
+
+  &__section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__section-heading {
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-title-large);
+    letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+  }
+
+  /* Fixed colours keep each set's own colour as strong in the dark theme as in the light one. */
+  &__card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    /* Text keeps its line breaks while the carousel narrows a card that is scrolling away. */
+    inline-size: var(--carousel-item-width);
+    block-size: 100%;
+    padding: 12px;
+    background-color: var(--md-sys-color-primary-fixed);
+    color: var(--md-sys-color-on-primary-fixed);
+  }
+
+  &__thumbnail {
+    /* The carousel can widen cards to fit, which mustn't make the image taller. */
+    flex: none;
+    align-self: center;
+    inline-size: 160px;
+    aspect-ratio: 1;
+    margin-block-end: 8px;
+    object-fit: cover;
+    background-color: var(--md-sys-color-primary-fixed-dim);
+  }
+
+  &__name {
+    display: -webkit-box;
+    flex: none;
+    margin: auto 0 0;
+    overflow: hidden;
+    font: 400 1rem/1.25 var(--md-sys-typescale-family-brand);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  &__date {
+    margin: 2px 0 0;
+    color: var(--md-sys-color-on-primary-fixed-variant);
+    font: var(--md-sys-typescale-label-medium);
+    letter-spacing: var(--md-sys-typescale-label-medium-letter-spacing);
+  }
+
+  &__loading {
+    display: grid;
+    place-items: center;
+    min-block-size: 256px;
+  }
+}

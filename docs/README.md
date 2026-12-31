@@ -103,8 +103,8 @@ verified project decisions.
 - [Sorting controls](sorting.md): Controlled sort popovers, field-specific
   order labels and defaults, and consumer-owned state.
 - [Catalogue results](catalogue-results.md): Shared server-side grouping, ordering,
-  infinite pagination, designer/vendor occurrences, saved-set access control and
-  moving between keysets from their details.
+  infinite pagination, recent keysets, designer/vendor occurrences, saved-set access
+  control and moving between keysets from their details.
 - [Supabase pagination](supabase-pagination.md): Collect or iterate query results
   in 1,000-row ranges, including ordering, cancellation and offset limitations.
 - [Link buttons](link-buttons.md): Button-family organization, native external

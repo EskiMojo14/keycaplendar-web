@@ -31,6 +31,19 @@ export const emptyState = {
   supporting: "Enter a keyset name in the search bar above.",
 } as const;
 
+export const recent = {
+  titles: { created_at: "Recently added", updated_at: "Recently updated" },
+  showAll: "Show all",
+  showAllLabels: {
+    created_at: "Show all recently added keysets",
+    updated_at: "Show all recently updated keysets",
+  },
+  loading: "Loading recent keysets…",
+  error: "Recent keysets could not be loaded.",
+  refreshError: "Recent keysets could not be updated. Showing the last loaded keysets.",
+  retry: "Retry",
+} as const;
+
 export const noResults = {
   title: "No keysets found",
   supporting: "Try a different search.",

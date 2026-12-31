@@ -40,7 +40,7 @@ function markDetailMatches(keysetNames: ReadonlySet<string>) {
   }
   if (!keysetNames.size) return;
   for (const element of document.querySelectorAll<HTMLElement>(
-    ":is(.keyset-card, .keyset-list-item) [style*='--keyset-detail-transition']",
+    ":is(.keyset-card, .keyset-list-item, .recent-keysets) [style*='--keyset-detail-transition']",
   )) {
     const name = element.style.getPropertyValue("--keyset-detail-transition");
     if (keysetNames.has(pieceKeysetName(name))) {
