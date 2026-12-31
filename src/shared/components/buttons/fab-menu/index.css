@@ -80,11 +80,11 @@
     }
 
     > .fab[aria-expanded="true"] {
-      --icon-button-height: 56px;
-      --icon-button-icon-size: 24;
-      --icon-button-pressed-corner: min(var(--md-sys-shape-full), 28px);
-      --fab-container: var(--fab-menu-solid);
-      --fab-content: var(--fab-menu-on-solid);
+      --md-comp-icon-button-container-height: 56px;
+      --md-comp-icon-button-icon-size: 24;
+      --md-comp-icon-button-pressed-container-shape: min(var(--md-sys-shape-full), 28px);
+      --md-comp-fab-container-color: var(--md-comp-fab-menu-close-button-container-color);
+      --md-comp-fab-icon-color: var(--md-comp-fab-menu-close-button-icon-color);
 
       border-radius: min(var(--md-sys-shape-full), 28px);
 
@@ -124,10 +124,10 @@
     --popover-side: above;
     --popover-align: end;
     --popover-align-offset: 4px;
-    --fab-menu-container: var(--md-sys-color-primary-container);
-    --fab-menu-content: var(--md-sys-color-on-primary-container);
-    --menu-state-color: var(--fab-menu-content);
-    --menu-focus-color: var(--fab-menu-content);
+    --md-comp-fab-menu-item-container-color: var(--md-sys-color-primary-container);
+    --md-comp-fab-menu-item-label-text-color: var(--md-sys-color-on-primary-container);
+    --menu-state-color: var(--md-comp-fab-menu-item-label-text-color);
+    --menu-focus-color: var(--md-comp-fab-menu-item-label-text-color);
 
     min-inline-size: 0;
     min-block-size: min(64px, calc(100dvh - 16px));
@@ -151,22 +151,22 @@
     }
 
     &--secondary {
-      --fab-menu-container: var(--md-sys-color-secondary-container);
-      --fab-menu-content: var(--md-sys-color-on-secondary-container);
+      --md-comp-fab-menu-item-container-color: var(--md-sys-color-secondary-container);
+      --md-comp-fab-menu-item-label-text-color: var(--md-sys-color-on-secondary-container);
     }
 
     &--tertiary {
-      --fab-menu-container: var(--md-sys-color-tertiary-container);
-      --fab-menu-content: var(--md-sys-color-on-tertiary-container);
+      --md-comp-fab-menu-item-container-color: var(--md-sys-color-tertiary-container);
+      --md-comp-fab-menu-item-label-text-color: var(--md-sys-color-on-tertiary-container);
     }
 
     & .fab-menu-item {
       --unselected-font: var(--md-sys-typescale-title-medium);
       --unselected-font-letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
-      --menu-item-content-color: var(--fab-menu-content);
-      --menu-icon-color: var(--fab-menu-content);
-      --md-comp-button-container-color: var(--fab-menu-container);
-      --md-comp-button-label-text-color: var(--fab-menu-content);
+      --menu-item-content-color: var(--md-comp-fab-menu-item-label-text-color);
+      --menu-icon-color: var(--md-comp-fab-menu-item-label-text-color);
+      --md-comp-button-container-color: var(--md-comp-fab-menu-item-container-color);
+      --md-comp-button-label-text-color: var(--md-comp-fab-menu-item-label-text-color);
       --md-comp-button-container-height: 56px;
       --md-comp-button-pressed-container-shape: var(--md-sys-shape-full);
 
@@ -188,7 +188,7 @@
       }
 
       &[aria-disabled="true"]:focus-visible {
-        outline: 2px solid var(--fab-menu-content);
+        outline: 2px solid var(--md-comp-fab-menu-item-label-text-color);
         outline-offset: 1px;
       }
     }
@@ -258,17 +258,17 @@
   }
 
   .fab-menu {
-    --fab-menu-solid: var(--md-sys-color-primary);
-    --fab-menu-on-solid: var(--md-sys-color-on-primary);
+    --md-comp-fab-menu-close-button-container-color: var(--md-sys-color-primary);
+    --md-comp-fab-menu-close-button-icon-color: var(--md-sys-color-on-primary);
 
     &:has(.fab--color-secondary-container) {
-      --fab-menu-solid: var(--md-sys-color-secondary);
-      --fab-menu-on-solid: var(--md-sys-color-on-secondary);
+      --md-comp-fab-menu-close-button-container-color: var(--md-sys-color-secondary);
+      --md-comp-fab-menu-close-button-icon-color: var(--md-sys-color-on-secondary);
     }
 
     &:has(.fab--color-tertiary-container) {
-      --fab-menu-solid: var(--md-sys-color-tertiary);
-      --fab-menu-on-solid: var(--md-sys-color-on-tertiary);
+      --md-comp-fab-menu-close-button-container-color: var(--md-sys-color-tertiary);
+      --md-comp-fab-menu-close-button-icon-color: var(--md-sys-color-on-tertiary);
     }
   }
 

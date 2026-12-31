@@ -151,16 +151,21 @@
   }
 
   & &__arrow {
+    --md-comp-icon-button-container-color: color-mix(
+      in srgb,
+      var(--md-sys-color-scrim) 60%,
+      transparent
+    );
+
     position: absolute;
     inset-block: 0;
     margin-block: auto;
-    background-color: color-mix(in srgb, var(--md-sys-color-scrim) 60%, transparent);
 
     /* The small icon button size, to cover less of the image. */
     @media (max-width: 599px) {
-      --icon-button-height: calc(40px + var(--md-density-px));
-      --icon-button-default-space: 8px;
-      --icon-button-pressed-corner: var(--md-sys-shape-small);
+      --md-comp-icon-button-container-height: calc(40px + var(--md-density-px));
+      --md-comp-icon-button-default-space: 8px;
+      --md-comp-icon-button-pressed-container-shape: var(--md-sys-shape-small);
     }
 
     &--previous {

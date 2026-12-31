@@ -361,7 +361,7 @@
 }
 
 .colour-chip__copy.icon-button {
-  --icon-button-icon-size: 18;
+  --md-comp-icon-button-icon-size: 18;
 
   /* Fill the chip's end without the button adding to its height. */
   margin-block: -4px;
