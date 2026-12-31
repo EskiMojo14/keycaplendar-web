@@ -258,7 +258,7 @@
     gap: 12px;
 
     > .circular-progress {
-      --circular-progress-size: 24px;
+      --md-comp-circular-progress-size: 24px;
     }
   }
 

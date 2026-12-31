@@ -57,11 +57,11 @@
   display: block;
   inline-size: 100%;
   min-inline-size: 0;
-  block-size: var(--linear-progress-thickness, 4px);
+  block-size: var(--md-comp-linear-progress-thickness, 4px);
   color: var(--md-sys-color-primary);
 
   &--wavy {
-    block-size: calc(var(--linear-progress-thickness, 4px) + 6px);
+    block-size: calc(var(--md-comp-linear-progress-thickness, 4px) + 6px);
   }
 
   &--wave-flat .linear-progress__wave {
@@ -159,7 +159,7 @@
     block-size: 100%;
     direction: ltr;
     fill: none;
-    stroke-width: var(--linear-progress-thickness, 4px);
+    stroke-width: var(--md-comp-linear-progress-thickness, 4px);
     stroke-linecap: round;
     transition:
       --linear-progress-wave-current var(--md-sys-motion-spring-default-effects-duration)

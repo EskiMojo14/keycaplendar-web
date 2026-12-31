@@ -7,9 +7,12 @@
 /* The queue fills the window above the footer, so its panes scroll instead of the page. */
 @media (--tablet-large), (--laptop), (--desktop) {
   body:has(.review-queue) {
-    &,
-    .top-app-bar {
+    & {
       background-color: var(--md-sys-color-surface-container);
+    }
+
+    .top-app-bar {
+      --md-comp-top-app-bar-container-color: var(--md-sys-color-surface-container);
     }
   }
   .navigation-rail-layout__main:has(> .review-queue) {

@@ -94,8 +94,8 @@ export interface CarouselProps extends Omit<
 }
 
 interface CarouselStyle extends CSSProperties {
-  "--carousel-fallback-item-width"?: string;
-  "--carousel-item-height"?: string;
+  "--md-comp-carousel-default-item-width"?: string;
+  "--md-comp-carousel-item-height"?: string;
   "--m3e-comp-carousel-item-width"?: string;
 }
 
@@ -586,9 +586,9 @@ export function Carousel({
       : (itemWidth ?? (variant === "multi-browse" || variant === "uncontained" ? 240 : undefined));
   const carouselStyle: CarouselStyle = {
     ...style,
-    "--carousel-fallback-item-width":
+    "--md-comp-carousel-default-item-width":
       preferredWidth === undefined ? undefined : `${preferredWidth}px`,
-    "--carousel-item-height":
+    "--md-comp-carousel-item-height":
       typeof itemHeight === "number" ? `${itemHeight}px` : itemHeight?.toString(),
     "--m3e-comp-carousel-item-width": preferredWidth === undefined ? "auto" : `${preferredWidth}px`,
   };

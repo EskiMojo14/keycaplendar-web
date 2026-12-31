@@ -52,8 +52,8 @@ export function EmptyState({
           <div
             {...emptyStateBem({ element: "illustration" })}
             style={{
-              "--empty-state-backdrop-color": `var(--md-sys-color-${backdropColor})`,
-              "--empty-state-backdrop-foreground": `var(--md-sys-color-on-${foregroundColor})`,
+              "--md-comp-empty-state-backdrop-color": `var(--md-sys-color-${backdropColor})`,
+              "--md-comp-empty-state-backdrop-icon-color": `var(--md-sys-color-on-${foregroundColor})`,
             }}
           >
             <svg

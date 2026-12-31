@@ -34,9 +34,12 @@
    that fills the window below the app bar and scrolls on its own, ending with the footer. */
 @media (--tablet-large), (--laptop), (--desktop) {
   body:has(.pane) {
-    &,
-    .top-app-bar {
+    & {
       background-color: var(--md-sys-color-surface-container);
+    }
+
+    .top-app-bar {
+      --md-comp-top-app-bar-container-color: var(--md-sys-color-surface-container);
     }
 
     /* The pane's edge separates it from the tabs, so the divider is redundant. */

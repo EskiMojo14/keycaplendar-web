@@ -21,7 +21,7 @@ export function SearchEmptyState({ query, emphasizeTitle = true }: SearchEmptySt
         title={copy.noResults.title}
         supporting={copy.noResults.supporting}
         headingLevel={1}
-        style={{ "--empty-state-icon-size": 176 }}
+        style={{ "--md-comp-empty-state-icon-size": 176 }}
       />
     );
   }

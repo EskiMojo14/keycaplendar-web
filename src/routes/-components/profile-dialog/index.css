@@ -15,7 +15,7 @@
   }
 
   &__avatar-image {
-    --avatar-size: 96px;
+    --md-comp-avatar-container-size: 96px;
 
     font: var(--md-sys-typescale-display-small);
     letter-spacing: var(--md-sys-typescale-display-small-letter-spacing);

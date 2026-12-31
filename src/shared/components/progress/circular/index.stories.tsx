@@ -16,7 +16,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Flat or wavy MD3 circular progress with primary active strokes, a secondary-container track, and a gap. Omit value for indeterminate progress; otherwise value/max determines completion (max defaults to 1). Values clamp to the native progress range; invalid numbers throw. A named native progress element carries semantics; decorative SVG uses rounded stroke ends. The default size is 40px flat or 48px wavy; set --circular-progress-size for other sizes. Wavy indicators also accept --circular-progress-thickness. Reduced motion freezes the wave, keeps a slow, fixed-length indeterminate rotation, and skips value transitions. Button loading uses a trackless indicator, flat by default.",
+          "Flat or wavy MD3 circular progress with primary active strokes, a secondary-container track, and a gap. Omit value for indeterminate progress; otherwise value/max determines completion (max defaults to 1). Values clamp to the native progress range; invalid numbers throw. A named native progress element carries semantics; decorative SVG uses rounded stroke ends. The default size is 40px flat or 48px wavy; set --md-comp-circular-progress-size for other sizes. Wavy indicators also accept --md-comp-circular-progress-thickness. Reduced motion freezes the wave, keeps a slow, fixed-length indeterminate rotation, and skips value transitions. Button loading uses a trackless indicator, flat by default.",
       },
     },
   },
@@ -35,7 +35,7 @@ export const Complete = meta.story({ args: { value: 1 } });
 export const NoTrack = meta.story({ args: { track: false } });
 
 export const Large = meta.story({
-  args: { style: { "--circular-progress-size": "96px" } },
+  args: { style: { "--md-comp-circular-progress-size": "96px" } },
 });
 
 export const WavyIndeterminate = meta.story({ args: { shape: "wavy" } });
@@ -51,13 +51,16 @@ export const WavyComplete = meta.story({ args: { shape: "wavy", value: 1 } });
 export const WavyNoTrack = meta.story({ args: { shape: "wavy", track: false } });
 
 export const WavyLarge = meta.story({
-  args: { shape: "wavy", value: 0.65, style: { "--circular-progress-size": "96px" } },
+  args: { shape: "wavy", value: 0.65, style: { "--md-comp-circular-progress-size": "96px" } },
 });
 
 export const WavyThick = meta.story({
   args: {
     shape: "wavy",
     value: 0.65,
-    style: { "--circular-progress-size": "52px", "--circular-progress-thickness": "8px" },
+    style: {
+      "--md-comp-circular-progress-size": "52px",
+      "--md-comp-circular-progress-thickness": "8px",
+    },
   },
 });

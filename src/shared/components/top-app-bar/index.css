@@ -1,15 +1,17 @@
 .top-app-bar {
+  --md-comp-top-app-bar-container-color: var(--md-sys-color-surface);
+
   position: sticky;
   z-index: 1;
   inset-block-start: 0;
   min-inline-size: 0;
-  background-color: var(--md-sys-color-surface);
+  background-color: var(--md-comp-top-app-bar-container-color);
   color: var(--md-sys-color-on-surface);
   transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
     var(--md-sys-motion-spring-fast-effects);
 
   &[data-scrolled] {
-    background-color: var(--md-sys-color-surface-container);
+    --md-comp-top-app-bar-container-color: var(--md-sys-color-surface-container);
   }
 
   &__row {

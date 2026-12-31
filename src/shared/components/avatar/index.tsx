@@ -82,9 +82,9 @@ export function Avatar({
   const foreground = `--md-extended-color-${color}-harmonized-tonal-on-color-container`;
   const colorStyle = color
     ? {
-        "--avatar-background": `var(--md-extended-color-${color}-harmonized-tonal-color-container)`,
-        "--avatar-foreground": `var(${foreground})`,
-        "--avatar-foreground-is-light": schemeLightnessValue(foreground),
+        "--md-comp-avatar-container-color": `var(--md-extended-color-${color}-harmonized-tonal-color-container)`,
+        "--md-comp-avatar-label-text-color": `var(${foreground})`,
+        "--md-comp-avatar-label-text-color-is-light": schemeLightnessValue(foreground),
       }
     : undefined;
 

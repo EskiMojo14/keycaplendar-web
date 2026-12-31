@@ -1,28 +1,30 @@
 .avatar {
-  --avatar-container-size: 40px;
+  --md-comp-avatar-container-color: var(--md-sys-color-tertiary-container);
+  --md-comp-avatar-label-text-color: var(--md-sys-color-on-tertiary-container);
+  --md-comp-avatar-container-size: 40px;
 
   display: inline-grid;
   flex: none;
   place-items: center;
-  inline-size: var(--avatar-size, var(--avatar-container-size));
-  block-size: var(--avatar-size, var(--avatar-container-size));
+  inline-size: var(--md-comp-avatar-container-size);
+  block-size: var(--md-comp-avatar-container-size);
   overflow: hidden;
   border-radius: var(--md-sys-shape-full);
-  background: var(--avatar-background, var(--md-sys-color-tertiary-container));
-  color: var(--avatar-foreground, var(--md-sys-color-on-tertiary-container));
+  background: var(--md-comp-avatar-container-color);
+  color: var(--md-comp-avatar-label-text-color);
   font: var(--md-sys-typescale-title-medium);
   letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
   vertical-align: middle;
 
   &--size-extra-small {
-    --avatar-container-size: 20px;
+    --md-comp-avatar-container-size: 20px;
 
     font: var(--md-sys-typescale-label-medium);
     letter-spacing: var(--md-sys-typescale-label-medium-letter-spacing);
   }
 
   &--size-small {
-    --avatar-container-size: 24px;
+    --md-comp-avatar-container-size: 24px;
 
     font: var(--md-sys-typescale-label-large);
     letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);

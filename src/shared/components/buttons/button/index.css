@@ -283,7 +283,7 @@
   }
 
   &__progress {
-    --circular-progress-size: min(
+    --md-comp-circular-progress-size: min(
       calc(var(--md-comp-button-icon-size) * 1px),
       var(--md-comp-button-container-height)
     );

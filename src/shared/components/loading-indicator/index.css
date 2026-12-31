@@ -5,22 +5,24 @@
 }
 
 .loading-indicator {
+  --md-comp-loading-indicator-active-indicator-color: var(--md-sys-color-primary);
   --loading-indicator-morph-interval: 650ms;
   --loading-indicator-rotation-duration: 4666ms;
 
   position: relative;
   display: inline-flex;
   flex: none;
-  inline-size: var(--loading-indicator-size, 48px);
-  block-size: var(--loading-indicator-size, 48px);
+  inline-size: var(--md-comp-loading-indicator-size, 48px);
+  block-size: var(--md-comp-loading-indicator-size, 48px);
   border-radius: var(--md-sys-shape-full);
-  color: var(--md-sys-color-primary);
+  color: var(--md-comp-loading-indicator-active-indicator-color);
   vertical-align: middle;
 
   &--contained {
-    padding: calc(var(--loading-indicator-size, 48px) / 6);
+    --md-comp-loading-indicator-active-indicator-color: var(--md-sys-color-on-primary-container);
+
+    padding: calc(var(--md-comp-loading-indicator-size, 48px) / 6);
     background-color: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
   }
 
   &__semantics {
