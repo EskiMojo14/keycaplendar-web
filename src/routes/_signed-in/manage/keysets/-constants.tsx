@@ -3,8 +3,7 @@ import * as v from "valibot";
 import { Constants } from "#types/supabase";
 
 import * as copy from "./-components/form/copy";
-import { formatMegabytes, imageUploadLimits } from "./-image-limits";
-import type { KeysetImageKind } from "./-image-paths";
+import { formatMegabytes, imageUploadLimits, type UploadedImageKind } from "./-image-limits";
 
 export const keysetFormId = "keyset-editor-form";
 export const seedColourSchema = v.pipe(v.string(), v.hexColor(), v.length(7), v.toLowerCase());
@@ -51,7 +50,7 @@ const optionalString = v.pipe(
   v.transform((value) => value || null),
 );
 
-const imageFile = (kind: KeysetImageKind) =>
+const imageFile = (kind: UploadedImageKind) =>
   v.pipe(
     v.file(),
     v.maxSize(

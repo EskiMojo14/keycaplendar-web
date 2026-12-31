@@ -380,6 +380,7 @@ export type Database = {
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           shipped: boolean | null;
           short_id: string;
+          square_thumbnail: string;
           status_override: Database["public"]["Enums"]["keyset_status"] | null;
           supplemental_images: string[];
           thumbnail: string;
@@ -413,6 +414,7 @@ export type Database = {
           ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           shipped?: boolean | null;
           short_id?: string;
+          square_thumbnail: string;
           status_override?: Database["public"]["Enums"]["keyset_status"] | null;
           supplemental_images?: string[];
           thumbnail: string;
@@ -445,6 +447,7 @@ export type Database = {
           ship_date_precision?: Database["public"]["Enums"]["date_precision"] | null;
           shipped?: boolean | null;
           short_id?: string;
+          square_thumbnail?: string;
           status_override?: Database["public"]["Enums"]["keyset_status"] | null;
           supplemental_images?: string[];
           thumbnail?: string;
@@ -891,6 +894,7 @@ export type Database = {
           short_id: string;
           sort_designer: string | null;
           sort_vendor: string | null;
+          square_thumbnail: string;
           status: Database["public"]["Enums"]["keyset_status"] | null;
           status_override: Database["public"]["Enums"]["keyset_status"] | null;
           supplemental_images: string[];
@@ -937,6 +941,7 @@ export type Database = {
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           shipped: boolean | null;
           short_id: string;
+          square_thumbnail: string;
           status: Database["public"]["Enums"]["keyset_status"] | null;
           status_override: Database["public"]["Enums"]["keyset_status"] | null;
           supplemental_images: string[];
@@ -1023,6 +1028,7 @@ export type Database = {
           p_ship_date?: string;
           p_ship_date_precision?: Database["public"]["Enums"]["date_precision"];
           p_shipped?: boolean;
+          p_square_thumbnail: string;
           p_status_override?: Database["public"]["Enums"]["keyset_status"];
           p_thumbnail: string;
         };
@@ -1053,6 +1059,7 @@ export type Database = {
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           shipped: boolean | null;
           short_id: string;
+          square_thumbnail: string;
           status: Database["public"]["Enums"]["keyset_status"] | null;
           status_override: Database["public"]["Enums"]["keyset_status"] | null;
           supplemental_images: string[];
@@ -1157,6 +1164,7 @@ export type Database = {
           short_id: string;
           sort_designer: string | null;
           sort_vendor: string | null;
+          square_thumbnail: string;
           status: Database["public"]["Enums"]["keyset_status"] | null;
           status_override: Database["public"]["Enums"]["keyset_status"] | null;
           supplemental_images: string[];
@@ -1210,6 +1218,7 @@ export type Database = {
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           shipped: boolean | null;
           short_id: string;
+          square_thumbnail: string;
           status: Database["public"]["Enums"]["keyset_status"] | null;
           status_override: Database["public"]["Enums"]["keyset_status"] | null;
           supplemental_images: string[];
@@ -1339,6 +1348,7 @@ export type Database = {
           ship_date_precision: Database["public"]["Enums"]["date_precision"] | null;
           shipped: boolean | null;
           short_id: string;
+          square_thumbnail: string;
           status: Database["public"]["Enums"]["keyset_status"] | null;
           status_override: Database["public"]["Enums"]["keyset_status"] | null;
           supplemental_images: string[];

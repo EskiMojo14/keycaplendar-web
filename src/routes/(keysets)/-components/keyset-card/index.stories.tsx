@@ -6,8 +6,10 @@ import { expect, fn } from "storybook/test";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
+import katLichSquare from "#test/common/fixtures/kat-lich-square.png?url";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import wsMizuSquare from "#test/common/fixtures/ws-mizu-square.jpg?url";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 import { mockShareSupport } from "#test/common/share-support";
 
@@ -15,8 +17,8 @@ import { KeysetCard } from ".";
 import type { KeysetCardData, KeysetCardProps } from ".";
 
 const fixtures = {
-  katLich: { ...katLich, thumbnail: katLichThumbnail },
-  wsMizu: { ...wsMizu, thumbnail: wsMizuThumbnail },
+  katLich: { ...katLich, thumbnail: katLichThumbnail, square_thumbnail: katLichSquare },
+  wsMizu: { ...wsMizu, thumbnail: wsMizuThumbnail, square_thumbnail: wsMizuSquare },
 };
 
 type KeysetCardStoryArgs = KeysetCardProps & {
@@ -207,7 +209,12 @@ export const InterestCheckDate = meta.story({
 });
 
 export const ImageUnavailable = meta.story({
-  args: { keysetOverrides: { thumbnail: "/missing-keyset-thumbnail.png" } },
+  args: {
+    keysetOverrides: {
+      thumbnail: "/missing-keyset-thumbnail.png",
+      square_thumbnail: "/missing-keyset-thumbnail.png",
+    },
+  },
   play: async ({ args, canvas }) => {
     const { profile, colorway } = fixtures[args.fixture];
     const name = `${profile} ${colorway}`;

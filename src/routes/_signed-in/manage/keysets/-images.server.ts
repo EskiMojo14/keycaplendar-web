@@ -208,6 +208,22 @@ export async function normaliseThumbnail(bytes: Buffer) {
   return data;
 }
 
+/** The width and height of a square thumbnail, unless the image it is cropped from is smaller. */
+const squareThumbnailSize = 320;
+
+/** Centre-crops an image to a square, keeping any animation. The result is lossless. */
+export async function normaliseSquareThumbnail(bytes: Buffer) {
+  const sharp = await loadSharp();
+  const options = { limitInputPixels: 40_000_000 };
+  const { autoOrient } = await sharp(bytes, options).metadata();
+  const size = Math.min(squareThumbnailSize, autoOrient.width, autoOrient.height);
+  return sharp(bytes, { ...options, animated: true })
+    .rotate()
+    .resize(size, size, { fit: "cover", position: "centre" })
+    .webp({ lossless: true, effort: 0 })
+    .toBuffer();
+}
+
 export const thumbnailExtension = "webp";
 
 /** Encodes a thumbnail for storage at its current size, keeping any animation. */

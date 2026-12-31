@@ -8,10 +8,10 @@ INSERT INTO auth.users (id, email)
 VALUES ('fad045fa-32ed-4662-9549-6140dbe16362', 'sculpt-designer@example.com');
 INSERT INTO private.designer_users (designer_username, auth_user_id)
 VALUES ('sculpt-designer', 'fad045fa-32ed-4662-9549-6140dbe16362');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details, sculpt)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details, sculpt)
 VALUES
-  ('sculpt-unknown', 'Sculpt Test', 'Unknown', '2026-01-01', '', '', NULL),
-  ('sculpt-known', 'Sculpt Test', 'Known', '2026-01-01', '', '',
+  ('sculpt-unknown', 'Sculpt Test', 'Unknown', '2026-01-01', '', '', '', NULL),
+  ('sculpt-known', 'Sculpt Test', 'Known', '2026-01-01', '', '', '',
     '1-2-3-4-4');
 INSERT INTO public.designs (designer_name, keyset_id)
 VALUES ('sculpt-designer', 'sculpt-unknown'), ('sculpt-designer', 'sculpt-known');
@@ -60,7 +60,7 @@ SET LOCAL request.jwt.claim.sub = 'fad045fa-32ed-4662-9549-6140dbe16362';
 SELECT is(
   (SELECT sculpt FROM public.create_keyset(
     p_profile => 'Sculpt Test', p_colorway => 'Created',
-    p_ic_date => '2026-01-01', p_thumbnail => '', p_details => '',
+    p_ic_date => '2026-01-01', p_thumbnail => '', p_square_thumbnail => '', p_details => '',
     p_id => 'sculpt-created', p_sculpt => '1-2-3-4-3'
   )),
   '1-2-3-4-3',
@@ -69,7 +69,7 @@ SELECT is(
 SELECT is(
   (SELECT sculpt FROM public.create_keyset(
     p_profile => 'Sculpt Test', p_colorway => 'Created without rows',
-    p_ic_date => '2026-01-01', p_thumbnail => '', p_details => '',
+    p_ic_date => '2026-01-01', p_thumbnail => '', p_square_thumbnail => '', p_details => '',
     p_id => 'sculpt-created-unknown'
   )),
   NULL::text,

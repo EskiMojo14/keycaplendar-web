@@ -11,17 +11,17 @@ INSERT INTO private.designer_users (designer_username, auth_user_id)
 VALUES ('precision-designer', 'cccccccc-cccc-cccc-cccc-cccccccccccc');
 
 INSERT INTO public.keysets (
-  id, profile, colorway, ic_date, thumbnail, details, gb_launch, gb_launch_precision
+  id, profile, colorway, ic_date, thumbnail, square_thumbnail, details, gb_launch, gb_launch_precision
 )
 VALUES
-  ('no-launch', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', NULL, 'day'),
-  ('today', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', CURRENT_DATE, 'day'),
-  ('tomorrow', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', CURRENT_DATE + 1, 'day'),
-  ('month', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('month', CURRENT_DATE)::date, 'month'),
-  ('past-month', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', (date_trunc('month', CURRENT_DATE) - interval '1 month')::date, 'month'),
-  ('past-day', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', CURRENT_DATE - 400, 'day'),
-  ('quarter', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('quarter', CURRENT_DATE)::date, 'quarter'),
-  ('year', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details', date_trunc('year', CURRENT_DATE)::date, 'year');
+  ('no-launch', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'thumbnail', 'details', NULL, 'day'),
+  ('today', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'thumbnail', 'details', CURRENT_DATE, 'day'),
+  ('tomorrow', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'thumbnail', 'details', CURRENT_DATE + 1, 'day'),
+  ('month', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'thumbnail', 'details', date_trunc('month', CURRENT_DATE)::date, 'month'),
+  ('past-month', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'thumbnail', 'details', (date_trunc('month', CURRENT_DATE) - interval '1 month')::date, 'month'),
+  ('past-day', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'thumbnail', 'details', CURRENT_DATE - 400, 'day'),
+  ('quarter', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'thumbnail', 'details', date_trunc('quarter', CURRENT_DATE)::date, 'quarter'),
+  ('year', 'Precision Test Profile', 'Black', '2026-01-01', 'thumbnail', 'thumbnail', 'details', date_trunc('year', CURRENT_DATE)::date, 'year');
 
 SELECT is(
   (SELECT country FROM public.vendors WHERE name = 'Country Unknown'),
@@ -168,7 +168,7 @@ SET LOCAL request.jwt.claim.sub = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
 SELECT results_eq(
   $$SELECT gb_launch, gb_launch_precision FROM public.create_keyset(
     p_id => 'rpc-month', p_profile => 'Precision Test Profile', p_colorway => 'Blue',
-    p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details',
+    p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_square_thumbnail => 'thumbnail', p_details => 'details',
     p_gb_launch => '2026-07-01', p_gb_launch_precision => 'quarter'
   )$$,
   $$VALUES ('2026-07-01'::date, 'quarter'::public.date_precision)$$,
@@ -177,7 +177,7 @@ SELECT results_eq(
 SELECT results_eq(
   $$SELECT gb_launch, gb_launch_precision FROM public.create_keyset(
     p_id => 'rpc-day', p_profile => 'Precision Test Profile', p_colorway => 'Blue',
-    p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details',
+    p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_square_thumbnail => 'thumbnail', p_details => 'details',
     p_gb_launch => '2026-07-02'
   )$$,
   $$VALUES ('2026-07-02'::date, 'day'::public.date_precision)$$,
@@ -187,7 +187,7 @@ SELECT results_eq(
   $$SELECT eta, eta_precision, ship_date, ship_date_precision
     FROM public.create_keyset(
       p_id => 'rpc-dates', p_profile => 'Precision Test Profile', p_colorway => 'Blue',
-      p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details',
+      p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_square_thumbnail => 'thumbnail', p_details => 'details',
       p_eta => '2026-04-01', p_eta_precision => 'month',
       p_ship_date => '2026-07-01', p_ship_date_precision => 'quarter'
     )$$,

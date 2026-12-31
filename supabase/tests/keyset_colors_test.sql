@@ -18,10 +18,10 @@ INSERT INTO public.profiles (name) VALUES ('Color Test Profile');
 INSERT INTO public.designers (username) VALUES ('color-designer');
 INSERT INTO private.designer_users (designer_username, auth_user_id)
 VALUES ('color-designer', 'cccccccc-cccc-cccc-cccc-cccccccccccc');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
 VALUES
-  ('color-owned', 'Color Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details'),
-  ('color-other', 'Color Test Profile', 'White', '2026-01-01', 'thumbnail', 'details');
+  ('color-owned', 'Color Test Profile', 'Black', '2026-01-01', 'thumbnail', 'thumbnail', 'details'),
+  ('color-other', 'Color Test Profile', 'White', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 INSERT INTO public.designs (designer_name, keyset_id)
 VALUES ('color-designer', 'color-owned');
 

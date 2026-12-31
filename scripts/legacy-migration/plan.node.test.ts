@@ -40,6 +40,7 @@ function imported(overrides: Partial<ImportedKeyset> = {}): ImportedKeyset {
       gb_launch_precision: "day",
       gb_end: null,
       thumbnail: "https://example.com/thumbs%2Folivia.png",
+      square_thumbnail: "https://example.com/image-list%2Folivia.png",
       details: "https://geekhack.org/index.php?topic=1.0",
       sales_graph: null,
       sales_graph_third_party: null,
@@ -71,6 +72,7 @@ function current(keyset: ImportedKeyset, overrides: Partial<CurrentKeyset> = {})
   return {
     ...keyset.columns,
     thumbnail: storedCopy(keyset.columns.thumbnail),
+    square_thumbnail: storedCopy(keyset.columns.square_thumbnail, "squareThumbnail"),
     sales_graph:
       keyset.columns.sales_graph === null
         ? null
@@ -151,7 +153,7 @@ describe("reconcileListings", () => {
 });
 
 describe("planKeysetWrites", () => {
-  it("creates a keyset that does not exist yet and copies its thumbnail", () => {
+  it("creates a keyset that does not exist yet and copies its thumbnails", () => {
     const keyset = imported();
     const plan = planKeysetWrites({
       imported: [keyset],
@@ -163,7 +165,10 @@ describe("planKeysetWrites", () => {
       expect.objectContaining({
         keysetId: "legacy-one",
         isNew: true,
-        imageSources: { thumbnail: keyset.columns.thumbnail },
+        imageSources: {
+          thumbnail: keyset.columns.thumbnail,
+          square_thumbnail: keyset.columns.square_thumbnail,
+        },
         listings: { insert: keyset.listings, update: [], delete: [], ids: [null] },
       }),
     ]);
@@ -251,6 +256,23 @@ describe("planKeysetWrites", () => {
       imageSources: { thumbnail: keyset.columns.thumbnail },
       seedColor: null,
     });
+  });
+
+  it("copies the square thumbnail of a keyset still using its 16:9 one, keeping its seed colour", () => {
+    const keyset = imported();
+    const thumbnail = storedCopy(keyset.columns.thumbnail);
+    const plan = planKeysetWrites({
+      imported: [keyset],
+      current: new Map([["legacy-one", current(keyset, { square_thumbnail: thumbnail })]]),
+      importedIds: new Set(["legacy-one"]),
+      isStoredCopy,
+    });
+    expect(plan.writes).toEqual([
+      expect.objectContaining({
+        imageSources: { square_thumbnail: keyset.columns.square_thumbnail },
+        seedColor: "#123456",
+      }),
+    ]);
   });
 
   it("copies a thumbnail in an old format again, keeping its seed colour and stored copy", () => {

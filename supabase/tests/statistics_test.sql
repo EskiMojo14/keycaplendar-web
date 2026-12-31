@@ -9,12 +9,12 @@ INSERT INTO public.designers (username) VALUES ('stats-one'), ('stats-two');
 INSERT INTO public.vendors (name) VALUES ('Stats Vendor A'), ('Stats Vendor B');
 
 INSERT INTO public.keysets
-  (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, gb_end, manufacturer, status_override, thumbnail, details)
+  (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, gb_end, manufacturer, status_override, thumbnail, square_thumbnail, details)
 VALUES
-  ('stats-ic', 'Statistics Test', 'Interest', '2026-03-10', NULL, 'day', NULL, 'Statistics Maker', NULL, '', ''),
-  ('stats-closed', 'Statistics Test', 'Closed', '2025-01-01', '2026-02-01', 'day', '2026-02-28', 'Statistics Maker', NULL, '', ''),
-  ('stats-canceled', 'Statistics Test', 'Canceled', '2025-06-01', '2026-01-01', 'month', NULL, NULL, 'canceled', '', ''),
-  ('stats-old', 'Statistics Test', 'Old', '2024-01-01', '2025-12-31', 'day', '2026-01-20', NULL, NULL, '', '');
+  ('stats-ic', 'Statistics Test', 'Interest', '2026-03-10', NULL, 'day', NULL, 'Statistics Maker', NULL, '', '', ''),
+  ('stats-closed', 'Statistics Test', 'Closed', '2025-01-01', '2026-02-01', 'day', '2026-02-28', 'Statistics Maker', NULL, '', '', ''),
+  ('stats-canceled', 'Statistics Test', 'Canceled', '2025-06-01', '2026-01-01', 'month', NULL, NULL, 'canceled', '', '', ''),
+  ('stats-old', 'Statistics Test', 'Old', '2024-01-01', '2025-12-31', 'day', '2026-01-20', NULL, NULL, '', '', '');
 
 INSERT INTO public.designs (keyset_id, designer_name)
 VALUES
@@ -315,10 +315,10 @@ SELECT throws_ok(
 
 RESET ROLE;
 
-INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, details)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, square_thumbnail, details)
 VALUES
-  ('stats-ancient', 'Statistics Test', 'Ancient', '1999-05-01', NULL, 'day', '', ''),
-  ('stats-quarter', 'Statistics Test', 'Quarter', '2025-02-01', '2026-04-01', 'quarter', '', '');
+  ('stats-ancient', 'Statistics Test', 'Ancient', '1999-05-01', NULL, 'day', '', '', ''),
+  ('stats-quarter', 'Statistics Test', 'Quarter', '2025-02-01', '2026-04-01', 'quarter', '', '', '');
 -- More sets than stats-one, but no more with a month.
 INSERT INTO public.designs (keyset_id, designer_name) VALUES ('stats-quarter', 'stats-two');
 
@@ -353,10 +353,10 @@ SELECT results_eq(
 
 INSERT INTO public.keysets
   (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, gb_end, shipped,
-    ship_date, ship_date_precision, original_eta, original_eta_precision, thumbnail, details)
+    ship_date, ship_date_precision, original_eta, original_eta_precision, thumbnail, square_thumbnail, details)
 VALUES
   ('stats-early', 'Statistics Test', 'Early', '2025-02-01', '2026-02-01', 'day', '2026-03-15', true,
-    '2026-01-01', 'month', '2026-03-01', 'month', '', '');
+    '2026-01-01', 'month', '2026-03-01', 'month', '', '', '');
 
 SELECT results_eq(
   $$SELECT measure, duration
@@ -419,8 +419,8 @@ SELECT results_eq(
 
 -- Far enough ahead that a window from 2099 holds only this set.
 INSERT INTO public.materials (name) VALUES ('Statistics Material');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, details, material)
-VALUES ('stats-cherry', 'Statistics Cherry', 'Future', '2099-01-01', '2099-02-01', 'day', '', '', 'Statistics Material');
+INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, square_thumbnail, details, material)
+VALUES ('stats-cherry', 'Statistics Cherry', 'Future', '2099-01-01', '2099-02-01', 'day', '', '', '', 'Statistics Material');
 INSERT INTO public.designs (keyset_id, designer_name) VALUES ('stats-cherry', 'stats-one');
 WITH listing AS (
   INSERT INTO public.listings (keyset_id, vendor_name)

@@ -12,8 +12,10 @@ import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
+import katLichSquare from "#test/common/fixtures/kat-lich-square.png?url";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import wsMizuSquare from "#test/common/fixtures/ws-mizu-square.jpg?url";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 import type { Database } from "#types/supabase";
 
@@ -25,8 +27,18 @@ const endpoint = "https://search.storybook.test/rest/v1/rpc/keyset_results";
 const supabase = createClient<Database>("https://search.storybook.test", "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
-const lichResult = { ...katLich, thumbnail: katLichThumbnail, group_count: 1 };
-const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail, group_count: 1 };
+const lichResult = {
+  ...katLich,
+  thumbnail: katLichThumbnail,
+  square_thumbnail: katLichSquare,
+  group_count: 1,
+};
+const mizuResult = {
+  ...wsMizu,
+  thumbnail: wsMizuThumbnail,
+  square_thumbnail: wsMizuSquare,
+  group_count: 1,
+};
 const keysets = [lichResult, mizuResult];
 const signedInParameters = {
   tanstack: {

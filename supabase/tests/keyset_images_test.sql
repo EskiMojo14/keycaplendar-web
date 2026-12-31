@@ -18,10 +18,10 @@ INSERT INTO public.profiles (name) VALUES ('Image Test Profile');
 INSERT INTO public.designers (username) VALUES ('image-designer');
 INSERT INTO private.designer_users (designer_username, auth_user_id)
 VALUES ('image-designer', 'cccccccc-cccc-cccc-cccc-cccccccccccc');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
 VALUES
-  ('image-set', 'Image Test Profile', 'Black', '2026-01-01', 'thumbnail', 'details'),
-  ('other-image-set', 'Image Test Profile', 'White', '2026-01-01', 'other-thumbnail', 'details');
+  ('image-set', 'Image Test Profile', 'Black', '2026-01-01', 'thumbnail', 'thumbnail', 'details'),
+  ('other-image-set', 'Image Test Profile', 'White', '2026-01-01', 'other-thumbnail', 'other-thumbnail', 'details');
 INSERT INTO public.designs (designer_name, keyset_id)
 VALUES ('image-designer', 'image-set');
 
@@ -78,7 +78,7 @@ SELECT results_eq(
   $$SELECT supplemental_images FROM public.create_keyset(
     p_id => 'created-image-set', p_profile => 'Image Test Profile',
     p_colorway => 'Blue', p_ic_date => '2026-01-01',
-    p_thumbnail => 'thumbnail', p_details => 'details'
+    p_thumbnail => 'thumbnail', p_square_thumbnail => 'thumbnail', p_details => 'details'
   )$$,
   $$VALUES (ARRAY[]::text[])$$,
   'keyset creation returns an empty image list by default'

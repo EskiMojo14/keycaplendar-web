@@ -3,10 +3,10 @@ BEGIN;
 SELECT plan(25);
 
 INSERT INTO public.profiles (name) VALUES ('Legacy Saved Sets Test Profile');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
 VALUES
-  ('legacy-saved-one', 'Legacy Saved Sets Test Profile', 'One', '2026-01-01', 'thumbnail', 'details'),
-  ('legacy-saved-two', 'Legacy Saved Sets Test Profile', 'Two', '2026-01-01', 'thumbnail', 'details');
+  ('legacy-saved-one', 'Legacy Saved Sets Test Profile', 'One', '2026-01-01', 'thumbnail', 'thumbnail', 'details'),
+  ('legacy-saved-two', 'Legacy Saved Sets Test Profile', 'Two', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 
 INSERT INTO auth.users (id, email)
 VALUES ('11111111-1111-1111-1111-111111111111', 'Existing@Example.com');
@@ -189,8 +189,8 @@ SELECT results_eq(
 
 UPDATE public.collections SET name = 'My keycaps'
 WHERE user_id = '11111111-1111-1111-1111-111111111111';
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
-VALUES ('legacy-saved-three', 'Legacy Saved Sets Test Profile', 'Three', '2026-01-01', 'thumbnail', 'details');
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
+VALUES ('legacy-saved-three', 'Legacy Saved Sets Test Profile', 'Three', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 INSERT INTO private.legacy_user_keysets (email, keyset_id, category)
 VALUES ('existing@example.com', 'legacy-saved-three', 'bought');
 SELECT results_eq(

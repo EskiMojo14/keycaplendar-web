@@ -16,8 +16,10 @@ import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import { createDisposablePromise } from "#test/common/disposable-promise";
+import katLichSquare from "#test/common/fixtures/kat-lich-square.png?url";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import wsMizuSquare from "#test/common/fixtures/ws-mizu-square.jpg?url";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 import type { Database } from "#types/supabase";
 
@@ -38,8 +40,21 @@ const supabase = createClient<Database>("https://explore.storybook.test", "story
 });
 const endpoint = "https://explore.storybook.test/rest/v1/rpc/keyset_results";
 const examples = [
-  { ...katLich, material: "PBT", thumbnail: katLichThumbnail, group_count: 1 },
-  { ...wsMizu, material: "ABS", shipped: null, thumbnail: wsMizuThumbnail, group_count: 1 },
+  {
+    ...katLich,
+    material: "PBT",
+    thumbnail: katLichThumbnail,
+    square_thumbnail: katLichSquare,
+    group_count: 1,
+  },
+  {
+    ...wsMizu,
+    material: "ABS",
+    shipped: null,
+    thumbnail: wsMizuThumbnail,
+    square_thumbnail: wsMizuSquare,
+    group_count: 1,
+  },
 ];
 
 type ExploreStoryProps = ComponentProps<typeof ExploreContent>;

@@ -27,7 +27,7 @@ describe("legacyImageId", () => {
 });
 
 describe("importedImagePath", () => {
-  it.each(["thumbnails/", "sales-graphs/", "supplemental-images/", ""])(
+  it.each(["thumbnails/", "square-thumbnails/", "sales-graphs/", "supplemental-images/", ""])(
     "recognises the import's own copies in %s, whatever their format",
     (folder) => {
       const path = `${folder}${legacyImageId(source)}.jpg`;

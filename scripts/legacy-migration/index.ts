@@ -192,6 +192,7 @@ const report = {
   },
   imagesToCopy: {
     thumbnail: countImagesToCopy("thumbnail"),
+    square_thumbnail: countImagesToCopy("square_thumbnail"),
     sales_graph: countImagesToCopy("sales_graph"),
   } satisfies Record<ImageColumn, number>,
   issues: Object.fromEntries(plan.issues),
@@ -234,7 +235,7 @@ function printSummary() {
         ).join(", ") || "none"
       }`,
       `Names merged from variant spellings: ${transformed.profiles.variants.size} profiles, ${transformed.designers.variants.size} designers, ${transformed.vendors.variants.size} vendors`,
-      `Images to copy: ${report.imagesToCopy.thumbnail} thumbnails, ${report.imagesToCopy.sales_graph} sales graphs`,
+      `Images to copy: ${report.imagesToCopy.thumbnail} thumbnails, ${report.imagesToCopy.square_thumbnail} square thumbnails, ${report.imagesToCopy.sales_graph} sales graphs`,
       `Keysets with review issues: ${plan.issues.size}`,
       `Saved sets: ${savedSets.forAccounts} for existing accounts, ${savedSets.held} held, ${savedSets.dropped} dropped`,
       `Legacy users with saved sets but no email: ${report.legacyUsersWithoutEmail}`,
@@ -270,9 +271,22 @@ if (colourHexLookup) {
 }
 
 const imageLabels = {
-  thumbnail: { plural: "thumbnails", unavailable: "legacy_thumbnail_unavailable" },
-  sales_graph: { plural: "sales graphs", unavailable: "legacy_sales_graph_unavailable" },
-} satisfies Record<ImageColumn, { plural: string; unavailable: string }>;
+  thumbnail: {
+    singular: "thumbnail",
+    plural: "thumbnails",
+    unavailable: "legacy_thumbnail_unavailable",
+  },
+  square_thumbnail: {
+    singular: "square thumbnail",
+    plural: "square thumbnails",
+    unavailable: "legacy_square_thumbnail_unavailable",
+  },
+  sales_graph: {
+    singular: "sales graph",
+    plural: "sales graphs",
+    unavailable: "legacy_sales_graph_unavailable",
+  },
+} satisfies Record<ImageColumn, { singular: string; plural: string; unavailable: string }>;
 
 const findStoredSalesGraph = storedSalesGraphs(
   Array.from(current.keysets.values(), (keyset) => keyset.sales_graph),
@@ -326,7 +340,7 @@ for (const [index, write] of plan.writes.entries()) {
       const issues = plan.issues.get(write.keysetId) ?? [];
       issues.push({
         reason: imageLabels[column].unavailable,
-        details: `The legacy ${column === "thumbnail" ? "thumbnail" : "sales graph"} could not be copied, so the keyset still uses its legacy URL: ${copy.reason}.`,
+        details: `The legacy ${imageLabels[column].singular} could not be copied, so the keyset still uses its legacy URL: ${copy.reason}.`,
       });
       plan.issues.set(write.keysetId, issues);
     }

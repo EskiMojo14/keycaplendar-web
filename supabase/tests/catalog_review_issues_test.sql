@@ -18,8 +18,8 @@ INSERT INTO public.designers (username) VALUES ('review-designer');
 INSERT INTO private.designer_users (designer_username, auth_user_id)
 VALUES ('review-designer', '018f0000-0000-4000-8000-000000000004');
 INSERT INTO public.profiles (name) VALUES ('Review Profile');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
-VALUES ('review-keyset', 'Review Profile', 'Review', '2026-01-01', '', '');
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
+VALUES ('review-keyset', 'Review Profile', 'Review', '2026-01-01', '', '', '');
 INSERT INTO public.designs (designer_name, keyset_id)
 VALUES ('review-designer', 'review-keyset');
 INSERT INTO public.listings (keyset_id, vendor_name)

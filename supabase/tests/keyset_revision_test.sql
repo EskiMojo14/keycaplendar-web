@@ -14,7 +14,7 @@ SET LOCAL request.jwt.claim.sub = '25f098e0-e94c-4c44-8632-2a0359ec3ab6';
 SELECT is(
   (SELECT revision FROM public.create_keyset(
     p_profile => 'Revision Test', p_colorway => 'Exact revision',
-    p_ic_date => '2026-01-01', p_thumbnail => '', p_details => '',
+    p_ic_date => '2026-01-01', p_thumbnail => '', p_square_thumbnail => '', p_details => '',
     p_id => 'revision-exact', p_revision => 'MK II'
   )),
   'MK II',

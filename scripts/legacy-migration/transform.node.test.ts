@@ -9,6 +9,7 @@ import {
   parseColorway,
   parseLaunch,
   readProfileDetails,
+  squareThumbnailUrl,
   thumbnailUrl,
   transformLegacyKeysets,
 } from "./transform";
@@ -105,6 +106,14 @@ describe("parseColorway", () => {
   });
 });
 
+describe("squareThumbnailUrl", () => {
+  it("uses the square copy from the image-list folder", () => {
+    expect(squareThumbnailUrl("https://example.com/o/keysets%2Fa.png?alt=media")).toBe(
+      "https://example.com/o/image-list%2Fa.png?alt=media",
+    );
+  });
+});
+
 describe("thumbnailUrl", () => {
   it("uses the resized copy from the thumbs folder", () => {
     expect(thumbnailUrl("https://example.com/o/keysets%2Fa.png?alt=media")).toBe(
@@ -146,6 +155,8 @@ describe("mapLegacyKeyset", () => {
         gb_end: "2026-02-28",
         thumbnail:
           "https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2Folivia.png?alt=media",
+        square_thumbnail:
+          "https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/image-list%2Folivia.png?alt=media",
         details: "https://geekhack.org/index.php?topic=1.0",
         sales_graph: "https://example.com/sales.png",
         sales_graph_third_party: true,

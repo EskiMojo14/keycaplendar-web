@@ -7,14 +7,14 @@ INSERT INTO public.materials (name) VALUES ('Defaults Material'), ('Override Mat
 INSERT INTO public.profiles (name, default_manufacturer, default_material, default_sculpt)
 VALUES ('Defaults Profile', 'Defaults Maker', 'Defaults Material', '1-2');
 INSERT INTO public.profiles (name) VALUES ('Empty Defaults Profile');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details, manufacturer, material, sculpt)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details, manufacturer, material, sculpt)
 VALUES
-  ('defaults-inherited', 'Defaults Profile', 'Inherited', '2026-01-01', '', '', NULL, NULL, NULL),
-  ('defaults-override', 'Defaults Profile', 'Override', '2026-01-01', '', '',
+  ('defaults-inherited', 'Defaults Profile', 'Inherited', '2026-01-01', '', '', '', NULL, NULL, NULL),
+  ('defaults-override', 'Defaults Profile', 'Override', '2026-01-01', '', '', '',
     'Override Maker', 'Override Material', '3-4'),
-  ('defaults-mixed', 'Defaults Profile', 'Mixed', '2026-01-01', '', '',
+  ('defaults-mixed', 'Defaults Profile', 'Mixed', '2026-01-01', '', '', '',
     NULL, 'Override Material', NULL),
-  ('defaults-empty', 'Empty Defaults Profile', 'Empty', '2026-01-01', '', '', NULL, NULL, NULL);
+  ('defaults-empty', 'Empty Defaults Profile', 'Empty', '2026-01-01', '', '', '', NULL, NULL, NULL);
 
 SELECT results_eq(
   $$SELECT manufacturer, material, sculpt FROM public.keysets_with_status WHERE id = 'defaults-inherited'$$,

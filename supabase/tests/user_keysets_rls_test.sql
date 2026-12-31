@@ -8,10 +8,10 @@ VALUES
   ('22222222-2222-2222-2222-222222222222', 'keysets-other@example.com');
 
 INSERT INTO public.profiles (name) VALUES ('User Keysets Test Profile');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
 VALUES
-  ('user-keysets-test-one', 'User Keysets Test Profile', 'One', '2026-01-01', 'thumbnail', 'details'),
-  ('user-keysets-test-two', 'User Keysets Test Profile', 'Two', '2026-01-01', 'thumbnail', 'details');
+  ('user-keysets-test-one', 'User Keysets Test Profile', 'One', '2026-01-01', 'thumbnail', 'thumbnail', 'details'),
+  ('user-keysets-test-two', 'User Keysets Test Profile', 'Two', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 
 SET LOCAL ROLE anon;
 SELECT throws_ok(

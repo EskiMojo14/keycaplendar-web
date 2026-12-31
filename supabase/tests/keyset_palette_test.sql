@@ -13,10 +13,10 @@ INSERT INTO public.profiles (name) VALUES ('Palette Test Profile');
 INSERT INTO public.designers (username) VALUES ('palette-designer');
 INSERT INTO private.designer_users (designer_username, auth_user_id)
 VALUES ('palette-designer', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
 VALUES
-  ('palette-owned', 'Palette Test Profile', 'Owned', '2026-01-01', 'thumbnail', 'details'),
-  ('palette-other', 'Palette Test Profile', 'Other', '2026-01-01', 'thumbnail', 'details');
+  ('palette-owned', 'Palette Test Profile', 'Owned', '2026-01-01', 'thumbnail', 'thumbnail', 'details'),
+  ('palette-other', 'Palette Test Profile', 'Other', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 INSERT INTO public.designs (designer_name, keyset_id)
 VALUES ('palette-designer', 'palette-owned');
 INSERT INTO public.color_systems (name) VALUES ('Palette test');

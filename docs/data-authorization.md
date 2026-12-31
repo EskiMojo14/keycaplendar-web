@@ -79,9 +79,9 @@ Conflicting saves retain the form's input and ask the editor to copy their edits
 before reloading. The unchecked save implementation is private rather than an
 exposed RPC.
 
-The thumbnail, supplemental images, and sales graph are stored in the public
-`keyset-images` bucket, in its `thumbnails/`, `supplemental-images/` and
-`sales-graphs/` folders. A stored image is reused from its own kind's folder,
+The thumbnail, its square crop, supplemental images, and sales graph are stored in
+the public `keyset-images` bucket, in its `thumbnails/`, `square-thumbnails/`,
+`supplemental-images/` and `sales-graphs/` folders. A stored image is reused from its own kind's folder,
 or from the bucket root, where images stored before the folders existed are,
 when the keyset already uses it as that kind. Any other stored image is copied
 into the right folder. The save endpoint accepts PNG, JPEG, WebP, GIF, and AVIF
@@ -91,7 +91,9 @@ for a thumbnail or sales graph, 4 MB for a supplemental image, and 4 MB for all
 new files in one save. The form and the server share these limits, from
 `src/routes/_signed-in/manage/keysets/-image-limits.ts`. New images are decoded with a pixel limit before upload.
 New thumbnails are cropped to 480 × 270 and stored as WebP, keeping any
-animation; other images are stored as they are. Stored images never change at
+animation. A new thumbnail also gets a [square crop](image-palettes.md#square-thumbnails)
+of the same image, stored in `square_thumbnail`. Every keyset has one.
+Other images are stored as they are. Stored images never change at
 their URL, so they are cached for a year. The endpoint
 downloads external HTTP(S) images without credentials,
 checks the resolved address on every redirect, and stores the bucket URLs.
@@ -925,6 +927,7 @@ const { data, error } = await supabase.rpc("create_keyset", {
   p_colorway: "Example colorway",
   p_ic_date: "2026-01-01",
   p_thumbnail: "https://example.com/thumbnail.png",
+  p_square_thumbnail: "https://example.com/square-thumbnail.png",
   p_details: "Keyset details",
 });
 

@@ -12,8 +12,10 @@ import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
+import katLichSquare from "#test/common/fixtures/kat-lich-square.png?url";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import wsMizuSquare from "#test/common/fixtures/ws-mizu-square.jpg?url";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 import type { Database } from "#types/supabase";
 
@@ -29,8 +31,8 @@ const supabase = createClient<Database>("https://my-sets.storybook.test", "story
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 const keysets = [
-  { ...katLich, thumbnail: katLichThumbnail, group_count: 1 },
-  { ...wsMizu, thumbnail: wsMizuThumbnail, group_count: 1 },
+  { ...katLich, thumbnail: katLichThumbnail, square_thumbnail: katLichSquare, group_count: 1 },
+  { ...wsMizu, thumbnail: wsMizuThumbnail, square_thumbnail: wsMizuSquare, group_count: 1 },
 ];
 type ResultRow = (typeof keysets)[number] & { group_value?: string };
 function resultsResponse(rows: Array<ResultRow>) {
@@ -190,6 +192,7 @@ export const SortedByDesigner = meta.story({
           {
             ...katLich,
             thumbnail: katLichThumbnail,
+            square_thumbnail: katLichSquare,
             designers: ["Zoe", "Alice"],
             group_value: "Alice",
             group_count: 1,
@@ -197,6 +200,7 @@ export const SortedByDesigner = meta.story({
           {
             ...katLich,
             thumbnail: katLichThumbnail,
+            square_thumbnail: katLichSquare,
             designers: ["Zoe", "Alice"],
             group_value: "Zoe",
             group_count: 2,
@@ -204,6 +208,7 @@ export const SortedByDesigner = meta.story({
           {
             ...wsMizu,
             thumbnail: wsMizuThumbnail,
+            square_thumbnail: wsMizuSquare,
             designers: ["Zoe"],
             group_value: "Zoe",
             group_count: 2,

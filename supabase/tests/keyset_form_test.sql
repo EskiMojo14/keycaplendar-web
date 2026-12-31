@@ -25,6 +25,7 @@ SELECT set_config('test.keyset_form', '{
   "ic_date": "2026-01-01",
   "details": "https://example.com/details",
   "thumbnail": "https://example.com/thumbnail.png",
+  "square_thumbnail": "https://example.com/square.png",
   "seed_color": "#4285f4",
   "supplemental_images": [],
   "gb_launch_precision": "day",
@@ -166,14 +167,14 @@ SELECT is(
 );
 
 SELECT results_eq(
-  $$SELECT design.designer_name, listing.vendor_name, listing.eta, price.amount, keyset.seed_color
+  $$SELECT design.designer_name, listing.vendor_name, listing.eta, price.amount, keyset.seed_color, keyset.square_thumbnail
     FROM public.keysets AS keyset
     JOIN public.designs AS design ON design.keyset_id = keyset.id
     JOIN public.listings AS listing ON listing.keyset_id = design.keyset_id
     JOIN public.kit_prices AS price USING (listing_id)
     WHERE design.keyset_id = current_setting('test.saved_keyset')$$,
-  $$VALUES ('form-first'::text, 'Form vendor'::text, '2026-07-01'::date, 110::numeric, '#4285f4'::text)$$,
-  'creation stores the thumbnail seed, resolves draft references and normalises dates'
+  $$VALUES ('form-first'::text, 'Form vendor'::text, '2026-07-01'::date, 110::numeric, '#4285f4'::text, 'https://example.com/square.png'::text)$$,
+  'creation stores the thumbnail seed and square crop, resolves draft references and normalises dates'
 );
 
 SELECT set_config('test.saved_listing', listing_id::text, true)

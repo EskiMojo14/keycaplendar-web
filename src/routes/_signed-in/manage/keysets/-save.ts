@@ -26,6 +26,7 @@ import {
   fingerprintImage,
   encodeSalesImage,
   encodeThumbnail,
+  normaliseSquareThumbnail,
   normaliseThumbnail,
   readKeysetImage,
   ThumbnailTooSmallError,
@@ -109,19 +110,23 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     }
 
     let existingImages: Record<KeysetImageKind, ReadonlySet<string>> | null = null;
+    // The thumbnail and its square crop come from the same image, unless the keyset keeps both.
+    let squareThumbnailSource = data.thumbnail;
     if (data.id) {
       const { data: existing, error } = await supabase
         .from("keysets")
-        .select("thumbnail, supplemental_images, sales_graph")
+        .select("thumbnail, square_thumbnail, supplemental_images, sales_graph")
         .eq("id", data.id)
         .maybeSingle();
       if (error) throw error;
       if (!existing) throw new Error(copy.missingSaveError);
       existingImages = {
         thumbnail: new Set([existing.thumbnail]),
+        squareThumbnail: new Set([existing.square_thumbnail]),
         supplementalImage: new Set(existing.supplemental_images),
         salesGraph: new Set(existing.sales_graph === null ? [] : [existing.sales_graph]),
       };
+      if (data.thumbnail === existing.thumbnail) squareThumbnailSource = existing.square_thumbnail;
     }
 
     const listings = data.fields.listings.map((listing) => ({
@@ -134,10 +139,32 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     const importedUrls = new Map<string, string>();
     const seedColor = data.fields.seed_color;
 
+    const images = new Map<File | string, ReturnType<typeof readKeysetImage>>();
+
+    /** Reads an image once, however many kinds are stored from it. */
+    function readImage(source: File | string) {
+      let image = images.get(source);
+      if (!image) {
+        image = downloadStoredImage(source).then((input) =>
+          readKeysetImage(input, AbortSignal.timeout(15_000)),
+        );
+        images.set(source, image);
+      }
+      return image;
+    }
+
+    async function downloadStoredImage(source: File | string) {
+      const stored =
+        typeof source === "string" ? parseStoredImageUrl(source, publicRoot) : undefined;
+      if (!stored) return source;
+      const { data: image, error } = await bucket.download(stored.path);
+      if (error) throw error;
+      return new File([image], stored.path);
+    }
+
     async function storeImage(source: File | string, kind: KeysetImageKind) {
       const cacheKey = typeof source === "string" ? `${kind}:${source}` : null;
       const unchanged = typeof source === "string" && !!existingImages?.[kind].has(source);
-      let input = source;
       if (typeof source === "string") {
         const imported = cacheKey === null ? undefined : importedUrls.get(cacheKey);
         if (imported) return imported;
@@ -147,7 +174,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
           // already uses as this kind from before the folders existed; copy any other.
           const reusable =
             stored.folder === keysetImageFolders[kind]
-              ? kind !== "thumbnail" || unchanged
+              ? (kind !== "thumbnail" && kind !== "squareThumbnail") || unchanged
               : stored.folder === undefined && unchanged;
           if (reusable) {
             const { error } = await bucket.info(stored.path);
@@ -155,18 +182,17 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
             if (cacheKey !== null) importedUrls.set(cacheKey, source);
             return source;
           }
-          const { data: image, error } = await bucket.download(stored.path);
-          if (error) throw error;
-          input = new File([image], stored.path);
         }
       }
 
-      const image = await readKeysetImage(input, AbortSignal.timeout(15_000));
+      const image = await readImage(source);
       let stored = image;
       if (kind === "thumbnail") {
         stored = await encodeThumbnail(
           unchanged ? image.bytes : await normaliseThumbnail(image.bytes),
         );
+      } else if (kind === "squareThumbnail") {
+        stored = await encodeThumbnail(await normaliseSquareThumbnail(image.bytes));
       } else if (kind === "salesGraph") {
         stored = await encodeSalesImage(image);
       }
@@ -194,10 +220,12 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     }
 
     let thumbnail: string;
+    let squareThumbnail: string;
     let salesGraph: string | null;
     const supplementalImages: Array<string> = [];
     try {
       thumbnail = await storeImage(data.thumbnail, "thumbnail");
+      squareThumbnail = await storeImage(squareThumbnailSource, "squareThumbnail");
       for (const image of data.supplementalImages) {
         supplementalImages.push(await storeImage(image, "supplementalImage"));
       }
@@ -216,6 +244,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       ...data.fields,
       listings,
       thumbnail,
+      square_thumbnail: squareThumbnail,
       seed_color: seedColor,
       supplemental_images: supplementalImages,
       sales_graph: salesGraph,

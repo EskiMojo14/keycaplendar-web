@@ -9,16 +9,18 @@ import { makeStore } from "#/shared/store";
 import { keysetDetailTransitionSourceChanged } from "#/shared/store/ui";
 import preview from "#storybook/preview";
 import { testAccount } from "#test/common/fixtures/account";
+import katLichSquare from "#test/common/fixtures/kat-lich-square.png?url";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import wsMizuSquare from "#test/common/fixtures/ws-mizu-square.jpg?url";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 
 import { KeysetGrid } from ".";
 
 import "#/routes/(keysets)/-components/keyset-results/index.css";
 
-const lichResult = { ...katLich, thumbnail: katLichThumbnail };
-const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail };
+const lichResult = { ...katLich, thumbnail: katLichThumbnail, square_thumbnail: katLichSquare };
+const mizuResult = { ...wsMizu, thumbnail: wsMizuThumbnail, square_thumbnail: wsMizuSquare };
 const keysets = [lichResult, mizuResult];
 
 const meta = preview.meta({

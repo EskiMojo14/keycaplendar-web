@@ -58,7 +58,7 @@ export async function readCurrentState(
         .select(
           `id, created_at, updated_at, short_id, profile, colorway, revision, status_override,
           ic_date, gb_launch,
-          gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
+          gb_launch_precision, gb_end, thumbnail, square_thumbnail, seed_color, details, sales_graph,
           sales_graph_third_party, notes, shipped, ship_date, ship_date_precision, eta,
           eta_precision, sculpt, material,
           designs(designer_name),
@@ -252,7 +252,7 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
     await db.sql`
       INSERT INTO public.keysets (
         id, created_at, profile, colorway, revision, status_override, ic_date, gb_launch,
-        gb_launch_precision, gb_end, thumbnail, seed_color, details, sales_graph,
+        gb_launch_precision, gb_end, thumbnail, square_thumbnail, seed_color, details, sales_graph,
         sales_graph_third_party, notes, shipped, short_id, ship_date, ship_date_precision,
         eta, eta_precision, sculpt, material
       )
@@ -260,7 +260,7 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         ${id}, ${c.created_at}::timestamptz, ${c.profile}, ${c.colorway}, ${c.revision},
         ${c.status_override}::public.keyset_status, ${c.ic_date}::date, ${c.gb_launch}::date,
         ${c.gb_launch_precision}::public.date_precision, ${c.gb_end}::date, ${c.thumbnail},
-        ${write.seedColor}, ${c.details}, ${c.sales_graph}, ${c.sales_graph_third_party},
+        ${c.square_thumbnail}, ${write.seedColor}, ${c.details}, ${c.sales_graph}, ${c.sales_graph_third_party},
         ${c.notes}, ${c.shipped}, ${c.short_id}, ${c.ship_date}::date,
         ${c.ship_date_precision}::public.date_precision, ${c.eta}::date,
         ${c.eta_precision}::public.date_precision, ${c.sculpt}, ${write.material}
@@ -276,6 +276,7 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         gb_launch_precision = EXCLUDED.gb_launch_precision,
         gb_end = EXCLUDED.gb_end,
         thumbnail = EXCLUDED.thumbnail,
+        square_thumbnail = EXCLUDED.square_thumbnail,
         seed_color = EXCLUDED.seed_color,
         details = EXCLUDED.details,
         sales_graph = EXCLUDED.sales_graph,
@@ -588,7 +589,7 @@ export async function removeUnusedImages({
     WHERE EXISTS (
       SELECT 1
       FROM public.keysets
-      WHERE thumbnail = url OR sales_graph = url OR url = ANY (supplemental_images)
+      WHERE url IN (thumbnail, square_thumbnail, sales_graph) OR url = ANY (supplemental_images)
     )
   `;
   const used = new Set(rows.map((row) => row.url));

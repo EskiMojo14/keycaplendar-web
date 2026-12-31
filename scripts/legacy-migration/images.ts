@@ -62,7 +62,8 @@ export function isStoredCopy({
 }
 
 /**
- * Whether a stored copy is encoded as the import now stores it. Thumbnails are always WebP. Sales
+ * Whether a stored copy is encoded as the import now stores it. Thumbnails and their square
+ * crops are always WebP. Sales
  * graphs can keep another format when it is smaller, so their names tell instead.
  */
 export function isCurrentCopy({
@@ -76,7 +77,7 @@ export function isCurrentCopy({
   kind: KeysetImageKind;
   publicRoot: string;
 }) {
-  if (kind === "thumbnail") return url.endsWith(`.${thumbnailExtension}`);
+  if (kind !== "salesGraph") return url.endsWith(`.${thumbnailExtension}`);
   return parseStoredImageUrl(url, publicRoot)?.id === imageCopyId(source, kind);
 }
 
@@ -143,7 +144,8 @@ export async function copyImages({
         AbortSignal.timeout(downloadTimeout),
       );
       let stored = image;
-      if (kind === "thumbnail") stored = await encodeThumbnail(image.bytes);
+      if (kind === "thumbnail" || kind === "squareThumbnail")
+        stored = await encodeThumbnail(image.bytes);
       else if (kind === "salesGraph") stored = await encodeSalesImage(image);
       const path = keysetImagePath({
         kind,
