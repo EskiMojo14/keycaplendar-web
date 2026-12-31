@@ -205,7 +205,8 @@ usual search prompt and a snackbar with a retry action.
 Cards use the fixed colour roles of each set's palette, which are the same in the
 light and dark themes. Each carousel masks its square thumbnails with one shape:
 `Cookie9Sided` for added sets and `Gem` for updated ones. Thumbnails are 160px wide,
-so that a 320px square stays sharp on high-density screens.
+so that a 320px square stays sharp on high-density screens. If a square fails to load,
+the card shows the 16:9 thumbnail, cropped, then a broken image symbol if that fails too.
 
 The thumbnail and name take part in the shared-element transition with the detail
 page. The date doesn't, as the detail page shows the set's group buy or interest check there instead.

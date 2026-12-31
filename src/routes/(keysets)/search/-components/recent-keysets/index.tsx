@@ -4,9 +4,10 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { CatchBoundary, linkOptions, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useId } from "react";
+import { Suspense, useId, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
+import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
 import { formatKeysetRecordDate } from "#/routes/(keysets)/-components/keyset-card/period";
 import type { KeysetRecordDate } from "#/routes/(keysets)/-components/keyset-group";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
@@ -19,6 +20,7 @@ import { recentKeysetsOptions, type RecentKeyset } from "#/routes/(keysets)/sear
 import { InternalLinkButton } from "#/shared/components/buttons/button";
 import { Carousel } from "#/shared/components/carousel";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
+import { MdSymbol } from "#/shared/components/symbol";
 import { TextPulse } from "#/shared/components/text-pulse";
 import { keysetPalette } from "#/shared/lib/keysets";
 import { useAppSelector } from "#/shared/store/hooks";
@@ -187,20 +189,42 @@ interface RecentCardProps {
 function RecentCard({ keyset, name, recordDate, clipId }: RecentCardProps) {
   const palette = keysetPalette(keyset);
   const transitionName = keysetTransitionName(keyset.id);
+  const [failedImages, setFailedImages] = useState<ReadonlyArray<string>>([]);
+  const image = [keyset.square_thumbnail, keyset.thumbnail].find(
+    (url) => url && !failedImages.includes(url),
+  );
+  const imageStyle = {
+    "--keyset-detail-transition": `${transitionName}-media`,
+    clipPath: `url(#${clipId})`,
+  };
+  function handleImageError(url: string) {
+    setFailedImages((previous) => (previous.includes(url) ? previous : [...previous, url]));
+  }
   return (
     <>
       {palette && <link rel="stylesheet" href={palette.href} />}
       <div {...bem("card")} data-palette={palette?.selector}>
-        <img
-          {...bem("thumbnail")}
-          style={{
-            "--keyset-detail-transition": `${transitionName}-media`,
-            clipPath: `url(#${clipId})`,
-          }}
-          src={keyset.square_thumbnail}
-          alt=""
-          decoding="async"
-        />
+        {image ? (
+          <img
+            // A new element, so that the failed image's state isn't read as this one's.
+            key={image}
+            {...bem("thumbnail")}
+            style={imageStyle}
+            src={image}
+            alt=""
+            decoding="async"
+            ref={(element) => {
+              if (element?.complete && element.naturalWidth === 0) handleImageError(image);
+            }}
+            onError={() => handleImageError(image)}
+          />
+        ) : (
+          <div {...bem("thumbnail", "unavailable")} style={imageStyle}>
+            <MdSymbol size={48} aria-label={cardCopy.unavailableThumbnail(name)}>
+              broken_image
+            </MdSymbol>
+          </div>
+        )}
         <p {...bem("name")} style={{ "--keyset-detail-transition": `${transitionName}-name` }}>
           {name}
         </p>

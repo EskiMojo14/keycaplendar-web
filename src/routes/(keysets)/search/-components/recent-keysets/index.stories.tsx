@@ -3,8 +3,10 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { delay, http, HttpResponse } from "msw";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
+import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
+import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import * as copy from "#/routes/(keysets)/search/-copy";
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -40,7 +42,6 @@ const added = [
   mizu,
   { ...lich, id: "long-name", colorway: "Lich with a beautifully long colourway name" },
   { ...mizu, id: "no-colour", colorway: "Without a seed colour", seed_color: null },
-  { ...lich, id: "broken", colorway: "Missing image", square_thumbnail: "/missing-image.png" },
   { ...mizu, id: "green", colorway: "Moss", seed_color: "#4c662b" },
   { ...lich, id: "red", colorway: "Ember", seed_color: "#b3261e" },
 ];
@@ -84,6 +85,39 @@ const meta = preview.meta({
 export const Default = meta.story({
   beforeEach({ msw }) {
     msw.use(recentHandler);
+  },
+});
+
+const missingSquare = {
+  ...lich,
+  id: "missing-square",
+  colorway: "Missing square",
+  square_thumbnail: "/missing-square.png",
+};
+const missingImages = {
+  ...mizu,
+  id: "missing-images",
+  colorway: "Missing images",
+  square_thumbnail: "/missing-square.png",
+  thumbnail: "/missing-image.png",
+};
+
+export const ImagesUnavailable = meta.story({
+  beforeEach({ msw }) {
+    msw.use(http.post(endpoint, () => HttpResponse.json([missingSquare, missingImages])));
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.findByRole("img", {
+        name: cardCopy.unavailableThumbnail(keysetNameCopy.name(missingImages)),
+      }),
+    ).resolves.toBeVisible();
+    // The other set shows its 16:9 thumbnail instead.
+    await waitFor(async () => {
+      const image = canvas.getByRole<HTMLImageElement>("presentation");
+      await expect(image.src).toBe(new URL(missingSquare.thumbnail, document.baseURI).href);
+      await expect(image.naturalWidth).toBeGreaterThan(0);
+    });
   },
 });
 
