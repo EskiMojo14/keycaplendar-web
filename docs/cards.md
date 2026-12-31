@@ -192,10 +192,10 @@ card's `transitionEnabled` setting and the grid's selected-occurrence handling
 for duplicated cards. Back and Forward retain the same pairing. Reduced motion
 disables animation, and unsupported browsers navigate normally.
 
-Detail media uses a 16:9 `ClamShell` mask, fitted to the media box without the
-preset's square-viewBox padding. This keeps more of each landscape thumbnail
-visible instead of enlarging a centre-square crop. Low-resolution sources can
-still appear soft on high-density screens.
+Detail media uses a 16:9 `Slanted` mask, fitted to the media box without the
+preset's square-viewBox padding. It hides only the corners and thin slivers at the
+sides, keeping 91% of the thumbnail visible. Low-resolution sources can still
+appear soft on high-density screens.
 
 Use `keysetsQuery(supabase)` for catalogue reads and
 `searchKeysetsQuery(supabase, searchTerm)` for ranked search. Both select the
@@ -268,14 +268,15 @@ it and its placeholder use the card's corner radius. Missing or failed images sh
 title or actions. If only the square thumbnail fails, the card shows the 16:9 one.
 Single-column results between 240px and 387px wide show the keyset's
 [square thumbnail](image-palettes.md#square-thumbnails) at the leading edge,
-clipped to the `Cookie6Sided` Material shape. A `<picture>` chooses between the
+clipped to the `Cookie6Sided` Material shape without the preset's padding, which
+shows more of the thumbnail. A `<picture>` chooses between the
 two thumbnails so that only one is downloaded. Images can't query their
 container, so it uses the window widths at which result cards have this layout;
-elsewhere, `object-fit: cover` crops whichever image was chosen. Its square bounds sit flush with the main
-region's leading edge, centred vertically beside the designer, name and date.
+elsewhere, `object-fit: cover` crops whichever image was chosen. Its square bounds sit 8px
+from the main region's leading edge, centred vertically beside the designer, name and date.
 Each card owns a unique SVG clip ID, including repeated keysets in different groups.
-The image stays strictly square: it fills the main region's height when the text
-fits, while the region grows around it when longer text needs more space.
+The image stays strictly square: it fills the main region's height, less 8px at the
+top and bottom, when the text fits, while the region grows around it when longer text needs more space.
 When present, the action footer remains a separate full-width region below.
 Wider result containers use a grid of stacked cards in which each card spans
 two MD3 layout columns: two cards from 388px (four layout columns), four from

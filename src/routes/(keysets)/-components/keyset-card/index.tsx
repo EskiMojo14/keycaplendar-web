@@ -1,4 +1,3 @@
-import { materialShape, polygonToPath, toSvgPathData } from "@kyralabs/m3e-shapes";
 import { getRouteApi } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import BEMHelper from "react-bem-helper";
@@ -6,6 +5,7 @@ import BEMHelper from "react-bem-helper";
 import type { KeysetRecordDate } from "#/routes/(keysets)/-components/keyset-group";
 import { KeysetLiveIndicator } from "#/routes/(keysets)/-components/keyset-live-indicator";
 import { KeysetShareButton } from "#/routes/(keysets)/-components/keyset-share-action";
+import { fittedShapePath } from "#/routes/(keysets)/-fitted-shape-path";
 import { formatKeysetDesigners } from "#/routes/(keysets)/-keyset-designers";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
@@ -30,9 +30,7 @@ import * as copy from "./copy";
 import { formatKeysetRecordDate, formatKeysetSupportingDate } from "./period";
 
 const bem = BEMHelper("keyset-card");
-const thumbnailShape = materialShape("Cookie6Sided");
-const thumbnailPath = polygonToPath(thumbnailShape);
-const thumbnailPathData = toSvgPathData(thumbnailPath);
+const thumbnailPathData = fittedShapePath("Cookie6Sided");
 /**
  * The window widths at which result cards use the horizontal layout, with its square thumbnail:
  * the card's container widths plus the page's 16px margins. Images can't query their container, so
