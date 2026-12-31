@@ -225,17 +225,23 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     const supplementalImages: Array<string> = [];
     try {
       thumbnail = await storeImage(data.thumbnail, "thumbnail");
-      if (
-        typeof squareThumbnailSource === "string" &&
-        squareThumbnailSource !== data.thumbnail &&
-        !parseStoredImageUrl(squareThumbnailSource, publicRoot)
-      ) {
-        // The form doesn't show the square, so an external one that has gone mustn't block the save.
-        try {
-          await readImage(squareThumbnailSource);
-        } catch (error) {
-          console.warn("Could not read the square thumbnail, so cropping the thumbnail.", error);
-          squareThumbnailSource = data.thumbnail;
+      if (typeof squareThumbnailSource === "string" && squareThumbnailSource !== data.thumbnail) {
+        // The form doesn't show the square, so one that has gone mustn't block the save.
+        const stored = parseStoredImageUrl(squareThumbnailSource, publicRoot);
+        if (stored) {
+          // Any other storage failure throws, rather than replacing a square that still exists.
+          const { data: exists, error } = await bucket.exists(stored.path);
+          if (!exists) {
+            console.warn("The square thumbnail is missing, so cropping the thumbnail.", error);
+            squareThumbnailSource = data.thumbnail;
+          }
+        } else {
+          try {
+            await readImage(squareThumbnailSource);
+          } catch (error) {
+            console.warn("Could not read the square thumbnail, so cropping the thumbnail.", error);
+            squareThumbnailSource = data.thumbnail;
+          }
         }
       }
       squareThumbnail = await storeImage(squareThumbnailSource, "squareThumbnail");

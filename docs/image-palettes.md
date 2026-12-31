@@ -132,8 +132,8 @@ Every keyset also has a `square_thumbnail`, for layouts that show it at 1:1.
 Saving a new thumbnail centre-crops the same image to a square of up to
 320 × 320, before its 16:9 crop, so the square keeps the top and bottom that the
 16:9 thumbnail loses. An unchanged thumbnail keeps its existing square,
-unless that is an external image that can no longer be read, which is replaced
-with a crop of the thumbnail.
+unless that is an external image that can no longer be read, or a stored one that
+is missing from the bucket, which is replaced with a crop of the thumbnail.
 Legacy keysets use the squares the legacy site made, some of which were framed
 by hand. Until the [legacy import](legacy-migration.md) copies them, a keyset
 added before squares existed uses its 16:9 thumbnail, which the layout crops.
