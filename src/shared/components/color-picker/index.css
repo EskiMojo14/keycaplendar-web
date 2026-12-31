@@ -29,7 +29,7 @@
   }
 
   & .text-field__trailing > &__preset-trigger {
-    inline-size: var(--icon-button-height);
+    inline-size: var(--md-comp-icon-button-container-height);
     /* With the field's 4px end space, the visible container stays 8px from the edge. */
     margin-inline-end: 4px;
   }
@@ -74,19 +74,19 @@
 
   &__preset-swatch-button {
     --preset-icon-color: var(--preset-on-color-container);
-    --icon-button-surface-color: var(--preset-color-container);
+    --md-comp-icon-button-container-color: var(--preset-color-container);
 
     forced-color-adjust: none;
 
     /* Match the outlined variant's selected-state specificity. */
     &.icon-button--color-outlined[aria-pressed="true"] {
       --preset-icon-color: var(--preset-on-color);
-      --icon-button-surface-color: var(--preset-color);
+      --md-comp-icon-button-container-color: var(--preset-color);
     }
 
     @media (forced-colors: active) {
       & .icon-button__surface > path {
-        fill: var(--icon-button-surface-color);
+        fill: var(--md-comp-icon-button-container-color);
         stroke: CanvasText;
       }
 

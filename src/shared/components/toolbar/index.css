@@ -1,10 +1,8 @@
 .toolbar {
-  --toolbar-container: var(--md-sys-color-surface-container);
-  --toolbar-icon: var(--md-sys-color-primary);
-  --toolbar-selected-container: var(--md-sys-color-secondary-container);
-  --toolbar-selected-content: var(--md-sys-color-on-secondary-container);
-  --toolbar-fab-medium-hover-shadow: var(--md-sys-elevation-shadow-level3);
-  --toolbar-fab-medium-hover-filter: var(--md-sys-elevation-filter-level3);
+  --md-comp-toolbar-container-color: var(--md-sys-color-surface-container);
+  --md-comp-toolbar-icon-color: var(--md-sys-color-primary);
+  --md-comp-toolbar-selected-container-color: var(--md-sys-color-secondary-container);
+  --md-comp-toolbar-selected-icon-color: var(--md-sys-color-on-secondary-container);
 
   display: flex;
   align-items: center;
@@ -14,15 +12,15 @@
   max-inline-size: 100%;
 
   &--vibrant {
-    --toolbar-container: var(--md-sys-color-primary-container);
-    --toolbar-icon: var(--md-sys-color-on-primary-container);
-    --toolbar-selected-container: var(--md-sys-color-surface-container);
-    --toolbar-selected-content: var(--md-sys-color-on-surface);
+    --md-comp-toolbar-container-color: var(--md-sys-color-primary-container);
+    --md-comp-toolbar-icon-color: var(--md-sys-color-on-primary-container);
+    --md-comp-toolbar-selected-container-color: var(--md-sys-color-surface-container);
+    --md-comp-toolbar-selected-icon-color: var(--md-sys-color-on-surface);
   }
 
   &--docked {
     inline-size: 100%;
-    background: var(--toolbar-container);
+    background: var(--md-comp-toolbar-container-color);
   }
 
   &--vertical {
@@ -41,7 +39,7 @@
     overflow: auto;
     overscroll-behavior: contain;
     scroll-padding: 8px;
-    background: var(--toolbar-container);
+    background: var(--md-comp-toolbar-container-color);
   }
 
   &--floating &__surface {
@@ -56,16 +54,16 @@
   }
 
   &--floating > .fab {
-    --md-sys-elevation-shadow-level3: var(--md-sys-elevation-shadow-level1);
-    --md-sys-elevation-shadow-level4: var(--md-sys-elevation-shadow-level2);
-    --md-sys-elevation-filter-level3: var(--md-sys-elevation-filter-level1);
-    --md-sys-elevation-filter-level4: var(--md-sys-elevation-filter-level2);
+    --md-comp-fab-container-elevation: var(--md-sys-elevation-shadow-level1);
+    --md-comp-fab-hover-container-elevation: var(--md-sys-elevation-shadow-level2);
+    --md-comp-fab-container-elevation-filter: var(--md-sys-elevation-filter-level1);
+    --md-comp-fab-hover-container-elevation-filter: var(--md-sys-elevation-filter-level2);
 
     &.fab--size-medium {
-      --md-sys-elevation-shadow-level3: var(--md-sys-elevation-shadow-level2);
-      --md-sys-elevation-shadow-level4: var(--toolbar-fab-medium-hover-shadow);
-      --md-sys-elevation-filter-level3: var(--md-sys-elevation-filter-level2);
-      --md-sys-elevation-filter-level4: var(--toolbar-fab-medium-hover-filter);
+      --md-comp-fab-container-elevation: var(--md-sys-elevation-shadow-level2);
+      --md-comp-fab-hover-container-elevation: var(--md-sys-elevation-shadow-level3);
+      --md-comp-fab-container-elevation-filter: var(--md-sys-elevation-filter-level2);
+      --md-comp-fab-hover-container-elevation-filter: var(--md-sys-elevation-filter-level3);
     }
   }
 
@@ -87,7 +85,7 @@
   }
 
   &--vibrant &__surface {
-    --icon-button-disabled-color: var(--md-sys-color-on-primary-container);
+    --md-comp-icon-button-disabled-color: var(--md-sys-color-on-primary-container);
     --md-comp-button-disabled-color: var(--md-sys-color-on-primary-container);
   }
 
@@ -113,7 +111,7 @@
   }
 
   &__surface .icon-button--color-standard:not(:disabled, [aria-disabled="true"]) {
-    color: var(--toolbar-icon);
+    --md-comp-icon-button-icon-color: var(--md-comp-toolbar-icon-color);
   }
 
   &__surface
@@ -121,16 +119,12 @@
       :disabled,
       [aria-disabled="true"]
     ) {
-    --icon-button-surface-color: transparent;
-
-    background: transparent;
-    color: var(--toolbar-icon);
+    --md-comp-icon-button-container-color: transparent;
+    --md-comp-icon-button-icon-color: var(--md-comp-toolbar-icon-color);
 
     &:is([aria-pressed="true"], .icon-button--appears-selected) {
-      --icon-button-surface-color: var(--toolbar-selected-container);
-
-      background: var(--toolbar-selected-container);
-      color: var(--toolbar-selected-content);
+      --md-comp-icon-button-container-color: var(--md-comp-toolbar-selected-container-color);
+      --md-comp-icon-button-icon-color: var(--md-comp-toolbar-selected-icon-color);
     }
   }
 

@@ -229,7 +229,7 @@
   }
 
   .text-field__trailing > .icon-button--color-standard:not(:disabled, [aria-disabled="true"]) {
-    color: inherit;
+    --md-comp-icon-button-icon-color: var(--text-field-trailing-color);
   }
 
   &__container {
@@ -364,7 +364,7 @@
     color: var(--text-field-trailing-color);
 
     > .icon-button {
-      --icon-button-default-space: 12px;
+      --md-comp-icon-button-default-space: 12px;
 
       inline-size: 48px;
     }

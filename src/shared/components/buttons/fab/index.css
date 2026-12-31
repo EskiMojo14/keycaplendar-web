@@ -1,14 +1,19 @@
 .fab {
-  --icon-button-height: 56px;
-  --icon-button-icon-size: 24;
-  --icon-button-square-corner: var(--md-sys-shape-large);
-  --fab-container: var(--md-sys-color-primary-container);
-  --fab-content: var(--md-sys-color-on-primary-container);
+  --md-comp-icon-button-container-height: 56px;
+  --md-comp-icon-button-icon-size: 24;
+  --md-comp-icon-button-square-container-shape: var(--md-sys-shape-large);
+  --md-comp-fab-container-color: var(--md-sys-color-primary-container);
+  --md-comp-fab-icon-color: var(--md-sys-color-on-primary-container);
+  --md-comp-fab-container-elevation: var(--md-sys-elevation-shadow-level3);
+  --md-comp-fab-hover-container-elevation: var(--md-sys-elevation-shadow-level4);
+  /* Custom shapes cast their shadow with a filter, which needs its own values. */
+  --md-comp-fab-container-elevation-filter: var(--md-sys-elevation-filter-level3);
+  --md-comp-fab-hover-container-elevation-filter: var(--md-sys-elevation-filter-level4);
+  --md-comp-icon-button-container-color: var(--md-comp-fab-container-color);
+  --md-comp-icon-button-icon-color: var(--md-comp-fab-icon-color);
 
-  inline-size: var(--icon-button-height);
-  background: var(--fab-container);
-  color: var(--fab-content);
-  box-shadow: var(--md-sys-elevation-shadow-level3);
+  inline-size: var(--md-comp-icon-button-container-height);
+  box-shadow: var(--md-comp-fab-container-elevation);
   transition:
     background-color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects),
@@ -19,86 +24,91 @@
       var(--md-sys-motion-spring-fast-effects);
 
   &--size-medium {
-    --icon-button-height: 80px;
-    --icon-button-icon-size: 28;
-    --icon-button-square-corner: var(--md-sys-shape-large-increased);
-    --icon-button-pressed-corner: var(--md-sys-shape-medium);
+    --md-comp-icon-button-container-height: 80px;
+    --md-comp-icon-button-icon-size: 28;
+    --md-comp-icon-button-square-container-shape: var(--md-sys-shape-large-increased);
+    --md-comp-icon-button-pressed-container-shape: var(--md-sys-shape-medium);
   }
 
   &--size-large {
-    --icon-button-height: 96px;
-    --icon-button-icon-size: 36;
-    --icon-button-square-corner: var(--md-sys-shape-extra-large);
-    --icon-button-pressed-corner: var(--md-sys-shape-large);
+    --md-comp-icon-button-container-height: 96px;
+    --md-comp-icon-button-icon-size: 36;
+    --md-comp-icon-button-square-container-shape: var(--md-sys-shape-extra-large);
+    --md-comp-icon-button-pressed-container-shape: var(--md-sys-shape-large);
   }
 
   &--color-secondary-container {
-    --fab-container: var(--md-sys-color-secondary-container);
-    --fab-content: var(--md-sys-color-on-secondary-container);
+    --md-comp-fab-container-color: var(--md-sys-color-secondary-container);
+    --md-comp-fab-icon-color: var(--md-sys-color-on-secondary-container);
   }
 
   &--color-tertiary-container {
-    --fab-container: var(--md-sys-color-tertiary-container);
-    --fab-content: var(--md-sys-color-on-tertiary-container);
+    --md-comp-fab-container-color: var(--md-sys-color-tertiary-container);
+    --md-comp-fab-icon-color: var(--md-sys-color-on-tertiary-container);
   }
 
   &--color-primary {
-    --fab-container: var(--md-sys-color-primary);
-    --fab-content: var(--md-sys-color-on-primary);
+    --md-comp-fab-container-color: var(--md-sys-color-primary);
+    --md-comp-fab-icon-color: var(--md-sys-color-on-primary);
   }
 
   &--color-secondary {
-    --fab-container: var(--md-sys-color-secondary);
-    --fab-content: var(--md-sys-color-on-secondary);
+    --md-comp-fab-container-color: var(--md-sys-color-secondary);
+    --md-comp-fab-icon-color: var(--md-sys-color-on-secondary);
   }
 
   &--color-tertiary {
-    --fab-container: var(--md-sys-color-tertiary);
-    --fab-content: var(--md-sys-color-on-tertiary);
+    --md-comp-fab-container-color: var(--md-sys-color-tertiary);
+    --md-comp-fab-icon-color: var(--md-sys-color-on-tertiary);
   }
 
   &--color-primary-fixed {
-    --fab-container: var(--md-sys-color-primary-fixed);
-    --fab-content: var(--md-sys-color-on-primary-fixed);
+    --md-comp-fab-container-color: var(--md-sys-color-primary-fixed);
+    --md-comp-fab-icon-color: var(--md-sys-color-on-primary-fixed);
   }
 
   &--color-secondary-fixed {
-    --fab-container: var(--md-sys-color-secondary-fixed);
-    --fab-content: var(--md-sys-color-on-secondary-fixed);
+    --md-comp-fab-container-color: var(--md-sys-color-secondary-fixed);
+    --md-comp-fab-icon-color: var(--md-sys-color-on-secondary-fixed);
   }
 
   &--color-tertiary-fixed {
-    --fab-container: var(--md-sys-color-tertiary-fixed);
-    --fab-content: var(--md-sys-color-on-tertiary-fixed);
+    --md-comp-fab-container-color: var(--md-sys-color-tertiary-fixed);
+    --md-comp-fab-icon-color: var(--md-sys-color-on-tertiary-fixed);
   }
 
   &--color-primary-fixed-dim {
-    --fab-container: var(--md-sys-color-primary-fixed-dim);
-    --fab-content: var(--md-sys-color-on-primary-fixed);
+    --md-comp-fab-container-color: var(--md-sys-color-primary-fixed-dim);
+    --md-comp-fab-icon-color: var(--md-sys-color-on-primary-fixed);
   }
 
   &--color-secondary-fixed-dim {
-    --fab-container: var(--md-sys-color-secondary-fixed-dim);
-    --fab-content: var(--md-sys-color-on-secondary-fixed);
+    --md-comp-fab-container-color: var(--md-sys-color-secondary-fixed-dim);
+    --md-comp-fab-icon-color: var(--md-sys-color-on-secondary-fixed);
   }
 
   &--color-tertiary-fixed-dim {
-    --fab-container: var(--md-sys-color-tertiary-fixed-dim);
-    --fab-content: var(--md-sys-color-on-tertiary-fixed);
+    --md-comp-fab-container-color: var(--md-sys-color-tertiary-fixed-dim);
+    --md-comp-fab-icon-color: var(--md-sys-color-on-tertiary-fixed);
   }
 
   @media (hover: hover) {
     &:not(:disabled, [aria-disabled="true"]):hover {
-      box-shadow: var(--md-sys-elevation-shadow-level4);
+      box-shadow: var(--md-comp-fab-hover-container-elevation);
     }
   }
 
   &:not(:disabled, [aria-disabled="true"]):active {
-    box-shadow: var(--md-sys-elevation-shadow-level3);
+    box-shadow: var(--md-comp-fab-container-elevation);
   }
 
   &:is(:disabled, [aria-disabled="true"]):not(.icon-button--loading) {
-    background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+    --md-comp-fab-container-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 10%,
+      transparent
+    );
+
     box-shadow: none;
   }
 
@@ -107,16 +117,8 @@
   }
 
   &--custom-shape {
-    --icon-button-surface-color: var(--fab-container);
-
     background: transparent;
     box-shadow: none;
-
-    &:is(:disabled, [aria-disabled="true"]):not(.icon-button--loading) {
-      --fab-container: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
-
-      background: transparent;
-    }
 
     &:not(:disabled, [aria-disabled="true"]):active {
       border-radius: 0;
@@ -128,7 +130,7 @@
         box-shadow: none;
 
         & .icon-button__surface {
-          filter: var(--md-sys-elevation-filter-level4);
+          filter: var(--md-comp-fab-hover-container-elevation-filter);
         }
       }
     }
@@ -143,7 +145,7 @@
   }
 
   &--custom-shape .icon-button__surface {
-    filter: var(--md-sys-elevation-filter-level3);
+    filter: var(--md-comp-fab-container-elevation-filter);
     transition: filter var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
   }

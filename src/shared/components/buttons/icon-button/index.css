@@ -1,14 +1,19 @@
 .icon-button {
-  --icon-button-height: calc(40px + var(--md-density-px));
-  --icon-button-icon-size: 24;
-  --icon-button-square-corner: var(--md-sys-shape-medium);
-  --icon-button-pressed-corner: var(--md-sys-shape-small);
-  --icon-button-space: var(--icon-button-default-space);
-  --icon-button-narrow-space: 4px;
-  --icon-button-default-space: 8px;
-  --icon-button-wide-space: 14px;
-  --icon-button-outline-width: 1px;
-  --icon-button-round-corner: calc(var(--icon-button-height) / 2);
+  --md-comp-icon-button-container-color: transparent;
+  --md-comp-icon-button-icon-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-icon-button-outline-color: transparent;
+  --md-comp-icon-button-container-height: calc(40px + var(--md-density-px));
+  --md-comp-icon-button-icon-size: 24;
+  --md-comp-icon-button-square-container-shape: var(--md-sys-shape-medium);
+  --md-comp-icon-button-pressed-container-shape: var(--md-sys-shape-small);
+  --icon-button-space: var(--md-comp-icon-button-default-space);
+  --md-comp-icon-button-narrow-space: 4px;
+  --md-comp-icon-button-default-space: 8px;
+  --md-comp-icon-button-wide-space: 14px;
+  --md-comp-icon-button-outline-width: 1px;
+  --md-comp-icon-button-round-container-shape: calc(
+    var(--md-comp-icon-button-container-height) / 2
+  );
   --icon-fill: 0;
 
   position: relative;
@@ -17,13 +22,13 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  inline-size: calc(var(--icon-button-icon-size) * 1px + var(--icon-button-space) * 2);
-  block-size: var(--icon-button-height);
+  inline-size: calc(var(--md-comp-icon-button-icon-size) * 1px + var(--icon-button-space) * 2);
+  block-size: var(--md-comp-icon-button-container-height);
   padding: 0;
   border: 0;
-  border-radius: var(--icon-button-round-corner);
-  background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
+  border-radius: var(--md-comp-icon-button-round-container-shape);
+  background: var(--md-comp-icon-button-container-color);
+  color: var(--md-comp-icon-button-icon-color);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -41,7 +46,7 @@
     inset: 0;
     border-radius: inherit;
     background: currentColor;
-    opacity: var(--icon-button-state-layer-opacity, 0);
+    opacity: var(--md-comp-icon-button-state-layer-opacity, 0);
     content: "";
     pointer-events: none;
     transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
@@ -60,51 +65,40 @@
   }
 
   &--color-filled {
-    --icon-button-surface-color: var(--md-sys-color-primary);
-
-    background: var(--icon-button-surface-color);
-    color: var(--md-sys-color-on-primary);
+    --md-comp-icon-button-container-color: var(--md-sys-color-primary);
+    --md-comp-icon-button-icon-color: var(--md-sys-color-on-primary);
 
     &[aria-pressed="false"]:is(:not(:disabled, [aria-disabled="true"]), .icon-button--loading) {
-      --icon-button-surface-color: var(--md-sys-color-surface-container);
-
-      background: var(--icon-button-surface-color);
-      color: var(--md-sys-color-on-surface-variant);
+      --md-comp-icon-button-container-color: var(--md-sys-color-surface-container);
+      --md-comp-icon-button-icon-color: var(--md-sys-color-on-surface-variant);
     }
   }
 
   &--color-tonal {
-    --icon-button-surface-color: var(--md-sys-color-secondary-container);
-
-    background: var(--icon-button-surface-color);
-    color: var(--md-sys-color-on-secondary-container);
+    --md-comp-icon-button-container-color: var(--md-sys-color-secondary-container);
+    --md-comp-icon-button-icon-color: var(--md-sys-color-on-secondary-container);
 
     &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected):is(
         :not(:disabled, [aria-disabled="true"]),
         .icon-button--loading
       ) {
-      --icon-button-surface-color: var(--md-sys-color-secondary);
-
-      background: var(--icon-button-surface-color);
-      color: var(--md-sys-color-on-secondary);
+      --md-comp-icon-button-container-color: var(--md-sys-color-secondary);
+      --md-comp-icon-button-icon-color: var(--md-sys-color-on-secondary);
     }
   }
 
   &--color-outlined {
-    --icon-button-surface-outline: var(--md-sys-color-outline-variant);
+    --md-comp-icon-button-outline-color: var(--md-sys-color-outline-variant);
 
-    border: var(--icon-button-outline-width) solid var(--icon-button-surface-outline);
+    border: var(--md-comp-icon-button-outline-width) solid var(--md-comp-icon-button-outline-color);
 
     &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected):is(
         :not(:disabled, [aria-disabled="true"]),
         .icon-button--loading
       ) {
-      --icon-button-surface-outline: transparent;
-      --icon-button-surface-color: var(--md-sys-color-inverse-surface);
-
-      border-color: var(--icon-button-surface-outline);
-      background: var(--icon-button-surface-color);
-      color: var(--md-sys-color-inverse-on-surface);
+      --md-comp-icon-button-outline-color: transparent;
+      --md-comp-icon-button-container-color: var(--md-sys-color-inverse-surface);
+      --md-comp-icon-button-icon-color: var(--md-sys-color-inverse-on-surface);
     }
   }
 
@@ -113,68 +107,68 @@
         :not(:disabled, [aria-disabled="true"]),
         .icon-button--loading
       ) {
-      color: var(--md-sys-color-primary);
+      --md-comp-icon-button-icon-color: var(--md-sys-color-primary);
     }
   }
 
   &--shape-round {
     &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected) {
-      border-radius: var(--icon-button-square-corner);
+      border-radius: var(--md-comp-icon-button-square-container-shape);
     }
   }
 
   &--shape-square {
-    border-radius: var(--icon-button-square-corner);
+    border-radius: var(--md-comp-icon-button-square-container-shape);
 
     &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected) {
-      border-radius: var(--icon-button-round-corner);
+      border-radius: var(--md-comp-icon-button-round-container-shape);
     }
   }
 
   &--size-extra-small {
-    --icon-button-height: calc(32px + var(--md-density-px));
-    --icon-button-icon-size: 20;
-    --icon-button-default-space: 6px;
-    --icon-button-wide-space: 10px;
+    --md-comp-icon-button-container-height: calc(32px + var(--md-density-px));
+    --md-comp-icon-button-icon-size: 20;
+    --md-comp-icon-button-default-space: 6px;
+    --md-comp-icon-button-wide-space: 10px;
   }
 
   &--size-medium {
-    --icon-button-height: calc(56px + var(--md-density-px));
-    --icon-button-square-corner: var(--md-sys-shape-large);
-    --icon-button-pressed-corner: var(--md-sys-shape-medium);
-    --icon-button-narrow-space: 12px;
-    --icon-button-default-space: 16px;
-    --icon-button-wide-space: 24px;
+    --md-comp-icon-button-container-height: calc(56px + var(--md-density-px));
+    --md-comp-icon-button-square-container-shape: var(--md-sys-shape-large);
+    --md-comp-icon-button-pressed-container-shape: var(--md-sys-shape-medium);
+    --md-comp-icon-button-narrow-space: 12px;
+    --md-comp-icon-button-default-space: 16px;
+    --md-comp-icon-button-wide-space: 24px;
   }
 
   &--size-large {
-    --icon-button-height: calc(96px + var(--md-density-px));
-    --icon-button-icon-size: 32;
-    --icon-button-square-corner: var(--md-sys-shape-extra-large);
-    --icon-button-pressed-corner: var(--md-sys-shape-large);
-    --icon-button-narrow-space: 16px;
-    --icon-button-default-space: 32px;
-    --icon-button-wide-space: 48px;
-    --icon-button-outline-width: 2px;
+    --md-comp-icon-button-container-height: calc(96px + var(--md-density-px));
+    --md-comp-icon-button-icon-size: 32;
+    --md-comp-icon-button-square-container-shape: var(--md-sys-shape-extra-large);
+    --md-comp-icon-button-pressed-container-shape: var(--md-sys-shape-large);
+    --md-comp-icon-button-narrow-space: 16px;
+    --md-comp-icon-button-default-space: 32px;
+    --md-comp-icon-button-wide-space: 48px;
+    --md-comp-icon-button-outline-width: 2px;
   }
 
   &--size-extra-large {
-    --icon-button-height: calc(136px + var(--md-density-px));
-    --icon-button-icon-size: 40;
-    --icon-button-square-corner: var(--md-sys-shape-extra-large);
-    --icon-button-pressed-corner: var(--md-sys-shape-large);
-    --icon-button-narrow-space: 32px;
-    --icon-button-default-space: 48px;
-    --icon-button-wide-space: 72px;
-    --icon-button-outline-width: 3px;
+    --md-comp-icon-button-container-height: calc(136px + var(--md-density-px));
+    --md-comp-icon-button-icon-size: 40;
+    --md-comp-icon-button-square-container-shape: var(--md-sys-shape-extra-large);
+    --md-comp-icon-button-pressed-container-shape: var(--md-sys-shape-large);
+    --md-comp-icon-button-narrow-space: 32px;
+    --md-comp-icon-button-default-space: 48px;
+    --md-comp-icon-button-wide-space: 72px;
+    --md-comp-icon-button-outline-width: 3px;
   }
 
   &--width-narrow {
-    --icon-button-space: var(--icon-button-narrow-space);
+    --icon-button-space: var(--md-comp-icon-button-narrow-space);
   }
 
   &--width-wide {
-    --icon-button-space: var(--icon-button-wide-space);
+    --icon-button-space: var(--md-comp-icon-button-wide-space);
   }
 
   &--loading {
@@ -196,29 +190,30 @@
 
   @media (hover: hover) {
     &:not(:disabled, [aria-disabled="true"]):hover {
-      --icon-button-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+      --md-comp-icon-button-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
     }
   }
 
   &:not(:disabled):is(:not([aria-disabled="true"]), .icon-button--loading):focus-visible {
-    --icon-button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+    --md-comp-icon-button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
 
     outline: 2px solid var(--md-sys-color-primary);
     outline-offset: 3px;
   }
 
   &:not(:disabled, [aria-disabled="true"]):active {
-    --icon-button-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    --md-comp-icon-button-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
 
-    border-radius: var(--icon-button-pressed-corner);
+    border-radius: var(--md-comp-icon-button-pressed-container-shape);
   }
 
   &:is(:disabled, [aria-disabled="true"]):not(.icon-button--loading) {
-    color: color-mix(
+    --md-comp-icon-button-icon-color: color-mix(
       in srgb,
-      var(--icon-button-disabled-color, var(--md-sys-color-on-surface)) 38%,
+      var(--md-comp-icon-button-disabled-color, var(--md-sys-color-on-surface)) 38%,
       transparent
     );
+
     cursor: not-allowed;
   }
 
@@ -233,15 +228,12 @@
       [aria-current="page"],
       .icon-button--appears-selected
     ):is(:disabled, [aria-disabled="true"]):not(.icon-button--loading) {
-    --icon-button-surface-color: color-mix(
+    --md-comp-icon-button-container-color: color-mix(
       in srgb,
-      var(--icon-button-disabled-color, var(--md-sys-color-on-surface)) 10%,
+      var(--md-comp-icon-button-disabled-color, var(--md-sys-color-on-surface)) 10%,
       transparent
     );
-    --icon-button-surface-outline: transparent;
-
-    border-color: transparent;
-    background: var(--icon-button-surface-color);
+    --md-comp-icon-button-outline-color: transparent;
   }
 
   &--shape-custom {
@@ -293,26 +285,26 @@
     width: 100%;
     height: 100%;
     overflow: visible;
-    fill: var(--icon-button-surface-color, transparent);
-    stroke: var(--icon-button-surface-outline, transparent);
-    stroke-width: var(--icon-button-outline-width);
+    fill: var(--md-comp-icon-button-container-color);
+    stroke: var(--md-comp-icon-button-outline-color);
+    stroke-width: var(--md-comp-icon-button-outline-width);
     pointer-events: none;
   }
 
   &__icon {
-    --icon-size: var(--icon-button-icon-size);
+    --icon-size: var(--md-comp-icon-button-icon-size);
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: none;
-    font-size: calc(var(--icon-button-icon-size) * 1px);
+    font-size: calc(var(--md-comp-icon-button-icon-size) * 1px);
   }
 
   &__progress {
     --circular-progress-size: min(
-      calc(var(--icon-button-icon-size) * 1px),
-      var(--icon-button-height)
+      calc(var(--md-comp-icon-button-icon-size) * 1px),
+      var(--md-comp-icon-button-container-height)
     );
 
     position: absolute;
