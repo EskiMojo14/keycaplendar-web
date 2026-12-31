@@ -14,13 +14,13 @@
 
     p {
       margin: 0;
-      color: var(--card-supporting-color);
+      color: var(--md-comp-card-supporting-text-color);
     }
 
     /* Tables run to the card's edges, so the card is their only container. Cells keep their own
        16px inset, which lines them up with the card's text. */
     > .data-table {
-      --md-comp-data-table-container-color: var(--card-container-color);
+      --md-comp-data-table-container-color: var(--md-comp-card-container-color);
       --md-comp-data-table-container-shape: var(--md-sys-shape-none);
       --md-comp-data-table-outline-width: 0;
       /* Rows scroll beneath the sticky header within roughly the window's visible content. */

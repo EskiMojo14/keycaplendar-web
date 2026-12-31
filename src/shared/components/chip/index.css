@@ -3,23 +3,27 @@
   --unselected-font-letter-spacing: var(--md-sys-typescale-label-large-letter-spacing);
   --selected-font: var(--md-sys-typescale-emphasized-label-large);
   --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-label-large-letter-spacing);
-  --chip-container-height: max(24px, calc(32px + var(--md-density-px)));
-  --chip-container-corner: var(--md-sys-shape-small);
+  --md-comp-chip-container-color: transparent;
+  --md-comp-chip-label-text-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-chip-container-elevation: var(--md-sys-elevation-shadow-level0);
+  --md-comp-chip-container-height: max(24px, calc(32px + var(--md-density-px)));
+  --md-comp-chip-container-shape: var(--md-sys-shape-small);
   /* A finite pill radius keeps corner interpolation smooth. */
-  --chip-pill-corner: calc(var(--chip-container-height) / 2);
-  --chip-outline-color: var(--md-sys-color-outline-variant);
-  --chip-icon-color: var(--md-sys-color-on-surface-variant);
-  --chip-padding-start: 16px;
-  --chip-padding-end: 16px;
+  --md-comp-chip-pill-container-shape: calc(var(--md-comp-chip-container-height) / 2);
+  --md-comp-chip-outline-color: var(--md-sys-color-outline-variant);
+  --md-comp-chip-icon-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-chip-leading-space: 16px;
+  --md-comp-chip-trailing-space: 16px;
 
   position: relative;
   isolation: isolate;
   display: inline-flex;
   max-inline-size: 100%;
   min-inline-size: 48px;
-  border-radius: var(--chip-container-corner);
-  background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
+  border-radius: var(--md-comp-chip-container-shape);
+  background: var(--md-comp-chip-container-color);
+  box-shadow: var(--md-comp-chip-container-elevation);
+  color: var(--md-comp-chip-label-text-color);
   font: var(--unselected-font);
   letter-spacing: var(--unselected-font-letter-spacing);
   vertical-align: middle;
@@ -47,7 +51,7 @@
     position: absolute;
     z-index: 2;
     inset: 0;
-    border: 1px solid var(--chip-outline-color);
+    border: 1px solid var(--md-comp-chip-outline-color);
     border-radius: inherit;
     content: "";
     pointer-events: none;
@@ -57,19 +61,19 @@
 
   &--variant-filter,
   &--variant-input {
-    --chip-container-corner: var(--md-sys-shape-medium);
+    --md-comp-chip-container-shape: var(--md-sys-shape-medium);
   }
 
   &--display {
-    --chip-outline-color: transparent;
-    --chip-icon-color: currentColor;
+    --md-comp-chip-outline-color: transparent;
+    --md-comp-chip-icon-color: currentColor;
+    --md-comp-chip-container-color: var(--chip-display-background);
+    --md-comp-chip-label-text-color: var(--chip-display-foreground);
 
     align-items: center;
     gap: 8px;
-    min-block-size: var(--chip-container-height);
-    padding: 4px var(--chip-padding-end) 4px var(--chip-padding-start);
-    background: var(--chip-display-background);
-    color: var(--chip-display-foreground);
+    min-block-size: var(--md-comp-chip-container-height);
+    padding: 4px var(--md-comp-chip-trailing-space) 4px var(--md-comp-chip-leading-space);
     white-space: normal;
     overflow-wrap: anywhere;
 
@@ -80,48 +84,47 @@
   }
 
   &--variant-input {
-    --chip-padding-start: 12px;
-    --chip-padding-end: 12px;
-    --chip-icon-color: var(--md-sys-color-on-surface-variant);
+    --md-comp-chip-leading-space: 12px;
+    --md-comp-chip-trailing-space: 12px;
+    --md-comp-chip-icon-color: var(--md-sys-color-on-surface-variant);
 
     &.chip--with-avatar {
-      --chip-container-corner: var(--chip-pill-corner);
+      --md-comp-chip-container-shape: var(--md-comp-chip-pill-container-shape);
     }
 
     &.chip--selected {
-      --chip-icon-color: var(--md-sys-color-primary);
+      --md-comp-chip-icon-color: var(--md-sys-color-primary);
     }
   }
 
   &--elevated {
-    --chip-outline-color: transparent;
-
-    background: var(--md-sys-color-surface-container-low);
-    box-shadow: var(--md-sys-elevation-shadow-level1);
+    --md-comp-chip-outline-color: transparent;
+    --md-comp-chip-container-color: var(--md-sys-color-surface-container-low);
+    --md-comp-chip-container-elevation: var(--md-sys-elevation-shadow-level1);
   }
 
   &--selected {
-    --chip-container-corner: var(--chip-pill-corner);
-    --chip-outline-color: transparent;
-    --chip-icon-color: var(--md-sys-color-on-secondary-container);
+    --md-comp-chip-container-shape: var(--md-comp-chip-pill-container-shape);
+    --md-comp-chip-outline-color: transparent;
+    --md-comp-chip-icon-color: var(--md-sys-color-on-secondary-container);
+    --md-comp-chip-container-color: var(--md-sys-color-secondary-container);
+    --md-comp-chip-label-text-color: var(--md-sys-color-on-secondary-container);
 
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
     font: var(--selected-font);
     letter-spacing: var(--selected-font-letter-spacing);
   }
 
   &--with-icon {
-    --chip-padding-start: 8px;
+    --md-comp-chip-leading-space: 8px;
   }
 
   &--with-avatar {
-    --chip-padding-start: 4px;
+    --md-comp-chip-leading-space: 4px;
   }
 
   &--with-trailing-icon,
   &--removable {
-    --chip-padding-end: 8px;
+    --md-comp-chip-trailing-space: 8px;
   }
 
   &--removable > .chip__action {
@@ -132,11 +135,11 @@
   @media (hover: hover) {
     &:not(.chip--disabled):not(:has(> .chip__action:disabled)):has(> .chip__action:hover) {
       &.chip--elevated {
-        box-shadow: var(--md-sys-elevation-shadow-level2);
+        --md-comp-chip-container-elevation: var(--md-sys-elevation-shadow-level2);
       }
 
       &.chip--variant-filter.chip--selected:not(.chip--elevated) {
-        box-shadow: var(--md-sys-elevation-shadow-level1);
+        --md-comp-chip-container-elevation: var(--md-sys-elevation-shadow-level1);
       }
     }
   }
@@ -145,32 +148,42 @@
       > .chip__action:is(:focus-visible, :active)
     ) {
     &.chip--elevated {
-      box-shadow: var(--md-sys-elevation-shadow-level1);
+      --md-comp-chip-container-elevation: var(--md-sys-elevation-shadow-level1);
     }
 
     &.chip--variant-filter.chip--selected:not(.chip--elevated) {
-      box-shadow: var(--md-sys-elevation-shadow-level0);
+      --md-comp-chip-container-elevation: var(--md-sys-elevation-shadow-level0);
     }
   }
 
   &:not(.chip--selected, .chip--elevated, .chip--disabled):not(:has(> .chip__action:disabled)):has(
       > .chip__action:focus-visible
     ) {
-    --chip-outline-color: var(--md-sys-color-on-surface-variant);
+    --md-comp-chip-outline-color: var(--md-sys-color-on-surface-variant);
   }
 
   &:is(.chip--disabled, :has(> .chip__action:disabled)) {
-    --chip-outline-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
-    --chip-icon-color: currentColor;
-
-    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-    box-shadow: var(--md-sys-elevation-shadow-level0);
+    --md-comp-chip-outline-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 12%,
+      transparent
+    );
+    --md-comp-chip-icon-color: currentColor;
+    --md-comp-chip-label-text-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      transparent
+    );
+    --md-comp-chip-container-elevation: var(--md-sys-elevation-shadow-level0);
 
     &.chip--elevated,
     &.chip--selected {
-      --chip-outline-color: transparent;
-
-      background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+      --md-comp-chip-outline-color: transparent;
+      --md-comp-chip-container-color: color-mix(
+        in srgb,
+        var(--md-sys-color-on-surface) 12%,
+        transparent
+      );
     }
 
     & .chip__avatar {
@@ -185,7 +198,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-block-size: var(--chip-container-height);
+    min-block-size: var(--md-comp-chip-container-height);
     padding-block: 0;
     border: 0;
     border-radius: inherit;
@@ -202,7 +215,7 @@
       inset: 0;
       border-radius: inherit;
       background: currentColor;
-      opacity: var(--chip-state-layer-opacity, 0);
+      opacity: var(--md-comp-chip-state-layer-opacity, 0);
       content: "";
       pointer-events: none;
       transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
@@ -226,12 +239,12 @@
 
     @media (hover: hover) {
       &:not(:disabled, [aria-disabled="true"]):hover {
-        --chip-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+        --md-comp-chip-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
       }
     }
 
     &:focus-visible {
-      --chip-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      --md-comp-chip-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
 
       z-index: 3;
       outline: 3px solid var(--md-sys-color-secondary);
@@ -239,7 +252,7 @@
     }
 
     &:not(:disabled, [aria-disabled="true"]):active {
-      --chip-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+      --md-comp-chip-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
     }
 
     &:is(:disabled, [aria-disabled="true"]) {
@@ -255,7 +268,7 @@
     flex: 1 1 auto;
     gap: 8px;
     min-inline-size: 48px;
-    padding-inline: var(--chip-padding-start) var(--chip-padding-end);
+    padding-inline: var(--md-comp-chip-leading-space) var(--md-comp-chip-trailing-space);
   }
 
   &__remove {
@@ -279,7 +292,7 @@
     flex: none;
     inline-size: 18px;
     block-size: 18px;
-    color: var(--chip-icon-color);
+    color: var(--md-comp-chip-icon-color);
     font-size: 18px;
 
     & > svg {
@@ -361,33 +374,33 @@
 }
 
 .colour-chip__copy.icon-button {
+  --md-comp-icon-button-icon-color: var(--md-comp-chip-label-text-color);
   --md-comp-icon-button-icon-size: 18;
 
   /* Fill the chip's end without the button adding to its height. */
   margin-block: -4px;
-  margin-inline: -4px calc(var(--chip-padding-end) * -1);
-  color: inherit;
+  margin-inline: -4px calc(var(--md-comp-chip-trailing-space) * -1);
 }
 
 @media (forced-colors: active) {
   .chip {
-    --chip-outline-color: ButtonText;
+    --md-comp-chip-outline-color: ButtonText;
 
     &--display {
-      --chip-outline-color: CanvasText;
+      --md-comp-chip-outline-color: CanvasText;
 
       background: Canvas;
       color: CanvasText;
     }
 
     &--selected {
-      --chip-outline-color: Highlight;
+      --md-comp-chip-outline-color: Highlight;
 
       outline: 2px solid Highlight;
     }
 
     &:is(.chip--disabled, :has(> .chip__action:disabled)) {
-      --chip-outline-color: GrayText;
+      --md-comp-chip-outline-color: GrayText;
 
       color: GrayText;
     }

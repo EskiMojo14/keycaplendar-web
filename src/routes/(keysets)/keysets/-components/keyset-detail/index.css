@@ -284,10 +284,9 @@
   }
 
   &__unknown-colour.chip--display {
-    --chip-outline-color: var(--md-sys-color-outline-variant);
-
-    background: transparent;
-    color: var(--md-sys-color-on-surface-variant);
+    --md-comp-chip-outline-color: var(--md-sys-color-outline-variant);
+    --md-comp-chip-container-color: transparent;
+    --md-comp-chip-label-text-color: var(--md-sys-color-on-surface-variant);
   }
 
   &__sales-image {
