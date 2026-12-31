@@ -1,3 +1,16 @@
+/* The layout engine reads these as pixels, which registering them as lengths converts any unit to. */
+@property --m3e-comp-carousel-content-padding-start {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --m3e-comp-carousel-content-padding-end {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 .carousel {
   /* Contains the visually hidden status, so it cannot escape a scrolling ancestor and extend the page. */
   position: relative;
@@ -89,6 +102,9 @@
   }
 
   &__item {
+    /* The item's full width, for content that shouldn't reflow while the item's mask narrows. */
+    --carousel-item-width: var(--_m3e-carousel-item-size, var(--carousel-fallback-item-width));
+
     position: relative;
     z-index: var(--_m3e-carousel-z, auto);
     flex: none;
