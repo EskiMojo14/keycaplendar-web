@@ -210,8 +210,8 @@ keyset's ID cannot be changed. Each run:
   A copy that no keyset uses as a
   thumbnail, square thumbnail, sales graph or supplemental image any more is removed, including
   copies made at the bucket root before the folders existed. Failed copies
-  are retried once; a keyset whose copy still fails keeps the legacy URL until
-  a later run copies it.
+  are retried once; a keyset whose copy still fails keeps the legacy URL, or
+  uses its 16:9 thumbnail in place of a square one, until a later run copies it.
 - Deletes profiles that keysets move away from and none use after the run,
   such as `MT3 ABS` once its keysets move to `MT3`. A profile left empty only
   because its keysets were deleted keeps its settings, and a profile no keyset
