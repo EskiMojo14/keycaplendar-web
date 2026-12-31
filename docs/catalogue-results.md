@@ -190,6 +190,26 @@ Catalogue-management mutations share the query-family predicate in
 Search, My Sets, collection and detail queries, so changes to those keys remain aligned
 with invalidation.
 
+## Recent keysets
+
+Before a search, the Search page shows two carousels: the ten sets added most
+recently, and the ten others updated most recently. Sets in the first are left out
+of the second. Each has a **Show all** link to the Archive tab with the same sort.
+
+`recentKeysetsOptions` loads both with `keyset_results`, so the account's hidden sets
+are excluded, and selects only the columns the cards use. The page waits for them,
+and their palettes, during server rendering; in the browser, it shows a loading
+indicator instead of delaying navigation. If they can't be loaded, the page shows the
+usual search prompt and a snackbar with a retry action.
+
+Cards use the fixed colour roles of each set's palette, which are the same in the
+light and dark themes. Each carousel masks its square thumbnails with one shape:
+`Cookie9Sided` for added sets and `Gem` for updated ones. Thumbnails are 160px wide,
+so that a 320px square stays sharp on high-density screens.
+
+The thumbnail and name take part in the shared-element transition with the detail
+page. The date doesn't, as the detail page shows the set's group buy or interest check there instead.
+
 ## Access control
 
 Both the view and RPC run with the caller's permissions. My Sets reads

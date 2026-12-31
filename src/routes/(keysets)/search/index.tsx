@@ -25,6 +25,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { preventSharedCaching } from "#/shared/lib/html-cache";
 import { keysetPalette } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { preloadQuery } from "#/shared/lib/query";
 import { normalizeSearchText } from "#/shared/lib/search-text";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { sortParamsEntries } from "#/shared/lib/sort";
@@ -33,10 +34,11 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import { SearchResults } from "./-components/results";
 import { SearchSort } from "./-components/sort";
 import * as copy from "./-copy";
-import { keysetSearchOptions } from "./-queries";
+import { keysetSearchOptions, recentKeysetsOptions } from "./-queries";
 import { searchSortBySchema } from "./-sort-constants";
 
 import resultsStyles from "#/routes/(keysets)/-components/keyset-results/index.css?url";
+import recentStyles from "#/routes/(keysets)/search/-components/recent-keysets/index.css?url";
 
 const historyKey = "keycaplendar.search-history";
 const historyLimit = 8;
@@ -80,7 +82,28 @@ export const Route = createFileRoute("/(keysets)/search/")({
     deps: { query, sortBy, sortDir, groupBy },
     cause,
   }) => {
-    if (!query) return { palettes: [] };
+    if (!query) {
+      const recentOptions = recentKeysetsOptions(supabase, account?.id ?? null);
+      // In the browser, the page shows its loading indicator instead of holding up navigation.
+      if (typeof window !== "undefined") preloadQuery(queryClient, recentOptions);
+      const recent =
+        typeof window !== "undefined"
+          ? queryClient.getQueryData(recentOptions.queryKey)
+          : await queryClient
+              .query({ ...recentOptions, staleTime: "static" })
+              .catch((error: unknown) => {
+                console.error("Could not preload recent keysets.", error);
+                // The browser retries, so later visitors must not share this render.
+                preventSharedCaching();
+                return undefined;
+              });
+      const recentPalettes = new Set(
+        [...(recent?.added ?? []), ...(recent?.updated ?? [])].flatMap(
+          (keyset) => keysetPalette(keyset)?.href ?? [],
+        ),
+      );
+      return { palettes: [...recentPalettes] };
+    }
     const options = keysetSearchOptions({
       supabase,
       accountId: account?.id ?? null,
@@ -117,6 +140,7 @@ export const Route = createFileRoute("/(keysets)/search/")({
       links: [
         ...metadata.links,
         { rel: "stylesheet", href: resultsStyles },
+        { rel: "stylesheet", href: recentStyles },
         ...(loaderData?.palettes.map((palette) => ({
           rel: "stylesheet",
           href: palette,

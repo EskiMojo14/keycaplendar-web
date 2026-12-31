@@ -17,6 +17,7 @@ import { KeysetPagination } from "#/routes/(keysets)/-components/keyset-paginati
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import type { KeysetResultsKey } from "#/routes/(keysets)/-result-queries";
 import { SearchEmptyState } from "#/routes/(keysets)/search/-components/empty-state";
+import { RecentKeysets } from "#/routes/(keysets)/search/-components/recent-keysets";
 import * as copy from "#/routes/(keysets)/search/-copy";
 import { keysetSearchOptions } from "#/routes/(keysets)/search/-queries";
 import type { SearchSortBy } from "#/routes/(keysets)/search/-sort-constants";
@@ -45,7 +46,11 @@ export function SearchResults({ query, supabase, accountId, sort, groupBy }: Sea
   const searchTerm = query.trim();
   const [hasSearched, setHasSearched] = useState(!!searchTerm);
   if (searchTerm && !hasSearched) setHasSearched(true);
-  if (!searchTerm) return <SearchEmptyState emphasizeTitle={!hasSearched} />;
+  if (!searchTerm) {
+    return (
+      <RecentKeysets supabase={supabase} accountId={accountId} emphasizeTitle={!hasSearched} />
+    );
+  }
 
   return (
     <QueryErrorResetBoundary>

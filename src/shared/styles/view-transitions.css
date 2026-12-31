@@ -37,6 +37,7 @@
   & .keyset-list-item__name[data-keyset-detail-match],
   & .keyset-list-item__designer[data-keyset-detail-match],
   & .keyset-list-item__period[data-keyset-detail-match],
+  & .recent-keysets__name[data-keyset-detail-match],
   & .keyset-detail__name,
   & .keyset-detail__designer,
   & .keyset-detail__period {
@@ -56,6 +57,7 @@
   & .keyset-card__image-placeholder[data-keyset-detail-match],
   & .keyset-list-item__thumbnail[data-keyset-detail-match],
   & .keyset-list-item__image-placeholder[data-keyset-detail-match],
+  & .recent-keysets__thumbnail[data-keyset-detail-match],
   & .keyset-detail__media {
     view-transition-name: var(--keyset-detail-transition);
     view-transition-class: keyset-detail-media;

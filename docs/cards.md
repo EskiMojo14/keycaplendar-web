@@ -187,7 +187,8 @@ keyset's canonical detail URL (`keysetShareUrl`).
 
 The detail heading contains the same **Open page** link. It does not participate
 in the shared-element transition between catalogue results and details; only
-the media, designer, name and period are paired. Their transitions respect the
+the media, designer, name and period are paired. Search's
+[recent keysets](catalogue-results.md#recent-keysets) pair only the media and name. Their transitions respect the
 card's `transitionEnabled` setting and the grid's selected-occurrence handling
 for duplicated cards. Back and Forward retain the same pairing. Reduced motion
 disables animation, and unsupported browsers navigate normally.
@@ -220,8 +221,8 @@ bottom. The loader supplies each
 distinct stored seed's palette stylesheet to the route head, alongside the
 results layout stylesheet. On subsequent query or sort changes, the previous
 results stay visible until the new results are ready, with compact progress in
-the search input; new cards load their own palette stylesheets. Blank searches skip
-catalogue reads. The query cache keeps results for each search separate;
+the search input; new cards load their own palette stylesheets. Blank searches show
+[recent keysets](catalogue-results.md#recent-keysets) instead. The query cache keeps results for each search separate;
 initial errors offer a retry, and failed background refreshes leave the last
 loaded cards visible with a snackbar.
 List views expose the same share, role-gated edit and open-page controls as

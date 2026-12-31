@@ -2,6 +2,7 @@ import * as crypto from "node:crypto";
 
 import { http, HttpResponse, passthrough } from "msw";
 
+import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName}.e2e.model";
 import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
@@ -1781,7 +1782,6 @@ test("the search page shows an editable search bar in place of its app bar title
   await expect(searchPage.search).toBeVisible();
   await expect(appBar.title).toHaveCount(0);
   await expect(searchPage.prompt).toBeVisible();
-  await expect(page.getByText("Enter a keyset name in the search bar above.")).toBeVisible();
 
   const unmatchedQuery = `Missing keyset ${crypto.randomUUID()}`;
   await searchPage.search.fill(unmatchedQuery);
@@ -1881,6 +1881,99 @@ catalogueTest(
     await searchPage.clear.click();
     await expect(searchPage.prompt).toBeVisible();
     await expect(page.getByRole("article")).toHaveCount(0);
+  },
+);
+
+catalogueTest(
+  "sets added or updated most recently are shown before searching",
+  async ({ searchPage, supabaseAdmin, testStack, page }) => {
+    const suffix = crypto.randomUUID();
+    const profile = `Recent ${suffix}`;
+    // Dates in the future keep these sets ahead of any that other tests add.
+    const added = Array.from({ length: 10 }, (_, index) => {
+      const day = String(index + 1).padStart(2, "0");
+      return {
+        colorway: `Added ${day}`,
+        created_at: `2099-02-${day}T12:00:00Z`,
+        updated_at: "2099-03-02T12:00:00Z",
+      };
+    });
+    const updated = { created_at: "2020-01-01T12:00:00Z", updated_at: "2099-03-01T12:00:00Z" };
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin.from("keysets").delete().eq("profile", profile).throwOnError();
+    });
+    await seedKeysets(
+      [...added, { colorway: "Updated", ...updated }].map((keyset) => ({
+        ...keyset,
+        id: `recent-${suffix}-${keyset.colorway}`,
+        profile,
+        ic_date: "2020-01-01",
+        thumbnail: "",
+        details: "",
+        designers: testDesigners,
+      })),
+    );
+    const addedSection = searchPage.getRecentSection("created_at");
+    const updatedSection = searchPage.getRecentSection("updated_at");
+    const addedName = `${profile} Added 10`;
+    const oldestName = `${profile} Added 01`;
+    const updatedName = `${profile} Updated`;
+    const nameTransitions: Array<{ from: number; to: number }> = [];
+    page.on("console", (message) => {
+      const [, transition] = message.text().split("recent-name:");
+      if (transition) nameTransitions.push(JSON.parse(transition));
+    });
+    await page.addInitScript(
+      (group) => {
+        // oxlint-disable-next-line typescript/unbound-method
+        document.startViewTransition = new Proxy(document.startViewTransition, {
+          apply(target, receiver: Document, args) {
+            const transition: ViewTransition = Reflect.apply(target, receiver, args);
+            void transition.ready.then(() => {
+              for (const { effect } of document.getAnimations()) {
+                if (!(effect instanceof KeyframeEffect) || effect.pseudoElement !== group) continue;
+                const [from, to] = [effect.getKeyframes().at(0), effect.getKeyframes().at(-1)].map(
+                  (frame) => new DOMMatrix(String(frame?.transform)).m41,
+                );
+                console.debug(`recent-name:${JSON.stringify({ from, to })}`);
+              }
+            });
+            return transition;
+          },
+        });
+      },
+      `::view-transition-group(${keysetTransitionName(`recent-${suffix}-Added 01`)}-name)`,
+    );
+
+    await searchPage.goto();
+    await expect(addedSection.links.and(page.getByLabel(addedName))).toBeVisible();
+    await expect(addedSection.root).toContainText(cardCopy.added("10 Feb 2099"));
+    await expect(updatedSection.links.and(page.getByLabel(updatedName))).toBeVisible();
+    await expect(updatedSection.root).toContainText(cardCopy.updated("1 Mar 2099"));
+    // The added sets were also updated last, but aren't repeated.
+    await expect(updatedSection.links.and(page.getByLabel(addedName))).toHaveCount(0);
+
+    // The last card needs scrolling to, so returning has to restore the carousel's position first.
+    await addedSection.links.and(page.getByLabel(oldestName)).click();
+    await expect(page.getByRole("heading", { name: oldestName, level: 1 })).toBeVisible();
+    await expect.poll(() => nameTransitions.length).toBe(1);
+    await page.goBack();
+    await expect.poll(() => nameTransitions.length).toBe(2);
+    const returnedName = await addedSection.root
+      .getByText(oldestName, { exact: true })
+      .boundingBox();
+    if (!returnedName) throw new Error("Returned card name unavailable.");
+    expect(nameTransitions[1]?.to).toBeCloseTo(returnedName.x, 0);
+
+    await updatedSection.links.and(page.getByLabel(updatedName)).click();
+    await expect(page.getByRole("heading", { name: updatedName, level: 1 })).toBeVisible();
+    await page.goBack();
+    await updatedSection.showAll.click();
+    await expect(page).toHaveURL("/archive?sortBy=updated_at");
+    await expect(page.getByRole("heading", { name: addedName })).toBeVisible();
   },
 );
 
