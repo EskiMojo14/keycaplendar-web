@@ -93,7 +93,7 @@ body {
 
 pre,
 code {
-  font-family: var(--md-sys-typescale-family-mono);
+  font-family: var(--md-ref-typeface-mono);
   font-weight: calc(
     var(--md-sys-typescale-mono-weight) + var(--md-sys-typescale-mono-weight-offset-on-dark) *
       var(--md-sys-color-foreground-is-light, 0)
