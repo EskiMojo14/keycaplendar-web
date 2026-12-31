@@ -223,7 +223,7 @@
     color: var(--md-comp-list-item-supporting-text-color);
 
     > .selection-control {
-      --selection-layout-block-size: 32px;
+      --md-comp-selection-control-target-height: 32px;
     }
   }
 

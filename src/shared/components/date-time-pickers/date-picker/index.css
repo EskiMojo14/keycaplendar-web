@@ -1,5 +1,5 @@
 .date-picker-calendar {
-  --date-picker-cell-size: 48px;
+  --md-comp-date-picker-cell-size: 48px;
 
   inline-size: min(360px, 100%);
   color: var(--md-sys-color-on-surface);
@@ -135,7 +135,7 @@
   &__weekday {
     display: grid;
     min-inline-size: 0;
-    block-size: var(--date-picker-cell-size);
+    block-size: var(--md-comp-date-picker-cell-size);
     place-items: center;
     color: var(--md-sys-color-on-surface-variant);
     font: var(--md-sys-typescale-body-large);
@@ -143,32 +143,48 @@
   }
 
   &__cell {
+    --md-comp-date-picker-day-container-color: transparent;
+    --md-comp-date-picker-day-label-text-color: var(--md-sys-color-on-surface);
+
     container-type: inline-size;
     position: relative;
     display: grid;
     min-inline-size: 0;
-    block-size: var(--date-picker-cell-size);
+    block-size: var(--md-comp-date-picker-cell-size);
     place-items: center;
 
     &--outside-month {
-      color: var(--md-sys-color-on-surface-variant);
+      --md-comp-date-picker-day-label-text-color: var(--md-sys-color-on-surface-variant);
     }
 
-    &--today:not(&--selected) .date-picker-calendar__day {
-      border: 1px solid var(--md-sys-color-primary);
-      color: var(--md-sys-color-primary);
+    &--today:not(&--selected) {
+      --md-comp-date-picker-day-label-text-color: var(--md-sys-color-primary);
+
+      .date-picker-calendar__day {
+        border: 1px solid var(--md-sys-color-primary);
+      }
     }
 
-    &--selected .date-picker-calendar__day {
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
-      font: var(--selected-font);
-      letter-spacing: var(--selected-font-letter-spacing);
+    &--selected {
+      --md-comp-date-picker-day-container-color: var(--md-sys-color-primary);
+      --md-comp-date-picker-day-label-text-color: var(--md-sys-color-on-primary);
+
+      .date-picker-calendar__day {
+        font: var(--selected-font);
+        letter-spacing: var(--selected-font-letter-spacing);
+      }
     }
 
-    &--disabled .date-picker-calendar__day {
-      color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-      cursor: not-allowed;
+    &--disabled {
+      --md-comp-date-picker-day-label-text-color: color-mix(
+        in srgb,
+        var(--md-sys-color-on-surface) 38%,
+        transparent
+      );
+
+      .date-picker-calendar__day {
+        cursor: not-allowed;
+      }
     }
   }
 
@@ -187,8 +203,8 @@
     padding: 0;
     border: 0;
     border-radius: var(--md-sys-shape-full);
-    background: transparent;
-    color: inherit;
+    background: var(--md-comp-date-picker-day-container-color);
+    color: var(--md-comp-date-picker-day-label-text-color);
     font: var(--unselected-font);
     letter-spacing: var(--unselected-font-letter-spacing);
     cursor: pointer;
@@ -235,6 +251,8 @@
   }
 
   &__month {
+    --md-comp-date-picker-month-container-color: transparent;
+    --md-comp-date-picker-month-label-text-color: var(--md-sys-color-on-surface-variant);
     --unselected-font: var(--md-sys-typescale-body-large);
     --unselected-font-letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     --selected-font: var(--md-sys-typescale-emphasized-body-large);
@@ -250,21 +268,27 @@
     padding: 0 8px;
     border: 0;
     border-radius: var(--md-sys-shape-full);
-    background: transparent;
-    color: var(--md-sys-color-on-surface-variant);
+    background: var(--md-comp-date-picker-month-container-color);
+    color: var(--md-comp-date-picker-month-label-text-color);
     font: var(--unselected-font);
     letter-spacing: var(--unselected-font-letter-spacing);
     cursor: pointer;
 
     &--selected {
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
+      --md-comp-date-picker-month-container-color: var(--md-sys-color-primary);
+      --md-comp-date-picker-month-label-text-color: var(--md-sys-color-on-primary);
+
       font: var(--selected-font);
       letter-spacing: var(--selected-font-letter-spacing);
     }
 
     &:disabled {
-      color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+      --md-comp-date-picker-month-label-text-color: color-mix(
+        in srgb,
+        var(--md-sys-color-on-surface) 38%,
+        transparent
+      );
+
       cursor: not-allowed;
     }
 
@@ -275,6 +299,8 @@
   }
 
   &__year {
+    --md-comp-date-picker-year-container-color: transparent;
+    --md-comp-date-picker-year-label-text-color: var(--md-sys-color-on-surface-variant);
     --unselected-font: var(--md-sys-typescale-body-large);
     --unselected-font-letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     --selected-font: var(--md-sys-typescale-emphasized-body-large);
@@ -286,21 +312,22 @@
     min-block-size: 36px;
     border: 0;
     border-radius: var(--md-sys-shape-full);
-    background: transparent;
-    color: var(--md-sys-color-on-surface-variant);
+    background: var(--md-comp-date-picker-year-container-color);
+    color: var(--md-comp-date-picker-year-label-text-color);
     font: var(--unselected-font);
     letter-spacing: var(--unselected-font-letter-spacing);
     cursor: pointer;
 
     &--selected {
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
+      --md-comp-date-picker-year-container-color: var(--md-sys-color-primary);
+      --md-comp-date-picker-year-label-text-color: var(--md-sys-color-on-primary);
+
       font: var(--selected-font);
       letter-spacing: var(--selected-font-letter-spacing);
     }
 
     &--current:not(&--selected) {
-      color: var(--md-sys-color-primary);
+      --md-comp-date-picker-year-label-text-color: var(--md-sys-color-primary);
     }
 
     &:focus-visible {
@@ -587,7 +614,7 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
 }
 
 .date-range-picker {
-  --date-range-selection-size: 40px;
+  --md-comp-date-range-picker-day-size: 40px;
 
   display: flex;
   /* The mode morph lifts the dialog's cap; the virtual calendar needs its own. */
@@ -656,7 +683,7 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     /* The start and end dates are connected. */
-    gap: var(--text-field-connected-spacing);
+    gap: var(--md-comp-text-field-connected-between-space);
     padding: 16px 24px;
   }
 
@@ -766,6 +793,9 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
   }
 
   &__cell {
+    --md-comp-date-range-picker-day-container-color: transparent;
+    --md-comp-date-range-picker-day-label-text-color: var(--md-sys-color-on-surface);
+
     container-type: inline-size;
     position: relative;
     display: grid;
@@ -774,7 +804,7 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
     place-items: center;
 
     &--in-range {
-      color: var(--md-sys-color-on-secondary-container);
+      --md-comp-date-range-picker-day-label-text-color: var(--md-sys-color-on-secondary-container);
 
       .date-range-picker__day {
         font: var(--selected-font);
@@ -785,7 +815,7 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
         position: absolute;
         inset-block-start: 50%;
         inset-inline: 0;
-        block-size: var(--date-range-selection-size);
+        block-size: var(--md-comp-date-range-picker-day-size);
         background: var(--md-sys-color-secondary-container);
         content: "";
         translate: 0 -50%;
@@ -795,29 +825,33 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
 
     /* Endpoints start at the selected day's edge so the band shares its shape. */
     &--range-start::before {
-      inset-inline-start: calc(50% - var(--date-range-selection-size) / 2);
+      inset-inline-start: calc(50% - var(--md-comp-date-range-picker-day-size) / 2);
       border-start-start-radius: var(--md-sys-shape-full);
       border-end-start-radius: var(--md-sys-shape-full);
     }
 
     &--range-end::before {
-      inset-inline-end: calc(50% - var(--date-range-selection-size) / 2);
+      inset-inline-end: calc(50% - var(--md-comp-date-range-picker-day-size) / 2);
       border-start-end-radius: var(--md-sys-shape-full);
       border-end-end-radius: var(--md-sys-shape-full);
     }
 
-    &--range-start .date-range-picker__day,
-    &--range-end .date-range-picker__day {
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
-      font: var(--selected-font);
-      letter-spacing: var(--selected-font-letter-spacing);
+    &--range-start,
+    &--range-end {
+      --md-comp-date-range-picker-day-container-color: var(--md-sys-color-primary);
+      --md-comp-date-range-picker-day-label-text-color: var(--md-sys-color-on-primary);
+
+      .date-range-picker__day {
+        font: var(--selected-font);
+        letter-spacing: var(--selected-font-letter-spacing);
+      }
     }
 
     &:not(&--range-start, &--range-end)
       .date-range-picker__day[aria-current="date"]:not([aria-disabled="true"]) {
+      --md-comp-date-range-picker-day-label-text-color: var(--md-sys-color-primary);
+
       border: 1px solid var(--md-sys-color-primary);
-      color: var(--md-sys-color-primary);
     }
   }
 
@@ -830,14 +864,14 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
     position: relative;
     isolation: isolate;
     display: grid;
-    inline-size: min(var(--date-range-selection-size), 100%);
-    block-size: var(--date-range-selection-size);
+    inline-size: min(var(--md-comp-date-range-picker-day-size), 100%);
+    block-size: var(--md-comp-date-range-picker-day-size);
     place-items: center;
     padding: 0;
     border: 0;
     border-radius: var(--md-sys-shape-full);
-    background: transparent;
-    color: inherit;
+    background: var(--md-comp-date-range-picker-day-container-color);
+    color: var(--md-comp-date-range-picker-day-label-text-color);
     font: var(--unselected-font);
     letter-spacing: var(--unselected-font-letter-spacing);
     cursor: pointer;
@@ -855,7 +889,12 @@ dialog:is(.date-picker-dialog, .date-range-dialog) {
     }
 
     &:is(:disabled, [aria-disabled="true"]) {
-      color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+      --md-comp-date-range-picker-day-label-text-color: color-mix(
+        in srgb,
+        var(--md-sys-color-on-surface) 38%,
+        transparent
+      );
+
       cursor: not-allowed;
     }
   }

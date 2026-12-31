@@ -92,7 +92,7 @@
   }
 
   &__task-checkbox {
-    --selection-layout-block-size: 24px;
+    --md-comp-selection-control-target-height: 24px;
 
     margin-inline-end: 0.5em;
 

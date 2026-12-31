@@ -33,7 +33,7 @@
   &__pickers {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--text-field-spacing);
+    gap: var(--md-comp-text-field-between-space);
     padding: 1rem 0.25rem 0.25rem;
   }
 

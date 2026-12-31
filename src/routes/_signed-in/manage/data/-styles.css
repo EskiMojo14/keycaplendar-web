@@ -49,11 +49,11 @@
 
 .data-management-form {
   display: grid;
-  gap: var(--text-field-spacing);
+  gap: var(--md-comp-text-field-between-space);
 
   &__connected {
     display: grid;
-    gap: var(--text-field-connected-spacing);
+    gap: var(--md-comp-text-field-connected-between-space);
   }
 }
 
