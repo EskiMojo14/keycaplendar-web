@@ -8,6 +8,7 @@ import {
   encodeThumbnail,
   extractThumbnailSeed,
   KeysetImageValidationError,
+  normaliseSquareThumbnail,
   normaliseThumbnail,
   readKeysetImage,
   ThumbnailTooSmallError,
@@ -68,6 +69,37 @@ test("centre-crops and resizes a thumbnail before extracting its seed", async ()
   expect(metadata.width).toBe(480);
   expect(metadata.height).toBe(270);
   await expect(extractThumbnailSeed(thumbnail)).resolves.toBe("#4285f4");
+});
+
+test("crops a square thumbnail from the whole image, not its 16:9 crop", async () => {
+  const centre = await sharp({
+    create: { width: 960, height: 540, channels: 3, background: "#4285f4" },
+  })
+    .png()
+    .toBuffer();
+  const source = await sharp({
+    create: { width: 1200, height: 960, channels: 3, background: "#ff0000" },
+  })
+    .composite([{ input: centre, left: 120, top: 210 }])
+    .png()
+    .toBuffer();
+  const { data, info } = await sharp(await normaliseSquareThumbnail(source))
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  expect([info.width, info.height]).toEqual([320, 320]);
+  const pixel = (y: number) => [...data.subarray((y * 320 + 160) * info.channels).subarray(0, 3)];
+  expect(pixel(10)).toEqual([255, 0, 0]);
+  expect(pixel(160)).toEqual([66, 133, 244]);
+});
+
+test("does not upscale the square thumbnail of the smallest image accepted", async () => {
+  const source = await sharp({
+    create: { width: 480, height: 270, channels: 3, background: "#4285f4" },
+  })
+    .png()
+    .toBuffer();
+  const { width, height } = await sharp(await normaliseSquareThumbnail(source)).metadata();
+  expect([width, height]).toEqual([270, 270]);
 });
 
 test("rejects a thumbnail that would require upscaling", async () => {

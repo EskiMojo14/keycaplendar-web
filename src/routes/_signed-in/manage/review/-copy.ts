@@ -79,6 +79,7 @@ const reasons: Partial<Record<string, string>> = {
   legacy_dates_out_of_order: "Group buy ends before it launches",
   legacy_short_id_conflict: "Legacy alias already in use",
   legacy_thumbnail_unavailable: "Thumbnail not copied",
+  legacy_square_thumbnail_unavailable: "Square thumbnail not copied",
   legacy_sales_graph_unavailable: "Sales graph not copied",
   legacy_note_vendor_unmatched: "Note names an unmatched vendor",
   legacy_note_conflicting_dates: "Note gives conflicting dates",

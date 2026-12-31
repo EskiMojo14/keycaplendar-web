@@ -126,6 +126,17 @@ The convenience functions `imageToMaterialPalette(pixels)` and
 standard palette and all three contrast palettes respectively, or `null` if
 no colors qualify.
 
+### Square thumbnails
+
+Every keyset also has a `square_thumbnail`, for layouts that show it at 1:1.
+Saving a new thumbnail centre-crops the same image to a square of up to
+320 × 320, before its 16:9 crop, so the square keeps the top and bottom that the
+16:9 thumbnail loses. An unchanged thumbnail keeps its existing square.
+Legacy keysets use the squares the legacy site made, some of which were framed
+by hand. Until the [legacy import](legacy-migration.md) copies them, a keyset
+added before squares existed uses its 16:9 thumbnail, which the layout crops.
+The seed colour always comes from the 16:9 thumbnail.
+
 ## Palette stylesheets
 
 To theme content without shipping the generator to the client,

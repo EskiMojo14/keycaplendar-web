@@ -4,10 +4,10 @@ SELECT plan(9);
 
 INSERT INTO public.profiles (name) VALUES ('Material Test Profile');
 INSERT INTO public.keysets
-  (id, profile, colorway, ic_date, thumbnail, details, material)
+  (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details, material)
 VALUES
-  ('material-unset', 'Material Test Profile', 'Unset', '2026-01-01', 'thumbnail', 'details', NULL),
-  ('material-set', 'Material Test Profile', 'ABS', '2026-01-01', 'thumbnail', 'details', 'ABS');
+  ('material-unset', 'Material Test Profile', 'Unset', '2026-01-01', 'thumbnail', 'thumbnail', 'details', NULL),
+  ('material-set', 'Material Test Profile', 'ABS', '2026-01-01', 'thumbnail', 'thumbnail', 'details', 'ABS');
 INSERT INTO auth.users (id, email)
 VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'material-editor@example.com');
 INSERT INTO private.user_roles (user_id, role)
@@ -25,9 +25,9 @@ SELECT is(
 );
 SELECT throws_ok(
   $$INSERT INTO public.keysets
-    (id, profile, colorway, ic_date, thumbnail, details, material)
+    (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details, material)
     VALUES ('material-invalid', 'Material Test Profile', 'Invalid', '2026-01-01',
-      'thumbnail', 'details', 'Unknown')$$,
+      'thumbnail', 'thumbnail', 'details', 'Unknown')$$,
   '23503', NULL, 'keysets can only reference a catalogue material'
 );
 

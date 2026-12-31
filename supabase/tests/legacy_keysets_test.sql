@@ -4,8 +4,8 @@ SELECT plan(5);
 
 INSERT INTO public.profiles (name) VALUES ('Legacy Keysets Test Profile');
 INSERT INTO public.designers (username) VALUES ('legacy-keysets-test-designer');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
-VALUES ('legacy-keysets-one', 'Legacy Keysets Test Profile', 'One', '2026-01-01', 'thumbnail', 'details');
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
+VALUES ('legacy-keysets-one', 'Legacy Keysets Test Profile', 'One', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 INSERT INTO public.designs (designer_name, keyset_id)
 VALUES ('legacy-keysets-test-designer', 'legacy-keysets-one');
 

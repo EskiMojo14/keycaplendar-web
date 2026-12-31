@@ -3,10 +3,10 @@ BEGIN;
 SELECT plan(9);
 
 INSERT INTO public.profiles (name) VALUES ('Short ID Profile');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
 VALUES
-  ('short-id-one', 'Short ID Profile', 'One', '2026-01-01', 'thumbnail', 'details'),
-  ('short-id-two', 'Short ID Profile', 'Two', '2026-01-01', 'thumbnail', 'details');
+  ('short-id-one', 'Short ID Profile', 'One', '2026-01-01', 'thumbnail', 'thumbnail', 'details'),
+  ('short-id-two', 'Short ID Profile', 'Two', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 
 SELECT matches(
   (SELECT short_id FROM public.keysets WHERE id = 'short-id-one'),
@@ -18,26 +18,26 @@ SELECT isnt(
   (SELECT short_id FROM public.keysets WHERE id = 'short-id-two'),
   'independently created keysets receive distinct short IDs'
 );
-INSERT INTO public.keysets (id, short_id, profile, colorway, ic_date, thumbnail, details)
-VALUES ('legacy-id', 'LegacyAlias', 'Short ID Profile', 'Legacy', '2026-01-01', 'thumbnail', 'details');
+INSERT INTO public.keysets (id, short_id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
+VALUES ('legacy-id', 'LegacyAlias', 'Short ID Profile', 'Legacy', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 SELECT is(
   (SELECT short_id FROM public.keysets_with_status WHERE id = 'legacy-id'),
   'LegacyAlias',
   'the public status view preserves an explicitly supplied legacy alias'
 );
 SELECT throws_ok(
-  $$INSERT INTO public.keysets (id, short_id, profile, colorway, ic_date, thumbnail, details)
-    VALUES ('duplicate-id', 'LegacyAlias', 'Short ID Profile', 'Duplicate', '2026-01-01', 'thumbnail', 'details')$$,
+  $$INSERT INTO public.keysets (id, short_id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
+    VALUES ('duplicate-id', 'LegacyAlias', 'Short ID Profile', 'Duplicate', '2026-01-01', 'thumbnail', 'thumbnail', 'details')$$,
   '23505', NULL, 'duplicate short IDs are rejected'
 );
 SELECT throws_ok(
-  $$INSERT INTO public.keysets (id, short_id, profile, colorway, ic_date, thumbnail, details)
-    VALUES ('empty-id', ' ', 'Short ID Profile', 'Empty', '2026-01-01', 'thumbnail', 'details')$$,
+  $$INSERT INTO public.keysets (id, short_id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
+    VALUES ('empty-id', ' ', 'Short ID Profile', 'Empty', '2026-01-01', 'thumbnail', 'thumbnail', 'details')$$,
   '23514', NULL, 'blank short IDs are rejected'
 );
 SELECT throws_ok(
-  $$INSERT INTO public.keysets (id, short_id, profile, colorway, ic_date, thumbnail, details)
-    VALUES ('null-id', NULL, 'Short ID Profile', 'Null', '2026-01-01', 'thumbnail', 'details')$$,
+  $$INSERT INTO public.keysets (id, short_id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
+    VALUES ('null-id', NULL, 'Short ID Profile', 'Null', '2026-01-01', 'thumbnail', 'thumbnail', 'details')$$,
   '23502', NULL, 'null short IDs are rejected'
 );
 
@@ -67,7 +67,7 @@ SET LOCAL request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 SELECT matches(
   (SELECT short_id FROM public.create_keyset(
     p_id => 'short-id-rpc', p_profile => 'Short ID Profile', p_colorway => 'RPC',
-    p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details'
+    p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_square_thumbnail => 'thumbnail', p_details => 'details'
   )),
   '^[0-9a-f]{16}$',
   'designer-created keysets return their generated short ID'

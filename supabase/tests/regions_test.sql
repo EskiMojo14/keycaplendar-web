@@ -6,10 +6,10 @@ INSERT INTO public.profiles (name) VALUES ('Region Test Profile');
 INSERT INTO public.designers (username) VALUES ('region-designer');
 INSERT INTO public.vendors (name) VALUES ('Region Test Vendor');
 INSERT INTO public.regions (name) VALUES ('Region One'), ('Region Two'), ('Region Three');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
 VALUES
-  ('region-listed', 'Region Test Profile', 'Listed', '2026-01-01', '', ''),
-  ('region-other', 'Region Test Profile', 'Other', '2026-01-01', '', '');
+  ('region-listed', 'Region Test Profile', 'Listed', '2026-01-01', '', '', ''),
+  ('region-other', 'Region Test Profile', 'Other', '2026-01-01', '', '', '');
 INSERT INTO public.designs (keyset_id, designer_name)
 VALUES ('region-listed', 'region-designer'), ('region-other', 'region-designer');
 INSERT INTO public.listings (keyset_id, vendor_name)

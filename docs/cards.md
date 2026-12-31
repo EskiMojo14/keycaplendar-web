@@ -266,9 +266,12 @@ load eagerly at normal priority; the rest stay lazy. In stacked cards, it has a 
 it and its placeholder use the card's corner radius. Missing or failed images show only a
 `broken_image` symbol, labelled for assistive technology, without hiding the
 title or actions.
-Single-column results between 240px and 387px wide use a square leading
-thumbnail, cropped with `object-fit: cover` and clipped to the `Cookie6Sided`
-Material shape. Its square bounds sit flush with the main
+Single-column results between 240px and 387px wide show the keyset's
+[square thumbnail](image-palettes.md#square-thumbnails) at the leading edge,
+clipped to the `Cookie6Sided` Material shape. A `<picture>` chooses between the
+two thumbnails so that only one is downloaded. Images can't query their
+container, so it uses the window widths at which result cards have this layout;
+elsewhere, `object-fit: cover` crops whichever image was chosen. Its square bounds sit flush with the main
 region's leading edge, centred vertically beside the designer, name and date.
 Each card owns a unique SVG clip ID, including repeated keysets in different groups.
 The image stays strictly square: it fills the main region's height when the text

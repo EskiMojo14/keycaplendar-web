@@ -24,6 +24,7 @@ export type KeysetColumns = Pick<
   | "gb_launch_precision"
   | "gb_end"
   | "thumbnail"
+  | "square_thumbnail"
   | "details"
   | "sales_graph"
   | "sales_graph_third_party"
@@ -184,9 +185,14 @@ export function parseColorway(value: string) {
   return { colorway, cancelled, revision, issues };
 }
 
-/** The legacy site stored a resized copy of each image under `thumbs/`. */
+/** The legacy site stored a 480 × 270 crop of each image under `thumbs/`. */
 export function thumbnailUrl(image: string) {
   return image.replace("/o/keysets%2F", "/o/thumbs%2F");
+}
+
+/** The legacy site stored a 320 × 320 crop of each image under `image-list/`. */
+export function squareThumbnailUrl(image: string) {
+  return image.replace("/o/keysets%2F", "/o/image-list%2F");
 }
 
 function parseRegions(region: string) {
@@ -288,6 +294,7 @@ export function mapLegacyKeyset(legacy: LegacyKeyset): MappedKeyset {
         gb_launch_precision: launch.precision,
         gb_end: gbEnd,
         thumbnail: thumbnailUrl(legacy.image.trim()),
+        square_thumbnail: squareThumbnailUrl(legacy.image.trim()),
         details: legacy.details.trim(),
         sales_graph: salesGraph,
         sales_graph_third_party: salesGraph ? legacy.sales.thirdParty : null,

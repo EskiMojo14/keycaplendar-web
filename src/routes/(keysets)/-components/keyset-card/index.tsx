@@ -33,6 +33,12 @@ const bem = BEMHelper("keyset-card");
 const thumbnailShape = materialShape("Cookie6Sided");
 const thumbnailPath = polygonToPath(thumbnailShape);
 const thumbnailPathData = toSvgPathData(thumbnailPath);
+/**
+ * The window widths at which result cards use the horizontal layout, with its square thumbnail:
+ * the card's container widths plus the page's 16px margins. Images can't query their container, so
+ * a card laid out differently crops whichever image this picks.
+ */
+const squareThumbnailMedia = "(272px <= width < 420px)";
 
 export type KeysetCardData = Pick<
   Keyset,
@@ -42,6 +48,7 @@ export type KeysetCardData = Pick<
   | "colorway"
   | "revision"
   | "thumbnail"
+  | "square_thumbnail"
   | "ic_date"
   | "gb_launch"
   | "gb_launch_precision"
@@ -119,23 +126,26 @@ export function KeysetCard({
           </MdSymbol>
         </div>
       ) : (
-        <img
-          {...bem("thumbnail")}
-          style={{
-            "--keyset-detail-transition": mediaTransition,
-            "--keyset-thumbnail-clip": `url(#${clipId})`,
-          }}
-          src={keyset.thumbnail}
-          alt={copy.thumbnailAlt(name)}
-          {...thumbnailLoadingProps(thumbnailLoading)}
-          decoding="async"
-          ref={(image) => {
-            if (image?.complete && image.naturalWidth === 0) {
-              setFailedThumbnail(keyset.thumbnail);
-            }
-          }}
-          onError={() => setFailedThumbnail(keyset.thumbnail)}
-        />
+        <picture>
+          <source media={squareThumbnailMedia} srcSet={keyset.square_thumbnail} />
+          <img
+            {...bem("thumbnail")}
+            style={{
+              "--keyset-detail-transition": mediaTransition,
+              "--keyset-thumbnail-clip": `url(#${clipId})`,
+            }}
+            src={keyset.thumbnail}
+            alt={copy.thumbnailAlt(name)}
+            {...thumbnailLoadingProps(thumbnailLoading)}
+            decoding="async"
+            ref={(image) => {
+              if (image?.complete && image.naturalWidth === 0) {
+                setFailedThumbnail(keyset.thumbnail);
+              }
+            }}
+            onError={() => setFailedThumbnail(keyset.thumbnail)}
+          />
+        </picture>
       )}
       {designers && (
         <p {...bem("designer")} style={{ "--keyset-detail-transition": designerTransition }}>

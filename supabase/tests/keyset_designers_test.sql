@@ -6,18 +6,18 @@ INSERT INTO public.profiles (name) VALUES ('Required Designer Profile');
 INSERT INTO public.designers (username) VALUES ('required-one'), ('required-two');
 
 SELECT throws_ok(
-  $$INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
-    VALUES ('required-orphan', 'Required Designer Profile', 'Orphan', '2026-01-01', '', '');
+  $$INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
+    VALUES ('required-orphan', 'Required Designer Profile', 'Orphan', '2026-01-01', '', '', '');
     SET CONSTRAINTS ALL IMMEDIATE;$$,
   '23514', 'A keyset must have at least one designer',
   'creating a keyset without a designer is rejected at the transaction boundary'
 );
 
 SELECT lives_ok(
-  $$INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+  $$INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
     VALUES
-      ('required-first', 'Required Designer Profile', 'First', '2026-01-01', '', ''),
-      ('required-second', 'Required Designer Profile', 'Second', '2026-01-01', '', '');
+      ('required-first', 'Required Designer Profile', 'First', '2026-01-01', '', '', ''),
+      ('required-second', 'Required Designer Profile', 'Second', '2026-01-01', '', '', '');
     INSERT INTO public.designs (keyset_id, designer_name)
     VALUES ('required-first', 'required-one'), ('required-second', 'required-two');
     SET CONSTRAINTS ALL IMMEDIATE;$$,

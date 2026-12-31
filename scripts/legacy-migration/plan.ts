@@ -96,6 +96,7 @@ export function reconcileListings({
 /** The keyset image columns the legacy site owns, with their storage kinds. */
 export const imageColumns = {
   thumbnail: "thumbnail",
+  square_thumbnail: "squareThumbnail",
   sales_graph: "salesGraph",
 } as const satisfies Partial<Record<keyof KeysetColumns, KeysetImageKind>>;
 

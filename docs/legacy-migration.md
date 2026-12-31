@@ -192,22 +192,23 @@ keyset's ID cannot be changed. Each run:
   colourway is set; otherwise the material is left as it is, as are the
   manufacturer and supplemental images. Changes made on this
   site to legacy-owned columns are overwritten.
-- Copies each new or changed thumbnail and sales graph to the `keyset-images`
-  bucket's `thumbnails/` and `sales-graphs/` folders, extracting thumbnails'
-  seed colours as the keyset form does. The legacy site kept only 480 × 270
-  thumbnails under `thumbs/`, deleting the originals, so these are the only
-  copies; most sales graphs are on third-party image hosts. Each copy is named
+- Copies each new or changed thumbnail, square thumbnail and sales graph to the
+  `keyset-images` bucket's `thumbnails/`, `square-thumbnails/` and
+  `sales-graphs/` folders, extracting thumbnails' seed colours as the keyset
+  form does. The legacy site kept only 480 × 270 thumbnails under `thumbs/` and
+  320 × 320 ones under `image-list/`, deleting the originals, so these are the
+  only copies; most sales graphs are on third-party image hosts. Each copy is named
   with a name-based (version 5) UUID of its legacy URL; the form names uploads
   with random version 4 UUIDs. An image that is already its legacy URL's copy
   in the right folder needs no new copy, unless it predates the import encoding
-  images for the web: a thumbnail that is not WebP, or a sales graph without the
+  images for the web: a thumbnail of either shape that is not WebP, or a sales graph without the
   separate name that encoded ones have. The import copies those again, keeping
   thumbnails' seed colours, and keeps the old copy if that fails. It reuses or
   encodes a sales graph's stored copy when a keyset has one, and only downloads
   the legacy URL otherwise, since image hosts can replace a deleted image with a
   placeholder.
   A copy that no keyset uses as a
-  thumbnail, sales graph or supplemental image any more is removed, including
+  thumbnail, square thumbnail, sales graph or supplemental image any more is removed, including
   copies made at the bucket root before the folders existed. Failed copies
   are retried once; a keyset whose copy still fails keeps the legacy URL until
   a later run copies it.
@@ -361,24 +362,25 @@ the run could not check them. Issues with other reasons are left alone. Issues
 with the same subject and reason are combined into one that gives every
 detail. It raises these review issues:
 
-| Reason                           | Subject            | Raised when                                                    |
-| -------------------------------- | ------------------ | -------------------------------------------------------------- |
-| `legacy_name_variants`           | Designer or vendor | Legacy records spell the name in more than one way.            |
-| `legacy_revision_in_colorway`    | Keyset             | The colourway may mention a revision elsewhere in the name.    |
-| `legacy_material_conflict`       | Keyset             | The profile and colourway name different materials.            |
-| `legacy_cancellation_unclear`    | Keyset             | The colourway mentions a cancellation that is not a suffix.    |
-| `legacy_invalid_date`            | Keyset             | A launch or end date could not be read and was left empty.     |
-| `legacy_dates_out_of_order`      | Keyset             | The group buy ends before it launches; the end was left empty. |
-| `legacy_short_id_conflict`       | Keyset             | Another keyset already uses the legacy alias.                  |
-| `legacy_thumbnail_unavailable`   | Keyset             | The thumbnail could not be copied to storage.                  |
-| `legacy_sales_graph_unavailable` | Keyset             | The sales graph could not be copied to storage.                |
-| `legacy_note_vendor_unmatched`   | Keyset             | A dated note line names a vendor without exactly one listing.  |
-| `legacy_note_conflicting_dates`  | Keyset             | The note gives several ship dates or ETAs for one target.      |
-| `legacy_note_new_colours`        | Keyset             | The import added note colour codes that no colour chart lists. |
-| `legacy_note_colours_unread`     | Keyset             | A colour line was not read, or only partly.                    |
-| `legacy_note_prices_unread`      | Keyset             | A price list in the note was left for review.                  |
-| `legacy_listing_regions_shared`  | Keyset             | Listings of one vendor share a region, or both have none.      |
-| `legacy_unknown_region`          | Keyset             | A listing names a region that is not known, which is left out. |
+| Reason                                | Subject            | Raised when                                                    |
+| ------------------------------------- | ------------------ | -------------------------------------------------------------- |
+| `legacy_name_variants`                | Designer or vendor | Legacy records spell the name in more than one way.            |
+| `legacy_revision_in_colorway`         | Keyset             | The colourway may mention a revision elsewhere in the name.    |
+| `legacy_material_conflict`            | Keyset             | The profile and colourway name different materials.            |
+| `legacy_cancellation_unclear`         | Keyset             | The colourway mentions a cancellation that is not a suffix.    |
+| `legacy_invalid_date`                 | Keyset             | A launch or end date could not be read and was left empty.     |
+| `legacy_dates_out_of_order`           | Keyset             | The group buy ends before it launches; the end was left empty. |
+| `legacy_short_id_conflict`            | Keyset             | Another keyset already uses the legacy alias.                  |
+| `legacy_thumbnail_unavailable`        | Keyset             | The thumbnail could not be copied to storage.                  |
+| `legacy_square_thumbnail_unavailable` | Keyset             | The square thumbnail could not be copied to storage.           |
+| `legacy_sales_graph_unavailable`      | Keyset             | The sales graph could not be copied to storage.                |
+| `legacy_note_vendor_unmatched`        | Keyset             | A dated note line names a vendor without exactly one listing.  |
+| `legacy_note_conflicting_dates`       | Keyset             | The note gives several ship dates or ETAs for one target.      |
+| `legacy_note_new_colours`             | Keyset             | The import added note colour codes that no colour chart lists. |
+| `legacy_note_colours_unread`          | Keyset             | A colour line was not read, or only partly.                    |
+| `legacy_note_prices_unread`           | Keyset             | A price list in the note was left for review.                  |
+| `legacy_listing_regions_shared`       | Keyset             | Listings of one vendor share a region, or both have none.      |
+| `legacy_unknown_region`               | Keyset             | A listing names a region that is not known, which is left out. |
 
 Profiles cannot have review issues, so profile spelling variants appear only in
 the report.

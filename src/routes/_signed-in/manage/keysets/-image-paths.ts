@@ -11,6 +11,7 @@ export const keysetImageCacheControl = "31536000";
 /** The folder in the keyset image bucket for each kind of keyset image. */
 export const keysetImageFolders = {
   thumbnail: "thumbnails",
+  squareThumbnail: "square-thumbnails",
   supplementalImage: "supplemental-images",
   salesGraph: "sales-graphs",
 } as const;
@@ -19,7 +20,7 @@ export type KeysetImageKind = keyof typeof keysetImageFolders;
 
 // Images stored before the folders existed are at the bucket root.
 const storedImagePath =
-  /^(?:(thumbnails|supplemental-images|sales-graphs)\/)?([a-f0-9-]{36})\.(?:png|jpg|webp|gif|avif)$/;
+  /^(?:(thumbnails|square-thumbnails|supplemental-images|sales-graphs)\/)?([a-f0-9-]{36})\.(?:png|jpg|webp|gif|avif)$/;
 
 /** The path of a new keyset image in its kind's folder. */
 export function keysetImagePath({

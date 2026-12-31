@@ -4,8 +4,10 @@ import { page } from "vite-plus/test/browser";
 import { KeysetList } from "#/routes/(keysets)/-components/keyset-list";
 import { createRouteContextWrapper } from "#test/browser/route-context";
 import { testAccount } from "#test/common/fixtures/account";
+import katLichSquare from "#test/common/fixtures/kat-lich-square.png?url";
 import katLichThumbnail from "#test/common/fixtures/kat-lich.png?url";
 import { katLich, wsMizu } from "#test/common/fixtures/keysets";
+import wsMizuSquare from "#test/common/fixtures/ws-mizu-square.jpg?url";
 import wsMizuThumbnail from "#test/common/fixtures/ws-mizu.jpg?url";
 
 import { KeysetGrid } from ".";
@@ -13,8 +15,8 @@ import { KeysetGrid } from ".";
 import "#/routes/(keysets)/-components/keyset-results/index.css";
 
 const keysets = [
-  { ...katLich, thumbnail: katLichThumbnail },
-  { ...wsMizu, thumbnail: wsMizuThumbnail },
+  { ...katLich, thumbnail: katLichThumbnail, square_thumbnail: katLichSquare },
+  { ...wsMizu, thumbnail: wsMizuThumbnail, square_thumbnail: wsMizuSquare },
 ];
 
 const signedIn = testAccount({ id: "test-account", name: "Example user" });
@@ -68,8 +70,8 @@ test.each([
 });
 
 test("a card opens from the bottom edge of its content, above the actions", async () => {
-  const first = { ...katLich, thumbnail: katLichThumbnail };
-  const next = { ...wsMizu, thumbnail: wsMizuThumbnail };
+  const first = { ...katLich, thumbnail: katLichThumbnail, square_thumbnail: katLichSquare };
+  const next = { ...wsMizu, thumbnail: wsMizuThumbnail, square_thumbnail: wsMizuSquare };
   const { Wrapper, history } = await createRouteContextWrapper();
   await page.renderWithProviders(<KeysetGrid keysets={[first, next]} />, {
     wrapper: Wrapper,
@@ -86,8 +88,8 @@ test.each([
   { view: "card", Results: KeysetGrid },
   { view: "list", Results: KeysetList },
 ])("appending $view results preserves existing items without snapshotting", async ({ Results }) => {
-  const first = { ...katLich, thumbnail: katLichThumbnail };
-  const next = { ...wsMizu, thumbnail: wsMizuThumbnail };
+  const first = { ...katLich, thumbnail: katLichThumbnail, square_thumbnail: katLichSquare };
+  const next = { ...wsMizu, thumbnail: wsMizuThumbnail, square_thumbnail: wsMizuSquare };
   using transitions = vi.spyOn(Element.prototype, "startViewTransition");
   const { Wrapper } = await createRouteContextWrapper();
   const { rerender } = await page.renderWithProviders(<Results keysets={[first]} />, {
@@ -115,6 +117,7 @@ test.each([
     id: `priority-${index}`,
     colorway: `Example ${index}`,
     thumbnail: katLichThumbnail,
+    square_thumbnail: katLichSquare,
   }));
   const { Wrapper } = await createRouteContextWrapper();
   await page.renderWithProviders(<Results keysets={results} />, { wrapper: Wrapper });

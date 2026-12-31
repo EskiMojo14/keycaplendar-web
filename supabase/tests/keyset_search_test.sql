@@ -3,20 +3,20 @@ BEGIN;
 SELECT plan(15);
 
 INSERT INTO public.profiles (name) VALUES ('QNN'), ('QNNX'), ('QMN');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
 VALUES
-  ('search-exact', 'QNN', 'Maroon', '2026-01-01', 'thumbnail', 'details'),
-  ('search-partial', 'QNNX', 'Maroon', '2026-01-01', 'thumbnail', 'details'),
-  ('search-one-edit', 'QMN', 'Maroon', '2026-01-01', 'thumbnail', 'details'),
-  ('search-rank-exact', 'QNN', 'Maroonz', '2026-01-01', 'thumbnail', 'details'),
-  ('search-rank-fuzzy', 'QNN', 'Maroonxyz', '2026-01-01', 'thumbnail', 'details');
+  ('search-exact', 'QNN', 'Maroon', '2026-01-01', 'thumbnail', 'thumbnail', 'details'),
+  ('search-partial', 'QNNX', 'Maroon', '2026-01-01', 'thumbnail', 'thumbnail', 'details'),
+  ('search-one-edit', 'QMN', 'Maroon', '2026-01-01', 'thumbnail', 'thumbnail', 'details'),
+  ('search-rank-exact', 'QNN', 'Maroonz', '2026-01-01', 'thumbnail', 'thumbnail', 'details'),
+  ('search-rank-fuzzy', 'QNN', 'Maroonxyz', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 UPDATE public.profiles SET default_material = 'ABS' WHERE name = 'QNN';
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details, material, revision)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details, material, revision)
 VALUES
-  ('search-material', 'QNN', 'Teal', '2026-01-01', 'thumbnail', 'details', 'PBT', 'r2'),
-  ('search-default-material', 'QNN', 'Plum', '2026-01-01', 'thumbnail', 'details', 'ABS', NULL);
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
-VALUES ('search-long', 'QNN', repeat('x', 256), '2026-01-01', 'thumbnail', 'details');
+  ('search-material', 'QNN', 'Teal', '2026-01-01', 'thumbnail', 'thumbnail', 'details', 'PBT', 'r2'),
+  ('search-default-material', 'QNN', 'Plum', '2026-01-01', 'thumbnail', 'thumbnail', 'details', 'ABS', NULL);
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
+VALUES ('search-long', 'QNN', repeat('x', 256), '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 
 SET LOCAL ROLE anon;
 

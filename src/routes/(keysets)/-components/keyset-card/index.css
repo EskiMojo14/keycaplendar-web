@@ -15,6 +15,11 @@
       --keyset-card-primary-rows: [live] 24px [designer] 1fr [name] auto [period] 1fr;
     }
 
+    /* Lay out the image itself on the grid, not the picture around it. */
+    > .card__primary > picture {
+      display: contents;
+    }
+
     & &__designer,
     & &__name,
     &__period {

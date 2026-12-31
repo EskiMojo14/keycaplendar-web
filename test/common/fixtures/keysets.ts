@@ -16,6 +16,8 @@ export const katLich: KeysetDetailData = {
   status_override: null,
   thumbnail:
     "https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FkatLichT20211015185322.png?alt=media&token=05e76042-7948-42cb-8b75-fa6d307dfc12",
+  square_thumbnail:
+    "https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/image-list%2FkatLichT20211015185322.png?alt=media&token=05e76042-7948-42cb-8b75-fa6d307dfc12",
   details: "https://geekhack.org/index.php?topic=104129.0",
   sales_graph: "https://i.postimg.cc/19prhb0q/KATlich-Status200131fin-Next-H.png",
   sales_graph_third_party: null,
@@ -75,6 +77,8 @@ export const wsMizu: KeysetDetailData = {
   status_override: null,
   thumbnail:
     "https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/thumbs%2FwsMizuT20240716212545.png?alt=media&token=25668832-196f-47f2-96b1-e59fcf4c5084",
+  square_thumbnail:
+    "https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/image-list%2FwsMizuT20240716212545.png?alt=media&token=25668832-196f-47f2-96b1-e59fcf4c5084",
   details: "https://geekhack.org/index.php?topic=123291.0",
   sales_graph: null,
   sales_graph_third_party: null,

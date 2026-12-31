@@ -55,7 +55,7 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$SELECT public.create_keyset(
       p_id => 'anonymous-keyset', p_profile => 'Test Profile', p_colorway => 'Black',
-      p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_details => 'details',
+      p_ic_date => '2026-01-01', p_thumbnail => 'thumbnail', p_square_thumbnail => 'thumbnail', p_details => 'details',
       p_seed_color => '#ff0000'
     )$$,
   '42501',
@@ -82,11 +82,11 @@ SELECT throws_ok(
 );
 SELECT throws_ok(
   $$INSERT INTO public.keysets (
-      id, profile, colorway, ic_date, thumbnail, details
+      id, profile, colorway, ic_date, thumbnail, square_thumbnail, details
     )
     VALUES (
       'unapproved-keyset', 'Test Profile', 'Black', '2026-01-01',
-      'thumbnail', 'details'
+      'thumbnail', 'thumbnail', 'details'
     )$$,
   '42501',
   NULL,
@@ -110,7 +110,7 @@ SELECT results_eq(
       p_profile => 'Test Profile',
       p_colorway => 'Black',
       p_ic_date => '2026-01-01',
-      p_thumbnail => 'thumbnail',
+      p_thumbnail => 'thumbnail', p_square_thumbnail => 'thumbnail',
       p_details => 'details',
       p_status_override => 'closed',
       p_seed_color => '#ff0000'
@@ -124,7 +124,7 @@ SELECT results_eq(
       p_profile => 'Test Profile',
       p_colorway => 'Black',
       p_ic_date => '2026-01-01',
-      p_thumbnail => 'thumbnail',
+      p_thumbnail => 'thumbnail', p_square_thumbnail => 'thumbnail',
       p_details => 'details',
       p_status_override => 'canceled'
     )$$,

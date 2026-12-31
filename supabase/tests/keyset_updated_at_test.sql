@@ -14,10 +14,10 @@ INSERT INTO public.designers (username) VALUES ('updated-designer');
 INSERT INTO private.designer_users (designer_username, auth_user_id)
 VALUES ('updated-designer', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
 INSERT INTO public.vendors (name, country) VALUES ('Updated Vendor', 'GB');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
 VALUES
-  ('updated-owned', 'Updated Profile', 'Black', '2026-01-01', 'thumbnail', 'details'),
-  ('updated-other', 'Updated Profile', 'White', '2026-01-01', 'thumbnail', 'details');
+  ('updated-owned', 'Updated Profile', 'Black', '2026-01-01', 'thumbnail', 'thumbnail', 'details'),
+  ('updated-other', 'Updated Profile', 'White', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 INSERT INTO public.designs (designer_name, keyset_id)
 VALUES ('updated-designer', 'updated-owned');
 

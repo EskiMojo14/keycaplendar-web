@@ -58,6 +58,7 @@ const mockedResult = {
   status: "ic",
   status_override: null,
   thumbnail: "",
+  square_thumbnail: "",
   details: "https://example.test/mocked-result",
   sales_graph: null,
   sales_graph_third_party: null,

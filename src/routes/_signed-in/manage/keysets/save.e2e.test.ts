@@ -112,11 +112,12 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
       .from("keysets")
       .delete()
       .in("colorway", [colourway, editedColourway])
-      .select("thumbnail, sales_graph, supplemental_images")
+      .select("thumbnail, square_thumbnail, sales_graph, supplemental_images")
       .throwOnError();
     const paths = keysets
-      .flatMap(({ thumbnail, sales_graph, supplemental_images }) => [
+      .flatMap(({ thumbnail, square_thumbnail, sales_graph, supplemental_images }) => [
         thumbnail,
+        square_thumbnail,
         ...(sales_graph ? [sales_graph] : []),
         ...(supplemental_images ?? []),
       ])
@@ -233,7 +234,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
 
   const { data: created } = await supabaseAdmin
     .from("keysets")
-    .select("id, thumbnail, seed_color, sales_graph, supplemental_images, sculpt")
+    .select("id, thumbnail, square_thumbnail, seed_color, sales_graph, supplemental_images, sculpt")
     .eq("colorway", colourway)
     .single()
     .throwOnError();
@@ -257,6 +258,10 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   const imageBytes = await image.body();
   const metadata = await sharp(imageBytes).metadata();
   expect([metadata.width, metadata.height]).toEqual([480, 270]);
+  expect(storedPath(created.square_thumbnail)).toMatch(/^square-thumbnails\/[^/]+\.webp$/);
+  const squareImage = await request.get(created.square_thumbnail);
+  const squareMetadata = await sharp(await squareImage.body()).metadata();
+  expect([squareMetadata.width, squareMetadata.height]).toEqual([320, 320]);
   expect(created.supplemental_images).toHaveLength(1);
   for (const url of created.supplemental_images) {
     const supplementalImage = await request.get(url);
@@ -283,17 +288,19 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   await expect(editedHeading).toBeVisible();
   const { data: edited } = await supabaseAdmin
     .from("keysets")
-    .select("thumbnail, seed_color")
+    .select("thumbnail, square_thumbnail, seed_color")
     .eq("id", created.id)
     .single()
     .throwOnError();
   expect(edited.thumbnail).toBe(created.thumbnail);
+  expect(edited.square_thumbnail).toBe(created.square_thumbnail);
   expect(edited.seed_color).toBe(created.seed_color);
 
   testStack.defer(async () => {
-    const path = storedPath(created.thumbnail);
-    if (!path) throw new Error("Missing original thumbnail path");
-    const { error } = await bucket.remove([path]);
+    const paths = [created.thumbnail, created.square_thumbnail]
+      .map(storedPath)
+      .filter((path) => path !== undefined);
+    const { error } = await bucket.remove(paths);
     if (error) throw error;
   });
   await page.getByRole("link", { name: "Edit keyset" }).click();
@@ -302,11 +309,12 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   await expect(editedHeading).toBeVisible();
   const { data: replaced } = await supabaseAdmin
     .from("keysets")
-    .select("thumbnail, sales_graph")
+    .select("thumbnail, square_thumbnail, sales_graph")
     .eq("id", created.id)
     .single()
     .throwOnError();
   expect(replaced.thumbnail).not.toBe(created.sales_graph);
+  expect(replaced.square_thumbnail).not.toBe(created.square_thumbnail);
   expect(replaced.sales_graph).toBe(created.sales_graph);
   const replacement = await request.get(replaced.thumbnail);
   const replacementMetadata = await sharp(await replacement.body()).metadata();
@@ -477,12 +485,13 @@ test("keeps root images on edit and returns to the detail page that opened the e
       .from("keysets")
       .delete()
       .eq("id", keysetId)
-      .select("thumbnail, sales_graph, supplemental_images")
+      .select("thumbnail, square_thumbnail, sales_graph, supplemental_images")
       .throwOnError();
     // Remove any copies a failed run made, beside the root images.
     const copies = keysets
       .flatMap((keyset) => [
         keyset.thumbnail,
+        keyset.square_thumbnail,
         ...(keyset.sales_graph ? [keyset.sales_graph] : []),
         ...keyset.supplemental_images,
       ])

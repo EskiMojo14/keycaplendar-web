@@ -2,13 +2,16 @@ import { decimal } from "#/shared/lib/intl/numbers";
 
 import type { KeysetImageKind } from "./-image-paths";
 
+/** The kinds of image editors upload. Square thumbnails are cropped from the thumbnail. */
+export type UploadedImageKind = Exclude<KeysetImageKind, "squareThumbnail">;
+
 const megabyte = 1024 * 1024;
 
 /**
  * The largest file, in bytes, that can be uploaded for each kind of image. Images added by URL have
  * a higher limit, since the server downloads those itself.
  */
-export const imageUploadLimits: Readonly<Record<KeysetImageKind, number>> = {
+export const imageUploadLimits: Readonly<Record<UploadedImageKind, number>> = {
   thumbnail: 2 * megabyte,
   salesGraph: 2 * megabyte,
   supplementalImage: 4 * megabyte,
@@ -24,7 +27,7 @@ export const formatMegabytes = (bytes: number) => `${decimal.format(bytes / mega
 
 type ImageValue = File | string | null | undefined;
 
-export function exceedsUploadLimit(image: ImageValue, kind: KeysetImageKind) {
+export function exceedsUploadLimit(image: ImageValue, kind: UploadedImageKind) {
   return image instanceof File && image.size > imageUploadLimits[kind];
 }
 
@@ -45,7 +48,7 @@ export function exceedsTotalUploadLimit({
   supplementalImages,
 }: KeysetImages) {
   let total = 0;
-  const add = (image: ImageValue, kind: KeysetImageKind) => {
+  const add = (image: ImageValue, kind: UploadedImageKind) => {
     if (image instanceof File && !exceedsUploadLimit(image, kind)) total += image.size;
   };
   add(thumbnail, "thumbnail");

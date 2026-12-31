@@ -26,15 +26,15 @@ SELECT is(
 
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-INSERT INTO public.keysets (profile, colorway, ic_date, thumbnail, details)
-VALUES ('Primary ID Profile', 'Editor', '2026-01-01', 'thumbnail', 'details');
+INSERT INTO public.keysets (profile, colorway, ic_date, thumbnail, square_thumbnail, details)
+VALUES ('Primary ID Profile', 'Editor', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 SELECT matches(
   (SELECT id FROM public.keysets WHERE profile = 'Primary ID Profile' AND colorway = 'Editor'),
   '^[A-Za-z0-9]{20}$',
   'editor inserts generate an ID when omitted'
 );
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
-VALUES ('legacy-id', 'Primary ID Profile', 'Legacy', '2026-01-01', 'thumbnail', 'details');
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
+VALUES ('legacy-id', 'Primary ID Profile', 'Legacy', '2026-01-01', 'thumbnail', 'thumbnail', 'details');
 SELECT is(
   (SELECT id FROM public.keysets WHERE profile = 'Primary ID Profile' AND colorway = 'Legacy'),
   'legacy-id',
@@ -45,7 +45,7 @@ SET LOCAL request.jwt.claim.sub = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 SELECT matches(
   (SELECT id FROM public.create_keyset(
     p_profile => 'Primary ID Profile', p_colorway => 'Designer', p_ic_date => '2026-01-01',
-    p_thumbnail => 'thumbnail', p_details => 'details'
+    p_thumbnail => 'thumbnail', p_square_thumbnail => 'thumbnail', p_details => 'details'
   )),
   '^[A-Za-z0-9]{20}$',
   'designer creation generates and returns an ID when omitted'
@@ -61,7 +61,7 @@ SELECT is(
 SELECT matches(
   (SELECT id FROM public.create_keyset(
     p_profile => 'Primary ID Profile', p_colorway => 'Null ID', p_ic_date => '2026-01-01',
-    p_thumbnail => 'thumbnail', p_details => 'details', p_id => NULL
+    p_thumbnail => 'thumbnail', p_square_thumbnail => 'thumbnail', p_details => 'details', p_id => NULL
   )),
   '^[A-Za-z0-9]{20}$',
   'an explicit null ID also requests generation'

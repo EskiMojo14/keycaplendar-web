@@ -18,7 +18,12 @@ type SeedKeyset = Pick<
   | "material"
   | "created_at"
   | "updated_at"
-> & { id: string; designers: ReadonlyArray<string> };
+> & {
+  id: string;
+  /** The thumbnail when omitted. */
+  square_thumbnail?: string;
+  designers: ReadonlyArray<string>;
+};
 
 /** A designer for sets whose designer a test does not care about. */
 export const testDesigners: ReadonlyArray<string> = ["e2e-designer"];
@@ -71,13 +76,13 @@ export async function seedKeysets(keysets: ReadonlyArray<SeedKeyset>) {
   `;
   await client.sql`
     INSERT INTO public.keysets (
-      id, profile, colorway, ic_date, thumbnail, details, gb_launch, gb_end, seed_color,
+      id, profile, colorway, ic_date, thumbnail, square_thumbnail, details, gb_launch, gb_end, seed_color,
       manufacturer, material, created_at
     )
-    SELECT id, profile, colorway, ic_date, thumbnail, details, gb_launch, gb_end, seed_color,
+    SELECT id, profile, colorway, ic_date, thumbnail, coalesce(square_thumbnail, thumbnail), details, gb_launch, gb_end, seed_color,
       manufacturer, material, coalesce(created_at, now())
     FROM jsonb_to_recordset(${rows}::jsonb) AS fixture(
-      id text, profile text, colorway text, ic_date date, thumbnail text,
+      id text, profile text, colorway text, ic_date date, thumbnail text, square_thumbnail text,
       details text, gb_launch date, gb_end date, seed_color text, manufacturer text, material text,
       created_at timestamptz
     )

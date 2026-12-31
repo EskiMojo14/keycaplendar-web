@@ -5,10 +5,10 @@ SELECT plan(31);
 INSERT INTO public.profiles (name) VALUES ('Kit Price Profile');
 INSERT INTO public.designers (username) VALUES ('kit-price-designer');
 INSERT INTO public.vendors (name) VALUES ('Kit Price Vendor'), ('Kit Price Other Vendor');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, details)
+INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
 VALUES
-  ('kit-price-first', 'Kit Price Profile', 'First', '2026-01-01', '', ''),
-  ('kit-price-second', 'Kit Price Profile', 'Second', '2026-01-01', '', '');
+  ('kit-price-first', 'Kit Price Profile', 'First', '2026-01-01', '', '', ''),
+  ('kit-price-second', 'Kit Price Profile', 'Second', '2026-01-01', '', '', '');
 INSERT INTO public.designs (keyset_id, designer_name)
 VALUES ('kit-price-first', 'kit-price-designer'), ('kit-price-second', 'kit-price-designer');
 INSERT INTO public.listings (keyset_id, vendor_name)
