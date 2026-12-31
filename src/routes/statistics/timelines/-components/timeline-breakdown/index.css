@@ -23,7 +23,7 @@
 
     /* Separates stacked segments with the card's colour, while bars are wide enough to spare it. */
     .ts-chart__bar-y rect {
-      stroke: var(--card-container-color);
+      stroke: var(--md-comp-card-container-color);
       stroke-width: 1px;
 
       @container (width < 720px) {

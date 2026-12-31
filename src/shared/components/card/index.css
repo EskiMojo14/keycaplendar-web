@@ -1,15 +1,16 @@
 .card {
-  --card-container-color: var(--md-sys-color-surface-container-highest);
-  --card-disabled-container-color: color-mix(
+  --md-comp-card-container-color: var(--md-sys-color-surface-container-highest);
+  --md-comp-card-content-color: var(--md-sys-color-on-surface);
+  --md-comp-card-disabled-container-color: color-mix(
     in srgb,
     var(--md-sys-color-surface-variant) 38%,
-    var(--card-container-color)
+    var(--md-comp-card-container-color)
   );
-  --card-elevation: var(--md-sys-elevation-shadow-level0);
-  --card-hover-elevation: var(--md-sys-elevation-shadow-level1);
-  --card-dragged-elevation: var(--md-sys-elevation-shadow-level3);
-  --card-outline-color: transparent;
-  --card-supporting-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-card-container-elevation: var(--md-sys-elevation-shadow-level0);
+  --md-comp-card-hover-container-elevation: var(--md-sys-elevation-shadow-level1);
+  --md-comp-card-dragged-container-elevation: var(--md-sys-elevation-shadow-level3);
+  --md-comp-card-outline-color: transparent;
+  --md-comp-card-supporting-text-color: var(--md-sys-color-on-surface-variant);
 
   position: relative;
   isolation: isolate;
@@ -20,9 +21,9 @@
   padding: 16px;
   overflow: clip;
   border-radius: var(--md-sys-shape-medium);
-  background-color: var(--card-container-color);
-  box-shadow: var(--card-elevation);
-  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-comp-card-container-color);
+  box-shadow: var(--md-comp-card-container-elevation);
+  color: var(--md-comp-card-content-color);
   font: var(--md-sys-typescale-body-medium);
   letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
   overflow-wrap: anywhere;
@@ -46,7 +47,7 @@
     /* Feedback must paint above opaque media. */
     z-index: 1;
     background-color: currentColor;
-    opacity: var(--card-state-layer-opacity, 0);
+    opacity: var(--md-comp-card-state-layer-opacity, 0);
     transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
   }
@@ -54,32 +55,31 @@
   /* An inset outline keeps every variant's content box the same size. */
   &::after {
     z-index: 2;
-    border: 1px solid var(--card-outline-color);
+    border: 1px solid var(--md-comp-card-outline-color);
     transition: border-color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
   }
 
   &--elevated {
-    --card-container-color: var(--md-sys-color-surface-container-low);
-    --card-disabled-container-color: var(--md-sys-color-surface);
-    --card-elevation: var(--md-sys-elevation-shadow-level1);
-    --card-hover-elevation: var(--md-sys-elevation-shadow-level2);
-    --card-dragged-elevation: var(--md-sys-elevation-shadow-level4);
+    --md-comp-card-container-color: var(--md-sys-color-surface-container-low);
+    --md-comp-card-disabled-container-color: var(--md-sys-color-surface);
+    --md-comp-card-container-elevation: var(--md-sys-elevation-shadow-level1);
+    --md-comp-card-hover-container-elevation: var(--md-sys-elevation-shadow-level2);
+    --md-comp-card-dragged-container-elevation: var(--md-sys-elevation-shadow-level4);
   }
 
   &--outlined {
-    --card-container-color: var(--md-sys-color-surface);
-    --card-disabled-container-color: var(--md-sys-color-surface);
-    --card-outline-color: var(--md-sys-color-outline-variant);
+    --md-comp-card-container-color: var(--md-sys-color-surface);
+    --md-comp-card-disabled-container-color: var(--md-sys-color-surface);
+    --md-comp-card-outline-color: var(--md-sys-color-outline-variant);
   }
 
   /* A current primary action, such as the open item of a list-detail view, marks the whole card. */
   &:has(.card__action[aria-current]:not([aria-current="false"])) {
-    --card-container-color: var(--md-sys-color-secondary-container);
-    --card-outline-color: transparent;
-    --card-supporting-color: var(--md-sys-color-on-secondary-container);
-
-    color: var(--md-sys-color-on-secondary-container);
+    --md-comp-card-container-color: var(--md-sys-color-secondary-container);
+    --md-comp-card-outline-color: transparent;
+    --md-comp-card-content-color: var(--md-sys-color-on-secondary-container);
+    --md-comp-card-supporting-text-color: var(--md-sys-color-on-secondary-container);
   }
 
   &:has(.card__action) {
@@ -97,30 +97,30 @@
     &:where(
       :not(:has(.card__primary)):has(.card__action:not(:disabled, [aria-disabled="true"]):hover)
     ) {
-      --card-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+      --md-comp-card-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
 
-      box-shadow: var(--card-hover-elevation);
+      box-shadow: var(--md-comp-card-hover-container-elevation);
     }
   }
 
   &:where(:not(:has(.card__primary)):has(.card__action:not(:disabled):focus-visible)) {
-    --card-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+    --md-comp-card-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
 
     outline: 2px solid var(--md-sys-color-secondary);
     outline-offset: 3px;
-    box-shadow: var(--card-elevation);
+    box-shadow: var(--md-comp-card-container-elevation);
   }
 
   &--outlined:where(:not(:has(.card__primary)):has(.card__action:not(:disabled):focus-visible)) {
-    --card-outline-color: var(--md-sys-color-on-surface);
+    --md-comp-card-outline-color: var(--md-sys-color-on-surface);
   }
 
   &:where(
     :not(:has(.card__primary)):has(.card__action:not(:disabled, [aria-disabled="true"]):active)
   ) {
-    --card-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    --md-comp-card-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
 
-    box-shadow: var(--card-elevation);
+    box-shadow: var(--md-comp-card-container-elevation);
   }
 
   &:has(.card__action > .ripple[data-active])::before {
@@ -129,24 +129,28 @@
   }
 
   &--dragged {
-    --card-state-layer-opacity: var(--md-sys-state-dragged-state-layer-opacity);
+    --md-comp-card-state-layer-opacity: var(--md-sys-state-dragged-state-layer-opacity);
 
-    box-shadow: var(--card-dragged-elevation);
+    box-shadow: var(--md-comp-card-dragged-container-elevation);
   }
 
   &:where(:not(:has(.card__primary)):has(.card__action:is(:disabled, [aria-disabled="true"]))) {
-    --card-state-layer-opacity: 0;
-    --card-supporting-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --md-comp-card-state-layer-opacity: 0;
+    --md-comp-card-supporting-text-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      transparent
+    );
+    --md-comp-card-content-color: var(--md-comp-card-supporting-text-color);
 
-    background-color: var(--card-disabled-container-color);
-    box-shadow: var(--card-elevation);
-    color: var(--card-supporting-color);
+    background-color: var(--md-comp-card-disabled-container-color);
+    box-shadow: var(--md-comp-card-container-elevation);
   }
 
   &--outlined:where(
     :not(:has(.card__primary)):has(.card__action:is(:disabled, [aria-disabled="true"]))
   ) {
-    --card-outline-color: color-mix(in srgb, var(--md-sys-color-outline) 12%, transparent);
+    --md-comp-card-outline-color: color-mix(in srgb, var(--md-sys-color-outline) 12%, transparent);
   }
 
   :is(&, &__primary) > :where(h1, h2, h3, h4, h5, h6, hgroup, header, p, ul, dl, footer) {
@@ -179,7 +183,7 @@
   :is(&, &__primary) > p,
   :is(&, &__primary) > :where(hgroup, header) > p {
     margin: 0;
-    color: var(--card-supporting-color);
+    color: var(--md-comp-card-supporting-text-color);
     transition: color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
   }
@@ -244,7 +248,7 @@
       inset: 0;
       border-radius: inherit;
       background-color: currentColor;
-      opacity: var(--card-primary-state-layer-opacity, 0);
+      opacity: var(--md-comp-card-primary-state-layer-opacity, 0);
       pointer-events: none;
       content: "";
       transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
@@ -253,19 +257,19 @@
 
     @media (hover: hover) {
       &:where(:has(.card__action:not(:disabled, [aria-disabled="true"]):hover)) {
-        --card-primary-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+        --md-comp-card-primary-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
       }
     }
 
     &:where(:has(.card__action:not(:disabled):focus-visible)) {
-      --card-primary-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      --md-comp-card-primary-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
 
       outline: 2px solid var(--md-sys-color-secondary);
       outline-offset: -3px;
     }
 
     &:where(:has(.card__action:not(:disabled, [aria-disabled="true"]):active)) {
-      --card-primary-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+      --md-comp-card-primary-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
     }
 
     &:has(.card__action > .ripple[data-active])::before {
@@ -274,10 +278,14 @@
     }
 
     &:where(:has(.card__action:is(:disabled, [aria-disabled="true"]))) {
-      --card-primary-state-layer-opacity: 0;
-      --card-supporting-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+      --md-comp-card-primary-state-layer-opacity: 0;
+      --md-comp-card-supporting-text-color: color-mix(
+        in srgb,
+        var(--md-sys-color-on-surface) 38%,
+        transparent
+      );
 
-      color: var(--card-supporting-color);
+      color: var(--md-comp-card-supporting-text-color);
     }
   }
 
@@ -316,7 +324,7 @@
 
 @media (forced-colors: active) {
   .card {
-    --card-outline-color: CanvasText;
+    --md-comp-card-outline-color: CanvasText;
 
     &:has(.card__action[aria-current]:not([aria-current="false"]))::after {
       border: 2px solid Highlight;
@@ -327,8 +335,8 @@
     }
 
     &:where(:not(:has(.card__primary)):has(.card__action:is(:disabled, [aria-disabled="true"]))) {
-      --card-outline-color: GrayText;
-      --card-supporting-color: GrayText;
+      --md-comp-card-outline-color: GrayText;
+      --md-comp-card-supporting-text-color: GrayText;
 
       color: GrayText;
     }
@@ -339,7 +347,7 @@
       }
 
       &:where(:has(.card__action:is(:disabled, [aria-disabled="true"]))) {
-        --card-supporting-color: GrayText;
+        --md-comp-card-supporting-text-color: GrayText;
 
         color: GrayText;
       }
