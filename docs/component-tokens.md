@@ -9,8 +9,9 @@ Styles use three classes of token, following
 | System    | `--md-sys-`  | Shared roles, such as colours, type styles and corners.                                                  |
 | Component | `--md-comp-` | One component's values, which other components and routes can override.                                  |
 
-Button and data table have component tokens. Other components use system tokens
-and unprefixed custom properties, such as `--card-container-color`.
+Shared components all follow this. Route-specific components aren't shared, so
+they use system tokens directly and override the component tokens of what they
+contain.
 
 ## Choosing what to expose
 
@@ -27,8 +28,14 @@ never changes doesn't need a token.
 Name tokens `--md-comp-<component>-<part>-<property>`, using Material's name for
 the part and property where it has one, such as
 `--md-comp-button-label-text-color`. Leave the `--md-comp-` prefix off internal
-working values, such as `--data-table-header-depth` and the measured sizes of
-pinned columns.
+working values: measurements, positions set from JavaScript, and animation
+progress, such as `--data-table-header-depth` and `--slider-thumb-position`.
+Other components and routes shouldn't set those.
+
+A component built on another has its own tokens and feeds them to the inner
+one's. A floating action button is an icon button, so its variants set
+`--md-comp-fab-container-color`, which it passes to
+`--md-comp-icon-button-container-color`.
 
 Labels in `WillEmphasize` keep the shared `--selected-font` and
 `--unselected-font` properties, which it reads. See
@@ -66,10 +73,12 @@ value set on an ancestor is replaced by the component's default.
 }
 ```
 
-The exceptions are tokens without a default, which do inherit:
-`--md-comp-button-disabled-color` and `--md-comp-button-state-layer-opacity`.
-A vibrant toolbar sets the first on its surface to recolour every disabled
-button inside.
+The exceptions are tokens that the component reads with a fallback, such as
+`var(--md-comp-symbol-size, 24)`, instead of declaring a default. Those inherit,
+so a container can set them for everything inside. The symbol tokens, indicator
+sizes, `--md-comp-empty-state-icon-size` and the buttons' disabled colours work
+this way: a vibrant toolbar sets `--md-comp-button-disabled-color` on its surface
+to recolour every disabled button inside.
 
 Don't set the underlying property instead. A `background` or `color` on the
 button would also replace its selected and disabled colours, because those only
@@ -78,4 +87,9 @@ rules by specificity as usual, so exclude disabled elements if the override is
 specific enough to beat them.
 
 Layout, such as margins, padding and flex sizing, doesn't need tokens. Set those
-properties directly.
+properties directly. Corners that depend on an element's place in a group, such as
+those of list and menu items, are also set directly, because each corner has its
+own rules.
+
+Don't use `inherit` as a token's value: it inherits the token, not the property.
+Use the parent component's own colour token instead.
