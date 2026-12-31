@@ -6,7 +6,7 @@
   max-inline-size: 100%;
   overflow: clip;
   vertical-align: middle;
-  font-family: var(--md-sys-typescale-family-logo, "Courgette", cursive);
+  font-family: var(--md-ref-typeface-logo, "Courgette", cursive);
 
   &[data-compact] &__text {
     visibility: hidden;

@@ -66,10 +66,14 @@ require emphasis just because they are interactive.
 
 ## Project mapping and units
 
-- `--md-sys-typescale-family-brand` uses Merriweather for display and headline.
-- `--md-sys-typescale-family-plain` uses Signika for title, body, and label.
-- `--md-sys-typescale-family-mono` uses Paper Mono, a self-hosted variable font with
+- `--md-ref-typeface-brand` uses Merriweather for display and headline.
+- `--md-ref-typeface-plain` uses Signika for title, body, and label.
+- `--md-ref-typeface-mono` uses Paper Mono, a self-hosted variable font with
   weights from 100 to 800. The global stylesheet applies it to `pre` and `code`.
+- `--md-ref-typeface-logo` uses Courgette for the wordmark.
+- These are reference tokens: the type scale is built from them. Components should
+  use a type scale token where one fits, and a typeface token only for a style the
+  scale doesn't cover.
 - These are intentional brand customisations; Material defaults to Roboto.
 - Size and tracking are stored in `rem`; the conversion reference is **16px = 1rem**.
   For example, display large is `57 / 16 = 3.5625rem`, body medium is
