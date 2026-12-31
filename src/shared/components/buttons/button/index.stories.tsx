@@ -98,6 +98,19 @@ export const SizesWithIcon = Sizes.extend({
   argTypes: { icon: { control: false } },
 });
 
+export const OutlinedSizes = Sizes.extend({
+  args: { color: "outlined" },
+  argTypes: { color: { table: { disable: true } } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Outlined buttons use outline-variant. The outline is 1px from extra-small to medium, 2px at large, and 3px at extra-large.",
+      },
+    },
+  },
+});
+
 export const WithIcon = meta.story({
   args: { children: "Edit" },
   argTypes: { icon: { table: { disable: true } } },

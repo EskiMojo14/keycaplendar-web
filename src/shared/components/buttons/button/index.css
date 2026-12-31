@@ -5,6 +5,7 @@
   --selected-font-letter-spacing: var(--md-sys-typescale-emphasized-label-large-letter-spacing);
   --button-container-height: calc(40px + var(--md-density-px));
   --button-icon-size: 20;
+  --button-outline-width: 1px;
   --button-selected-corner: var(--md-sys-shape-medium);
   --button-pressed-corner: var(--md-sys-shape-small);
   --icon-fill: 0;
@@ -120,13 +121,9 @@
   }
 
   &--color-outlined {
-    border: 1px solid var(--md-sys-color-outline);
+    border: var(--button-outline-width) solid var(--md-sys-color-outline-variant);
     background: transparent;
     color: var(--md-sys-color-on-surface-variant);
-
-    &[aria-pressed="false"]:not(:disabled, [aria-disabled="true"]) {
-      border-color: var(--md-sys-color-outline-variant);
-    }
 
     &:is([aria-pressed="true"], [aria-current="page"]):is(
         :not(:disabled, [aria-disabled="true"]),
@@ -176,6 +173,7 @@
     );
     --button-container-height: calc(96px + var(--md-density-px));
     --button-icon-size: 32;
+    --button-outline-width: 2px;
     --button-selected-corner: var(--md-sys-shape-extra-large);
     --button-pressed-corner: var(--md-sys-shape-large);
 
@@ -192,6 +190,7 @@
     );
     --button-container-height: calc(136px + var(--md-density-px));
     --button-icon-size: 40;
+    --button-outline-width: 3px;
     --button-selected-corner: var(--md-sys-shape-extra-large);
     --button-pressed-corner: var(--md-sys-shape-large);
 
