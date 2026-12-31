@@ -49,9 +49,12 @@
 }
 
 .list-item {
-  --list-item-content-color: var(--md-sys-color-on-surface);
-  --list-item-secondary-color: var(--md-sys-color-on-surface-variant);
-  --list-item-state-opacity: 0;
+  --md-comp-list-item-container-color: var(--md-sys-color-surface);
+  --md-comp-list-item-container-height: max(48px, calc(56px + var(--md-density-px)));
+  --md-comp-list-item-container-elevation: var(--md-sys-elevation-shadow-level0);
+  --md-comp-list-item-label-text-color: var(--md-sys-color-on-surface);
+  --md-comp-list-item-supporting-text-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-list-item-state-layer-opacity: 0;
 
   position: relative;
   isolation: isolate;
@@ -59,12 +62,13 @@
   align-items: center;
   gap: 12px;
   min-inline-size: 0;
-  min-block-size: max(48px, calc(56px + var(--md-density-px)));
+  min-block-size: var(--md-comp-list-item-container-height);
   padding-block: max(0px, calc(10px + var(--md-density-px) / 2));
   padding-inline: 16px;
   border-radius: var(--md-sys-shape-extra-small);
-  background-color: var(--md-sys-color-surface);
-  color: var(--list-item-content-color);
+  background-color: var(--md-comp-list-item-container-color);
+  box-shadow: var(--md-comp-list-item-container-elevation);
+  color: var(--md-comp-list-item-label-text-color);
   transition:
     border-radius var(--md-sys-motion-spring-fast-spatial-duration)
       var(--md-sys-motion-spring-fast-spatial),
@@ -78,7 +82,7 @@
     inset: 0;
     border-radius: inherit;
     background: currentColor;
-    opacity: var(--list-item-state-opacity);
+    opacity: var(--md-comp-list-item-state-layer-opacity);
     pointer-events: none;
     content: "";
     transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
@@ -86,12 +90,13 @@
   }
 
   &--two-line {
-    min-block-size: max(48px, calc(72px + var(--md-density-px)));
+    --md-comp-list-item-container-height: max(48px, calc(72px + var(--md-density-px)));
   }
 
   &--three-line {
+    --md-comp-list-item-container-height: max(48px, calc(88px + var(--md-density-px)));
+
     align-items: flex-start;
-    min-block-size: max(48px, calc(88px + var(--md-density-px)));
     padding-block: max(0px, calc(12px + var(--md-density-px) / 2));
   }
 
@@ -105,11 +110,11 @@
 
   /* A current link or action, such as the open item of a list-detail view, looks selected. */
   &:is([aria-selected="true"], :has(.list-item__action[aria-current]:not([aria-current="false"]))) {
-    --list-item-content-color: var(--md-sys-color-on-secondary-container);
-    --list-item-secondary-color: var(--md-sys-color-on-secondary-container);
+    --md-comp-list-item-container-color: var(--md-sys-color-secondary-container);
+    --md-comp-list-item-label-text-color: var(--md-sys-color-on-secondary-container);
+    --md-comp-list-item-supporting-text-color: var(--md-sys-color-on-secondary-container);
 
     border-radius: var(--md-sys-shape-large);
-    background-color: var(--md-sys-color-secondary-container);
 
     > .list-item__content > .list-item__headline {
       font: var(--selected-font);
@@ -118,14 +123,14 @@
   }
 
   &[data-dragging] {
-    --list-item-content-color: var(--md-sys-color-on-tertiary-container);
-    --list-item-secondary-color: var(--md-sys-color-on-tertiary-container);
-    --list-item-state-opacity: 0;
+    --md-comp-list-item-container-color: var(--md-sys-color-tertiary-container);
+    --md-comp-list-item-container-elevation: var(--md-sys-elevation-shadow-level3);
+    --md-comp-list-item-label-text-color: var(--md-sys-color-on-tertiary-container);
+    --md-comp-list-item-supporting-text-color: var(--md-sys-color-on-tertiary-container);
+    --md-comp-list-item-state-layer-opacity: 0;
 
     z-index: 2;
     border-radius: var(--md-sys-shape-large);
-    background-color: var(--md-sys-color-tertiary-container);
-    box-shadow: var(--md-sys-elevation-shadow-level3);
   }
 
   &:is(
@@ -137,7 +142,7 @@
         )
     )
   ) {
-    background-color: color-mix(
+    --md-comp-list-item-container-color: color-mix(
       in srgb,
       var(--md-sys-color-on-surface) 38%,
       var(--md-sys-color-surface)
@@ -145,8 +150,12 @@
   }
 
   &:is([aria-disabled="true"], :has(.list-item__action:is(:disabled, [aria-disabled="true"]))) {
-    --list-item-content-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-    --list-item-secondary-color: var(--list-item-content-color);
+    --md-comp-list-item-label-text-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      transparent
+    );
+    --md-comp-list-item-supporting-text-color: var(--md-comp-list-item-label-text-color);
 
     cursor: default;
   }
@@ -158,7 +167,7 @@
       :has(.list-item__label:hover):not(:has(input:is([type="checkbox"], [type="radio"]):disabled)),
       :has(.list-item__action:not(:disabled, [aria-disabled="true"]):hover)
     ) {
-      --list-item-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+      --md-comp-list-item-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
 
       border-radius: var(--md-sys-shape-medium);
     }
@@ -182,7 +191,7 @@
     .list-item--expand-trigger:focus-visible,
     :has(.list-item__action:focus-visible)
   ) {
-    --list-item-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+    --md-comp-list-item-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
 
     border-radius: var(--md-sys-shape-large);
     outline: 2px solid var(--md-sys-color-secondary);
@@ -195,7 +204,7 @@
     :has(.list-item__label:active):not(:has(input:is([type="checkbox"], [type="radio"]):disabled)),
     :has(.list-item__action:not(:disabled, [aria-disabled="true"]):active)
   ) {
-    --list-item-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    --md-comp-list-item-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
 
     border-radius: var(--md-sys-shape-large);
   }
@@ -211,7 +220,7 @@
     flex: none;
     align-items: center;
     gap: 12px;
-    color: var(--list-item-secondary-color);
+    color: var(--md-comp-list-item-supporting-text-color);
 
     > .selection-control {
       --selection-layout-block-size: 32px;
@@ -287,7 +296,7 @@
 
   &__overline,
   &__supporting {
-    color: var(--list-item-secondary-color);
+    color: var(--md-comp-list-item-supporting-text-color);
   }
 
   &__leading,
@@ -626,7 +635,7 @@
     }
 
     &:is([aria-disabled="true"], :has(.list-item__action:is(:disabled, [aria-disabled="true"]))) {
-      --list-item-content-color: GrayText;
+      --md-comp-list-item-label-text-color: GrayText;
     }
 
     &:is(

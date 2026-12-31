@@ -353,7 +353,7 @@
   }
 
   &__specifications > .list-item {
-    background-color: var(--md-sys-color-surface-container-low);
+    --md-comp-list-item-container-color: var(--md-sys-color-surface-container-low);
   }
 
   &__unlisted-kit-prices-heading {

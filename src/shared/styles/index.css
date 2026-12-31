@@ -161,9 +161,9 @@ h1[tabindex="-1"]:focus-visible {
   }
 
   &__delete:not(:disabled, [aria-disabled="true"]) {
-    --menu-item-content-color: var(--md-sys-color-error);
-    --menu-icon-color: var(--md-sys-color-error);
-    --menu-state-color: var(--md-sys-color-error);
+    --md-comp-menu-item-label-text-color: var(--md-sys-color-error);
+    --md-comp-menu-icon-color: var(--md-sys-color-error);
+    --md-comp-menu-state-layer-color: var(--md-sys-color-error);
   }
 }
 
