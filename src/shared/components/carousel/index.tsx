@@ -1,8 +1,8 @@
 import { CarouselLayout } from "@kyralabs/m3e-elements/carousel-layout.js";
-import { createLink } from "@tanstack/react-router";
+import { createLink, useRouter } from "@tanstack/react-router";
 import type { ActiveLinkOptions, AnyRouter } from "@tanstack/react-router";
 import { radEventListeners } from "rad-event-listeners";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type {
   ComponentPropsWithRef,
   CSSProperties,
@@ -314,6 +314,11 @@ export function Carousel({
   const [announcedIndex, setAnnouncedIndex] = useState<number | null>(null);
   const [hasOverflow, setHasOverflow] = useState(false);
   const mergedRef = useMemo(() => mergeRefs(rootRef, ref), [ref]);
+  const router = useRouter({ warn: false });
+
+  // Restoring the scroll position only moves the items on the next frame, too late for a view
+  // transition to capture where they belong.
+  useEffect(() => router?.subscribe("onRendered", () => layoutRef.current?.update()), [router]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;

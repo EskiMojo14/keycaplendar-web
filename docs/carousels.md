@@ -65,7 +65,8 @@ or a number of pixels; `itemWidth` sets the preferred large item width in
 pixels, except for mixed-aspect items. The layout adapts to the available
 width. Choose images and captions that remain legible when cropped or
 temporarily shown as narrow previews. Text content reflows with the visible
-item width, including while items move; direct image, video, picture and SVG
+item width, including while items move, unless its `inline-size` is
+`var(--carousel-item-width)`, the item's full width; direct image, video, picture and SVG
 children keep a centred crop as the mask moves. The content is an inline-size
 query container, so supplementary captions can be hidden on tiny previews while the item's
 accessible label remains available. The Storybook examples demonstrate this.
@@ -80,6 +81,10 @@ keyboard scrolls to it straight away; pressing one scrolls to it only once it's
 clicked, so it stays under the pointer until then. Controls retain focus at
 either end and announce the settled item after interaction. An empty collection
 shows an empty message.
+
+After the router restores a scroll position, the carousel places its items
+straight away, so a view transition returning to the page captures them where
+they belong.
 
 Keyline sizing and spring scrolling use the `CarouselLayout` engine from
 `@kyralabs/m3e-elements`; the React component owns content and controls.
