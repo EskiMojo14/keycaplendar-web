@@ -46,6 +46,9 @@ verified project decisions.
   MD3 adaptation of the MD2 banner.
 - [Design references](design-references.md): Official MD3 guidelines and Kyra
   Labs M3 Expressive Web implementation references.
+- [Component tokens](component-tokens.md): Which values components expose as
+  `--md-comp-*` tokens, naming them, and overriding them from other components
+  and routes.
 - [Shape foundations](../src/shared/styles/shape.mdx): Corner tokens, Material
   shape presets, image clipping, how much of an image each shape shows, outlines,
   and morphing in Storybook.

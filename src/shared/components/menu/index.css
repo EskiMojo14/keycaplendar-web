@@ -1,6 +1,6 @@
 .menu-trigger[aria-expanded="true"],
 .menu-sheet-trigger[aria-expanded="true"] {
-  --button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
+  --md-comp-button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
   --icon-button-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
 }
 

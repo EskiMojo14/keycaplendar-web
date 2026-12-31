@@ -22,10 +22,10 @@
       --selected-font-letter-spacing: var(
         --md-sys-typescale-emphasized-title-medium-letter-spacing
       );
-      --button-container-height: calc(56px + var(--md-density-px));
-      --button-icon-size: 24;
-      --button-selected-corner: var(--md-sys-shape-large);
-      --button-pressed-corner: var(--md-sys-shape-medium);
+      --md-comp-button-container-height: calc(56px + var(--md-density-px));
+      --md-comp-button-icon-size: 24;
+      --md-comp-button-selected-container-shape: var(--md-sys-shape-large);
+      --md-comp-button-pressed-container-shape: var(--md-sys-shape-medium);
 
       gap: 8px;
       padding-block: 6px;

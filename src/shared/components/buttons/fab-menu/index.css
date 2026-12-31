@@ -165,16 +165,16 @@
       --unselected-font-letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
       --menu-item-content-color: var(--fab-menu-content);
       --menu-icon-color: var(--fab-menu-content);
-      --button-container-height: 56px;
-      --button-pressed-corner: var(--md-sys-shape-full);
+      --md-comp-button-container-color: var(--fab-menu-container);
+      --md-comp-button-label-text-color: var(--fab-menu-content);
+      --md-comp-button-container-height: 56px;
+      --md-comp-button-pressed-container-shape: var(--md-sys-shape-full);
 
       inline-size: auto;
       min-block-size: 56px;
       margin: 0;
       padding: 0 24px;
       border-radius: var(--md-sys-shape-full);
-      background: var(--fab-menu-container);
-      color: var(--fab-menu-content);
       opacity: 0;
       transition:
         opacity var(--md-sys-motion-duration-short2),
