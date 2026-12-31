@@ -61,6 +61,11 @@ async function loadRecentKeysets(
 
 export type RecentKeyset = Awaited<ReturnType<typeof loadRecentKeysets>>[number];
 
+export interface RecentKeysetSections {
+  added: ReadonlyArray<RecentKeyset>;
+  updated: ReadonlyArray<RecentKeyset>;
+}
+
 /** The sets added most recently, and the others updated most recently. */
 export function recentKeysetsOptions(supabase: AppSupabaseClient, accountId: string | null) {
   // The client lasts as long as the query cache.
@@ -68,7 +73,7 @@ export function recentKeysetsOptions(supabase: AppSupabaseClient, accountId: str
   return queryOptions({
     queryKey: [...keysetSearchAccountKey(accountId), "recent"],
     retry: 1,
-    queryFn: async ({ signal }) => {
+    queryFn: async ({ signal }): Promise<RecentKeysetSections> => {
       const { added, updated } = await promiseAllKeyed({
         added: loadRecentKeysets(supabase, "created_at", recentKeysetLimit, signal),
         // Enough to fill the list when every added set was also the last to be updated.

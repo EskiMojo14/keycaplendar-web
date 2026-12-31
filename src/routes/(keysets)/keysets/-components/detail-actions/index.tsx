@@ -18,7 +18,10 @@ import {
   type ExploreKeysetPage,
 } from "#/routes/(keysets)/(explore)/-queries";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
-import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
+import {
+  keysetSearchAccountKey,
+  type RecentKeysetSections,
+} from "#/routes/(keysets)/search/-queries";
 import { InternalLinkFab } from "#/shared/components/buttons/fab";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { ShareButton } from "#/shared/components/buttons/share-button";
@@ -503,6 +506,19 @@ export function SavedSetsError({
   );
 }
 
+function withoutKeyset(
+  results: InfiniteData<ExploreKeysetPage, number>,
+  keysetId: string,
+): InfiniteData<ExploreKeysetPage, number> {
+  return {
+    ...results,
+    pages: results.pages.map((page) => ({
+      ...page,
+      entries: page.entries.filter(({ keyset }) => keyset.id !== keysetId),
+    })),
+  };
+}
+
 function SavedSetsData({
   supabase,
   accountId,
@@ -578,27 +594,21 @@ function SavedSetsData({
         return previous.includes(category) ? previous : [...previous, category];
       });
       if (category === "hidden" && !selected) {
-        queryClient.setQueriesData<InfiniteData<ExploreKeysetPage, number>>(
+        // Search caches its recent keysets beside its results, in a different shape.
+        queryClient.setQueriesData<InfiniteData<ExploreKeysetPage, number> | RecentKeysetSections>(
           { queryKey: keysetSearchAccountKey(accountId) },
-          (previous) =>
-            previous && {
-              ...previous,
-              pages: previous.pages.map((page) => ({
-                ...page,
-                entries: page.entries.filter(({ keyset }) => keyset.id !== keysetId),
-              })),
-            },
+          (previous) => {
+            if (!previous) return previous;
+            if ("pages" in previous) return withoutKeyset(previous, keysetId);
+            return {
+              added: previous.added.filter(({ id }) => id !== keysetId),
+              updated: previous.updated.filter(({ id }) => id !== keysetId),
+            };
+          },
         );
         queryClient.setQueriesData<InfiniteData<ExploreKeysetPage, number>>(
           { queryKey: exploreKeysetsAccountKey(accountId) },
-          (previous) =>
-            previous && {
-              ...previous,
-              pages: previous.pages.map((page) => ({
-                ...page,
-                entries: page.entries.filter(({ keyset }) => keyset.id !== keysetId),
-              })),
-            },
+          (previous) => previous && withoutKeyset(previous, keysetId),
         );
       }
     },

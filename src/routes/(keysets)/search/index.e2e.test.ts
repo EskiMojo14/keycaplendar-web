@@ -5,6 +5,7 @@ import { http, HttpResponse, passthrough } from "msw";
 import * as cardCopy from "#/routes/(keysets)/-components/keyset-card/copy";
 import { keysetTransitionName } from "#/routes/(keysets)/-keyset-transition-name";
 import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName}.e2e.model";
+import * as actionsCopy from "#/routes/(keysets)/keysets/-components/detail-actions/copy";
 import { StatisticsPage } from "#/routes/statistics/route.e2e.model";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { PreferencesDialog } from "#/shared/components/prefs/dialog.e2e.model";
@@ -1974,6 +1975,58 @@ catalogueTest(
     await updatedSection.showAll.click();
     await expect(page).toHaveURL("/archive?sortBy=updated_at");
     await expect(page.getByRole("heading", { name: addedName })).toBeVisible();
+  },
+);
+
+authenticatedTest(
+  "hiding a set opened from the recent keysets removes it from them",
+  async ({ searchPage, keysetDetailPages, page, supabaseAdmin, testStack }) => {
+    const suffix = crypto.randomUUID();
+    const keyset = {
+      id: `recent-hidden-${suffix}`,
+      profile: `Recent hidden ${suffix}`,
+      non_default_material: null,
+      colorway: "Peach",
+      revision: null,
+    };
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().eq("name", keyset.profile).throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin.from("keysets").delete().eq("id", keyset.id).throwOnError();
+    });
+    await seedKeysets([
+      {
+        ...keyset,
+        // Recently updated rather than added, so it doesn't displace the sets of other tests.
+        created_at: "2020-01-01T12:00:00Z",
+        updated_at: "2099-01-01T12:00:00Z",
+        ic_date: "2020-01-01",
+        thumbnail: "",
+        details: "",
+        designers: testDesigners,
+      },
+    ]);
+    const link = searchPage.getResultLink(keyset);
+    const detail = keysetDetailPages.getKeyset(keyset);
+
+    await searchPage.goto();
+    await link.click();
+    await expect(detail.heading).toBeVisible();
+    await expect(detail.hiddenToggle).toHaveAttribute("aria-pressed", "false");
+    // Refetched once the change has been saved and any failure reported.
+    const refetched = page.waitForResponse(
+      (response) =>
+        response.request().method() === "GET" && response.url().includes("/rest/v1/user_keysets?"),
+    );
+    await detail.hiddenToggle.click();
+    await refetched;
+    await expect(detail.hiddenToggle).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText(actionsCopy.savedSets.saveError)).toHaveCount(0);
+
+    await page.goBack();
+    await expect(searchPage.prompt).toBeVisible();
+    await expect(link).toHaveCount(0);
   },
 );
 
