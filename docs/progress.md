@@ -40,13 +40,13 @@ prefer one indicator for their overall progress.
 - Active strokes use `--md-sys-color-primary`; tracks use
   `--md-sys-color-secondary-container`.
 - Circular progress defaults to 40px flat or 48px wavy. Set
-  `--circular-progress-size` for other sizes; MD3 recommends 24–240px for
+  `--md-comp-circular-progress-size` for other sizes; MD3 recommends 24–240px for
   standalone indicators. The wavy stroke scales with the size unless
-  `--circular-progress-thickness` overrides it; thickness must be smaller than
+  `--md-comp-circular-progress-thickness` overrides it; thickness must be smaller than
   the size. For the MD3 thick example, set the size to 52px and thickness to
   8px. `track={false}` hides either track.
 - Linear progress fills its container and defaults to 4px stroke thickness. Set
-  `--linear-progress-thickness` to change it. Wavy indicators reserve another
+  `--md-comp-linear-progress-thickness` to change it. Wavy indicators reserve another
   6px for the wave, so their default height is 10px (14px with an 8px stroke).
   The determinate stop indicator remains 4px; it is absent for indeterminate and
   completed progress. Allow at least 40px width and 4px padding at each end.

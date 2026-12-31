@@ -37,15 +37,16 @@
 }
 
 .banner {
-  --banner-icon-color: var(--md-sys-color-on-secondary-container);
-  --banner-icon-container-color: var(--md-sys-color-secondary-container);
+  --md-comp-banner-container-color: var(--md-sys-color-surface);
+  --md-comp-banner-icon-color: var(--md-sys-color-on-secondary-container);
+  --md-comp-banner-icon-container-color: var(--md-sys-color-secondary-container);
 
   display: grid;
   grid-template-rows: 1fr;
 
   &--error {
-    --banner-icon-color: var(--md-sys-color-on-error-container);
-    --banner-icon-container-color: var(--md-sys-color-error-container);
+    --md-comp-banner-icon-color: var(--md-sys-color-on-error-container);
+    --md-comp-banner-icon-container-color: var(--md-sys-color-error-container);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -62,7 +63,7 @@
     min-block-size: 0;
     overflow: clip;
     border-block-end: 1px solid var(--md-sys-color-outline-variant);
-    background-color: var(--md-sys-color-surface);
+    background-color: var(--md-comp-banner-container-color);
     color: var(--md-sys-color-on-surface);
     transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
@@ -114,8 +115,8 @@
     inline-size: 40px;
     block-size: 40px;
     border-radius: var(--md-sys-shape-full);
-    background-color: var(--banner-icon-container-color);
-    color: var(--banner-icon-color);
+    background-color: var(--md-comp-banner-icon-container-color);
+    color: var(--md-comp-banner-icon-color);
   }
 
   &__message {
@@ -164,7 +165,7 @@
 
 /* Match the app bar's scrolled container colour while the banner is sticky beneath it. */
 @media (--tablet-large), (--laptop), (--desktop) {
-  .navigation-rail-layout__content:has(> .top-app-bar[data-scrolled]) > .banner-host .banner__clip {
-    background-color: var(--md-sys-color-surface-container);
+  .navigation-rail-layout__content:has(> .top-app-bar[data-scrolled]) > .banner-host .banner {
+    --md-comp-banner-container-color: var(--md-sys-color-surface-container);
   }
 }

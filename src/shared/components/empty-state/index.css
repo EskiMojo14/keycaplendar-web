@@ -20,7 +20,7 @@
     }
 
     & .empty-state__icon {
-      color: var(--empty-state-backdrop-foreground);
+      color: var(--md-comp-empty-state-backdrop-icon-color);
     }
   }
 
@@ -34,7 +34,7 @@
   }
 
   &__icon {
-    --icon-size: var(--empty-state-icon-size, 48);
+    --icon-size: var(--md-comp-empty-state-icon-size, 48);
 
     display: flex;
     align-items: center;
@@ -56,7 +56,7 @@
   &__illustration {
     display: grid;
     place-items: center;
-    inline-size: calc(var(--empty-state-icon-size, 48) * 2px);
+    inline-size: calc(var(--md-comp-empty-state-icon-size, 48) * 2px);
     max-inline-size: 100%;
     aspect-ratio: 1;
 
@@ -69,7 +69,7 @@
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    fill: var(--empty-state-backdrop-color);
+    fill: var(--md-comp-empty-state-backdrop-color);
 
     @media (forced-colors: active) {
       display: none;

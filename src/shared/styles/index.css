@@ -187,7 +187,7 @@ h1[tabindex="-1"]:focus-visible {
 
 .root-fallback,
 .loading-placeholder {
-  --loading-indicator-size: clamp(48px, 8cqi, 96px);
+  --md-comp-loading-indicator-size: clamp(48px, 8cqi, 96px);
 
   container-type: inline-size;
   display: grid;
@@ -198,12 +198,12 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 .root-fallback {
-  --empty-state-icon-size: 72;
+  --md-comp-empty-state-icon-size: 72;
 }
 
 .root-fallback--not-found {
   /* The artwork fills more of its box than empty.webp, so 144px looks the same size as 176px there. */
-  --empty-state-icon-size: 144;
+  --md-comp-empty-state-icon-size: 144;
 
   padding: 0;
 }

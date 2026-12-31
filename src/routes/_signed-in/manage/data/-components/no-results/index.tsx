@@ -8,7 +8,7 @@ export function DataNoResults() {
       icon={<img src={emptyUrl} alt="" width={176} height={176} />}
       title={copy.noResultsTitle}
       supporting={copy.noResultsDescription}
-      style={{ "--empty-state-icon-size": 176 }}
+      style={{ "--md-comp-empty-state-icon-size": 176 }}
     />
   );
 }

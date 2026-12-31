@@ -13,7 +13,10 @@ import { LoadingIndicator } from "#/shared/components/loading-indicator";
 
 <LoadingIndicator label="Loading events" />;
 <LoadingIndicator label="Refreshing calendar" contained />;
-<LoadingIndicator label="Loading calendar" style={{ "--loading-indicator-size": "96px" }} />;
+<LoadingIndicator
+  label="Loading calendar"
+  style={{ "--md-comp-loading-indicator-size": "96px" }}
+/>;
 ```
 
 The caller owns the loading lifecycle, placement, completion/error announcements,
@@ -43,7 +46,7 @@ It doesn't create its own loading lifecycle or Suspense boundary.
 
 ## Appearance and motion
 
-- The default size is 48px; `--loading-indicator-size` scales the indicator and
+- The default size is 48px; `--md-comp-loading-indicator-size` scales the indicator and
   its 38/48 active-shape proportion together. Contained indicators add padding
   of one sixth of their size (8px at 48px), scaling the shape into the remaining
   space to clear the corners without enlarging the container.

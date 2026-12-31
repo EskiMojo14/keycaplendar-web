@@ -22,7 +22,7 @@ colors. [Input chips](chips.md) use a smaller radius for their avatars. Choose
 (24px) for input chips and small icon buttons, or `size="medium"` (40px,
 the default) for lists and bylines. The browser clamps the full radius to the avatar size. The
 initial uses label-medium, label-large, or title-medium typography respectively,
-with matching letter spacing. Set `--avatar-size` to override the dimensions
+with matching letter spacing. Set `--md-comp-avatar-container-size` to override the dimensions
 when needed; the typography still follows the selected variant. Icon
 buttons and input chips hide their icon/avatar slots from assistive technology;
 give the button its own accessible label and the chip a visible name.

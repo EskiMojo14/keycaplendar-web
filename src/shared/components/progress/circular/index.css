@@ -27,14 +27,14 @@
   position: relative;
   display: inline-flex;
   flex: none;
-  inline-size: var(--circular-progress-size, 40px);
-  block-size: var(--circular-progress-size, 40px);
+  inline-size: var(--md-comp-circular-progress-size, 40px);
+  block-size: var(--md-comp-circular-progress-size, 40px);
   color: var(--md-sys-color-primary);
   vertical-align: middle;
 
   &--wavy {
-    inline-size: var(--circular-progress-size, 48px);
-    block-size: var(--circular-progress-size, 48px);
+    inline-size: var(--md-comp-circular-progress-size, 48px);
+    block-size: var(--md-comp-circular-progress-size, 48px);
   }
 
   &--wave-flat .circular-progress__wave {
@@ -116,8 +116,8 @@
     direction: ltr;
     fill: none;
     stroke-width: var(
-      --circular-progress-thickness,
-      calc(var(--circular-progress-size, 48px) / 12)
+      --md-comp-circular-progress-thickness,
+      calc(var(--md-comp-circular-progress-size, 48px) / 12)
     );
     stroke-linecap: round;
     transition:

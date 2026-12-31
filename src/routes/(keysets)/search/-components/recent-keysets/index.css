@@ -16,7 +16,7 @@
 
     /* Cards scroll to the edges of the page, while the rest keeps to its margins. */
     & > .carousel {
-      --carousel-item-shape: var(--md-sys-shape-large);
+      --md-comp-carousel-item-shape: var(--md-sys-shape-large);
       --m3e-comp-carousel-content-padding-start: var(--main-margin, 0px);
 
       margin-inline: calc(-1 * var(--main-margin, 0px));

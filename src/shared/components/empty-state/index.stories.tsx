@@ -75,7 +75,7 @@ export const NoKeysetsFound = meta.story({
     title: "No keysets found",
     supporting: "Try a different search or adjust your filters.",
     action: undefined,
-    style: { "--empty-state-icon-size": 176 },
+    style: { "--md-comp-empty-state-icon-size": 176 },
   },
   argTypes: {
     style: { table: { disable: true } },

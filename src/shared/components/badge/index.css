@@ -1,10 +1,12 @@
 .badge {
+  --md-comp-badge-container-size: 16px;
+
   display: inline-grid;
   place-items: center;
   inline-size: max-content;
-  min-inline-size: 16px;
+  min-inline-size: var(--md-comp-badge-container-size);
   block-size: max-content;
-  min-block-size: 16px;
+  min-block-size: var(--md-comp-badge-container-size);
   padding-inline: 4px;
   border-radius: var(--md-sys-shape-full);
   corner-shape: round;
@@ -15,8 +17,8 @@
   white-space: nowrap;
 
   &--dot {
-    min-inline-size: 6px;
-    min-block-size: 6px;
+    --md-comp-badge-container-size: 6px;
+
     padding-inline: 0;
   }
 

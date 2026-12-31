@@ -62,7 +62,7 @@ export function SearchBar({
           <CircularProgress
             label={copy.searching}
             track={false}
-            style={{ "--circular-progress-size": "24px" }}
+            style={{ "--md-comp-circular-progress-size": "24px" }}
           />
         ) : (
           <MdSymbol>search</MdSymbol>

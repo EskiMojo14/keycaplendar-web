@@ -106,10 +106,12 @@
   }
 
   &__header-cell {
+    --md-comp-data-table-header-label-text-color: var(--md-sys-color-on-surface-variant);
+
     block-size: var(--md-comp-data-table-header-row-height);
     border-block-end: 1px solid var(--md-comp-data-table-outline-color);
     background-color: var(--md-comp-data-table-container-color);
-    color: var(--md-sys-color-on-surface-variant);
+    color: var(--md-comp-data-table-header-label-text-color);
     font: var(--unselected-font);
     letter-spacing: var(--unselected-font-letter-spacing);
 
@@ -129,7 +131,8 @@
     }
 
     &--sorted {
-      color: var(--md-sys-color-on-surface);
+      --md-comp-data-table-header-label-text-color: var(--md-sys-color-on-surface);
+
       font: var(--selected-font);
       letter-spacing: var(--selected-font-letter-spacing);
     }
@@ -261,7 +264,7 @@
       inset: 0;
       border-radius: inherit;
       background-color: currentColor;
-      opacity: var(--data-table-state-opacity, 0);
+      opacity: var(--md-comp-data-table-state-layer-opacity, 0);
       content: "";
       pointer-events: none;
       transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
@@ -269,15 +272,15 @@
     }
 
     &:hover {
-      --data-table-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+      --md-comp-data-table-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
     }
 
     &:active {
-      --data-table-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+      --md-comp-data-table-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
     }
 
     &:focus-visible {
-      --data-table-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      --md-comp-data-table-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
 
       outline: 2px solid var(--md-sys-color-secondary);
       outline-offset: -2px;

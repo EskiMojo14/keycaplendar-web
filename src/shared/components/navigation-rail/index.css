@@ -240,6 +240,7 @@
   }
 
   &__link {
+    --md-comp-navigation-rail-label-text-color: var(--md-sys-color-on-surface-variant);
     --unselected-font: var(--md-sys-typescale-label-medium);
     --unselected-font-letter-spacing: var(--md-sys-typescale-label-medium-letter-spacing);
     --selected-font: var(--md-sys-typescale-emphasized-label-medium);
@@ -252,7 +253,7 @@
     min-block-size: 64px;
     padding: 4px 2px;
     border-radius: var(--md-sys-shape-medium);
-    color: var(--md-sys-color-on-surface-variant);
+    color: var(--md-comp-navigation-rail-label-text-color);
     font: var(--unselected-font);
     letter-spacing: var(--unselected-font-letter-spacing);
     text-align: center;
@@ -267,8 +268,8 @@
        * but not on initial render or when another destination is selected.
        */
       --navigation-rail-selection: 1;
+      --md-comp-navigation-rail-label-text-color: var(--md-sys-color-secondary);
 
-      color: var(--md-sys-color-secondary);
       font: var(--selected-font);
       letter-spacing: var(--selected-font-letter-spacing);
       transition:
@@ -291,29 +292,37 @@
 
     @media (hover: hover) {
       &:hover:not([aria-disabled="true"]) {
-        --navigation-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+        --md-comp-navigation-rail-state-layer-opacity: var(
+          --md-sys-state-hover-state-layer-opacity
+        );
       }
     }
 
     &:focus-visible {
-      --navigation-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+      --md-comp-navigation-rail-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
 
       outline: 2px solid var(--md-sys-color-secondary);
       outline-offset: 1px;
     }
 
     &:active:not([aria-disabled="true"]) {
-      --navigation-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+      --md-comp-navigation-rail-state-layer-opacity: var(
+        --md-sys-state-pressed-state-layer-opacity
+      );
     }
 
     &:has(.ripple[data-active]) {
-      --navigation-state-opacity: 0;
+      --md-comp-navigation-rail-state-layer-opacity: 0;
     }
 
     &[aria-disabled="true"] {
-      --navigation-state-opacity: 0;
+      --md-comp-navigation-rail-state-layer-opacity: 0;
+      --md-comp-navigation-rail-label-text-color: color-mix(
+        in srgb,
+        var(--md-sys-color-on-surface) 38%,
+        transparent
+      );
 
-      color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
       cursor: not-allowed;
 
       .navigation-rail__icon {
@@ -349,9 +358,9 @@
       inset: auto;
       inset-block-start: 0;
       left: 50%;
-      inline-size: var(--navigation-indicator-width, 56px);
+      inline-size: var(--md-comp-navigation-rail-active-indicator-width, 56px);
       max-inline-size: 100%;
-      block-size: var(--navigation-indicator-height, 32px);
+      block-size: var(--md-comp-navigation-rail-active-indicator-height, 32px);
       translate: -50% 0;
       border-radius: inherit;
     }
@@ -376,14 +385,20 @@
 
     &::after {
       z-index: -1;
-      background-color: var(--navigation-state-color, var(--md-sys-color-on-secondary-container));
-      opacity: var(--navigation-state-opacity, 0);
+      background-color: var(
+        --md-comp-navigation-rail-state-layer-color,
+        var(--md-sys-color-on-secondary-container)
+      );
+      opacity: var(--md-comp-navigation-rail-state-layer-opacity, 0);
       transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
         var(--md-sys-motion-spring-fast-effects);
     }
 
     > .ripple {
-      color: var(--navigation-state-color, var(--md-sys-color-on-secondary-container));
+      color: var(
+        --md-comp-navigation-rail-state-layer-color,
+        var(--md-sys-color-on-secondary-container)
+      );
     }
   }
 
@@ -628,10 +643,10 @@
 
 @media (--tablet-small) {
   .navigation-rail {
-    --navigation-indicator-width: 100%;
-    --navigation-indicator-height: 100%;
+    --md-comp-navigation-rail-active-indicator-width: 100%;
+    --md-comp-navigation-rail-active-indicator-height: 100%;
     /* Neutral feedback keeps labels readable inside the active indicator. */
-    --navigation-state-color: var(--md-sys-color-on-surface);
+    --md-comp-navigation-rail-state-layer-color: var(--md-sys-color-on-surface);
 
     padding-block: 8px max(8px, env(safe-area-inset-bottom));
 
@@ -660,7 +675,7 @@
       padding-block: 4px;
 
       &[aria-current="page"]:not([aria-disabled="true"]) {
-        color: var(--md-sys-color-on-secondary-container);
+        --md-comp-navigation-rail-label-text-color: var(--md-sys-color-on-secondary-container);
       }
     }
 
