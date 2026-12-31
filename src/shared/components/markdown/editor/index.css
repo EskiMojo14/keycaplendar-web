@@ -73,7 +73,7 @@
         :has(.text-field__input:is(:focus, :not(:placeholder-shown), :autofill))
       )
       .text-field__input {
-      padding-block: var(--text-field-padding-block);
+      padding-block: var(--md-comp-text-field-block-space);
     }
   }
 

@@ -85,14 +85,19 @@
 
   &__time-selector,
   &__time-input {
+    --md-comp-time-picker-time-selector-container-color: var(
+      --md-sys-color-surface-container-lowest
+    );
+    --md-comp-time-picker-time-selector-label-text-color: var(--md-sys-color-on-surface);
+
     inline-size: 100%;
     block-size: 120px;
     margin: 0;
     padding: 0;
     border: 0;
     border-radius: var(--md-sys-shape-large);
-    background: var(--md-sys-color-surface-container-lowest);
-    color: var(--md-sys-color-on-surface);
+    background: var(--md-comp-time-picker-time-selector-container-color);
+    color: var(--md-comp-time-picker-time-selector-label-text-color);
     font: var(--md-sys-typescale-display-large);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--md-sys-typescale-display-large-letter-spacing);
@@ -112,8 +117,9 @@
     cursor: pointer;
 
     &--selected {
+      --md-comp-time-picker-time-selector-label-text-color: var(--md-sys-color-primary);
+
       box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
-      color: var(--md-sys-color-primary);
     }
 
     &:focus-visible {
@@ -131,15 +137,17 @@
   &__time-input {
     &:focus {
       outline: none;
+      --md-comp-time-picker-time-selector-label-text-color: var(--md-sys-color-primary);
+
       box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
-      color: var(--md-sys-color-primary);
     }
 
     &--error,
     &--error:focus {
-      background: var(--md-sys-color-error-container);
+      --md-comp-time-picker-time-selector-container-color: var(--md-sys-color-error-container);
+      --md-comp-time-picker-time-selector-label-text-color: var(--md-sys-color-on-error-container);
+
       box-shadow: inset 0 0 0 2px var(--md-sys-color-error);
-      color: var(--md-sys-color-on-error-container);
       caret-color: var(--md-sys-color-error);
     }
   }
@@ -177,7 +185,9 @@
   }
 
   &__period-button {
-    --time-picker-period-radius: 28px;
+    --md-comp-time-picker-period-container-shape: 28px;
+    --md-comp-time-picker-period-container-color: var(--md-sys-color-surface-container-lowest);
+    --md-comp-time-picker-period-label-text-color: var(--md-sys-color-on-surface-variant);
     --unselected-font: var(--md-sys-typescale-title-medium);
     --unselected-font-letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
     --selected-font: var(--md-sys-typescale-emphasized-title-medium);
@@ -190,9 +200,9 @@
     min-block-size: 40px;
     padding: 0;
     border: 0;
-    border-radius: var(--time-picker-period-radius);
-    background: var(--md-sys-color-surface-container-lowest);
-    color: var(--md-sys-color-on-surface-variant);
+    border-radius: var(--md-comp-time-picker-period-container-shape);
+    background: var(--md-comp-time-picker-period-container-color);
+    color: var(--md-comp-time-picker-period-label-text-color);
     font: var(--unselected-font);
     letter-spacing: var(--unselected-font-letter-spacing);
     cursor: pointer;
@@ -213,15 +223,16 @@
     }
 
     &--selected {
-      background: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
+      --md-comp-time-picker-period-container-color: var(--md-sys-color-primary-container);
+      --md-comp-time-picker-period-label-text-color: var(--md-sys-color-on-primary-container);
+
       font: var(--selected-font);
       letter-spacing: var(--selected-font-letter-spacing);
     }
 
     &--selected,
     &:active {
-      --time-picker-period-radius: 12px;
+      --md-comp-time-picker-period-container-shape: 12px;
     }
 
     &:focus-visible {
@@ -232,7 +243,7 @@
   }
 
   &__period--horizontal &__period-button:not(:is(.time-picker__period-button--selected, :active)) {
-    --time-picker-period-radius: 20px;
+    --md-comp-time-picker-period-container-shape: 20px;
   }
 
   /* Collapsing the grid track resizes the dialog with the spring, as in the MD3 guidance video. */
@@ -468,7 +479,7 @@ dialog.time-picker-dialog {
       block-size: 120px;
 
       .time-picker__period-button:not(:is(.time-picker__period-button--selected, :active)) {
-        --time-picker-period-radius: 28px;
+        --md-comp-time-picker-period-container-shape: 28px;
       }
     }
 

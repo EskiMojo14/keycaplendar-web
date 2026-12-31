@@ -1,19 +1,20 @@
 .slider {
-  --slider-track-size: 16px;
-  --slider-track-radius: 8px;
-  --slider-track-gap: 8px;
+  --md-comp-slider-track-height: 16px;
+  --md-comp-slider-track-shape: 8px;
+  --md-comp-slider-track-space: 8px;
   --slider-end-inset: 6px;
-  --slider-thumb-height: 44px;
-  --slider-thumb-target-size: max(var(--slider-thumb-height), 48px);
-  --slider-thumb-width: 4px;
+  --md-comp-slider-handle-height: 44px;
+  --slider-thumb-target-size: max(var(--md-comp-slider-handle-height), 48px);
+  --md-comp-slider-handle-width: 4px;
   --slider-inline-centre: -50%;
   --slider-mask-direction: to right;
-  --slider-track-inactive-color: var(--md-sys-color-secondary-container);
-  --slider-track-active-color: var(--md-sys-color-primary);
-  --slider-thumb-color: var(--md-sys-color-primary);
-  --slider-stop-color: var(--md-sys-color-on-secondary-container);
-  --slider-stop-active-color: var(--md-sys-color-on-primary);
-  --slider-label-color: var(--md-sys-color-on-surface);
+  --md-comp-slider-inactive-track-color: var(--md-sys-color-secondary-container);
+  --md-comp-slider-active-track-color: var(--md-sys-color-primary);
+  --md-comp-slider-handle-color: var(--md-sys-color-primary);
+  --md-comp-slider-stop-indicator-color: var(--md-sys-color-on-secondary-container);
+  --md-comp-slider-active-stop-indicator-color: var(--md-sys-color-on-primary);
+  --md-comp-slider-label-text-color: var(--md-sys-color-on-surface);
+  --md-comp-slider-icon-color: var(--md-sys-color-on-primary);
 
   display: grid;
   gap: 8px;
@@ -32,11 +33,13 @@
   }
 
   &[data-icon-placement="inactive"] {
+    --md-comp-slider-icon-color: var(--md-sys-color-on-secondary-container);
+
     .slider__icon {
       inset-inline-start: calc(
-        var(--slider-icon-thumb-position) + var(--slider-track-gap) + var(--slider-icon-inset)
+        var(--slider-icon-thumb-position) + var(--md-comp-slider-track-space) +
+          var(--slider-icon-inset)
       );
-      color: var(--md-sys-color-on-secondary-container);
     }
   }
 
@@ -46,25 +49,25 @@
   }
 
   &--size-s {
-    --slider-track-size: 24px;
+    --md-comp-slider-track-height: 24px;
   }
 
   &--size-m {
-    --slider-track-size: 40px;
-    --slider-track-radius: 12px;
-    --slider-thumb-height: 52px;
+    --md-comp-slider-track-height: 40px;
+    --md-comp-slider-track-shape: 12px;
+    --md-comp-slider-handle-height: 52px;
   }
 
   &--size-l {
-    --slider-track-size: 56px;
-    --slider-track-radius: 16px;
-    --slider-thumb-height: 68px;
+    --md-comp-slider-track-height: 56px;
+    --md-comp-slider-track-shape: 16px;
+    --md-comp-slider-handle-height: 68px;
   }
 
   &--size-xl {
-    --slider-track-size: 96px;
-    --slider-track-radius: 28px;
-    --slider-thumb-height: 108px;
+    --md-comp-slider-track-height: 96px;
+    --md-comp-slider-track-shape: 28px;
+    --md-comp-slider-handle-height: 108px;
   }
 
   &--vertical {
@@ -82,24 +85,40 @@
   }
 
   &--disabled {
-    --slider-track-inactive-color: color-mix(
+    --md-comp-slider-inactive-track-color: color-mix(
       in srgb,
       var(--md-sys-color-on-surface) 12%,
       transparent
     );
-    --slider-track-active-color: color-mix(
+    --md-comp-slider-active-track-color: color-mix(
       in srgb,
       var(--md-sys-color-on-surface) 38%,
       transparent
     );
-    --slider-thumb-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-    --slider-stop-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-    --slider-stop-active-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
-    --slider-label-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --md-comp-slider-handle-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      transparent
+    );
+    --md-comp-slider-stop-indicator-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      transparent
+    );
+    --md-comp-slider-active-stop-indicator-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 12%,
+      transparent
+    );
+    --md-comp-slider-label-text-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      transparent
+    );
   }
 
   &__label {
-    color: var(--slider-label-color);
+    color: var(--md-comp-slider-label-text-color);
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
   }
@@ -124,16 +143,16 @@
     position: absolute;
     inset-inline: 0;
     inset-block-start: 50%;
-    block-size: var(--slider-track-size);
+    block-size: var(--md-comp-slider-track-height);
     overflow: hidden;
-    border-radius: var(--slider-track-radius);
+    border-radius: var(--md-comp-slider-track-shape);
     translate: 0 -50%;
     pointer-events: none;
 
     .slider--vertical & {
       inset-block: 0;
       inset-inline-start: 50%;
-      inline-size: var(--slider-track-size);
+      inline-size: var(--md-comp-slider-track-height);
       block-size: auto;
       translate: -50% 0;
     }
@@ -161,7 +180,7 @@
       )
     );
     border-radius: 2px;
-    background: var(--slider-track-inactive-color);
+    background: var(--md-comp-slider-inactive-track-color);
     transition:
       inset-inline-start var(--md-sys-motion-spring-fast-spatial-duration)
         var(--md-sys-motion-spring-fast-spatial),
@@ -175,7 +194,7 @@
         var(--md-sys-motion-spring-fast-effects);
 
     &--active {
-      background: var(--slider-track-active-color);
+      background: var(--md-comp-slider-active-track-color);
     }
 
     .slider--vertical & {
@@ -206,13 +225,13 @@
     inline-size: 4px;
     block-size: 4px;
     border-radius: var(--md-sys-shape-full);
-    background: var(--slider-stop-color);
+    background: var(--md-comp-slider-stop-indicator-color);
     translate: var(--slider-inline-centre) -50%;
     transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
 
     &--active {
-      background: var(--slider-stop-active-color);
+      background: var(--md-comp-slider-active-stop-indicator-color);
     }
 
     .slider--vertical & {
@@ -231,7 +250,7 @@
     inset-inline-start: var(--slider-icon-inset);
     inset-block-start: 50%;
     display: inline-flex;
-    color: var(--md-sys-color-on-primary);
+    color: var(--md-comp-slider-icon-color);
     font-size: 24px;
     translate: 0 -50%;
     pointer-events: none;
@@ -292,7 +311,7 @@
 
     &:has(.slider__input:focus),
     &--dragging {
-      --slider-thumb-width: 2px;
+      --md-comp-slider-handle-width: 2px;
     }
 
     &[data-focus-visible] {
@@ -305,10 +324,10 @@
   &__handle {
     position: relative;
     z-index: 1;
-    inline-size: var(--slider-thumb-width);
-    block-size: var(--slider-thumb-height);
+    inline-size: var(--md-comp-slider-handle-width);
+    block-size: var(--md-comp-slider-handle-height);
     border-radius: var(--md-sys-shape-full);
-    background: var(--slider-thumb-color);
+    background: var(--md-comp-slider-handle-color);
     outline: 3px solid transparent;
     outline-offset: 3px;
     transition:
@@ -322,8 +341,8 @@
         var(--md-sys-motion-spring-fast-effects);
 
     .slider--vertical & {
-      inline-size: var(--slider-thumb-height);
-      block-size: var(--slider-thumb-width);
+      inline-size: var(--md-comp-slider-handle-height);
+      block-size: var(--md-comp-slider-handle-width);
     }
 
     &--at-end::after {
@@ -332,7 +351,7 @@
       inline-size: min(4px, 100%);
       block-size: min(4px, 100%);
       border-radius: var(--md-sys-shape-full);
-      background: var(--slider-stop-color);
+      background: var(--md-comp-slider-stop-indicator-color);
       translate: -50% -50%;
       content: "";
     }
@@ -343,7 +362,7 @@
 
     position: absolute;
     z-index: 2;
-    inset-block-end: calc(50% + var(--slider-thumb-height) / 2 + 4px);
+    inset-block-end: calc(50% + var(--md-comp-slider-handle-height) / 2 + 4px);
     inset-inline-start: 50%;
     display: grid;
     place-items: center;
@@ -381,7 +400,7 @@
     .slider--vertical & {
       inset-block-end: auto;
       inset-inline-start: auto;
-      inset-inline-end: calc(50% + var(--slider-thumb-height) / 2 + 4px);
+      inset-inline-end: calc(50% + var(--md-comp-slider-handle-height) / 2 + 4px);
       inset-block-start: 50%;
       translate: 0 -50%;
     }
@@ -399,11 +418,11 @@
 
 @media (forced-colors: active) {
   .slider {
-    --slider-track-inactive-color: Canvas;
-    --slider-track-active-color: Highlight;
-    --slider-thumb-color: ButtonText;
-    --slider-stop-color: CanvasText;
-    --slider-stop-active-color: HighlightText;
+    --md-comp-slider-inactive-track-color: Canvas;
+    --md-comp-slider-active-track-color: Highlight;
+    --md-comp-slider-handle-color: ButtonText;
+    --md-comp-slider-stop-indicator-color: CanvasText;
+    --md-comp-slider-active-stop-indicator-color: HighlightText;
 
     &__track-segment {
       border: 1px solid CanvasText;

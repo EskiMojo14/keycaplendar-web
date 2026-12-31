@@ -381,10 +381,10 @@ function SliderVisual({
   for (const percent of thumbPositions) {
     const position = getRailPosition(percent);
     maskStops.push(
-      `#000 calc(${position} - var(--slider-track-gap))`,
-      `transparent calc(${position} - var(--slider-track-gap))`,
-      `transparent calc(${position} + var(--slider-track-gap))`,
-      `#000 calc(${position} + var(--slider-track-gap))`,
+      `#000 calc(${position} - var(--md-comp-slider-track-space))`,
+      `transparent calc(${position} - var(--md-comp-slider-track-space))`,
+      `transparent calc(${position} + var(--md-comp-slider-track-space))`,
+      `#000 calc(${position} + var(--md-comp-slider-track-space))`,
     );
   }
   maskStops.push("#000 100%");
@@ -432,11 +432,13 @@ function SliderVisual({
                 ? "100%"
                 : getRailPosition(segment.endPercent);
             const segmentStyle: SliderStyle = {
-              "--slider-segment-end-gap": segment.endAtThumb ? "var(--slider-track-gap)" : "0px",
+              "--slider-segment-end-gap": segment.endAtThumb
+                ? "var(--md-comp-slider-track-space)"
+                : "0px",
               "--slider-segment-size": `calc(${end} - ${start})`,
               "--slider-segment-start": start,
               "--slider-segment-start-gap": segment.startAtThumb
-                ? "var(--slider-track-gap)"
+                ? "var(--md-comp-slider-track-space)"
                 : "0px",
             };
 

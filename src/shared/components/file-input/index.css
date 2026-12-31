@@ -1,48 +1,57 @@
 .file-input {
-  --file-input-padding: 24px;
-  --file-input-gap: 12px;
-  --file-input-icon-size: 32;
+  --md-comp-file-input-container-color: var(--md-sys-color-surface-container-low);
+  --md-comp-file-input-outline-color: var(--md-sys-color-outline);
+  --md-comp-file-input-label-text-color: var(--md-sys-color-on-surface);
+  --md-comp-file-input-container-space: 24px;
+  --md-comp-file-input-between-space: 12px;
+  --md-comp-file-input-icon-size: 32;
 
   display: inline-flex;
   flex-direction: column;
   inline-size: 360px;
   min-inline-size: 0;
   max-inline-size: 100%;
-  color: var(--md-sys-color-on-surface);
+  color: var(--md-comp-file-input-label-text-color);
   font: var(--md-sys-typescale-body-medium);
   letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
   vertical-align: top;
 
   &--size-small {
-    --file-input-padding: 16px;
-    --file-input-gap: 8px;
-    --file-input-icon-size: 24;
+    --md-comp-file-input-container-space: 16px;
+    --md-comp-file-input-between-space: 8px;
+    --md-comp-file-input-icon-size: 24;
   }
 
   &--size-large {
-    --file-input-padding: 32px;
-    --file-input-gap: 16px;
-    --file-input-icon-size: 40;
+    --md-comp-file-input-container-space: 32px;
+    --md-comp-file-input-between-space: 16px;
+    --md-comp-file-input-icon-size: 40;
   }
 
-  &--dragging .file-input__zone {
-    border-color: var(--md-sys-color-primary);
-    background: var(--md-sys-color-secondary-container);
+  &--dragging {
+    --md-comp-file-input-outline-color: var(--md-sys-color-primary);
+    --md-comp-file-input-container-color: var(--md-sys-color-secondary-container);
   }
 
   &:has(.file-input__input:disabled) {
-    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    --md-comp-file-input-label-text-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      transparent
+    );
+    --md-comp-file-input-outline-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 12%,
+      transparent
+    );
 
     .file-input__zone {
-      border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
       cursor: not-allowed;
     }
   }
 
   &:has(.file-input__input:is(:user-invalid, [aria-invalid]:not([aria-invalid="false"]))) {
-    .file-input__zone {
-      border-color: var(--md-sys-color-error);
-    }
+    --md-comp-file-input-outline-color: var(--md-sys-color-error);
 
     .file-input__message {
       color: var(--md-sys-color-error);
@@ -53,13 +62,16 @@
     display: flex;
     flex-direction: column;
     align-items: safe center;
-    gap: var(--file-input-gap);
+    gap: var(--md-comp-file-input-between-space);
     min-inline-size: 0;
-    padding-block: max(0px, calc(var(--file-input-padding) + var(--md-density-px) / 2));
-    padding-inline: var(--file-input-padding);
-    border: 1px dashed var(--md-sys-color-outline);
+    padding-block: max(
+      0px,
+      calc(var(--md-comp-file-input-container-space) + var(--md-density-px) / 2)
+    );
+    padding-inline: var(--md-comp-file-input-container-space);
+    border: 1px dashed var(--md-comp-file-input-outline-color);
     border-radius: var(--md-sys-shape-large);
-    background: var(--md-sys-color-surface-container-low);
+    background: var(--md-comp-file-input-container-color);
     cursor: pointer;
     text-align: center;
     overflow-wrap: anywhere;
@@ -71,7 +83,7 @@
   }
 
   &__icon {
-    --icon-size: var(--file-input-icon-size);
+    --icon-size: var(--md-comp-file-input-icon-size);
   }
 
   &__label {

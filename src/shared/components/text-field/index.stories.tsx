@@ -226,7 +226,13 @@ export const Responsive = Default.extend({
 
 export const Connected = meta.story({
   render: () => (
-    <div style={{ display: "flex", gap: "var(--text-field-connected-spacing)", inlineSize: 360 }}>
+    <div
+      style={{
+        display: "flex",
+        gap: "var(--md-comp-text-field-connected-between-space)",
+        inlineSize: 360,
+      }}
+    >
       <TextField
         label="Amount"
         inputMode="decimal"

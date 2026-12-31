@@ -30,7 +30,7 @@
 .keyset-form__listing-dialog,
 .keyset-form__kit-price-dialog {
   display: grid;
-  gap: var(--text-field-spacing);
+  gap: var(--md-comp-text-field-between-space);
   min-inline-size: 0;
 
   > * {
@@ -52,7 +52,7 @@
 .keyset-form__kit-price-amount {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--text-field-connected-spacing);
+  gap: var(--md-comp-text-field-connected-between-space);
 
   > .text-field {
     inline-size: 100%;
@@ -116,34 +116,34 @@
 
     display: grid;
     grid-template-columns: fit-content(35%) minmax(0, 1fr) fit-content(35%);
-    gap: var(--text-field-connected-spacing);
+    gap: var(--md-comp-text-field-connected-between-space);
 
     > * {
       min-inline-size: 0;
     }
 
     > :first-child {
-      --text-field-start-end-radius: var(--small);
-      --text-field-end-end-radius: var(--small);
+      --md-comp-text-field-container-shape-start-end: var(--small);
+      --md-comp-text-field-container-shape-end-end: var(--small);
     }
 
     > :nth-child(2) {
-      --text-field-start-start-radius: var(--small);
-      --text-field-start-end-radius: var(--small);
-      --text-field-end-start-radius: var(--small);
-      --text-field-end-end-radius: var(--small);
+      --md-comp-text-field-container-shape-start-start: var(--small);
+      --md-comp-text-field-container-shape-start-end: var(--small);
+      --md-comp-text-field-container-shape-end-start: var(--small);
+      --md-comp-text-field-container-shape-end-end: var(--small);
     }
 
     > :last-child {
-      --text-field-start-start-radius: var(--small);
-      --text-field-end-start-radius: var(--small);
+      --md-comp-text-field-container-shape-start-start: var(--small);
+      --md-comp-text-field-container-shape-end-start: var(--small);
     }
   }
 
   &__date-link-fields {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: var(--text-field-spacing);
+    gap: var(--md-comp-text-field-between-space);
 
     > * {
       inline-size: 100%;
@@ -154,7 +154,7 @@
   &__specification-fields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--text-field-spacing);
+    gap: var(--md-comp-text-field-between-space);
 
     > * {
       inline-size: 100%;
@@ -166,7 +166,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content;
     align-items: start;
-    gap: var(--text-field-spacing);
+    gap: var(--md-comp-text-field-between-space);
 
     > * {
       min-inline-size: 0;
@@ -177,7 +177,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content;
     align-items: end;
-    gap: var(--text-field-spacing);
+    gap: var(--md-comp-text-field-between-space);
 
     > * {
       min-inline-size: 0;
@@ -216,7 +216,7 @@
   &__palette-fields {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--text-field-spacing);
+    gap: var(--md-comp-text-field-between-space);
     margin-block: 1rem;
 
     > * {
@@ -305,14 +305,14 @@
 
   &__section-content {
     display: grid;
-    gap: var(--text-field-spacing);
+    gap: var(--md-comp-text-field-between-space);
     container: keyset-section / inline-size;
   }
 
   &__shipping-fields {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: var(--text-field-spacing);
+    gap: var(--md-comp-text-field-between-space);
   }
 
   &__shipped {
@@ -332,7 +332,7 @@
   &__eta-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--text-field-spacing);
+    gap: var(--md-comp-text-field-between-space);
   }
 
   &__colorway {
@@ -460,14 +460,14 @@
   @container keyset-form (inline-size < 40rem) {
     /* Stacked, the add profile button sits between the fields, so they stand apart instead. */
     &__name-fields {
-      gap: var(--text-field-spacing);
+      gap: var(--md-comp-text-field-between-space);
 
       /* Matches the specificity of the connected corners above. */
       > :nth-child(n) {
-        --text-field-start-start-radius: initial;
-        --text-field-start-end-radius: initial;
-        --text-field-end-start-radius: initial;
-        --text-field-end-end-radius: initial;
+        --md-comp-text-field-container-shape-start-start: initial;
+        --md-comp-text-field-container-shape-start-end: initial;
+        --md-comp-text-field-container-shape-end-start: initial;
+        --md-comp-text-field-container-shape-end-end: initial;
       }
     }
 

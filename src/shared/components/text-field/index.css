@@ -1,29 +1,29 @@
 /* MD3 Expressive spacing between neighbouring fields, standard and connected. */
 :root {
-  --text-field-spacing: 20px;
-  --text-field-connected-spacing: 2px;
+  --md-comp-text-field-between-space: 20px;
+  --md-comp-text-field-connected-between-space: 2px;
 }
 
 .text-field {
-  --text-field-container-base: transparent;
-  --text-field-container-color: var(--text-field-container-base);
-  --text-field-outline-color: var(--md-sys-color-outline);
-  --text-field-resting-outline-width: 1px;
-  --text-field-outline-width: var(--text-field-resting-outline-width);
-  --text-field-label-color: var(--md-sys-color-on-surface-variant);
-  --text-field-input-color: var(--md-sys-color-on-surface);
-  --text-field-placeholder-color: var(--md-sys-color-on-surface-variant);
-  --text-field-affix-color: var(--md-sys-color-on-surface-variant);
-  --text-field-leading-color: var(--md-sys-color-on-surface-variant);
-  --text-field-trailing-color: var(--md-sys-color-on-surface-variant);
-  --text-field-supporting-color: var(--md-sys-color-on-surface-variant);
-  --text-field-caret-color: var(--md-sys-color-primary);
-  --text-field-start-space: 16px;
-  --text-field-end-space: 16px;
+  --md-comp-text-field-container-color: transparent;
+  --text-field-container-fill: var(--md-comp-text-field-container-color);
+  --md-comp-text-field-outline-color: var(--md-sys-color-outline);
+  --md-comp-text-field-resting-outline-width: 1px;
+  --md-comp-text-field-outline-width: var(--md-comp-text-field-resting-outline-width);
+  --md-comp-text-field-label-text-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-text-field-input-text-color: var(--md-sys-color-on-surface);
+  --md-comp-text-field-placeholder-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-text-field-affix-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-text-field-leading-icon-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-text-field-trailing-icon-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-text-field-supporting-text-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-text-field-caret-color: var(--md-sys-color-primary);
+  --md-comp-text-field-leading-space: 16px;
+  --md-comp-text-field-trailing-space: 16px;
   --text-field-label-start: 16px;
   --text-field-label-end: 16px;
   --text-field-cursor: text;
-  --text-field-padding-block: max(12px, calc(16px + var(--md-density-px) / 2));
+  --md-comp-text-field-block-space: max(12px, calc(16px + var(--md-density-px) / 2));
 
   display: inline-flex;
   flex-direction: column;
@@ -35,8 +35,8 @@
   vertical-align: top;
 
   &--filled {
-    --text-field-container-base: var(--md-sys-color-surface-container);
-    --text-field-resting-outline-width: 0px;
+    --md-comp-text-field-container-color: var(--md-sys-color-surface-container);
+    --md-comp-text-field-resting-outline-width: 0px;
   }
 
   &--multiline {
@@ -47,25 +47,25 @@
     .text-field__input {
       field-sizing: content;
       block-size: auto;
-      min-block-size: calc(3lh + 2 * var(--text-field-padding-block));
+      min-block-size: calc(3lh + 2 * var(--md-comp-text-field-block-space));
       max-block-size: min(
-        calc(10lh + 2 * var(--text-field-padding-block)),
-        max(calc(3lh + 2 * var(--text-field-padding-block)), calc(100svh - 96px))
+        calc(10lh + 2 * var(--md-comp-text-field-block-space)),
+        max(calc(3lh + 2 * var(--md-comp-text-field-block-space)), calc(100svh - 96px))
       );
       resize: vertical;
     }
 
     .text-field__label-text {
-      inset-block-start: calc(var(--text-field-padding-block) + 0.5lh);
+      inset-block-start: calc(var(--md-comp-text-field-block-space) + 0.5lh);
     }
 
     .text-field__leading,
     .text-field__trailing {
-      margin-block-start: var(--text-field-padding-block);
+      margin-block-start: var(--md-comp-text-field-block-space);
     }
 
     .text-field__trailing:has(> .icon-button) {
-      margin-block-start: calc(var(--text-field-padding-block) - 12px);
+      margin-block-start: calc(var(--md-comp-text-field-block-space) - 12px);
     }
   }
 
@@ -75,7 +75,7 @@
     }
 
     .text-field__input {
-      padding-inline-end: var(--text-field-end-space);
+      padding-inline-end: var(--md-comp-text-field-trailing-space);
     }
   }
 
@@ -85,23 +85,23 @@
    * connections change with their size set these corner properties from their own CSS instead.
    */
   &--connected-inline-start {
-    --text-field-start-start-radius: var(--md-sys-shape-extra-small);
-    --text-field-end-start-radius: var(--md-sys-shape-extra-small);
+    --md-comp-text-field-container-shape-start-start: var(--md-sys-shape-extra-small);
+    --md-comp-text-field-container-shape-end-start: var(--md-sys-shape-extra-small);
   }
 
   &--connected-inline-end {
-    --text-field-start-end-radius: var(--md-sys-shape-extra-small);
-    --text-field-end-end-radius: var(--md-sys-shape-extra-small);
+    --md-comp-text-field-container-shape-start-end: var(--md-sys-shape-extra-small);
+    --md-comp-text-field-container-shape-end-end: var(--md-sys-shape-extra-small);
   }
 
   &--connected-block-start {
-    --text-field-start-start-radius: var(--md-sys-shape-extra-small);
-    --text-field-start-end-radius: var(--md-sys-shape-extra-small);
+    --md-comp-text-field-container-shape-start-start: var(--md-sys-shape-extra-small);
+    --md-comp-text-field-container-shape-start-end: var(--md-sys-shape-extra-small);
   }
 
   &--connected-block-end {
-    --text-field-end-start-radius: var(--md-sys-shape-extra-small);
-    --text-field-end-end-radius: var(--md-sys-shape-extra-small);
+    --md-comp-text-field-container-shape-end-start: var(--md-sys-shape-extra-small);
+    --md-comp-text-field-container-shape-end-end: var(--md-sys-shape-extra-small);
   }
 
   &--with-leading-icon {
@@ -114,10 +114,10 @@
 
   @media (hover: hover) {
     &:where(:hover:has(.text-field__input:not(:disabled, [aria-disabled="true"]))) {
-      --text-field-container-color: color-mix(
+      --text-field-container-fill: color-mix(
         in srgb,
         var(--md-sys-color-on-surface) 8%,
-        var(--text-field-container-base)
+        var(--md-comp-text-field-container-color)
       );
     }
   }
@@ -125,8 +125,8 @@
   &:where(
     :has(.text-field__input:is(:focus, :focus-visible):not(:disabled, [aria-disabled="true"]))
   ) {
-    --text-field-outline-color: var(--md-sys-color-primary);
-    --text-field-outline-width: 2px;
+    --md-comp-text-field-outline-color: var(--md-sys-color-primary);
+    --md-comp-text-field-outline-width: 2px;
   }
 
   /*
@@ -134,27 +134,27 @@
    * Disabled fields keep their disabled colours, and the error rule below overrides this one.
    */
   &:where(:has(.text-field__input:autofill:not(:disabled, [aria-disabled="true"]))) {
-    --text-field-container-base: var(
+    --md-comp-text-field-container-color: var(
       --md-extended-color-light-blue-harmonized-tonal-color-container
     );
-    --text-field-input-color: var(
+    --md-comp-text-field-input-text-color: var(
       --md-extended-color-light-blue-harmonized-tonal-on-color-container
     );
-    --text-field-leading-color: var(
+    --md-comp-text-field-leading-icon-color: var(
       --md-extended-color-light-blue-harmonized-tonal-on-color-container
     );
-    --text-field-trailing-color: var(
+    --md-comp-text-field-trailing-icon-color: var(
       --md-extended-color-light-blue-harmonized-tonal-on-color-container
     );
   }
 
   /* Equal state specificity lets disabled override error, focus and hover. */
   &:where(:has(.text-field__input:is(:user-invalid, [aria-invalid]:not([aria-invalid="false"])))) {
-    --text-field-outline-color: var(--md-sys-color-error);
-    --text-field-label-color: var(--md-sys-color-error);
-    --text-field-trailing-color: var(--md-sys-color-error);
-    --text-field-supporting-color: var(--md-sys-color-error);
-    --text-field-caret-color: var(--md-sys-color-error);
+    --md-comp-text-field-outline-color: var(--md-sys-color-error);
+    --md-comp-text-field-label-text-color: var(--md-sys-color-error);
+    --md-comp-text-field-trailing-icon-color: var(--md-sys-color-error);
+    --md-comp-text-field-supporting-text-color: var(--md-sys-color-error);
+    --md-comp-text-field-caret-color: var(--md-sys-color-error);
 
     @media (hover: hover) {
       &:where(
@@ -162,9 +162,9 @@
             .text-field__input:not(:disabled, [aria-disabled="true"])
           )
       ) {
-        --text-field-outline-color: var(--md-sys-color-on-error-container);
-        --text-field-label-color: var(--md-sys-color-on-error-container);
-        --text-field-trailing-color: var(--md-sys-color-on-error-container);
+        --md-comp-text-field-outline-color: var(--md-sys-color-on-error-container);
+        --md-comp-text-field-label-text-color: var(--md-sys-color-on-error-container);
+        --md-comp-text-field-trailing-icon-color: var(--md-sys-color-on-error-container);
       }
     }
   }
@@ -172,25 +172,37 @@
   &--filled:where(
     :has(.text-field__input:is(:user-invalid, [aria-invalid]:not([aria-invalid="false"])))
   ) {
-    --text-field-container-base: var(--md-sys-color-error-container);
-    --text-field-input-color: var(--md-sys-color-on-error-container);
-    --text-field-leading-color: var(--md-sys-color-on-error-container);
+    --md-comp-text-field-container-color: var(--md-sys-color-error-container);
+    --md-comp-text-field-input-text-color: var(--md-sys-color-on-error-container);
+    --md-comp-text-field-leading-icon-color: var(--md-sys-color-on-error-container);
   }
 
   &--filled:where(:has(.text-field__input:is(:disabled, [aria-disabled="true"]))) {
-    --text-field-container-base: color-mix(in srgb, var(--md-sys-color-on-surface) 4%, transparent);
+    --md-comp-text-field-container-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 4%,
+      transparent
+    );
   }
 
   &:where(:has(.text-field__input:is(:disabled, [aria-disabled="true"]))) {
-    --text-field-outline-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
-    --text-field-outline-width: var(--text-field-resting-outline-width);
-    --text-field-label-color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-    --text-field-input-color: var(--text-field-label-color);
-    --text-field-placeholder-color: var(--text-field-label-color);
-    --text-field-affix-color: var(--text-field-label-color);
-    --text-field-leading-color: var(--text-field-label-color);
-    --text-field-trailing-color: var(--text-field-label-color);
-    --text-field-supporting-color: var(--text-field-label-color);
+    --md-comp-text-field-outline-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 12%,
+      transparent
+    );
+    --md-comp-text-field-outline-width: var(--md-comp-text-field-resting-outline-width);
+    --md-comp-text-field-label-text-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      transparent
+    );
+    --md-comp-text-field-input-text-color: var(--md-comp-text-field-label-text-color);
+    --md-comp-text-field-placeholder-color: var(--md-comp-text-field-label-text-color);
+    --md-comp-text-field-affix-color: var(--md-comp-text-field-label-text-color);
+    --md-comp-text-field-leading-icon-color: var(--md-comp-text-field-label-text-color);
+    --md-comp-text-field-trailing-icon-color: var(--md-comp-text-field-label-text-color);
+    --md-comp-text-field-supporting-text-color: var(--md-comp-text-field-label-text-color);
     --text-field-cursor: not-allowed;
   }
 
@@ -203,14 +215,14 @@
   &--with-placeholder,
   &:has(.text-field__input:is(:focus, :not(:placeholder-shown), :autofill)) {
     .text-field__label-text {
-      inset-block-start: var(--text-field-padding-block);
+      inset-block-start: var(--md-comp-text-field-block-space);
       font: var(--md-sys-typescale-body-small);
       letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
     }
 
     .text-field__input {
-      padding-block: calc(var(--text-field-padding-block) + 8px)
-        calc(var(--text-field-padding-block) - 8px);
+      padding-block: calc(var(--md-comp-text-field-block-space) + 8px)
+        calc(var(--md-comp-text-field-block-space) - 8px);
     }
 
     .text-field__prefix,
@@ -221,7 +233,7 @@
 
   /* The 48px button centres its icon, so 4px keeps the icon 16px from the edge. */
   &:has(.text-field__trailing > .icon-button) {
-    --text-field-end-space: 4px;
+    --md-comp-text-field-trailing-space: 4px;
 
     .text-field__trailing {
       margin-inline-start: -12px;
@@ -229,7 +241,7 @@
   }
 
   .text-field__trailing > .icon-button--color-standard:not(:disabled, [aria-disabled="true"]) {
-    --md-comp-icon-button-icon-color: var(--text-field-trailing-color);
+    --md-comp-icon-button-icon-color: var(--md-comp-text-field-trailing-icon-color);
   }
 
   &__container {
@@ -239,12 +251,24 @@
     align-items: center;
     gap: 16px;
     min-inline-size: 0;
-    padding-inline: var(--text-field-start-space) var(--text-field-end-space);
-    border-start-start-radius: var(--text-field-start-start-radius, var(--md-sys-shape-large));
-    border-start-end-radius: var(--text-field-start-end-radius, var(--md-sys-shape-large));
-    border-end-start-radius: var(--text-field-end-start-radius, var(--md-sys-shape-large));
-    border-end-end-radius: var(--text-field-end-end-radius, var(--md-sys-shape-large));
-    background: var(--text-field-container-color);
+    padding-inline: var(--md-comp-text-field-leading-space) var(--md-comp-text-field-trailing-space);
+    border-start-start-radius: var(
+      --md-comp-text-field-container-shape-start-start,
+      var(--md-sys-shape-large)
+    );
+    border-start-end-radius: var(
+      --md-comp-text-field-container-shape-start-end,
+      var(--md-sys-shape-large)
+    );
+    border-end-start-radius: var(
+      --md-comp-text-field-container-shape-end-start,
+      var(--md-sys-shape-large)
+    );
+    border-end-end-radius: var(
+      --md-comp-text-field-container-shape-end-end,
+      var(--md-sys-shape-large)
+    );
+    background: var(--text-field-container-fill);
     cursor: var(--text-field-cursor);
     transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects);
@@ -264,7 +288,7 @@
     max-inline-size: calc(100% - var(--text-field-label-start) - var(--text-field-label-end));
     translate: 0 -50%;
     overflow: hidden;
-    color: var(--text-field-label-color);
+    color: var(--md-comp-text-field-label-text-color);
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     white-space: nowrap;
@@ -291,12 +315,12 @@
     inline-size: 100%;
     min-inline-size: 0;
     min-block-size: max(48px, calc(56px + var(--md-density-px)));
-    padding: var(--text-field-padding-block) 0;
+    padding: var(--md-comp-text-field-block-space) 0;
     border: 0;
     outline: none;
     background: transparent;
-    color: var(--text-field-input-color);
-    caret-color: var(--text-field-caret-color);
+    color: var(--md-comp-text-field-input-text-color);
+    caret-color: var(--md-comp-text-field-caret-color);
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     cursor: inherit;
@@ -307,12 +331,12 @@
       transition:
         background-color 0s 600000s,
         color 0s 600000s;
-      -webkit-text-fill-color: var(--text-field-input-color);
+      -webkit-text-fill-color: var(--md-comp-text-field-input-text-color);
     }
 
     &::placeholder {
       opacity: 1;
-      color: var(--text-field-placeholder-color);
+      color: var(--md-comp-text-field-placeholder-color);
     }
   }
 
@@ -322,10 +346,10 @@
     position: relative;
     z-index: 1;
     flex: none;
-    padding-block: calc(var(--text-field-padding-block) + 8px)
-      calc(var(--text-field-padding-block) - 8px);
+    padding-block: calc(var(--md-comp-text-field-block-space) + 8px)
+      calc(var(--md-comp-text-field-block-space) - 8px);
     opacity: 0;
-    color: var(--text-field-affix-color);
+    color: var(--md-comp-text-field-affix-color);
     font: var(--md-sys-typescale-body-large);
     letter-spacing: var(--md-sys-typescale-body-large-letter-spacing);
     white-space: nowrap;
@@ -353,7 +377,7 @@
     align-items: center;
     justify-content: center;
     flex: none;
-    color: var(--text-field-leading-color);
+    color: var(--md-comp-text-field-leading-icon-color);
   }
 
   &__leading[aria-hidden="true"] {
@@ -361,7 +385,7 @@
   }
 
   &__trailing {
-    color: var(--text-field-trailing-color);
+    color: var(--md-comp-text-field-trailing-icon-color);
 
     > .icon-button {
       --md-comp-icon-button-default-space: 12px;
@@ -373,7 +397,7 @@
   &__outline {
     position: absolute;
     inset: 0;
-    border: var(--text-field-outline-width) solid var(--text-field-outline-color);
+    border: var(--md-comp-text-field-outline-width) solid var(--md-comp-text-field-outline-color);
     border-radius: inherit;
     pointer-events: none;
     transition: border-color var(--md-sys-motion-spring-fast-effects-duration)
@@ -382,7 +406,7 @@
 
   &__supporting {
     padding-inline: 16px;
-    color: var(--text-field-supporting-color);
+    color: var(--md-comp-text-field-supporting-text-color);
     overflow-wrap: anywhere;
 
     &:has(> .text-field__supporting-text:not(:empty)) {
@@ -402,16 +426,16 @@
 
   @media (forced-colors: active) {
     /* Forced colours remove the filled container, so every variant needs its outline. */
-    --text-field-resting-outline-width: 1px;
+    --md-comp-text-field-resting-outline-width: 1px;
 
-    --text-field-outline-color: CanvasText;
-    --text-field-label-color: CanvasText;
-    --text-field-input-color: CanvasText;
-    --text-field-placeholder-color: CanvasText;
-    --text-field-affix-color: CanvasText;
-    --text-field-leading-color: CanvasText;
-    --text-field-trailing-color: CanvasText;
-    --text-field-supporting-color: CanvasText;
+    --md-comp-text-field-outline-color: CanvasText;
+    --md-comp-text-field-label-text-color: CanvasText;
+    --md-comp-text-field-input-text-color: CanvasText;
+    --md-comp-text-field-placeholder-color: CanvasText;
+    --md-comp-text-field-affix-color: CanvasText;
+    --md-comp-text-field-leading-icon-color: CanvasText;
+    --md-comp-text-field-trailing-icon-color: CanvasText;
+    --md-comp-text-field-supporting-text-color: CanvasText;
 
     &:has(.text-field__input:focus-visible) .text-field__outline {
       outline: 2px solid Highlight;
@@ -419,14 +443,14 @@
     }
 
     &:where(:has(.text-field__input:is(:disabled, [aria-disabled="true"]))) {
-      --text-field-outline-color: GrayText;
-      --text-field-label-color: GrayText;
-      --text-field-input-color: GrayText;
-      --text-field-placeholder-color: GrayText;
-      --text-field-affix-color: GrayText;
-      --text-field-leading-color: GrayText;
-      --text-field-trailing-color: GrayText;
-      --text-field-supporting-color: GrayText;
+      --md-comp-text-field-outline-color: GrayText;
+      --md-comp-text-field-label-text-color: GrayText;
+      --md-comp-text-field-input-text-color: GrayText;
+      --md-comp-text-field-placeholder-color: GrayText;
+      --md-comp-text-field-affix-color: GrayText;
+      --md-comp-text-field-leading-icon-color: GrayText;
+      --md-comp-text-field-trailing-icon-color: GrayText;
+      --md-comp-text-field-supporting-text-color: GrayText;
     }
   }
 }

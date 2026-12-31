@@ -1,65 +1,73 @@
 .selection-control {
-  --selection-size: 20px;
-  --selection-corner: var(--md-sys-shape-full);
+  --md-comp-selection-control-container-size: 20px;
+  --md-comp-selection-control-container-shape: var(--md-sys-shape-full);
   --selection-corner-shape: round;
-  --selection-outline: var(--md-sys-color-on-surface-variant);
-  --selection-accent: var(--md-sys-color-primary);
-  --selection-mark: var(--md-sys-color-on-primary);
-  --selection-state-color: var(--md-sys-color-on-surface);
-  --selection-pressed-color: var(--md-sys-color-primary);
-  --selection-state-opacity: 0;
+  --md-comp-selection-control-outline-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-selection-control-selected-color: var(--md-sys-color-primary);
+  --md-comp-selection-control-icon-color: var(--md-sys-color-on-primary);
+  --md-comp-selection-control-state-layer-color: var(--md-sys-color-on-surface);
+  --md-comp-selection-control-pressed-state-layer-color: var(--md-sys-color-primary);
+  --md-comp-selection-control-state-layer-opacity: 0;
   --selection-selected: 0;
-  --selection-text-color: var(--md-sys-color-on-surface);
+  --md-comp-selection-control-label-text-color: var(--md-sys-color-on-surface);
 
   display: inline-flex;
   align-items: center;
   gap: 4px;
   max-inline-size: 100%;
   vertical-align: middle;
-  color: var(--selection-text-color);
+  color: var(--md-comp-selection-control-label-text-color);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
   @media (hover: hover) {
     &:where(:hover:not(:has(.selection-control__input:disabled))) {
-      --selection-outline: var(--md-sys-color-on-surface);
-      --selection-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+      --md-comp-selection-control-outline-color: var(--md-sys-color-on-surface);
+      --md-comp-selection-control-state-layer-opacity: var(
+        --md-sys-state-hover-state-layer-opacity
+      );
     }
   }
 
   &:where(:has(.selection-control__input:focus-visible)) {
-    --selection-outline: var(--md-sys-color-on-surface);
-    --selection-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+    --md-comp-selection-control-outline-color: var(--md-sys-color-on-surface);
+    --md-comp-selection-control-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
   }
 
   &:where(:active:not(:has(.selection-control__input:disabled))) {
-    --selection-outline: var(--md-sys-color-on-surface);
-    --selection-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    --md-comp-selection-control-outline-color: var(--md-sys-color-on-surface);
+    --md-comp-selection-control-state-layer-opacity: var(
+      --md-sys-state-pressed-state-layer-opacity
+    );
   }
 
   &:where(
     :has(.selection-control__input:checked),
     .selection-control--checkbox:has(.selection-control__input:indeterminate)
   ) {
-    --selection-outline: var(--selection-accent);
-    --selection-state-color: var(--selection-accent);
-    --selection-pressed-color: var(--md-sys-color-on-surface);
+    --md-comp-selection-control-outline-color: var(--md-comp-selection-control-selected-color);
+    --md-comp-selection-control-state-layer-color: var(--md-comp-selection-control-selected-color);
+    --md-comp-selection-control-pressed-state-layer-color: var(--md-sys-color-on-surface);
     --selection-selected: 1;
   }
 
   &--checkbox {
-    --selection-size: 18px;
-    --selection-corner: 2px;
+    --md-comp-selection-control-container-size: 18px;
+    --md-comp-selection-control-container-shape: 2px;
     --selection-corner-shape: squircle;
 
     &:where(
       :has(.selection-control__input:is(:user-invalid, [aria-invalid]:not([aria-invalid="false"])))
     ) {
-      --selection-accent: var(--md-sys-color-error);
-      --selection-outline: var(--selection-accent);
-      --selection-mark: var(--md-sys-color-on-error);
-      --selection-state-color: var(--selection-accent);
-      --selection-pressed-color: var(--selection-accent);
+      --md-comp-selection-control-selected-color: var(--md-sys-color-error);
+      --md-comp-selection-control-outline-color: var(--md-comp-selection-control-selected-color);
+      --md-comp-selection-control-icon-color: var(--md-sys-color-on-error);
+      --md-comp-selection-control-state-layer-color: var(
+        --md-comp-selection-control-selected-color
+      );
+      --md-comp-selection-control-pressed-state-layer-color: var(
+        --md-comp-selection-control-selected-color
+      );
     }
 
     .selection-control__indicator {
@@ -72,7 +80,7 @@
         inset: 0;
         border-radius: inherit;
         corner-shape: inherit;
-        background: var(--selection-accent);
+        background: var(--md-comp-selection-control-selected-color);
         opacity: var(--selection-selected);
         content: "";
         transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
@@ -94,7 +102,7 @@
     block-size: 10px;
     border-radius: inherit;
     corner-shape: inherit;
-    background: var(--selection-accent);
+    background: var(--md-comp-selection-control-selected-color);
     scale: var(--selection-selected);
     content: "";
     transition: scale var(--md-sys-motion-spring-fast-spatial-duration)
@@ -102,11 +110,15 @@
   }
 
   &:has(.selection-control__input:disabled) {
-    --selection-disabled: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
-    --selection-accent: var(--selection-disabled);
-    --selection-outline: var(--selection-disabled);
-    --selection-mark: var(--md-sys-color-surface);
-    --selection-text-color: var(--selection-disabled);
+    --md-comp-selection-control-disabled-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      transparent
+    );
+    --md-comp-selection-control-selected-color: var(--md-comp-selection-control-disabled-color);
+    --md-comp-selection-control-outline-color: var(--md-comp-selection-control-disabled-color);
+    --md-comp-selection-control-icon-color: var(--md-sys-color-surface);
+    --md-comp-selection-control-label-text-color: var(--md-comp-selection-control-disabled-color);
 
     cursor: not-allowed;
   }
@@ -118,7 +130,7 @@
     flex: none;
     place-items: center;
     inline-size: 48px;
-    block-size: var(--selection-layout-block-size, 48px);
+    block-size: var(--md-comp-selection-control-target-height, 48px);
   }
 
   &__input {
@@ -144,15 +156,15 @@
       inset: 0;
       border-radius: inherit;
       corner-shape: inherit;
-      background: var(--selection-state-color);
-      opacity: var(--selection-state-opacity);
+      background: var(--md-comp-selection-control-state-layer-color);
+      opacity: var(--md-comp-selection-control-state-layer-opacity);
       content: "";
       transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
         var(--md-sys-motion-spring-fast-effects);
     }
 
     > .ripple {
-      color: var(--selection-pressed-color);
+      color: var(--md-comp-selection-control-pressed-state-layer-color);
     }
 
     &:has(> .ripple[data-active])::before {
@@ -170,16 +182,16 @@
     position: relative;
     display: grid;
     place-items: center;
-    inline-size: var(--selection-size);
+    inline-size: var(--md-comp-selection-control-container-size);
     aspect-ratio: 1;
-    border-radius: var(--selection-corner);
+    border-radius: var(--md-comp-selection-control-container-shape);
     corner-shape: var(--selection-corner-shape);
     pointer-events: none;
 
     &::before {
       position: absolute;
       inset: 0;
-      border: 2px solid var(--selection-outline);
+      border: 2px solid var(--md-comp-selection-control-outline-color);
       border-radius: inherit;
       corner-shape: inherit;
       content: "";
@@ -193,7 +205,7 @@
     z-index: 1;
     inline-size: 100%;
     fill: none;
-    stroke: var(--selection-mark);
+    stroke: var(--md-comp-selection-control-icon-color);
     stroke-width: 2px;
   }
 
@@ -222,7 +234,7 @@
 
   @media (forced-colors: active) {
     &:has(.selection-control__input:disabled) {
-      --selection-text-color: GrayText;
+      --md-comp-selection-control-label-text-color: GrayText;
 
       forced-color-adjust: none;
     }
@@ -235,8 +247,8 @@
     }
 
     &__input {
-      inline-size: var(--selection-size);
-      block-size: var(--selection-size);
+      inline-size: var(--md-comp-selection-control-container-size);
+      block-size: var(--md-comp-selection-control-container-size);
       opacity: 1;
       forced-color-adjust: auto;
 
