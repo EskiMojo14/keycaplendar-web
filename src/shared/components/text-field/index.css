@@ -369,7 +369,7 @@
 
   &__leading,
   &__trailing {
-    --icon-size: 24;
+    --md-comp-symbol-size: 24;
 
     position: relative;
     z-index: 3;

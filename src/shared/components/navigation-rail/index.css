@@ -279,7 +279,7 @@
           var(--md-sys-motion-spring-slow-spatial);
 
       .navigation-rail__icon {
-        --icon-fill: 1;
+        --md-comp-symbol-fill: 1;
 
         color: var(--md-sys-color-on-secondary-container);
       }
@@ -450,8 +450,8 @@
   &--bar-chart {
     display: grid;
     flex: none;
-    inline-size: calc(var(--icon-size, 24) * 1px);
-    block-size: calc(var(--icon-size, 24) * 1px);
+    inline-size: calc(var(--md-comp-symbol-size, 24) * 1px);
+    block-size: calc(var(--md-comp-symbol-size, 24) * 1px);
     overflow: clip;
   }
 

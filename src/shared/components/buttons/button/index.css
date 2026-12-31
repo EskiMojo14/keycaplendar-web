@@ -10,7 +10,7 @@
   --md-comp-button-outline-width: 1px;
   --md-comp-button-selected-container-shape: var(--md-sys-shape-medium);
   --md-comp-button-pressed-container-shape: var(--md-sys-shape-small);
-  --icon-fill: 0;
+  --md-comp-symbol-fill: 0;
 
   position: relative;
   isolation: isolate;
@@ -78,7 +78,7 @@
   }
 
   &:is([aria-pressed="true"], [aria-current="page"]) {
-    --icon-fill: 1;
+    --md-comp-symbol-fill: 1;
 
     border-radius: var(--md-comp-button-selected-container-shape);
     font: var(--selected-font);
@@ -273,7 +273,7 @@
   }
 
   &__icon {
-    --icon-size: var(--md-comp-button-icon-size);
+    --md-comp-symbol-size: var(--md-comp-button-icon-size);
 
     display: inline-flex;
     align-items: center;

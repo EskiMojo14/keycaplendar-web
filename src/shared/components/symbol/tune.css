@@ -1,8 +1,8 @@
 .tune-symbol {
   display: grid;
   flex: none;
-  inline-size: calc(var(--icon-size, 24) * 1px);
-  block-size: calc(var(--icon-size, 24) * 1px);
+  inline-size: calc(var(--md-comp-symbol-size, 24) * 1px);
+  block-size: calc(var(--md-comp-symbol-size, 24) * 1px);
 
   &:dir(rtl)[data-flip-rtl] {
     transform: scaleX(-1);
@@ -78,7 +78,7 @@
       }
 
       &[data-part="handle"] {
-        translate: calc(var(--icon-size, 24) * var(--slider-distance) * 0.0416667px) 0;
+        translate: calc(var(--md-comp-symbol-size, 24) * var(--slider-distance) * 0.0416667px) 0;
       }
 
       &[data-part="end"] {

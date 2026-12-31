@@ -14,7 +14,7 @@
   --md-comp-icon-button-round-container-shape: calc(
     var(--md-comp-icon-button-container-height) / 2
   );
-  --icon-fill: 0;
+  --md-comp-symbol-fill: 0;
 
   position: relative;
   isolation: isolate;
@@ -180,7 +180,7 @@
   }
 
   &:is([aria-pressed="true"], [aria-current="page"], .icon-button--appears-selected) {
-    --icon-fill: 1;
+    --md-comp-symbol-fill: 1;
   }
 
   &:has(> .ripple[data-active])::before {
@@ -292,7 +292,7 @@
   }
 
   &__icon {
-    --icon-size: var(--md-comp-icon-button-icon-size);
+    --md-comp-symbol-size: var(--md-comp-icon-button-icon-size);
 
     display: inline-flex;
     align-items: center;

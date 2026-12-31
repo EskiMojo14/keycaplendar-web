@@ -223,7 +223,7 @@ the tab's selection progress.
 
 `BarChartNavigationIcon` now renders a span instead of an SVG. Consumers
 passing SVG-specific attributes should use span attributes and CSS instead;
-refs should use `HTMLSpanElement`, and size can be set with `--icon-size`.
+refs should use `HTMLSpanElement`, and size can be set with `--md-comp-symbol-size`.
 
 Icons can drive their own motion from the inherited
 `--navigation-rail-selection` number, which transitions from 0 to 1 with the

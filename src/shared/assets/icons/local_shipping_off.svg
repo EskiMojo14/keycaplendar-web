@@ -2,7 +2,7 @@
   <!-- Adapted from Material Symbols Rounded local_shipping; see THIRD_PARTY_NOTICES. -->
   <style>
     .local-shipping-off-fill {
-      clip-path: inset(calc((1 - clamp(0, var(--icon-fill, 0), 1)) * 50%)) fill-box;
+      clip-path: inset(calc((1 - clamp(0, var(--md-comp-symbol-fill, 0), 1)) * 50%)) fill-box;
     }
 
     @media (prefers-reduced-motion: no-preference) {
