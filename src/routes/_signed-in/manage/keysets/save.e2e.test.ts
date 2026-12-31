@@ -558,4 +558,31 @@ test("keeps root images on edit and returns to the detail page that opened the e
       supplemental_images: [supplementalImage],
       sales_graph: salesGraph,
     });
+
+  // So is a stored square that has gone from the bucket.
+  const { data: edited } = await supabaseAdmin
+    .from("keysets")
+    .select("square_thumbnail")
+    .eq("id", keysetId)
+    .single()
+    .throwOnError();
+  const missingSquare = storedPath(edited.square_thumbnail);
+  if (!missingSquare) throw new Error("Missing square thumbnail path");
+  const { error: removeSquareError } = await bucket.remove([missingSquare]);
+  if (removeSquareError) throw removeSquareError;
+  const resavedDetail = keysetDetailPages.getKeyset({ ...keyset, colorway: `Resaved ${suffix}` });
+  await editedDetail.goto();
+  await editedDetail.editKeyset.click();
+  await editKeysetPage.colourway.fill(`Resaved ${suffix}`);
+  await editKeysetPage.save.click();
+  await expect(resavedDetail.heading).toBeVisible();
+  const { data: resaved } = await supabaseAdmin
+    .from("keysets")
+    .select("thumbnail, square_thumbnail")
+    .eq("id", keysetId)
+    .single()
+    .throwOnError();
+  expect(resaved.thumbnail).toBe(thumbnail);
+  expect(resaved.square_thumbnail).not.toBe(edited.square_thumbnail);
+  expect(storedPath(resaved.square_thumbnail)).toMatch(/^square-thumbnails\/[^/]+\.webp$/);
 });
