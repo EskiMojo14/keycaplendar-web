@@ -1,7 +1,7 @@
 import { today } from "@internationalized/date";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
 import { SnackbarHost } from "#/shared/components/snackbar";
 import { makeStore } from "#/shared/store";
@@ -223,6 +223,19 @@ export const ImageUnavailable = meta.story({
     ).resolves.toBeVisible();
     await expect(canvas.getByRole("heading", { name })).toBeVisible();
     await expect(canvas.queryByText("Image unavailable")).not.toBeInTheDocument();
+  },
+});
+
+export const SquareImageUnavailable = meta.story({
+  args: { keysetOverrides: { square_thumbnail: "/missing-square-thumbnail.png" } },
+  // Narrow enough for the card to choose its square thumbnail.
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  play: async ({ canvas }) => {
+    await waitFor(async () => {
+      const image = canvas.getByRole<HTMLImageElement>("img", { name: "KAT Lich keycaps" });
+      await expect(image.currentSrc).toBe(new URL(katLichThumbnail, document.baseURI).href);
+      await expect(image.naturalWidth).toBeGreaterThan(0);
+    });
   },
 });
 

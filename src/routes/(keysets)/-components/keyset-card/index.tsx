@@ -90,10 +90,21 @@ export function KeysetCard({
   const titleId = useId();
   const clipId = `${titleId}-thumbnail`;
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
+  const [failedSquare, setFailedSquare] = useState<string | null>(null);
   const displayName = keysetNameCopy.heading(keyset);
   const name = keysetNameCopy.name(keyset);
   const Heading = `h${headingLevel}` as const;
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
+  // A failed `<source>` doesn't fall back to the `<img>`'s `src`, so it is removed instead.
+  const squareUnavailable = failedSquare === keyset.square_thumbnail;
+  function handleImageError(image: HTMLImageElement) {
+    const square = URL.parse(keyset.square_thumbnail, image.baseURI)?.href;
+    if (image.currentSrc === square && keyset.square_thumbnail !== keyset.thumbnail) {
+      setFailedSquare(keyset.square_thumbnail);
+    } else {
+      setFailedThumbnail(keyset.thumbnail);
+    }
+  }
   const palette = keysetPalette(keyset);
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
@@ -127,7 +138,9 @@ export function KeysetCard({
         </div>
       ) : (
         <picture>
-          <source media={squareThumbnailMedia} srcSet={keyset.square_thumbnail} />
+          {!squareUnavailable && (
+            <source media={squareThumbnailMedia} srcSet={keyset.square_thumbnail} />
+          )}
           <img
             {...bem("thumbnail")}
             style={{
@@ -139,11 +152,9 @@ export function KeysetCard({
             {...thumbnailLoadingProps(thumbnailLoading)}
             decoding="async"
             ref={(image) => {
-              if (image?.complete && image.naturalWidth === 0) {
-                setFailedThumbnail(keyset.thumbnail);
-              }
+              if (image?.complete && image.naturalWidth === 0) handleImageError(image);
             }}
-            onError={() => setFailedThumbnail(keyset.thumbnail)}
+            onError={(event) => handleImageError(event.currentTarget)}
           />
         </picture>
       )}
