@@ -158,6 +158,61 @@ To clip an HTML element instead, define a `<clipPath>` with
 focus indicators away from the clipped edges. A separate SVG outline must use
 the same geometry and dimensions as the clipped element.
 
+### How much of an image each shape shows
+
+Use this to choose a shape for masking an image. Each figure is the share of the
+whole image left visible, from most to least of a square image:
+
+- **Square image** and **16:9 image**: the image covers a square box, centred, and
+  the shape clips it at its supplied size. Covering the box already crops 44% of a
+  16:9 image.
+- **Stretched to fit**: the shape's bounds are stretched to the edges of a box with
+  the image's own proportions, so only the shape hides anything. This distorts the
+  shape, more so in a wide box.
+
+| Shape           | Square image | 16:9 image | Stretched to fit |
+| --------------- | -----------: | ---------: | ---------------: |
+| `Square`        |          92% |        52% |              92% |
+| `Arch`          |          88% |        50% |              88% |
+| `Bun`           |          86% |        49% |              89% |
+| `Fan`           |          84% |        47% |              85% |
+| `Slanted`       |          83% |        47% |              91% |
+| `PixelCircle`   |          83% |        47% |              83% |
+| `Clover4Leaf`   |          79% |        44% |              88% |
+| `Circle`        |          77% |        43% |              79% |
+| `Ghostish`      |          77% |        43% |              84% |
+| `Pill`          |          75% |        42% |              75% |
+| `Gem`           |          73% |        41% |              75% |
+| `Cookie12Sided` |          69% |        39% |              72% |
+| `Cookie9Sided`  |          69% |        39% |              75% |
+| `Clover8Leaf`   |          68% |        38% |              80% |
+| `Cookie4Sided`  |          68% |        38% |              88% |
+| `Oval`          |          67% |        38% |              71% |
+| `Pentagon`      |          66% |        37% |              75% |
+| `Cookie7Sided`  |          66% |        37% |              75% |
+| `Cookie6Sided`  |          66% |        37% |              77% |
+| `Sunny`         |          65% |        37% |              67% |
+| `SoftBoom`      |          62% |        35% |              62% |
+| `SoftBurst`     |          61% |        34% |              65% |
+| `Flower`        |          60% |        34% |              60% |
+| `VerySunny`     |          60% |        34% |              63% |
+| `Puffy`         |          59% |        33% |              74% |
+| `PuffyDiamond`  |          57% |        32% |              57% |
+| `ClamShell`     |          56% |        31% |              84% |
+| `Burst`         |          55% |        31% |              56% |
+| `Diamond`       |          52% |        29% |              63% |
+| `Triangle`      |          51% |        29% |              65% |
+| `SemiCircle`    |          51% |        29% |              82% |
+| `Heart`         |          50% |        28% |              60% |
+| `Arrow`         |          48% |        27% |              68% |
+| `PixelTriangle` |          48% |        27% |              62% |
+| `Boom`          |          35% |        20% |              36% |
+
+Where a shape cuts matters as much as how much. Keyboards usually span the middle of
+a photo, so shapes that are widest there, such as `Gem` and `Cookie9Sided`, tend to
+keep their ends, while `Clover4Leaf` shows more overall but notches the middle of each
+side. Check the shape with real images before settling on it.
+
 ### Morph between shapes
 
 Move the slider to interpolate from `Cookie4Sided` to `Flower`. The image clip
