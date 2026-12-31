@@ -42,7 +42,7 @@ export function keysetSearchOptions({
 
 const recentKeysetLimit = 10;
 const recentKeysetColumns =
-  "id, profile, non_default_material, colorway, revision, square_thumbnail, seed_color, created_at, updated_at, keyset_colors(system_name, color_code, is_primary, is_accent, ...colors(hex))";
+  "id, profile, non_default_material, colorway, revision, thumbnail, square_thumbnail, seed_color, created_at, updated_at, keyset_colors(system_name, color_code, is_primary, is_accent, ...colors(hex))";
 
 async function loadRecentKeysets(
   supabase: AppSupabaseClient,

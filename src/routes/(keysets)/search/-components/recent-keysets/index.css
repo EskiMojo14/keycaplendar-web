@@ -64,6 +64,12 @@
     margin-block-end: 8px;
     object-fit: cover;
     background-color: var(--md-sys-color-primary-fixed-dim);
+
+    &--unavailable {
+      display: grid;
+      place-items: center;
+      color: var(--md-sys-color-on-primary-fixed-variant);
+    }
   }
 
   &__name {
