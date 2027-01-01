@@ -61,9 +61,9 @@ prefer one indicator for their overall progress.
   flatten at or below 10% and at or above 95%, transitioning into or out of the
   wave between those thresholds. Indeterminate waves stay at full amplitude.
 - Measured value changes use the default effects spring without overshooting.
-  Wavy indeterminate indicators follow Material's two-segment linear cycle or
-  circular sweep and rotations. Continuous loops use fixed timings and easing:
-  a perpetual loop has no spring settling endpoint.
+  Flat and wavy circular indeterminate indicators share Material's six-second
+  sweep and rotations; wavy linear indicators follow its two-segment cycle.
+  Continuous loops use fixed timings and easing: a perpetual loop has no spring settling endpoint.
 - Reduced motion freezes the decorative waves, skips value transitions, removes
   circular sweeping, and keeps only slow rotation or linear travel so ongoing
   work remains distinguishable. Forced-colors mode uses system colors.
