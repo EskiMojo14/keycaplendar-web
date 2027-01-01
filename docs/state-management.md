@@ -84,12 +84,16 @@ use autocomplete fields bound to the same values. Selections save immediately;
 closing the dialog does not apply or discard changes.
 The [colour style](image-palettes.md#colour-styles) changes every palette on the
 page, so `useColorStyleTransition` first loads the restyled stylesheets for the site
-and the palettes on screen, then switches them all in one reveal. If the site's own
+and the palettes on screen, then switches them all in one reveal. It also loads
+off-screen palettes whose links have a `precedence`, as React would otherwise hide
+their content to wait for them, and copies the `precedence` to the links it adds so
+that the next change finds them too. If the site's own
 palette can't load, the style stays as it was and a snackbar says so. Hovering or
 focusing a style for 100ms preloads the same stylesheets. Contrast
 uses the same reveal, without anything to load first. Theme switches at once,
 because sweeping between light and dark is disorientating. Pressing during a
-reveal ends it and clicks the control underneath, rather than closing the dialog.
+reveal ends it, then focuses and clicks the control underneath, or moves a colour
+slider to that point, rather than closing the dialog.
 The General tab also has sound and haptic feedback [switches](switches.md). Sound is
 off by default and haptics are on. Sound's
 supporting text credits the Google sound resources under CC BY 4.0 and links to
