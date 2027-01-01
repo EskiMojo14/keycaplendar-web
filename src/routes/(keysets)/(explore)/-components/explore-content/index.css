@@ -13,8 +13,15 @@
     flex: 1;
     min-inline-size: 0;
 
+    > div {
+      transition: opacity var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects);
+    }
+
+    /* Results that load quickly would otherwise flash as they dim and recover. */
     > [data-pending] {
       opacity: 0.6;
+      transition-delay: var(--md-sys-motion-duration-short4);
     }
   }
 }
