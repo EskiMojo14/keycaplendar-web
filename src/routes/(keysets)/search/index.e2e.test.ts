@@ -2062,3 +2062,20 @@ test("browser back restores the search without saving an abandoned draft", async
     .poll(() => page.evaluate(() => localStorage.getItem("keycaplendar.search-history")))
     .toBeNull();
 });
+
+test("returning to a search restores it after an edit was undone", async ({ searchPage, page }) => {
+  await page.goto("/search?query=Peach");
+  await page.waitForLoadState("networkidle");
+  await page.clock.pauseAt(new Date());
+
+  // The settled draft matches the URL, so writing it changes nothing.
+  await searchPage.search.fill("Peaches");
+  await searchPage.search.fill("Peach");
+  await page.clock.fastForward(300);
+
+  await page.evaluate(() => history.pushState(null, "", "/search"));
+  await expect(searchPage.search).toHaveValue("");
+  await page.goBack();
+  await expect(page).toHaveURL("/search?query=Peach");
+  await expect(searchPage.search).toHaveValue("Peach");
+});
