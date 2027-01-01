@@ -59,7 +59,7 @@ verified project decisions.
   neighbouring statuses distinguishable.
 - [Image palettes](image-palettes.md): Extract and store seed colours, and
   prefer cacheable palette, extended-colour and harmonised-colour stylesheets
-  for dynamic themes.
+  for dynamic themes. Also covers what the dim colour roles are for.
 - [Foreground grade](foreground-grade.md): Lower font and icon grade for light
   foregrounds via generated palette lightness flags and a PostCSS plugin.
 - [Stylesheet loading](stylesheet-loading.md): Load shared and route-specific

@@ -122,6 +122,32 @@ against the active scheme. It doesn't change the global theme or extended color
 tokens. Apply it to a container to theme that subtree; outside the app, ensure
 an ancestor has `color-scheme: light dark`.
 
+### Dim roles
+
+The 2025 rules add `primary-dim`, `secondary-dim`, `tertiary-dim` and `error-dim`.
+They come from [Wear OS](https://developer.android.com/design/ui/wear/guides/styles/color/roles-tokens),
+where the accent ones are less prominent alternatives to their base role:
+
+| Role            | Wear OS guidance                                                            | Wear Compose examples                                     |
+| --------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `primary-dim`   | Supporting items beside a `primary` main action                             | Date and time picker confirm buttons, variant slider bars |
+| `secondary-dim` | Passive elements in dense areas                                             | Unselected time picker text, the volume level bar         |
+| `tertiary-dim`  | Actions related to a tertiary one that don't need immediate focus           | None                                                      |
+| `error-dim`     | Serious errors and emergency actions; `error` is the less urgent of the two | The failure confirmation's icon                           |
+
+Compose Material 3 for phones has none of these roles, and no component here uses
+them. Prefer a base or `-container` role, which Material's phone components use.
+
+If you do use one, check its contrast in the dark theme. The library matches `on-*`
+colours to the dim roles only for watches. Here they are matched to the base roles,
+so text on a dim fill can fall below 4.5:1 in the dark theme at standard contrast:
+`on-error` on `error-dim` is about 3.5:1. Dim text on surface containers can fall
+below it there too.
+
+These roles are separate from `surface-dim`, a dimmer variant of `surface`, and from
+the `-fixed-dim` roles, which are stronger versions of `-fixed` that stay the same
+in both themes.
+
 ## Store the seed on the keyset
 
 Extract a new seed when the thumbnail changes. Save it alongside the thumbnail

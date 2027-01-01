@@ -13,7 +13,8 @@ can lag behind it.
 - [Design tokens](https://github.com/androidx/androidx/tree/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens):
   Use these where a comment in the component code marks its value as outdated.
 - [Material Color Utilities](https://github.com/material-foundation/material-color-utilities):
-  Palette and colour role generation.
+  Palette and colour role generation. Its 2025 rules include
+  [dim roles](image-palettes.md#dim-roles) meant for Wear OS.
 
 Don't copy placeholder values, or experimental options that are off by default.
 
