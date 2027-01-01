@@ -254,31 +254,31 @@ function SearchSortAction() {
   );
 }
 
+/** Shows progress while fetching, holding it long enough to be noticed when results arrive quickly. */
 function useSearchProgress(fetching: boolean) {
-  const [visible, setVisible] = useState(fetching);
+  const [phase, setPhase] = useState<"hidden" | "fetching" | "holding">(
+    fetching ? "fetching" : "hidden",
+  );
   const startedAt = useRef<number | null>(null);
+  if (fetching && phase !== "fetching") setPhase("fetching");
+  else if (!fetching && phase === "fetching") setPhase("holding");
 
   useEffect(() => {
-    if (fetching) {
-      startedAt.current ??= performance.now();
-      // oxlint-disable-next-line react/set-state-in-effect
-      setVisible(true);
-      return undefined;
-    }
-
-    if (startedAt.current === null) return undefined;
-    const remaining = Math.max(
-      0,
-      minimumSearchProgressDuration - (performance.now() - startedAt.current),
+    // Fetching again while progress is held continues the same progress.
+    if (phase === "fetching") startedAt.current ??= performance.now();
+    if (phase !== "holding") return undefined;
+    const elapsed = performance.now() - (startedAt.current ?? 0);
+    const timer = window.setTimeout(
+      () => {
+        startedAt.current = null;
+        setPhase("hidden");
+      },
+      Math.max(0, minimumSearchProgressDuration - elapsed),
     );
-    const timer = window.setTimeout(() => {
-      startedAt.current = null;
-      setVisible(false);
-    }, remaining);
     return () => window.clearTimeout(timer);
-  }, [fetching]);
+  }, [phase]);
 
-  return fetching || visible;
+  return phase !== "hidden";
 }
 
 // oxlint-disable-next-line react/only-export-components
