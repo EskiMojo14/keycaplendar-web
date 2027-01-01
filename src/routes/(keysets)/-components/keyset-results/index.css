@@ -33,6 +33,7 @@
 
   &__grid {
     --search-card-columns: 1;
+    --search-card-hidden-scale: 0.95;
 
     display: grid;
     grid-template-columns: repeat(var(--search-card-columns), minmax(0, 1fr));
@@ -94,6 +95,29 @@
     > li[data-keyset] {
       display: grid;
       min-inline-size: 0;
+      transition:
+        opacity var(--md-sys-motion-spring-default-effects-duration)
+          var(--md-sys-motion-spring-default-effects),
+        scale var(--md-sys-motion-spring-default-spatial-duration)
+          var(--md-sys-motion-spring-default-spatial);
+    }
+
+    &::view-transition-old(.keyset-result):only-child,
+    &::view-transition-new(.keyset-result):only-child {
+      animation-duration:
+        var(--md-sys-motion-spring-default-effects-duration),
+        var(--md-sys-motion-spring-default-spatial-duration);
+      animation-timing-function:
+        var(--md-sys-motion-spring-default-effects), var(--md-sys-motion-spring-default-spatial);
+      animation-fill-mode: both;
+    }
+
+    &::view-transition-old(.keyset-result):only-child {
+      animation-name: search-card-fade-out, search-card-shrink;
+    }
+
+    &::view-transition-new(.keyset-result):only-child {
+      animation-name: search-card-fade-in, search-card-grow;
     }
   }
 
@@ -209,6 +233,38 @@
   block-size: 100%;
   object-fit: none;
   object-position: center top;
+}
+
+/* View transitions animate the cards they add themselves. */
+@starting-style {
+  .search-results__grid[data-animate-entry] > li[data-keyset]:not(:active-view-transition *) {
+    opacity: 0;
+    scale: var(--search-card-hidden-scale);
+  }
+}
+
+@keyframes search-card-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes search-card-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes search-card-grow {
+  from {
+    scale: var(--search-card-hidden-scale);
+  }
+}
+
+@keyframes search-card-shrink {
+  to {
+    scale: var(--search-card-hidden-scale);
+  }
 }
 
 /* From tablet-large, Search and collection results sit in a pane. Its main region is inset rather

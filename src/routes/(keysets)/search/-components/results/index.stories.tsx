@@ -135,8 +135,8 @@ export const Default = meta.story({
   },
   play: async ({ canvas }) => {
     const heading = await canvas.findByRole("heading", { name: "KAT Lich" });
-    await expect(heading).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await waitFor(() => expect(heading).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible());
     await expect(canvas.getByText("Top 2 matches")).toBeVisible();
   },
 });
@@ -191,7 +191,9 @@ export const Paginated = meta.story({
     await expect(canvas.getByRole("heading", { name: "KAT (25)" })).toBeVisible();
     await expect(canvas.queryByRole("link", { name: "KAT Colourway 25" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
-    await expect(canvas.findByRole("link", { name: "KAT Colourway 25" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole("link", { name: "KAT Colourway 25" })).toBeVisible(),
+    );
     await expect(canvas.getByRole("link", { name: "KAT Colourway 1" })).toBe(first);
     await expect(canvas.getByRole("heading", { name: "KAT (25)" })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Load more sets" })).not.toBeInTheDocument();
@@ -214,9 +216,9 @@ export const ListPreference = meta.story({
     },
   ],
   play: async ({ canvas, userEvent }) => {
-    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Use list view" }));
-    await expect(canvas.getByRole("link", { name: "KAT Lich" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("link", { name: "KAT Lich" })).toBeVisible());
     await expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument();
   },
 });
@@ -276,7 +278,7 @@ export const NoResults = meta.story({
   },
   play: async ({ canvas }) => {
     const heading = await canvas.findByRole("heading", { name: "No keysets found" });
-    await expect(heading).toBeVisible();
+    await waitFor(() => expect(heading).toBeVisible());
   },
 });
 
@@ -309,14 +311,14 @@ export const ErrorState = meta.story({
       { name: "Search results could not be loaded" },
       { timeout: 5000 },
     );
-    await expect(heading).toBeVisible();
+    await waitFor(() => expect(heading).toBeVisible());
     await expect(
       canvas.queryByRole("heading", { name: "No keysets found" }),
     ).not.toBeInTheDocument();
     msw.use(http.post(endpoint, () => HttpResponse.json(keysets)));
     await userEvent.click(canvas.getByRole("button", { name: "Retry search" }));
     const result = await canvas.findByRole("heading", { name: "KAT Lich" });
-    await expect(result).toBeVisible();
+    await waitFor(() => expect(result).toBeVisible());
   },
 });
 
@@ -334,7 +336,7 @@ export const Refreshing = meta.story({
       }),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
-    await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible());
   },
 });
 
@@ -374,7 +376,7 @@ export const RefreshError = meta.story({
         ).toBeVisible(),
       { timeout: 5000 },
     );
-    await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible());
   },
 });

@@ -352,6 +352,12 @@ The pages crossfade with matched timings, so the pane around them stays steady.
 Search and My Sets result updates use a scoped view transition to move cards by
 keyset ID when their order changes. Controls remain interactive, and unsupported
 browsers or reduced-motion preferences update the results immediately.
+In card view, cards added by an update fade in while growing from 95% of their
+size, and removed cards reverse this. Cards that appear without a view
+transition, such as newly loaded or filtered results and further pages, enter
+the same way using `@starting-style`; with reduced motion they only fade.
+Server-rendered cards don't animate, so they paint immediately, and neither do
+cards arriving with a page or tab transition, which already moves them.
 Search and My Sets default to grouping based on the sort field: name uses the
 keyset profile, date sorts use the month and year, and Best match is ungrouped.
 Missing group-buy dates appear under **No date**; year- and quarter-precision

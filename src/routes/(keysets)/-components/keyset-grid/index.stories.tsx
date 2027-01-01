@@ -55,7 +55,9 @@ export const GroupedByProfile = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "KAT (1)", level: 2 })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS (1)", level: 2 })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 3 })).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole("heading", { name: "KAT Lich", level: 3 })).toBeVisible(),
+    );
   },
 });
 
@@ -190,7 +192,7 @@ export const ServerOrderedGroup = meta.story({
     await expect(canvas.getByRole("heading", { name: "Alice (1,200)" })).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: /^Zoe \(/ })).not.toBeInTheDocument();
     await expect(canvas.getAllByRole("link", { name: "KAT Lich" })).toHaveLength(1);
-    await expect(canvas.getByText("Alice and Zoe")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("Alice and Zoe")).toBeVisible());
   },
 });
 
@@ -263,4 +265,31 @@ export const ReorderedWithDifferentHeights = meta.story({
       ]);
     });
   },
+});
+
+const moreKeysets = ["Alpha", "Beta", "Gamma", "Delta"].map((colorway, index) => ({
+  ...(index % 2 ? lichResult : mizuResult),
+  id: colorway,
+  colorway,
+}));
+
+function ChangingGrid() {
+  const [count, setCount] = useState(2);
+  const [swapped, setSwapped] = useState(false);
+  const shown = moreKeysets.slice(0, count);
+  const results = swapped ? [lichResult, ...shown.slice(1)] : shown;
+
+  return (
+    <>
+      <Button onClick={() => setCount((value) => (value === 2 ? 4 : 2))}>
+        {count === 2 ? "Show more" : "Show fewer"}
+      </Button>
+      <Button onClick={() => setSwapped((value) => !value)}>Swap first keyset</Button>
+      <KeysetGrid keysets={results} suspendPalette />
+    </>
+  );
+}
+
+export const AddedAndRemoved = meta.story({
+  render: () => <ChangingGrid />,
 });
