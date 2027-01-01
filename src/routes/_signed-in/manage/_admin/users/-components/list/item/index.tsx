@@ -1,11 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import * as copy from "#/routes/_signed-in/manage/_admin/users/-copy";
 import { Avatar } from "#/shared/components/avatar";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import { useConfirm } from "#/shared/components/confirm/context";
 import { ExpandableListItem, List, ListItem } from "#/shared/components/list";
 import { useColorStyle } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -17,6 +16,7 @@ import { dateTime } from "#/shared/lib/intl/dates";
 import { harmonizedColorsHref, paletteLink } from "#/shared/lib/palette/palette-link";
 
 import { useAvatarPaletteSeed } from "./avatar-palette";
+import { useGuardedConfirm } from "./use-guarded-confirm";
 
 const userItemBem = BEMHelper("admin-user-item");
 
@@ -53,12 +53,6 @@ interface AdminUserItemProps {
   open?: boolean;
 }
 
-interface EditorConfirmation {
-  userId: string;
-  isEditor: boolean;
-  controller: AbortController;
-}
-
 export function AdminUserItem({
   user,
   draft,
@@ -72,28 +66,9 @@ export function AdminUserItem({
   open,
 }: AdminUserItemProps) {
   const [detailsMounted, setDetailsMounted] = useState(open ?? false);
-  const confirm = useConfirm();
   const prepareSoundEffect = usePrepareSoundEffect();
   const avatarPalette = useAvatarPaletteSeed(user.avatarUrl, user.avatarColor);
   const editorTooltipRef = useRef<HTMLDivElement>(null);
-  const editorConfirmation = useRef<EditorConfirmation | null>(null);
-  const adminConfirmation = useRef<{
-    userId: string;
-    isAdmin: boolean;
-    controller: AbortController;
-  } | null>(null);
-  const deleteConfirmation = useRef<{ userId: string; controller: AbortController } | null>(null);
-  const resetConfirmation = useRef<{ userId: string; controller: AbortController } | null>(null);
-  const latest = useRef({
-    user,
-    draft,
-    saving,
-    isCurrentUser,
-    onChange,
-    onAdminChange,
-    onDelete,
-    onResetProfile,
-  });
   const name = user.name?.trim() || undefined;
   const email = user.email?.trim() || undefined;
   let displayName = email ?? copy.userItem.noEmail;
@@ -103,159 +78,69 @@ export function AdminUserItem({
     supporting = email ?? copy.userItem.noEmail;
   }
 
-  useLayoutEffect(() => {
-    latest.current = {
-      user,
-      draft,
-      saving,
-      isCurrentUser,
-      onChange,
-      onAdminChange,
-      onDelete,
-      onResetProfile,
-    };
-    const pending = editorConfirmation.current;
-    if (
-      pending &&
-      (pending.userId !== user.id || pending.isEditor !== draft.isEditor || user.isAdmin || saving)
-    ) {
-      pending.controller.abort();
-    }
-    const pendingDelete = deleteConfirmation.current;
-    if (pendingDelete && (pendingDelete.userId !== user.id || saving)) {
-      pendingDelete.controller.abort();
-    }
-    const pendingReset = resetConfirmation.current;
-    if (pendingReset && (pendingReset.userId !== user.id || saving || !user.hasCustomProfile)) {
-      pendingReset.controller.abort();
-    }
-    const pendingAdmin = adminConfirmation.current;
-    if (
-      pendingAdmin &&
-      (pendingAdmin.userId !== user.id ||
-        pendingAdmin.isAdmin !== user.isAdmin ||
-        saving ||
-        isCurrentUser)
-    ) {
-      pendingAdmin.controller.abort();
-    }
-  }, [user, draft, saving, isCurrentUser, onChange, onAdminChange, onDelete, onResetProfile]);
+  const confirmProfileReset = useGuardedConfirm({
+    guard: JSON.stringify([user.id, saving, user.hasCustomProfile]),
+    onConfirm: onResetProfile,
+  });
+  const confirmAdminChange = useGuardedConfirm({
+    guard: JSON.stringify([user.id, saving, user.isAdmin, isCurrentUser]),
+    onConfirm: () => onAdminChange(!user.isAdmin),
+  });
+  const confirmDeletion = useGuardedConfirm({
+    guard: JSON.stringify([user.id, saving]),
+    onConfirm: onDelete,
+  });
+  const confirmEditorChange = useGuardedConfirm({
+    guard: JSON.stringify([user.id, saving, user.isAdmin, draft.isEditor]),
+    onConfirm: () => onChange({ ...draft, isEditor: !draft.isEditor }),
+  });
 
-  async function confirmProfileReset() {
-    if (resetConfirmation.current) return;
-    const pending = { userId: user.id, controller: new AbortController() };
-    resetConfirmation.current = pending;
-    const confirmed = await confirm({
+  function requestProfileReset() {
+    void confirmProfileReset({
       heroIcon: <MdSymbol>restart_alt</MdSymbol>,
       title: copy.userItem.resetProfile.title(displayName),
       description: copy.userItem.resetProfile.description,
       confirmLabel: copy.userItem.resetProfile.label,
       destructive: true,
-      signal: pending.controller.signal,
     });
-    if (resetConfirmation.current === pending) resetConfirmation.current = null;
-    const current = latest.current;
-    if (
-      confirmed &&
-      !pending.controller.signal.aborted &&
-      current.user.id === pending.userId &&
-      current.user.hasCustomProfile &&
-      !current.saving
-    ) {
-      current.onResetProfile();
-    }
   }
 
-  async function confirmAdminChange() {
-    if (adminConfirmation.current) return;
+  function requestAdminChange() {
     prepareSoundEffect();
-    const pending = { userId: user.id, isAdmin: user.isAdmin, controller: new AbortController() };
-    adminConfirmation.current = pending;
-    const grant = !pending.isAdmin;
-    const action = grant ? copy.userItem.adminAccess.grant : copy.userItem.adminAccess.remove;
-    const confirmed = await confirm({
+    const action = user.isAdmin
+      ? copy.userItem.adminAccess.remove
+      : copy.userItem.adminAccess.grant;
+    void confirmAdminChange({
       heroIcon: <MdSymbol>admin_panel_settings</MdSymbol>,
       title: action.title(displayName),
       description: action.description,
       confirmLabel: action.label,
-      destructive: !grant,
-      signal: pending.controller.signal,
+      destructive: user.isAdmin,
     });
-    if (adminConfirmation.current === pending) adminConfirmation.current = null;
-    const current = latest.current;
-    if (
-      confirmed &&
-      !pending.controller.signal.aborted &&
-      current.user.id === pending.userId &&
-      current.user.isAdmin === pending.isAdmin &&
-      !current.isCurrentUser &&
-      !current.saving
-    ) {
-      current.onAdminChange(grant);
-    }
   }
 
-  async function confirmDeletion() {
-    if (deleteConfirmation.current) return;
-    const pending = { userId: user.id, controller: new AbortController() };
-    deleteConfirmation.current = pending;
-    const confirmed = await confirm({
+  function requestDeletion() {
+    void confirmDeletion({
       heroIcon: <MdSymbol>person_remove</MdSymbol>,
       title: copy.userItem.delete.title(displayName),
       description: copy.userItem.delete.description(email !== displayName ? email : undefined),
       confirmLabel: copy.userItem.delete.label,
       destructive: true,
-      signal: pending.controller.signal,
     });
-    if (deleteConfirmation.current === pending) deleteConfirmation.current = null;
-    const current = latest.current;
-    if (
-      confirmed &&
-      !pending.controller.signal.aborted &&
-      current.user.id === pending.userId &&
-      !current.saving
-    ) {
-      current.onDelete();
-    }
   }
 
-  async function confirmEditorChange() {
-    if (editorConfirmation.current) return;
+  function requestEditorChange() {
     prepareSoundEffect();
     editorTooltipRef.current?.hidePopover();
-    const pending = {
-      userId: user.id,
-      isEditor: draft.isEditor,
-      controller: new AbortController(),
-    };
-    editorConfirmation.current = pending;
-    const grant = !pending.isEditor;
-    const confirmed = await confirm({
-      heroIcon: grant ? <MdSymbol>edit</MdSymbol> : <MdSymbol>edit_off</MdSymbol>,
-      title: grant
-        ? copy.userItem.editorAccess.grant.title(displayName)
-        : copy.userItem.editorAccess.remove.title(displayName),
-      description: grant
-        ? copy.userItem.editorAccess.grant.description
-        : copy.userItem.editorAccess.remove.description,
-      confirmLabel: grant
-        ? copy.userItem.editorAccess.grant.label
-        : copy.userItem.editorAccess.remove.label,
-      signal: pending.controller.signal,
+    const action = draft.isEditor
+      ? copy.userItem.editorAccess.remove
+      : copy.userItem.editorAccess.grant;
+    void confirmEditorChange({
+      heroIcon: draft.isEditor ? <MdSymbol>edit_off</MdSymbol> : <MdSymbol>edit</MdSymbol>,
+      title: action.title(displayName),
+      description: action.description,
+      confirmLabel: action.label,
     });
-    if (editorConfirmation.current === pending) editorConfirmation.current = null;
-    const current = latest.current;
-    if (
-      !confirmed ||
-      pending.controller.signal.aborted ||
-      current.user.id !== pending.userId ||
-      current.user.isAdmin ||
-      current.saving ||
-      current.draft.isEditor !== pending.isEditor
-    ) {
-      return;
-    }
-    current.onChange({ ...current.draft, isEditor: grant });
   }
 
   let noDesignerValue = "__none__";
@@ -314,7 +199,7 @@ export function AdminUserItem({
           selected={draft.isEditor}
           selectionSound={false}
           disabled={saving || user.isAdmin}
-          onClick={() => void confirmEditorChange()}
+          onClick={requestEditorChange}
           icon={draft.isEditor ? <MdSymbol>edit</MdSymbol> : <MdSymbol>edit_off</MdSymbol>}
         />
       }
@@ -385,7 +270,7 @@ export function AdminUserItem({
               selected={user.isAdmin}
               selectionSound={false}
               disabled={saving || isCurrentUser}
-              onClick={() => void confirmAdminChange()}
+              onClick={requestAdminChange}
               icon={<MdSymbol>admin_panel_settings</MdSymbol>}
             >
               {copy.userItem.adminAccess.label}
@@ -394,7 +279,7 @@ export function AdminUserItem({
               color="outlined"
               aria-label={copy.userItem.resetProfile.accessibleLabel(displayName)}
               disabled={saving || !user.hasCustomProfile}
-              onClick={() => void confirmProfileReset()}
+              onClick={requestProfileReset}
               icon={<MdSymbol>restart_alt</MdSymbol>}
             >
               {copy.userItem.resetProfile.label}
@@ -404,7 +289,7 @@ export function AdminUserItem({
               color="outlined"
               aria-label={copy.userItem.delete.accessibleLabel(displayName)}
               disabled={saving}
-              onClick={() => void confirmDeletion()}
+              onClick={requestDeletion}
               icon={<MdSymbol>person_remove</MdSymbol>}
             >
               {copy.userItem.delete.label}
