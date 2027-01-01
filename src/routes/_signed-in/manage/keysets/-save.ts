@@ -102,7 +102,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
         throw new Error(
           error.code === "P0001" &&
             error.message === "The original create request may already have saved"
-            ? copy.createRetryConflict
+            ? copy.saveConflicts.createRetry
             : copy.saveError,
         );
       }
@@ -119,7 +119,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
         .eq("id", data.id)
         .maybeSingle();
       if (error) throw error;
-      if (!existing) throw new Error(copy.missingSaveError);
+      if (!existing) throw new Error(copy.saveConflicts.missing);
       existingImages = {
         thumbnail: new Set([existing.thumbnail]),
         squareThumbnail: new Set([existing.square_thumbnail]),
@@ -303,12 +303,12 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       }
       throw new Error(
         error.code === "P0001" && error.message === "Keyset has changed since it was loaded"
-          ? copy.staleSaveError
+          ? copy.saveConflicts.stale
           : error.code === "P0001" &&
               error.message === "The original create request may already have saved"
-            ? copy.createRetryConflict
+            ? copy.saveConflicts.createRetry
             : error.code === "P0002"
-              ? copy.missingSaveError
+              ? copy.saveConflicts.missing
               : error.code === "23503" && error.message.includes("listing_regions_region_name_fkey")
                 ? copy.missingRegionSaveError
                 : copy.saveError,

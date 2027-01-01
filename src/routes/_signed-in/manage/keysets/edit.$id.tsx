@@ -8,6 +8,7 @@ import { ReviewIssuesAction } from "#/routes/_signed-in/manage/keysets/-componen
 import { ReviewIssuesSheet } from "#/routes/_signed-in/manage/keysets/-components/review-issues-sheet";
 import * as copy from "#/routes/_signed-in/manage/keysets/-copy";
 import { keysetEditorOptions } from "#/routes/_signed-in/manage/keysets/-query";
+import type { KeysetEditorData } from "#/routes/_signed-in/manage/keysets/-query";
 import { useSaveKeyset } from "#/routes/_signed-in/manage/keysets/-use-save-keyset";
 import { getReviewSubjects } from "#/routes/_signed-in/manage/review/-query";
 import { pageMetadata } from "#/shared/lib/metadata";
@@ -53,9 +54,18 @@ export const Route = createFileRoute("/_signed-in/manage/keysets/edit/$id")({
 
 // oxlint-disable-next-line react/only-export-components
 function EditKeyset() {
-  const loadedKeyset = Route.useLoaderData();
-  const [initialKeyset, setInitialKeyset] = useState(() => loadedKeyset);
-  if (initialKeyset.id !== loadedKeyset.id) setInitialKeyset(loadedKeyset);
+  const keyset = Route.useLoaderData();
+  return <KeysetEditor key={keyset.id} keyset={keyset} />;
+}
+
+interface KeysetEditorProps {
+  keyset: KeysetEditorData;
+}
+
+// oxlint-disable-next-line react/only-export-components
+function KeysetEditor({ keyset }: KeysetEditorProps) {
+  // Keeps the keyset as it was opened, so a refetch can't change the version that a save expects.
+  const [initialKeyset] = useState(keyset);
   const {
     id,
     editor_version,
@@ -89,17 +99,15 @@ function EditKeyset() {
     ship_date_precision,
     notes,
   } = initialKeyset;
-  const { submit, isStale, missingConflict, thumbnailError, clearThumbnailError } = useSaveKeyset(
+  const { submit, conflict, thumbnailError, clearThumbnailError } = useSaveKeyset(
     id,
     editor_version,
   );
   return (
     <div className="keyset-editor">
       <KeysetForm
-        key={id}
         keysetId={id}
-        isStale={isStale}
-        missingConflict={missingConflict}
+        conflict={conflict}
         thumbnailError={thumbnailError}
         onThumbnailChange={clearThumbnailError}
         initialInput={{

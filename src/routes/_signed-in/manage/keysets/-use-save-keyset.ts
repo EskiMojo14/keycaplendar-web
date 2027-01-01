@@ -19,16 +19,21 @@ declare module "@tanstack/react-router" {
   }
 }
 
+const saveConflictsByMessage = new Map<string, copy.SaveConflict>([
+  [copy.saveConflicts.stale, "stale"],
+  [copy.saveConflicts.missing, "missing"],
+  [copy.saveConflicts.createRetry, "createRetry"],
+]);
+
+/** Saves one keyset. Remount its component to edit another, so that a conflict can't carry over. */
 export function useSaveKeyset(id?: string, expectedVersion?: string) {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const save = useServerFn(saveKeysetFn);
   const active = useRef(true);
   const saveError = useRef<string>(undefined);
-  const [staleDraft, setStaleDraft] = useState<{ id?: string; version?: string }>();
+  const [conflict, setConflict] = useState<copy.SaveConflict>();
   const [thumbnailError, setThumbnailError] = useState<string>();
-  const [createConflict, setCreateConflict] = useState(false);
-  const [missingConflict, setMissingConflict] = useState(false);
   const [createRequestId] = useState(() => crypto.randomUUID());
   useEffect(() => {
     active.current = true;
@@ -81,20 +86,13 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
     },
     onError: (error, _output, _result, { client }) => {
       if (!active.current) return;
-      if (error.message === copy.staleSaveError) {
-        setStaleDraft({ id, version: expectedVersion });
+      const nextConflict = saveConflictsByMessage.get(error.message);
+      if (nextConflict) {
+        setConflict(nextConflict);
         return;
       }
       if (error.message === copy.thumbnailSizeError) {
         setThumbnailError(error.message);
-        return;
-      }
-      if (error.message === copy.createRetryConflict) {
-        setCreateConflict(true);
-        return;
-      }
-      if (error.message === copy.missingSaveError) {
-        setMissingConflict(true);
         return;
       }
       if (error.message === copy.missingRegionSaveError) {
@@ -120,10 +118,8 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
   };
   return {
     submit,
+    conflict,
     thumbnailError,
-    createConflict: id === undefined && createConflict,
-    missingConflict: id !== undefined && missingConflict,
     clearThumbnailError: () => setThumbnailError(undefined),
-    isStale: id !== undefined && staleDraft?.id === id && staleDraft.version === expectedVersion,
   };
 }
