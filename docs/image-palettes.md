@@ -385,25 +385,42 @@ primary.
 
 ### Choosing harmonised or original colours
 
-Ask whether the colour must look like a particular colour, or whether it only
-needs to be recognisably red, green or blue:
+Each type of extended colour makes two separate choices: whether its hue shifts
+towards the surrounding palette, and whether it keeps its seed's chroma or uses
+Tonal Spot's fixed chroma of 36.
 
-- **Harmonise** semantic colours, where the hue carries a meaning such as
-  status, success or error, and decorative colours, such as avatars and
-  category accents. A small hue shift keeps them recognisable and helps them sit
-  within the palette. Status chips, avatars and the text-field autofill tint
-  use the harmonised roles.
-- **Keep the original** for colours that represent a real colour, where users
-  judge or choose the colour itself. Keyset colour codes, colour picker presets
-  and seed swatches use the original roles; harmonising them would misrepresent
-  the colour.
-- **Use system roles** such as `--md-sys-color-error` when one fits. Reach for
-  an extended colour only when the system roles don't cover the meaning.
+| Type             | Hue     | Chroma | Used for                                                                       |
+| ---------------- | ------- | ------ | ------------------------------------------------------------------------------ |
+| Original         | Seed's  | Seed's | Colour picker presets, keyset colour chips and the keyset form's seed swatches |
+| Harmonised       | Shifted | Seed's | Status and shipping chips, status statistics tiles and status charts           |
+| Harmonised tonal | Shifted | 36     | Avatars, and the autofill tint of text fields and the search bar               |
 
-For a harmonised colour, also choose between the plain and tonal variants: tonal suits large,
-quiet surfaces such as avatars, while the plain roles keep more of the seed's
-chroma for small, emphatic elements such as status chips. Never rely on colour
-alone to convey meaning.
+Choose the first that applies:
+
+1. **Use a system role**, such as `--md-sys-color-error`, when one fits. Reach
+   for an extended colour only when the system roles don't cover the meaning.
+2. **Keep the original** when the colour itself is the information, because users
+   judge or choose it. Harmonising it would misrepresent the colour. Original
+   colours can clash with the palette around them.
+3. **Harmonise** when the hue carries a meaning, such as a status. It stays vivid
+   and recognisable, which suits small, emphatic elements, while sitting within
+   the palette. It no longer represents a real colour accurately.
+4. **Harmonise with the tonal variant** when the colour is decorative or fills a
+   large, quiet surface. Every colour has a similar strength, so none stands out.
+   It mutes vivid colours but strengthens dull ones, so grey looks teal.
+
+For example, these are the `color` roles in the default light theme at standard
+contrast:
+
+| Type             | Red       | Grey      |
+| ---------------- | --------- | --------- |
+| Original         | `#bb1614` | `#5e5e5f` |
+| Harmonised       | `#a53c00` | `#5e5e5f` |
+| Harmonised tonal | `#8e4d30` | `#006874` |
+
+Lightness always comes from the role, theme and contrast setting, so even an
+original colour doesn't match its seed exactly: Material's red 500 is `#f44336`.
+Never rely on colour alone to convey meaning.
 
 Inside a `[data-palette]` scope, link `/harmonized-colors/v1/<primary-hex>.css`
 alongside the palette stylesheet. It redeclares every harmonised role for
