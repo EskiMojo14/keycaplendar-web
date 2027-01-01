@@ -109,8 +109,9 @@ const tertiaryHueRotation = 60;
 
 export interface SeedPaletteOptions {
   /**
-   * Supplies the tertiary palette. Otherwise it's generated from the primary seed's hue, with the
-   * primary's chroma rather than Tonal Spot's weaker tertiary, to match the default theme.
+   * Supplies the tertiary palette. Otherwise it's generated from the primary seed's hue, with a
+   * fixed chroma of 36 rather than Tonal Spot's weaker 24, to match the default theme. This applies
+   * even when the primary keeps its own chroma, so a grey primary still gets a coloured tertiary.
    */
   tertiarySeed?: string;
   /** Keeps the primary seed's chroma rather than Tonal Spot's. Defaults to `false`. */
