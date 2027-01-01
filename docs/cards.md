@@ -151,7 +151,8 @@ on media when a particular crop is needed. Informative media needs alternative t
 
 Hover, focus, and press feedback only applies to primary actions, not static
 content cards. Disabled elevated cards use surface; disabled filled cards blend
-38% surface-variant over their container, matching the card token. Disabled text
+38% surface-container-highest over their container. Compose calls that colour
+surface-variant, which our palettes [leave out](image-palettes.md#omitted-roles). Disabled text
 uses 38% on-surface. Outlined cards strengthen their outline on keyboard focus. Borders
 are inset overlays, so variants and state changes don't shift content.
 Effects spring tokens animate shadow, color, outline, and state-layer changes,

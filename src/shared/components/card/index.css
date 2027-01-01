@@ -3,7 +3,7 @@
   --md-comp-card-content-color: var(--md-sys-color-on-surface);
   --md-comp-card-disabled-container-color: color-mix(
     in srgb,
-    var(--md-sys-color-surface-variant) 38%,
+    var(--md-sys-color-surface-container-highest) 38%,
     var(--md-comp-card-container-color)
   );
   --md-comp-card-container-elevation: var(--md-sys-elevation-shadow-level0);

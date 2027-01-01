@@ -78,12 +78,10 @@ small-text use. Check light/dark and standard/medium/high contrast, not only the
   - `tertiary-dim` is for actions related to a tertiary one that don't need immediate focus.
   - `error-dim` is for serious errors and emergency actions. Unlike the others, it's more
     urgent than its base role.
-- **Older exported roles:** `background`, `on-background`, and `surface-variant` remain
-  available for compatibility. Prefer `surface`, `on-surface`, and tone-based
-  surface containers for new UI. `on-surface-variant` is still a current text role.
-- **Surface tint:** retained for older elevation-overlay implementations; do not
-  treat it as a standalone container with `on-primary`. Prefer tone-based surface
-  containers instead of inventing tint overlays.
+- **Omitted roles:** Material's older `background`, `on-background`, `surface-variant`, and
+  `surface-tint` aren't available, because they duplicate `surface`, `on-surface`,
+  `surface-container-highest`, and `primary`. Use those instead. `on-surface-variant` is
+  still a current text role.
 - **Scrim and shadow:** effect colours, not content fills. A scrim dims content behind
   an overlay; shadow is used in a shadow definition. Their tokens do not encode an
   entire effect's opacity, geometry, or elevation.

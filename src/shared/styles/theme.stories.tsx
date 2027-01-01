@@ -75,7 +75,11 @@ const containers: Array<Swatch> = [
 ];
 const outlines: Array<Swatch> = [
   { label: "On Surface", background: "on-surface", foreground: "surface" },
-  { label: "On Surface Variant", background: "on-surface-variant", foreground: "surface-variant" },
+  {
+    label: "On Surface Variant",
+    background: "on-surface-variant",
+    foreground: "surface-container-highest",
+  },
   { label: "Outline", background: "outline", foreground: "surface" },
   { label: "Outline Variant", background: "outline-variant", foreground: "on-surface" },
 ];

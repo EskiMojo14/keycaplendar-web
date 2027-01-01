@@ -45,7 +45,7 @@ test("generates every existing system color token and readable light/dark role p
     ["tertiary", "on-tertiary"],
     ["error", "on-error"],
     ["surface", "on-surface"],
-    ["surface-variant", "on-surface-variant"],
+    ["surface-container-highest", "on-surface-variant"],
   ]) {
     const backgroundColors = styles[`--md-sys-color-${background}`]?.match(/#[\da-f]{6}/g);
     const foregroundColors = styles[`--md-sys-color-${foreground}`]?.match(/#[\da-f]{6}/g);
