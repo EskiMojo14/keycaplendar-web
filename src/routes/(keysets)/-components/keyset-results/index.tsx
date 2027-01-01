@@ -1,9 +1,5 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import {
-  QueryErrorResetBoundary,
-  useQueryErrorResetBoundary,
-  useSuspenseInfiniteQuery,
-} from "@tanstack/react-query";
+import { QueryErrorResetBoundary, useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { Suspense, useMemo, type ReactNode } from "react";
 
@@ -18,6 +14,7 @@ import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { useView } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
+import { useQueryRetry } from "#/shared/hooks/use-query-retry";
 
 import * as copy from "./copy";
 
@@ -57,7 +54,7 @@ export function KeysetResults(props: KeysetResultsProps) {
 }
 
 function ResultsError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
+  const retry = useQueryRetry(reset);
   return (
     <EmptyState
       backdrop={backdrop}
@@ -65,13 +62,7 @@ function ResultsError({ reset }: ErrorComponentProps) {
       title={copy.error}
       headingLevel={1}
       action={
-        <Button
-          color="outlined"
-          onClick={() => {
-            queryReset.reset();
-            reset();
-          }}
-        >
+        <Button color="outlined" onClick={retry}>
           {copy.retry}
         </Button>
       }

@@ -3,7 +3,6 @@ import {
   QueryErrorResetBoundary,
   useMutation,
   useQueryClient,
-  useQueryErrorResetBoundary,
   useSuspenseInfiniteQuery,
   useSuspenseQuery,
   type InfiniteData,
@@ -36,6 +35,7 @@ import { List } from "#/shared/components/list";
 import { LoadingPlaceholder } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
+import { useQueryRetry } from "#/shared/hooks/use-query-retry";
 import { deleteUserFn, getCurrentAccount } from "#/shared/lib/auth";
 import { avatarStorageUrl } from "#/shared/lib/auth/account";
 import { resetUserProfileFn } from "#/shared/lib/auth/profile";
@@ -87,7 +87,7 @@ export function UserList() {
 }
 
 function UserListError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
+  const retry = useQueryRetry(reset);
   return (
     <EmptyState
       backdrop={usersBackdrop}
@@ -95,13 +95,7 @@ function UserListError({ reset }: ErrorComponentProps) {
       title={copy.list.errorTitle}
       supporting={<span role="alert">{copy.list.errorDescription}</span>}
       action={
-        <Button
-          color="outlined"
-          onClick={() => {
-            queryReset.reset();
-            reset();
-          }}
-        >
+        <Button color="outlined" onClick={retry}>
           {copy.list.retry}
         </Button>
       }

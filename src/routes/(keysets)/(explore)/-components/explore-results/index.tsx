@@ -1,9 +1,5 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import {
-  QueryErrorResetBoundary,
-  useQueryErrorResetBoundary,
-  useSuspenseInfiniteQuery,
-} from "@tanstack/react-query";
+import { QueryErrorResetBoundary, useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
 import { Suspense, useMemo } from "react";
 
@@ -25,6 +21,7 @@ import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { useView } from "#/shared/components/prefs/context";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
+import { useQueryRetry } from "#/shared/hooks/use-query-retry";
 import type { Keyset } from "#/shared/lib/keysets";
 
 const backdrop = materialShape("Cookie4Sided");
@@ -97,7 +94,7 @@ export function ExploreResults(props: ExploreResultsProps) {
 }
 
 function ResultsError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
+  const retry = useQueryRetry(reset);
   return (
     <EmptyState
       backdrop={backdrop}
@@ -105,13 +102,7 @@ function ResultsError({ reset }: ErrorComponentProps) {
       title={copy.results.error}
       headingLevel={1}
       action={
-        <Button
-          color="outlined"
-          onClick={() => {
-            queryReset.reset();
-            reset();
-          }}
-        >
+        <Button color="outlined" onClick={retry}>
           {copy.results.retry}
         </Button>
       }

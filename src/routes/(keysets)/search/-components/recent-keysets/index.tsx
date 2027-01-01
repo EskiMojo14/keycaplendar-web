@@ -1,8 +1,4 @@
-import {
-  QueryErrorResetBoundary,
-  useQueryErrorResetBoundary,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import { QueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
 import { CatchBoundary, linkOptions, type ErrorComponentProps } from "@tanstack/react-router";
 import { Suspense, useId, useState } from "react";
 import BEMHelper from "react-bem-helper";
@@ -22,6 +18,7 @@ import { Carousel } from "#/shared/components/carousel";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextPulse } from "#/shared/components/text-pulse";
+import { useQueryRetry } from "#/shared/hooks/use-query-retry";
 import { useKeysetPalette } from "#/shared/lib/keysets/use-keyset-palette";
 import { useAppSelector } from "#/shared/store/hooks";
 import { selectKeysetDetailTransitionSource } from "#/shared/store/ui";
@@ -75,16 +72,13 @@ function RecentKeysetsLoading() {
 
 /** Searching still works without these sets, so their failure leaves the usual prompt in place. */
 function RecentKeysetsError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
+  const retry = useQueryRetry(reset);
   useFetchErrorSnackbar({
     failed: true,
     errorUpdatedAt: 0,
     message: copy.recent.error,
     retryLabel: copy.recent.retry,
-    retry: async () => {
-      queryReset.reset();
-      reset();
-    },
+    retry,
   });
   return <SearchEmptyState emphasizeTitle={false} />;
 }

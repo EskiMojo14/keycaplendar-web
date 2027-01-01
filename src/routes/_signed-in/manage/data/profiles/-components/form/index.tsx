@@ -3,7 +3,6 @@ import {
   QueryErrorResetBoundary,
   useMutation,
   useQueryClient,
-  useQueryErrorResetBoundary,
   useSuspenseQueries,
   useSuspenseQuery,
 } from "@tanstack/react-query";
@@ -27,6 +26,7 @@ import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { FieldRequirements, RequiredFieldsKey } from "#/shared/components/field-requirements";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
+import { useQueryRetry } from "#/shared/hooks/use-query-retry";
 import { resetFailedQuery } from "#/shared/lib/query";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
 import { modalClosed, selectModalProps } from "#/shared/store/ui";
@@ -286,18 +286,9 @@ function ProfileFormBoundary({ original }: ProfileFormProps) {
 }
 
 function ProfileFormError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
+  const retry = useQueryRetry(reset);
   const selected = useAppSelector((state) => selectModalProps(state, "profile"));
-  return (
-    <ProfileFormFallback
-      editing={selected?.name !== undefined}
-      error
-      retry={() => {
-        queryReset.reset();
-        reset();
-      }}
-    />
-  );
+  return <ProfileFormFallback editing={selected?.name !== undefined} error retry={retry} />;
 }
 
 interface SelectedProfileDialogProps {

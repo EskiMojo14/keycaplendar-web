@@ -5,7 +5,6 @@ import { useDebouncedValue } from "@tanstack/react-pacer";
 import {
   QueryErrorResetBoundary,
   useQueryClient,
-  useQueryErrorResetBoundary,
   useSuspenseQueries,
   useSuspenseQuery,
 } from "@tanstack/react-query";
@@ -58,6 +57,7 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import { Toolbar } from "#/shared/components/toolbar";
 import { useKeyboardInset } from "#/shared/hooks/use-keyboard-inset";
+import { useQueryRetry } from "#/shared/hooks/use-query-retry";
 import { mergeRefs } from "#/shared/lib/merge-refs";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { modalOpened } from "#/shared/store/ui";
@@ -153,7 +153,7 @@ function SeedCandidates({
 }
 
 function SeedCandidatesError({ error, reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
+  const retry = useQueryRetry(reset);
   if (
     error instanceof ThumbnailCandidateSizeError ||
     error instanceof ThumbnailCandidateImageError
@@ -167,14 +167,7 @@ function SeedCandidatesError({ error, reset }: ErrorComponentProps) {
   return (
     <div {...bem({ element: "seed-error" })}>
       <p role="alert">{copy.fields.seedColourError}</p>
-      <Button
-        type="button"
-        color="text"
-        onClick={() => {
-          queryReset.reset();
-          reset();
-        }}
-      >
+      <Button type="button" color="text" onClick={retry}>
         {copy.retry}
       </Button>
     </div>

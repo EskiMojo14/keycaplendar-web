@@ -1,9 +1,4 @@
-import {
-  QueryErrorResetBoundary,
-  useMutation,
-  useQueryErrorResetBoundary,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import { QueryErrorResetBoundary, useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { Suspense, useState } from "react";
 import BEMHelper from "react-bem-helper";
@@ -15,6 +10,7 @@ import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { List, SelectableListItem } from "#/shared/components/list";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
+import { useQueryRetry } from "#/shared/hooks/use-query-retry";
 import type { PublicProfile } from "#/shared/lib/auth/account";
 import {
   collectionChoicesOptions,
@@ -118,17 +114,11 @@ export function CollectionsDialog({ open, onClose, creator, ...props }: Collecti
 }
 
 function ChoicesError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
+  const retry = useQueryRetry(reset);
   return (
     <>
       <p role="alert">{copy.loadError}</p>
-      <Button
-        color="outlined"
-        onClick={() => {
-          queryReset.reset();
-          reset();
-        }}
-      >
+      <Button color="outlined" onClick={retry}>
         {copy.retry}
       </Button>
     </>
