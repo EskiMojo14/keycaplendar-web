@@ -558,6 +558,9 @@ function withoutKeyset(
   };
 }
 
+/** Only a toggle that is still the latest, and that changes something, sends a request. */
+type SavedSetOutcome = "superseded" | "unchanged" | "saved";
+
 function SavedSetsData({
   supabase,
   accountId,
@@ -590,7 +593,7 @@ function SavedSetsData({
   const mutation = useMutation({
     mutationKey,
     scope: savedSetMutationScope(accountId, keysetId),
-    mutationFn: async (request: SavedSetToggle) => {
+    mutationFn: async (request: SavedSetToggle): Promise<SavedSetOutcome> => {
       const { category, selected } = request;
       // Scoped mutations wait their turn; only the latest queued intent needs a request.
       const queued = queryClient.getMutationCache().findAll({
@@ -605,12 +608,13 @@ function SavedSetsData({
         return isSavedSetToggle(next) && next.category === category;
       });
       const confirmed = queryClient.getQueryData<Array<UserKeysetCategory>>(options.queryKey);
-      if (superseded || (confirmed && confirmed.includes(category) === !selected)) return false;
+      if (superseded) return "superseded";
+      if (confirmed && confirmed.includes(category) === !selected) return "unchanged";
 
       const data = { keysetId, category };
       if (selected) await remove({ data });
       else await add({ data });
-      return true;
+      return "saved";
     },
     onMutate: async ({ category }) => {
       await promiseAllKeyed({
@@ -626,8 +630,8 @@ function SavedSetsData({
             : undefined,
       });
     },
-    onSuccess: (saved, { category, selected }) => {
-      if (!saved) return;
+    onSuccess: (outcome, { category, selected }) => {
+      if (outcome !== "saved") return;
       queryClient.setQueryData<Array<UserKeysetCategory>>(options.queryKey, (previous) => {
         if (!previous) return previous;
         if (selected) return previous.filter((item) => item !== category);
