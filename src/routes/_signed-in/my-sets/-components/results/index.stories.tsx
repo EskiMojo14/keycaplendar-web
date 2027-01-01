@@ -118,8 +118,8 @@ export const Populated = meta.story({
     msw.use(http.post(endpoint, () => resultsResponse(keysets)));
   },
   play: async ({ canvas }) => {
-    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible());
     await expect(canvas.getByRole("heading", { name: "KAT (1)", level: 2 })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "WS (1)", level: 2 })).toBeVisible();
   },
@@ -137,7 +137,7 @@ export const ListPreference = meta.story({
     msw.use(http.post(endpoint, () => resultsResponse(keysets)));
   },
   play: async ({ canvas }) => {
-    await expect(canvas.findByRole("link", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("link", { name: "KAT Lich" })).toBeVisible());
     await expect(canvas.getByRole("heading", { name: "KAT (1)", level: 2 })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Open page for KAT Lich" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Open page for WS Mizu" })).toBeVisible();
@@ -171,7 +171,9 @@ export const PaginatedList = meta.story({
     const first = await canvas.findByRole("link", { name: "KAT Colourway 1" });
     await expect(canvas.getByRole("heading", { name: "KAT (25)" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Load more sets" }));
-    await expect(canvas.findByRole("link", { name: "KAT Colourway 25" })).resolves.toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole("link", { name: "KAT Colourway 25" })).toBeVisible(),
+    );
     await expect(canvas.getByRole("link", { name: "KAT Colourway 1" })).toBe(first);
   },
 });
@@ -288,7 +290,7 @@ export const ErrorState = meta.story({
     ).resolves.toBeVisible();
     msw.use(http.post(endpoint, () => resultsResponse(keysets)));
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
-    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible());
   },
 });
 
@@ -315,7 +317,7 @@ export const EmptyRefreshError = meta.story({
     await expect(canvas.getByRole("heading", { name: "No favourite sets yet" })).toBeVisible();
     msw.use(http.post(endpoint, () => resultsResponse(keysets)));
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
-    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible());
   },
 });
 
@@ -333,7 +335,7 @@ export const Refreshing = meta.story({
       }),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Refresh results" }));
-    await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible());
     await expect(
       canvas.queryByRole("progressbar", { name: "Loading sets…" }),
     ).not.toBeInTheDocument();
@@ -358,10 +360,10 @@ export const RefreshError = meta.story({
         ).toBeVisible(),
       { timeout: 5000 },
     );
-    await expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible());
     msw.use(http.post(endpoint, () => resultsResponse(keysets.slice(1))));
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
-    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible());
     await waitFor(() =>
       expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument(),
     );

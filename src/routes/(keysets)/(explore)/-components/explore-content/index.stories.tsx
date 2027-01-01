@@ -373,7 +373,7 @@ async function filterPrepared(canvas: ReturnType<typeof within>, label: string) 
 
 export const ColourFiltering = meta.story({
   play: async ({ canvas, userEvent, args }) => {
-    await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("article", { name: "KAT Lich" })).toBeVisible());
     await filterPrepared(canvas, "Colours");
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
     const field = await canvas.findByRole("combobox", { name: "Colours" });
@@ -384,7 +384,7 @@ export const ColourFiltering = meta.story({
     await userEvent.click(within(generic).getByRole("option", { name: "Purple" }));
     await userEvent.click(within(generic).getByRole("option", { name: "Blue" }));
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("article", { name: "WS Mizu" })).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Match every selected colour" }));
     await expect(canvas.findByRole("heading", { name: "No matching sets" })).resolves.toBeVisible();
 
@@ -395,16 +395,16 @@ export const ColourFiltering = meta.story({
       within(canvas.getByRole("group", { name: "Generic" })).getByRole("option", { name: "Blue" }),
     );
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("article", { name: "WS Mizu" })).toBeVisible());
     await expect(canvas.queryByRole("article", { name: "KAT Lich" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Clear Colours" }));
-    await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("article", { name: "KAT Lich" })).toBeVisible());
   },
 });
 
 export const Sorting = meta.story({
   play: async ({ canvas, userEvent, msw }) => {
-    await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("article", { name: "KAT Lich" })).toBeVisible());
     using gate = createDisposablePromise();
     msw.use(
       http.post<never, ResultRequest>(endpoint, async ({ request }) => {
@@ -431,24 +431,24 @@ export const Sorting = meta.story({
 export const ProfileExclusion = meta.story({
   name: "Profile exclusion",
   play: async ({ canvas, userEvent, args }) => {
-    await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("article", { name: "WS Mizu" })).toBeVisible());
     await filterPrepared(canvas, "Profiles");
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
     await userEvent.click(await canvas.findByRole("button", { name: "Exclude Profiles" }));
     // Nothing is excluded yet, so every set stays.
-    await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("article", { name: "WS Mizu" })).toBeVisible());
 
     const anyCherry = canvas.getByRole("button", { name: "Any Cherry" });
     await userEvent.click(anyCherry);
     await waitFor(() =>
       expect(canvas.queryByRole("article", { name: "WS Mizu" })).not.toBeInTheDocument(),
     );
-    await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("article", { name: "KAT Lich" })).toBeVisible());
     await expect(canvas.getByRole("combobox", { name: "Profiles" })).toHaveValue("WS");
 
     // Changing mode keeps Cherry chosen, and shows only those sets instead.
     await userEvent.click(canvas.getByRole("button", { name: "Include Profiles" }));
-    await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("article", { name: "WS Mizu" })).toBeVisible());
     await waitFor(() =>
       expect(canvas.queryByRole("article", { name: "KAT Lich" })).not.toBeInTheDocument(),
     );
@@ -470,14 +470,14 @@ export const ProfileExclusion = meta.story({
 
 export const MaterialFiltering = meta.story({
   play: async ({ canvas, userEvent, args }) => {
-    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible());
     await filterPrepared(canvas, "Materials");
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
     await waitFor(() => expect(canvas.getByRole("combobox", { name: "Materials" })).toBeVisible());
     await userEvent.click(canvas.getByRole("combobox", { name: "Materials" }));
     await userEvent.click(canvas.getByRole("option", { name: "PBT" }));
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "KAT Lich" })).toBeVisible());
     await waitFor(() =>
       expect(canvas.queryByRole("heading", { name: "WS Mizu" })).not.toBeInTheDocument(),
     );
@@ -485,7 +485,7 @@ export const MaterialFiltering = meta.story({
 
     // Excluding keeps the choice, and shows the other sets instead.
     await userEvent.click(canvas.getByRole("button", { name: "Exclude Materials" }));
-    await expect(canvas.findByRole("heading", { name: "WS Mizu" })).resolves.toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "WS Mizu" })).toBeVisible());
     await waitFor(() =>
       expect(canvas.queryByRole("heading", { name: "KAT Lich" })).not.toBeInTheDocument(),
     );

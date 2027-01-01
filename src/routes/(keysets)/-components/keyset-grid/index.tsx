@@ -1,3 +1,4 @@
+import { useHydrated } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
@@ -39,6 +40,8 @@ export function KeysetGrid({
   suspendPalette = false,
   renderSummary,
 }: KeysetGridProps) {
+  // Server-rendered cards are already visible, so only cards added later animate in.
+  const hydrated = useHydrated();
   const detailSource = useAppSelector(selectKeysetDetailTransitionSource);
   const entries = useKeysetResultEntries(keysets, groupBy, designerOrder, orderedEntries);
   const { displayedEntries, displayedGroupBy, gridRef } = useKeysetGridTransition(entries, groupBy);
@@ -55,6 +58,7 @@ export function KeysetGrid({
         <ol
           {...bem("grid")}
           ref={gridRef}
+          data-animate-entry={hydrated ? "" : undefined}
           data-keyset-detail-source={detailSource ? "" : undefined}
         >
           {displayedEntries.flatMap(({ keyset, recordDate, group, groupCount }, index) => {
