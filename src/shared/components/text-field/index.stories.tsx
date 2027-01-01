@@ -124,6 +124,7 @@ export const Error = Default.extend({
     autoComplete: "email",
   },
 });
+export const ErrorHighContrast = Error.extend({ globals: { contrast: "high" } });
 export const Disabled = Populated.extend({ args: { disabled: true } });
 export const ReadOnly = Populated.extend({ args: { readOnly: true } });
 export const Required = Default.extend({ args: { required: true } });

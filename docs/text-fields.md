@@ -198,16 +198,18 @@ Density changes the container to 48px/56px/64px without scaling type or icons.
 Larger text can grow the container further. Interactive trailing buttons use a
 48px slot with a 4px end inset, keeping their icon 16px from the edge and from the text.
 
-| State       | Container                               | Outline / label                         | Other roles                                           |
-| ----------- | --------------------------------------- | --------------------------------------- | ----------------------------------------------------- |
-| Enabled     | Filled: surface-container               | Outline / on-surface-variant            | Input: on-surface; icons and help: on-surface-variant |
-| Hover       | 8% on-surface state layer over the fill | Unchanged                               | Unchanged                                             |
-| Focus       | Unchanged                               | Primary 2px / unchanged                 | Primary caret                                         |
-| Error       | Filled: error-container                 | Error / error                           | Error caret, trailing icon and supporting text        |
-| Error hover | 8% state layer over the error fill      | On-error-container / on-error-container | Trailing icon: on-error-container                     |
-| Disabled    | Filled: on-surface 4%                   | On-surface 12% / on-surface 38%         | Input, icons and help: on-surface 38%                 |
+| State    | Container                               | Outline / label                 | Other roles                                           |
+| -------- | --------------------------------------- | ------------------------------- | ----------------------------------------------------- |
+| Enabled  | Filled: surface-container               | Outline / on-surface-variant    | Input: on-surface; icons and help: on-surface-variant |
+| Hover    | 8% on-surface state layer over the fill | Unchanged                       | Unchanged                                             |
+| Focus    | Unchanged                               | Primary 2px / unchanged         | Primary caret                                         |
+| Error    | Filled: error-container                 | Error / error                   | Error caret, trailing icon and supporting text        |
+| Disabled | Filled: on-surface 4%                   | On-surface 12% / on-surface 38% | Input, icons and help: on-surface 38%                 |
 
-Filled errors use on-error-container for the input and leading icon.
+Filled errors use on-error-container for everything inside the container: the
+label, input, icons and caret. At medium and high contrast, error is only
+readable on the page, and on-error-container only on error-container, so neither
+changes on hover.
 Focus wins over hover; error wins over normal focus; disabled wins over error.
 
 MD3 Expressive removes the focus indicator. This component keeps a 2px primary
