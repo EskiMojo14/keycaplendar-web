@@ -16,9 +16,13 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 import bem from "react-bem-helper";
 
+import {
+  useFetchErrorSnackbar,
+  useRefetchErrorSnackbar,
+} from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { AdminUserItem } from "#/routes/_signed-in/manage/_admin/users/-components/list/item";
 import type {
   AdminUser,
@@ -37,7 +41,7 @@ import { avatarStorageUrl } from "#/shared/lib/auth/account";
 import { resetUserProfileFn } from "#/shared/lib/auth/profile";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { getPreferences } from "#/shared/lib/preferences";
-import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
+import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient } from "#types/supabase";
@@ -115,24 +119,23 @@ function UserListResults({ supabase, filters }: UserListResultsProps) {
   const designersQuery = useSuspenseQuery(adminDesignerOptions(supabase, filters.accountId));
   const users = usersQuery.data.pages.flatMap((page) => page.users);
 
-  useQueryErrorSnackbar(
-    usersQuery.isRefetchError,
-    usersQuery.errorUpdatedAt,
-    copy.list.refreshUsersError,
-    usersQuery.refetch,
-  );
-  useQueryErrorSnackbar(
-    designersQuery.isRefetchError,
-    designersQuery.errorUpdatedAt,
-    copy.list.refreshDesignersError,
-    designersQuery.refetch,
-  );
-  useQueryErrorSnackbar(
-    usersQuery.isFetchNextPageError,
-    usersQuery.errorUpdatedAt,
-    copy.list.moreError,
-    usersQuery.fetchNextPage,
-  );
+  useRefetchErrorSnackbar({
+    query: usersQuery,
+    message: copy.list.refreshUsersError,
+    retryLabel: copy.list.retry,
+  });
+  useRefetchErrorSnackbar({
+    query: designersQuery,
+    message: copy.list.refreshDesignersError,
+    retryLabel: copy.list.retry,
+  });
+  useFetchErrorSnackbar({
+    failed: usersQuery.isFetchNextPageError,
+    errorUpdatedAt: usersQuery.errorUpdatedAt,
+    message: copy.list.moreError,
+    retryLabel: copy.list.retry,
+    retry: usersQuery.fetchNextPage,
+  });
 
   return (
     <div {...listBem()}>
@@ -187,30 +190,6 @@ function UserListResults({ supabase, filters }: UserListResultsProps) {
       )}
     </div>
   );
-}
-
-function useQueryErrorSnackbar(
-  failed: boolean,
-  errorUpdatedAt: number,
-  message: string,
-  retry: () => Promise<unknown>,
-) {
-  const dispatch = useAppDispatch();
-  useEffect(() => {
-    if (!failed) return undefined;
-    const id = dispatch(
-      showSnackbar({
-        message,
-        sound: "error",
-        action: { label: copy.list.retry, onClick: () => void retry() },
-      }),
-    );
-    return () => {
-      dispatch(snackbarDismissed(id));
-    };
-    // A failed retry needs a fresh notification even if the query stays in error.
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [dispatch, failed, errorUpdatedAt, message, retry]);
 }
 
 /** Invalidates the user list and the designer queries that a user's editor access affects. */

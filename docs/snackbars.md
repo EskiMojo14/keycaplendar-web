@@ -109,7 +109,8 @@ usual loading and error boundaries.
 
 Search, My Sets and keyset details share
 [`useFetchErrorSnackbar`](<../src/routes/(keysets)/-components/use-fetch-error-snackbar.ts>)
-for this lifecycle.
+for this lifecycle. To report the background refetches of a single query, pass it to
+`useRefetchErrorSnackbar` from the same file.
 
 Saved-set status on keyset details also uses a retryable snackbar for initial
 failures, keeping sharing and seed-colour actions available while saved-set

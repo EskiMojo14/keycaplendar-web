@@ -37,3 +37,28 @@ export function useFetchErrorSnackbar({
     // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [dispatch, failed, errorUpdatedAt, message, retryLabel]);
 }
+
+interface RefetchErrorSnackbarOptions {
+  query: {
+    isRefetchError: boolean;
+    errorUpdatedAt: number;
+    refetch: () => Promise<unknown>;
+  };
+  message: string;
+  retryLabel: string;
+}
+
+/** Reports a query's failed background refetches, with a retry that refetches it. */
+export function useRefetchErrorSnackbar({
+  query,
+  message,
+  retryLabel,
+}: RefetchErrorSnackbarOptions) {
+  useFetchErrorSnackbar({
+    failed: query.isRefetchError,
+    errorUpdatedAt: query.errorUpdatedAt,
+    message,
+    retryLabel,
+    retry: query.refetch,
+  });
+}

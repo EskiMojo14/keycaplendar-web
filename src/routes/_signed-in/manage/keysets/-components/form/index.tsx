@@ -19,7 +19,7 @@ import { Suspense, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 import type * as v from "valibot";
 
-import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import { useRefetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { ColourForm, SystemForm } from "#/routes/_signed-in/manage/data/colours/-components/form";
 import { DesignerDialogs } from "#/routes/_signed-in/manage/data/designers/-components/form";
 import { ManufacturerDialogs } from "#/routes/_signed-in/manage/data/manufacturers/-components/form";
@@ -263,61 +263,45 @@ export function KeysetForm({
     useSuspenseQueries({
       queries: keysetFormQueries(supabase),
     });
-  useFetchErrorSnackbar({
-    failed: colourSystems.isRefetchError,
-    errorUpdatedAt: colourSystems.errorUpdatedAt,
+  useRefetchErrorSnackbar({
+    query: colourSystems,
     message: copy.colourSystemsRefreshError,
     retryLabel: copy.retry,
-    retry: () => colourSystems.refetch(),
   });
-  useFetchErrorSnackbar({
-    failed: colours.isRefetchError,
-    errorUpdatedAt: colours.errorUpdatedAt,
+  useRefetchErrorSnackbar({
+    query: colours,
     message: copy.coloursRefreshError,
     retryLabel: copy.retry,
-    retry: () => colours.refetch(),
   });
-  useFetchErrorSnackbar({
-    failed: profiles.isRefetchError,
-    errorUpdatedAt: profiles.errorUpdatedAt,
+  useRefetchErrorSnackbar({
+    query: profiles,
     message: copy.profilesRefreshError,
     retryLabel: copy.retry,
-    retry: () => profiles.refetch(),
   });
-  useFetchErrorSnackbar({
-    failed: manufacturers.isRefetchError,
-    errorUpdatedAt: manufacturers.errorUpdatedAt,
+  useRefetchErrorSnackbar({
+    query: manufacturers,
     message: copy.manufacturersRefreshError,
     retryLabel: copy.retry,
-    retry: () => manufacturers.refetch(),
   });
-  useFetchErrorSnackbar({
-    failed: materials.isRefetchError,
-    errorUpdatedAt: materials.errorUpdatedAt,
+  useRefetchErrorSnackbar({
+    query: materials,
     message: copy.materialsRefreshError,
     retryLabel: copy.retry,
-    retry: () => materials.refetch(),
   });
-  useFetchErrorSnackbar({
-    failed: designers.isRefetchError,
-    errorUpdatedAt: designers.errorUpdatedAt,
+  useRefetchErrorSnackbar({
+    query: designers,
     message: copy.designersRefreshError,
     retryLabel: copy.retry,
-    retry: () => designers.refetch(),
   });
-  useFetchErrorSnackbar({
-    failed: vendors.isRefetchError,
-    errorUpdatedAt: vendors.errorUpdatedAt,
+  useRefetchErrorSnackbar({
+    query: vendors,
     message: copy.vendorsRefreshError,
     retryLabel: copy.retry,
-    retry: () => vendors.refetch(),
   });
-  useFetchErrorSnackbar({
-    failed: regions.isRefetchError,
-    errorUpdatedAt: regions.errorUpdatedAt,
+  useRefetchErrorSnackbar({
+    query: regions,
     message: copy.regionsRefreshError,
     retryLabel: copy.retry,
-    retry: () => regions.refetch(),
   });
 
   const form = f.useForm({
