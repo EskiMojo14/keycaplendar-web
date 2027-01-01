@@ -68,9 +68,16 @@ small-text use. Check light/dark and standard/medium/high contrast, not only the
   Do not use fixed fills as text/icons on surfaces: their surface contrast is not
   guaranteed. This project's exported contrast schemes can change fixed values;
   "fixed" does not mean immutable across contrast settings.
-- **Dim accents:** `primary-dim`, `secondary-dim`, `tertiary-dim`, and `error-dim` are
-  alternative shades from Material's 2025 colour rules. No component uses them. Don't put
-  text on them in dark themes, where the matching `on-*` role can fall below 4.5:1.
+- **Dim accents:** `primary-dim`, `secondary-dim`, `tertiary-dim`, and `error-dim` come from
+  Material's 2025 colour rules and are meant for Wear OS. Compose Material 3 for phones
+  doesn't have them, and no component here uses them, so prefer a base or container role.
+  Don't put text on them in dark themes, where the matching `on-*` role can fall below 4.5:1
+  (see [Dim roles](../../../docs/image-palettes.md#dim-roles)). On watches:
+  - `primary-dim` is for supporting items beside a `primary` main action.
+  - `secondary-dim` is for passive elements in dense areas.
+  - `tertiary-dim` is for actions related to a tertiary one that don't need immediate focus.
+  - `error-dim` is for serious errors and emergency actions. Unlike the others, it's more
+    urgent than its base role.
 - **Older exported roles:** `background`, `on-background`, and `surface-variant` remain
   available for compatibility. Prefer `surface`, `on-surface`, and tone-based
   surface containers for new UI. `on-surface-variant` is still a current text role.
@@ -119,4 +126,5 @@ The generator also emits per-scheme lightness flags used by the
 
 - [Material 3: colour roles, pairing, surfaces, outlines, and fixed accents](https://m3.material.io/styles/color/roles)
 - [Material 3: colour system updates and contrast levels](https://m3.material.io/styles/color/overview)
+- [Wear OS: colour roles, including the dim accents](https://developer.android.com/design/ui/wear/guides/styles/color/roles-tokens)
 - [Flutter's Material 3 migration: compatibility roles and tone-based surfaces](https://docs.flutter.dev/release/breaking-changes/new-color-scheme-roles)
