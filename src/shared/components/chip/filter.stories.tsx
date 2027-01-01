@@ -96,7 +96,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "MD3 Expressive filter chips use 12px corners when unselected and fully rounded corners when selected. They narrow a collection or open filtering options. Selection is controlled; its checkmark replaces the leading icon. aria-expanded adds a decorative dropdown indicator unless a trailingIcon is supplied. Use onRemove with removeLabel for a separate remove action. Link versions derive selection from aria-current rather than exposing selected.",
+          "MD3 Expressive filter chips use 12px corners when unselected and fully rounded corners when selected, changing to 8px while pressed. They narrow a collection or open filtering options. Selection is controlled; its checkmark replaces the leading icon. aria-expanded adds a decorative dropdown indicator unless a trailingIcon is supplied. Use onRemove with removeLabel for a separate remove action. Link versions derive selection from aria-current rather than exposing selected.",
       },
     },
   },

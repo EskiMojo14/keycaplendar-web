@@ -10,6 +10,7 @@
   --md-comp-chip-container-shape: var(--md-sys-shape-small);
   /* A finite pill radius keeps corner interpolation smooth. */
   --md-comp-chip-pill-container-shape: calc(var(--md-comp-chip-container-height) / 2);
+  --md-comp-chip-pressed-container-shape: var(--md-sys-shape-small);
   --md-comp-chip-outline-color: var(--md-sys-color-outline-variant);
   --md-comp-chip-icon-color: var(--md-sys-color-on-surface-variant);
   --md-comp-chip-leading-space: 16px;
@@ -160,6 +161,12 @@
       > .chip__action:focus-visible
     ) {
     --md-comp-chip-outline-color: var(--md-sys-color-on-surface-variant);
+  }
+
+  &:is(.chip--variant-filter, .chip--variant-input):not(.chip--disabled):has(
+      > :is(.chip__action, .chip__remove):not(:disabled, [aria-disabled="true"]):active
+    ) {
+    --md-comp-chip-container-shape: var(--md-comp-chip-pressed-container-shape);
   }
 
   &:is(.chip--disabled, :has(> .chip__action:disabled)) {

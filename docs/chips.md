@@ -160,7 +160,8 @@ Long labels truncate while keeping the close action visible.
 
 Expressive filter and input chips use medium (12px) corners when unselected
 and full corners when selected. Input chips with avatars are fully rounded in
-both states. Display chips keep the small (8px) corner.
+both states. All of them change to small (8px) corners while pressed. Display
+chips keep the small (8px) corner.
 Flat outlines use `outline-variant`, selected containers use
 `secondary-container`, and elevated containers use `surface-container-low`.
 Unselected filter icons use `on-surface-variant`. Selected filter checkmarks use
