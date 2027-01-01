@@ -87,6 +87,9 @@ interface PreferencePickerProps<Value extends string> {
   value: NoInfer<Value>;
   /** Receives the control that chose the value, for changes that are revealed from it. */
   onChange: (value: NoInfer<Value>, origin: HTMLElement) => void;
+  /** Called when a value is hovered or focused, so that choosing it can be quicker. */
+  onIntent?: (value: NoInfer<Value>) => void;
+  onIntentEnd?: () => void;
 }
 
 function PreferencePicker<Value extends string>({
@@ -94,6 +97,8 @@ function PreferencePicker<Value extends string>({
   options,
   value,
   onChange,
+  onIntent,
+  onIntentEnd,
 }: PreferencePickerProps<Value>) {
   const labelId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
@@ -116,6 +121,10 @@ function PreferencePicker<Value extends string>({
               color="tonal"
               icon={option.icon}
               selected={option.value === value}
+              onPointerEnter={() => option.value !== value && onIntent?.(option.value)}
+              onPointerLeave={onIntentEnd}
+              onFocus={() => option.value !== value && onIntent?.(option.value)}
+              onBlur={onIntentEnd}
               onClick={(event) => {
                 if (option.value === value) {
                   event.preventDefault();
@@ -144,13 +153,15 @@ function PreferencePicker<Value extends string>({
 }
 
 function ColorStyleSetting() {
-  const { selectedStyle, applyStyle } = useColorStyleTransition();
+  const { selectedStyle, applyStyle, preloadStyle, cancelPreload } = useColorStyleTransition();
   return (
     <PreferencePicker
       label={copy.colorStyle.label}
       options={colorStyleOptions}
       value={selectedStyle}
       onChange={(style, origin) => void applyStyle(style, origin)}
+      onIntent={preloadStyle}
+      onIntentEnd={cancelPreload}
     />
   );
 }

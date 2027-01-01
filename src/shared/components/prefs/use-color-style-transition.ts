@@ -1,5 +1,6 @@
+import { useDebouncer } from "@tanstack/react-pacer";
 import { useState } from "react";
-import { flushSync } from "react-dom";
+import { flushSync, preload } from "react-dom";
 
 import type { ColorStylePreference } from "#/shared/constants/preferences";
 import {
@@ -65,15 +66,31 @@ export function useColorStyleTransition() {
   const clearPending = (style: ColorStylePreference) =>
     setPendingStyle((current) => (current === style ? undefined : current));
 
-  async function applyStyle(style: ColorStylePreference, origin: HTMLElement) {
-    const isLatest = beginPaletteChange();
-    setPendingStyle(style);
+  function stylesheets(style: ColorStylePreference) {
     const site = sitePalette({ seedColor, accentColor, preservePrimaryChroma, colorStyle: style });
     const optional = nestedStylesheets(colorStyle, style);
     if (site) optional.push(site.harmonizedHref);
+    return { required: site?.href, optional };
+  }
+
+  // Wait for the pointer to settle, as passing over every style would request all their palettes.
+  const preloadStyle = useDebouncer(
+    (style: ColorStylePreference) => {
+      const { required, optional } = stylesheets(style);
+      if (required) preload(required, { as: "style" });
+      for (const path of optional) preload(path, { as: "style" });
+    },
+    { wait: 100 },
+  );
+
+  async function applyStyle(style: ColorStylePreference, origin: HTMLElement) {
+    const isLatest = beginPaletteChange();
+    setPendingStyle(style);
+    preloadStyle.cancel();
+    const { required, optional } = stylesheets(style);
     try {
       await Promise.all([
-        site && loadStylesheet(site.href),
+        required && loadStylesheet(required),
         ...optional.map((path) =>
           loadStylesheet(path).catch((error: unknown) => {
             console.error("Could not load a palette in the new colour style.", error);
@@ -96,5 +113,10 @@ export function useColorStyleTransition() {
     }
   }
 
-  return { selectedStyle: pendingStyle ?? colorStyle, applyStyle };
+  return {
+    selectedStyle: pendingStyle ?? colorStyle,
+    applyStyle,
+    preloadStyle: preloadStyle.maybeExecute,
+    cancelPreload: preloadStyle.cancel,
+  };
 }
