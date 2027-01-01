@@ -49,42 +49,28 @@
     --md-comp-switch-track-outline-color: var(--md-sys-color-primary);
     --md-comp-switch-handle-size: 24px;
     --md-comp-switch-handle-color: var(--md-sys-color-on-primary);
-    --md-comp-switch-icon-color: var(--md-sys-color-on-primary-container);
+    /* MD3's current token. Compose still uses on-primary-container, which its source calls outdated. */
+    --md-comp-switch-icon-color: var(--md-sys-color-primary);
     --md-comp-switch-state-layer-color: var(--md-sys-color-primary);
   }
 
-  /* Medium and high contrast schemes make on-primary-container match on-primary, which hides
-     MD3's selected icon. Primary contrasts with on-primary in every scheme, like the track. */
-  :root[data-contrast="medium"] &:has(> .switch__input:checked),
-  :root[data-contrast="high"] &:has(> .switch__input:checked) {
-    --md-comp-switch-icon-color: var(--md-sys-color-primary);
-  }
-
-  @media (prefers-contrast: more) {
-    :root:is(:not([data-contrast]), [data-contrast="system"]) &:has(> .switch__input:checked) {
-      --md-comp-switch-icon-color: var(--md-sys-color-primary);
-    }
-  }
-
+  /* As in Compose, a selected handle keeps its colour when active. MD3's primary-container token can
+     match the primary track, which hides the handle. */
   @media (hover: hover) {
     &:not(:has(> .switch__input:disabled)):hover {
       --md-comp-switch-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
-      --md-comp-switch-handle-color: var(--md-sys-color-on-surface-variant);
 
-      &:has(> .switch__input:checked) {
-        --md-comp-switch-handle-color: var(--md-sys-color-primary-container);
-        --md-comp-switch-icon-color: var(--md-sys-color-on-primary-container);
+      &:has(> .switch__input:not(:checked)) {
+        --md-comp-switch-handle-color: var(--md-sys-color-on-surface-variant);
       }
     }
   }
 
   &:has(> .switch__input:focus-visible) {
     --md-comp-switch-state-layer-opacity: var(--md-sys-state-focus-state-layer-opacity);
-    --md-comp-switch-handle-color: var(--md-sys-color-on-surface-variant);
 
-    &:has(> .switch__input:checked) {
-      --md-comp-switch-handle-color: var(--md-sys-color-primary-container);
-      --md-comp-switch-icon-color: var(--md-sys-color-on-primary-container);
+    &:has(> .switch__input:not(:checked)) {
+      --md-comp-switch-handle-color: var(--md-sys-color-on-surface-variant);
     }
 
     > .switch__track {
@@ -95,12 +81,10 @@
 
   &:not(:has(> .switch__input:disabled)):active {
     --md-comp-switch-state-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity);
-    --md-comp-switch-handle-color: var(--md-sys-color-on-surface-variant);
     --md-comp-switch-handle-size: 28px;
 
-    &:has(> .switch__input:checked) {
-      --md-comp-switch-handle-color: var(--md-sys-color-primary-container);
-      --md-comp-switch-icon-color: var(--md-sys-color-on-primary-container);
+    &:has(> .switch__input:not(:checked)) {
+      --md-comp-switch-handle-color: var(--md-sys-color-on-surface-variant);
     }
   }
 
