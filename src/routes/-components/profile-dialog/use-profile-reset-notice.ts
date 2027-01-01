@@ -10,6 +10,12 @@ import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./copy";
 
+/** The notice becomes obsolete once its reset clears or the account changes. */
+type NoticeState =
+  | { status: "hidden" }
+  | { status: "shown"; bannerId: string }
+  | { status: "obsolete" };
+
 interface ProfileResetNoticeOptions {
   account: Account | null;
   /** Called when the notice is shown, to prepare the profile dialog. */
@@ -64,10 +70,10 @@ export function useProfileResetNotice({ account, onShow, onEdit }: ProfileResetN
       });
     };
 
-    let current = true;
-    let bannerId: string | undefined;
+    let notice: NoticeState = { status: "hidden" };
+    const isObsolete = () => notice.status === "obsolete";
     const showNotice = (sound?: BannerSound) => {
-      bannerId = dispatch(
+      const bannerId = dispatch(
         showBanner({
           message: copy.resetNotice.message,
           icon: "account_circle",
@@ -78,13 +84,16 @@ export function useProfileResetNotice({ account, onShow, onEdit }: ProfileResetN
           ],
         }),
       );
+      notice = { status: "shown", bannerId };
     };
     const editProfile = async () => {
+      // Choosing the action removed the banner.
+      notice = { status: "hidden" };
       try {
         await edit();
       } catch {
-        // Choosing the action removed the notice. The failure's snackbar already plays a sound.
-        if (current) showNotice("none");
+        // The failure's snackbar already plays a sound.
+        if (!isObsolete()) showNotice("none");
         return;
       }
       acknowledgeReset();
@@ -94,8 +103,8 @@ export function useProfileResetNotice({ account, onShow, onEdit }: ProfileResetN
     prepare();
     // Remove the notice once the reset clears another way, or the account changes.
     return () => {
-      current = false;
-      if (bannerId) dispatch(bannerRemoved(bannerId));
+      if (notice.status === "shown") dispatch(bannerRemoved(notice.bannerId));
+      notice = { status: "obsolete" };
     };
   }, [dispatch, supabase, queryClient, accountId, resetAt]);
 }
