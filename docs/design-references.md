@@ -2,6 +2,21 @@
 
 Use these references when building or revising the shared component system.
 
+## Jetpack Compose
+
+Jetpack Compose Material 3 is the source of truth for component values, such as
+colours, sizes, shapes, elevation and motion, because the published guidelines
+can lag behind it.
+
+- [Component source](https://github.com/androidx/androidx/tree/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3):
+  Take values from the component code, which doesn't always use the matching token.
+- [Design tokens](https://github.com/androidx/androidx/tree/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens):
+  Use these where a comment in the component code marks its value as outdated.
+- [Material Color Utilities](https://github.com/material-foundation/material-color-utilities):
+  Palette and colour role generation.
+
+Don't copy placeholder values, or experimental options that are off by default.
+
 ## Official MD3 guidance
 
 - [Material Design 3](https://m3.material.io/): Component specifications,
@@ -11,8 +26,9 @@ Use these references when building or revising the shared component system.
 - [Styles](https://m3.material.io/styles): Color, typography, elevation, shape,
   and motion guidance.
 
-Official MD3 guidance is the source of truth for intended behavior and design.
-Document deliberate project adaptations in the affected component's documentation.
+Official MD3 guidance is the source of truth for usage and accessibility. Where
+its values differ from Compose, follow Compose. Document deliberate project
+adaptations in the affected component's documentation.
 
 ## Web implementation reference
 
@@ -25,8 +41,8 @@ Document deliberate project adaptations in the affected component's documentatio
 
 Consult this alongside the official guidelines for web implementation details;
 it is an independent project, not the MD3 specification. Verify relevant behavior
-against MD3 and preserve our existing component APIs, tokens, accessibility,
-stylesheet-loading conventions, and squircle corners. Using it as a reference
+against Compose and MD3, and preserve our existing component APIs, tokens,
+accessibility, stylesheet-loading conventions, and squircle corners. Using it as a reference
 doesn't imply adopting its full stack or adding dependencies.
 
 Our [loading indicator](loading-indicator.md) already uses its standalone

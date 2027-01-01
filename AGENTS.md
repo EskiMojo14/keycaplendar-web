@@ -203,11 +203,11 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
 
 ## Material Design references
 
-- Consult [design references](docs/design-references.md) for official MD3
-  guidelines and the Kyra Labs `@kyralabs/m3exp-web` implementation reference
+- Consult [design references](docs/design-references.md) for Jetpack Compose,
+  official MD3 guidelines and the Kyra Labs `@kyralabs/m3exp-web` implementation reference
   when building or revising shared components.
-- Treat official MD3 guidance as the design source of truth; use Kyra Labs
-  alongside it for web implementation details while preserving project conventions.
+- Take component values from Jetpack Compose's component code, and usage and
+  accessibility guidance from the official MD3 guidelines. Use Kyra Labs for web implementation details while preserving project conventions.
 
 ## Server data
 
