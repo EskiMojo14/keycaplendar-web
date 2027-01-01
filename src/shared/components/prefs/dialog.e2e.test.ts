@@ -3,6 +3,7 @@ import * as crypto from "node:crypto";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
 import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
+import { code } from "#/utils";
 import {
   authenticationFixtures,
   createTest,
@@ -300,6 +301,28 @@ test("the default preset reveals its palette before it is saved", async ({
   await expect(context).not.toHaveCookie("keycaplendar-seed_color");
   await page.clock.resume();
   await expect(context).toHaveCookie("keycaplendar-seed_color", "%23009688");
+});
+
+test("a press during a reveal reaches the control under it and keeps the dialog open", async ({
+  page,
+  preferences,
+}) => {
+  await page.goto("/");
+  await preferences.open();
+  // Hold the reveal open, so that it only ends if the press ends it.
+  await page.addStyleTag({
+    content: code.css`
+      :root { --md-sys-motion-spring-default-spatial-duration: 1000s !important; }
+    `,
+  });
+  await preferences.option("Contrast", "High").click();
+  await expect(page.locator("html")).toHaveAttribute("data-seed-colour-transition");
+  await expect(preferences.option("Contrast", "High")).toBePressed();
+  const medium = await preferences.option("Contrast", "Medium").boundingBox();
+  if (!medium) throw new Error("The Medium contrast option is not visible.");
+  // A locator would wait for the reveal to stop covering the option.
+  await page.mouse.click(medium.x + medium.width / 2, medium.y + medium.height / 2);
+  await expect(preferences.option("Contrast", "Medium")).toBePressed();
 });
 
 catalogueTest(
