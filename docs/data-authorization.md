@@ -115,7 +115,7 @@ transaction. Keyset ID renames cascade to these request records.
 Data management groups profiles, designers,
 vendors, regions, materials, manufacturers and colours under `/manage/data`; its default tab is
 Profiles. Creation and renaming trim surrounding whitespace from catalogue names
-and reject blank names. Keyset forms also trim their catalogue selections.
+and reject blank names, and database checks reject blank or padded ones. Keyset forms also trim their catalogue selections.
 Each tab filters its loaded names as the search query changes. The query is
 kept in `?query=`, ignores case, accents and surrounding whitespace,
 and is cleared when switching tabs. Browser Back restores the previous URL and
