@@ -139,6 +139,7 @@ function RouteComponent() {
       creator={publicProfile(account)}
       seedColor={palette?.primary ?? null}
       accentColor={palette?.accent}
+      preservePrimaryChroma={palette?.preservePrimaryChroma}
       supabase={supabase}
       canEdit={canEditKeysets(account)}
     />
@@ -147,6 +148,7 @@ function RouteComponent() {
       shareUrl={shareUrl}
       seedColor={palette?.primary ?? null}
       accentColor={palette?.accent}
+      preservePrimaryChroma={palette?.preservePrimaryChroma}
     />
   );
   return (

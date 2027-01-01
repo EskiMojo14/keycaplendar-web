@@ -42,14 +42,25 @@ app's default theme applies.
 Palette generation takes a seed in the same format (others throw `RangeError`)
 and builds a Tonal Spot scheme without quantizing or scoring again.
 An optional tertiary seed in the same format supplies the tertiary tonal
-palette without changing the primary seed:
+palette without changing the primary seed, and `preservePrimaryChroma` keeps the
+primary seed's own chroma:
 
 ```ts
 import { seedToMaterialPalette, seedToMaterialPalettes } from "#/shared/lib/palette/image-palette";
 
-const accented = seedToMaterialPalette("#514064", "standard", "#eec06e");
-const accentedContrasts = seedToMaterialPalettes("#514064", "#eec06e");
+const accented = seedToMaterialPalette("#514064", "standard", {
+  tertiarySeed: "#eec06e",
+  preservePrimaryChroma: true,
+});
+const accentedContrasts = seedToMaterialPalettes("#514064", { tertiarySeed: "#eec06e" });
 ```
+
+Tonal Spot gives every primary palette a chroma of 36, whatever its seed's. That
+suits thumbnail seeds and custom seed colours, which only suggest a hue. Colours
+someone assigned to a keyset represent it, so its primary and accent keep their
+own chroma: a vivid red stays vivid and a grey stays grey. The secondary and
+neutral palettes always use Tonal Spot's chroma, and so does the default theme's
+tertiary seed (`preserveTertiaryChroma: false`).
 
 The tertiary seed's hue and chroma inform the generated roles; the displayed
 colours vary with theme and contrast and are not exact colour matches.
@@ -104,7 +115,8 @@ animated images. A selected primary palette colour still takes precedence.
 Keyset reads include their assigned colours, roles and hex values in the same
 request, including paginated catalogue results. Use the assigned primary's
 hex when present, otherwise the thumbnail seed. Use the assigned accent's
-hex as the tertiary seed when present. If neither primary nor thumbnail seed
+hex as the tertiary seed when present. Assigned colours keep their own chroma,
+but a thumbnail seed does not. If neither primary nor thumbnail seed
 is available, use the default theme even when an accent is assigned. When the
 keyset has no assigned primary or accent and its thumbnail seed is
 near-neutral (OKLCH chroma below 0.02, about HCT chroma 6), also use the
@@ -190,6 +202,13 @@ Both hex values must be lowercase six-digit sRGB values without `#`. This
 stylesheet uses the same theme, contrast and cache behaviour as the single-seed
 stylesheet and can coexist with it.
 
+To keep the primary seed's chroma, add a `preserved` segment before it, as in
+`/palettes/v1/preserved/<primary-hex>.css` or
+`/palettes/v1/preserved/<primary-hex>/<tertiary-hex>.css`, and end the
+`data-palette` value with `.preserved`. `paletteLink` in
+`src/shared/lib/palette/palette-link.ts` returns the matching URL and
+`data-palette` value for any combination.
+
 Prefer a thumbnail for large images, and avoid recomputing the palette on every
 render. Different image decoders can produce different pixels; use the same
 extracted seed on the server and client to get the same palette.
@@ -248,8 +267,10 @@ their thumbnails with the same 128px browser helper.
 
 The detail toolbar offers a palette action that saves the set's resolved
 primary and accent as the user's palette preference. A preference without an
-accent uses the generated tertiary. Choosing a seed in preferences or restoring
-the default clears any saved accent. Signed-in users save both colours in one
+accent uses the generated tertiary. The preference also records whether the
+primary was assigned, so the saved palette keeps the chroma shown on the page.
+Choosing a seed in preferences or restoring the default clears both. Signed-in
+users save them in one
 settings update; guests retain them in cookies. It uses `useSeedColorTransition`.
 It loads the cached palette stylesheet before changing
 the preference, then reveals the new global palette through a circular document
@@ -284,9 +305,8 @@ seeds and the project-specific beige seed (`#d6c3a3`). The original names, such 
 preserve the seed's hue and chroma for colour-representing swatches. Names with
 `-tonal` before the role, such as `--md-extended-color-red-tonal-color-container`,
 use Tonal Spot for decorative uses such as avatars. Each has matching `on-*`
-roles and lightness flags for all supported contrast levels. The Figma exports
-contain only system colours; run `vp run generate-palette` after changing those
-exports, the shared seeds or the generator.
+roles and lightness flags for all supported contrast levels. Run
+`vp run generate-palette` after changing the seeds or the generator.
 
 When JavaScript needs the generated values, use `extendedColorTokens` for a
 stored colour code's optional hex value. It
@@ -408,7 +428,8 @@ stylesheet fails.
 ## Storybook demo
 
 Open **Foundations / Image Palette / Custom Tertiary** to compare the
-generated tertiary palette with one from a custom tertiary seed. Edit either
+generated tertiary palette with one from a custom tertiary seed, and with a
+primary that keeps its own chroma. Edit either
 seed and use the theme and contrast controls to explore the generated roles.
 
 Open **Foundations / Image Palette / Uploadable Image** to upload a local image

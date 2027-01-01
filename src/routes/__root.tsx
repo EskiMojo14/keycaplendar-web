@@ -78,6 +78,7 @@ import type { Account, AccountSource } from "#/shared/lib/auth/account";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { sharedEnv } from "#/shared/lib/env";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { paletteLink } from "#/shared/lib/palette/palette-link";
 import { getPreferences } from "#/shared/lib/preferences";
 import { queryWithBackgroundRefresh } from "#/shared/lib/query";
 import { showSnackbar } from "#/shared/lib/snackbar";
@@ -718,6 +719,7 @@ function RootDocument({ children }: { children: ReactNode }) {
                   value={{
                     seedColor: preferences?.seedColor ?? seedColorPreference.defaultValue,
                     accentColor: preferences?.accentColor ?? null,
+                    preservePrimaryChroma: preferences?.preservePrimaryChroma ?? false,
                   }}
                 >
                   <SoundProvider value={preferences?.sound ?? soundPreference.defaultValue}>
@@ -740,20 +742,15 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
   const { contrast } = useContrast();
   const { density } = useDensity();
   const { view } = useView();
-  const { seedColor, accentColor } = useSeedColor();
+  const { seedColor, accentColor, preservePrimaryChroma } = useSeedColor();
   const { previewColor } = useSeedColorPreview();
   const hydrated = useHydrated();
-  const primaryHex = seedColor?.slice(1);
-  const accentHex = accentColor?.slice(1);
-  const savedPalette = primaryHex && accentHex ? `${primaryHex}.${accentHex}` : primaryHex;
-  const savedPaletteHref = primaryHex
-    ? accentHex
-      ? `/palettes/v1/${primaryHex}/${accentHex}.css`
-      : `/palettes/v1/${primaryHex}.css`
+  const savedPalette = seedColor
+    ? paletteLink({ primary: seedColor, accent: accentColor, preservePrimaryChroma })
     : undefined;
-  const savedHarmonizedHref = primaryHex && `/harmonized-colors/v1/${primaryHex}.css`;
+  const savedHarmonizedHref = seedColor && `/harmonized-colors/v1/${seedColor.slice(1)}.css`;
   const preview = usePreviewPalette(previewColor);
-  const palette = preview?.palette ?? savedPalette;
+  const palette = preview?.palette ?? savedPalette?.selector;
   return (
     <html
       lang="en"
@@ -767,7 +764,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
       <head>
         <PressableStyle />
         <HeadContent />
-        {savedPaletteHref && <link rel="stylesheet" href={savedPaletteHref} />}
+        {savedPalette && <link rel="stylesheet" href={savedPalette.href} />}
         {savedHarmonizedHref && <link rel="stylesheet" href={savedHarmonizedHref} />}
         {preview && <style>{preview.stylesheet}</style>}
         {preview?.harmonizedStylesheet && <style>{preview.harmonizedStylesheet}</style>}

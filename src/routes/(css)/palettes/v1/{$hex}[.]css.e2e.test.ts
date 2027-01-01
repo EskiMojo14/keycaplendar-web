@@ -83,7 +83,7 @@ test("serves a scoped, immutable stylesheet with a custom tertiary seed", async 
     },
     { seed: hex, accent: tertiary },
   );
-  const accented = seedToMaterialPalettes(`#${hex}`, `#${tertiary}`);
+  const accented = seedToMaterialPalettes(`#${hex}`, { tertiarySeed: `#${tertiary}` });
   expect(resolved).toEqual(
     (["standard", "medium", "high"] as const).map((contrast) => ({
       primary: accented[contrast]["--md-sys-color-primary"],
@@ -92,6 +92,26 @@ test("serves a scoped, immutable stylesheet with a custom tertiary seed", async 
     })),
   );
   expect(resolved[0]?.tertiary).not.toBe(palettes.standard["--md-sys-color-tertiary"]);
+});
+
+test("serves palettes that keep the primary seed's chroma", async ({ request }) => {
+  const seed = "ff0000";
+  const tertiary = "eec06e";
+  const { standard } = seedToMaterialPalettes(`#${seed}`, { preservePrimaryChroma: true });
+  for (const [path, selector] of [
+    [seed, `${seed}.preserved`],
+    [`${seed}/${tertiary}`, `${seed}.${tertiary}.preserved`],
+  ]) {
+    const response = await request.get(`/palettes/v1/preserved/${path}.css`);
+    expect(response.status(), path).toBe(200);
+    const css = await response.text();
+    expect(css).toContain(`[data-palette="${selector}"]`);
+    expect(css).toContain(`--md-sys-color-primary:${standard["--md-sys-color-primary"]}`);
+  }
+  for (const invalid of ["FF0000", `${seed}/EEC06E`, `12345/${tertiary}`]) {
+    const missing = await request.get(`/palettes/v1/preserved/${invalid}.css`);
+    expect(missing.status(), invalid).toBe(404);
+  }
 });
 
 test("applies the palette for each theme and contrast", async ({ page }) => {

@@ -453,7 +453,14 @@ export const Material = meta.story({
 
 export const SignedOut = meta.story({
   args: {
-    actions: <PublicDetailActions shareUrl={shareUrl} seedColor="#dfcde7" accentColor="#eec06e" />,
+    actions: (
+      <PublicDetailActions
+        shareUrl={shareUrl}
+        seedColor="#dfcde7"
+        accentColor="#eec06e"
+        preservePrimaryChroma
+      />
+    ),
   },
   beforeEach() {
     const cleanup = mockShareSupport(undefined, undefined);
@@ -493,7 +500,12 @@ export const ApplySeedColour = SignedOut.extend({
   play: async ({ canvas, userEvent }) => {
     const seed = canvas.getByRole("button", { name: "Seed colour" });
     await userEvent.click(seed);
-    await waitFor(() => expect(applySeedColour).toHaveBeenCalledWith("#dfcde7", "#eec06e"));
+    await waitFor(() =>
+      expect(applySeedColour).toHaveBeenCalledWith("#dfcde7", {
+        accentColor: "#eec06e",
+        preservePrimaryChroma: true,
+      }),
+    );
     await expect(seed).toHaveFocus();
     await expect(canvas.getByRole("heading", { name: "KAT Lich", level: 1 })).toBeVisible();
   },

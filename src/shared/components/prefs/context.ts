@@ -49,15 +49,21 @@ export const { ViewContext, useView } = createOptionalContext<
   setView: missingProvider,
 }).with({ name: "view" });
 
-interface SeedColorContextValue {
-  seedColor: string | null;
+export interface SeedColorOptions {
   accentColor?: string | null;
-  setSeedColor: (value: string | null, accent?: string | null) => void;
+  /** Keeps the seed's own chroma, as a keyset's assigned primary does. */
+  preservePrimaryChroma?: boolean;
+}
+
+interface SeedColorContextValue extends SeedColorOptions {
+  seedColor: string | null;
+  setSeedColor: (value: string | null, options?: SeedColorOptions) => void;
 }
 
 export const { SeedColorContext, useSeedColor } = createOptionalContext<SeedColorContextValue>({
   seedColor: seedColorPreference.defaultValue,
   accentColor: null,
+  preservePrimaryChroma: false,
   setSeedColor: missingProvider,
 }).with({ name: "seedColor" });
 

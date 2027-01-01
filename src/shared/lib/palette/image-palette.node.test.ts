@@ -147,11 +147,13 @@ test("rebuilds the image palettes at every contrast from a stored seed", () => {
 
 test("uses a separate tertiary seed at every contrast without changing the primary palette", () => {
   const normal = seedToMaterialPalettes("#514064");
-  const accented = seedToMaterialPalettes("#514064", "#eec06e");
+  const accented = seedToMaterialPalettes("#514064", { tertiarySeed: "#eec06e" });
 
   for (const contrast of ["standard", "medium", "high"] as const) {
     const palette = accented[contrast];
-    expect(seedToMaterialPalette("#514064", contrast, "#eec06e")).toEqual(palette);
+    expect(seedToMaterialPalette("#514064", contrast, { tertiarySeed: "#eec06e" })).toEqual(
+      palette,
+    );
     const unchangedRoles = Object.entries(palette).filter(
       ([property]) => !property.includes("tertiary"),
     );
@@ -180,6 +182,18 @@ test("uses a separate tertiary seed at every contrast without changing the prima
       }
     }
   }
+});
+
+const lightPrimary = (seed: string, preservePrimaryChroma: boolean) =>
+  seedToMaterialPalette(seed, "standard", { preservePrimaryChroma })[
+    "--md-sys-color-primary"
+  ]?.match(/#[\da-f]{6}/)?.[0];
+
+test("keeps a primary seed's chroma only when asked", () => {
+  expect(lightPrimary("#ff0000", false)).toBe("#904b40");
+  expect(lightPrimary("#ff0000", true)).toBe("#c00100");
+  expect(lightPrimary("#808080", false)).toBe("#006874");
+  expect(lightPrimary("#808080", true)).toBe("#5e5e5e");
 });
 
 test("returns no seed or palette for a grayscale image", () => {
@@ -222,8 +236,12 @@ test.each(["#fff", "#ff000080", "#FF0000", "#xx0000", "#ff0000\n"])(
   (seedColor) => {
     expect(() => seedToMaterialPalette(seedColor)).toThrow(RangeError);
     expect(() => seedToMaterialPalettes(seedColor)).toThrow(RangeError);
-    expect(() => seedToMaterialPalette("#ff0000", "standard", seedColor)).toThrow(RangeError);
-    expect(() => seedToMaterialPalettes("#ff0000", seedColor)).toThrow(RangeError);
+    expect(() => seedToMaterialPalette("#ff0000", "standard", { tertiarySeed: seedColor })).toThrow(
+      RangeError,
+    );
+    expect(() => seedToMaterialPalettes("#ff0000", { tertiarySeed: seedColor })).toThrow(
+      RangeError,
+    );
   },
 );
 

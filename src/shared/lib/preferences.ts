@@ -10,6 +10,7 @@ import {
   viewPreference as view,
   seedColorPreference as seedColor,
   seedPaletteSchema,
+  preservePrimaryChromaPreference as preservePrimaryChroma,
   soundPreference as sound,
   hapticsPreference as haptics,
 } from "#/shared/constants/preferences";
@@ -36,6 +37,7 @@ interface PreferenceValues {
   view: ViewPreference;
   seed_color: string | null;
   accent_color: string | null;
+  preserve_primary_chroma: boolean;
   sound: boolean;
   haptics: boolean;
 }
@@ -65,6 +67,7 @@ export const preferenceCookieNames = (
     view.name,
     seedColor.name,
     "accent_color",
+    preservePrimaryChroma.name,
     sound.name,
     haptics.name,
   ] satisfies Array<keyof PreferenceValues>
@@ -139,6 +142,11 @@ export const getPreferencesFn = createPreferenceServerFn({ method: "GET" }).hand
         settings?.seed_color != null
           ? v.parse(seedColor.schema, settings.accent_color)
           : getPreference(settings, { ...seedColor, name: "accent_color" }),
+      // The column is never null, so read the cookie directly while the account has no seed.
+      preservePrimaryChroma:
+        settings?.seed_color != null
+          ? settings.preserve_primary_chroma
+          : getPreference(null, preservePrimaryChroma),
       sound: getPreference(settings, sound),
       haptics: getPreference(settings, haptics),
     };
@@ -184,6 +192,7 @@ export const setSeedColorPreferenceFn = createPreferenceServerFn({ method: "POST
         user_id: context.currentUser.sub,
         seed_color: data.seedColor,
         accent_color: data.accentColor,
+        preserve_primary_chroma: data.preservePrimaryChroma,
       });
       if (error) throw error;
     }
@@ -191,6 +200,7 @@ export const setSeedColorPreferenceFn = createPreferenceServerFn({ method: "POST
     for (const [name, value] of [
       ["seed_color", data.seedColor],
       ["accent_color", data.accentColor],
+      [preservePrimaryChroma.name, data.preservePrimaryChroma ? "true" : null],
     ] as const) {
       const cookieName = preferenceCookieName(name);
       if (value === null) deleteCookie(cookieName, { ...cookieOptions, secure });

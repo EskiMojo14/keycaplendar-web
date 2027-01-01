@@ -111,7 +111,9 @@ export const SeedColorProvider = createPrefProvider(
   (palette: SeedPalettePreference, setPalette) => ({
     seedColor: palette.seedColor,
     accentColor: palette.accentColor,
-    setSeedColor: (seedColor, accentColor = null) => setPalette({ seedColor, accentColor }),
+    preservePrimaryChroma: palette.preservePrimaryChroma,
+    setSeedColor: (seedColor, { accentColor = null, preservePrimaryChroma = false } = {}) =>
+      setPalette({ seedColor, accentColor, preservePrimaryChroma }),
   }),
 );
 

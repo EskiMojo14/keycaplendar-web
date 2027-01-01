@@ -40,12 +40,24 @@ export const seedColorPreference = {
   defaultValue: null,
 } as const;
 
+/** Whether the saved seed keeps its own chroma, as a keyset's assigned primary does. */
+export const preservePrimaryChromaPreference = {
+  name: "preserve_primary_chroma",
+  schema: v.boolean(),
+  cookieSchema: v.pipe(v.string(), v.parseBoolean()),
+  defaultValue: false,
+} as const;
+
 export const seedPaletteSchema = v.pipe(
   v.object({
     seedColor: seedColorPreference.schema,
     accentColor: seedColorPreference.schema,
+    preservePrimaryChroma: preservePrimaryChromaPreference.schema,
   }),
-  v.check((palette) => palette.seedColor !== null || palette.accentColor === null),
+  v.check(
+    ({ seedColor, accentColor, preservePrimaryChroma }) =>
+      seedColor !== null || (accentColor === null && !preservePrimaryChroma),
+  ),
 );
 
 export type SeedPalettePreference = v.InferOutput<typeof seedPaletteSchema>;

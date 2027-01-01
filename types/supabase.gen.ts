@@ -809,6 +809,7 @@ export type Database = {
           contrast: Database["public"]["Enums"]["contrast_preference"] | null;
           density: Database["public"]["Enums"]["density_preference"] | null;
           haptics: boolean | null;
+          preserve_primary_chroma: boolean;
           seed_color: string | null;
           sound: boolean | null;
           theme: Database["public"]["Enums"]["theme_preference"] | null;
@@ -821,6 +822,7 @@ export type Database = {
           contrast?: Database["public"]["Enums"]["contrast_preference"] | null;
           density?: Database["public"]["Enums"]["density_preference"] | null;
           haptics?: boolean | null;
+          preserve_primary_chroma?: boolean;
           seed_color?: string | null;
           sound?: boolean | null;
           theme?: Database["public"]["Enums"]["theme_preference"] | null;
@@ -832,6 +834,7 @@ export type Database = {
           contrast?: Database["public"]["Enums"]["contrast_preference"] | null;
           density?: Database["public"]["Enums"]["density_preference"] | null;
           haptics?: boolean | null;
+          preserve_primary_chroma?: boolean;
           seed_color?: string | null;
           sound?: boolean | null;
           theme?: Database["public"]["Enums"]["theme_preference"] | null;

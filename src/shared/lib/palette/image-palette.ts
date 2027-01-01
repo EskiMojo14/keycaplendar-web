@@ -6,7 +6,6 @@ import {
   hexFromArgb,
   MaterialDynamicColors,
   QuantizerCelebi,
-  SchemeTonalSpot,
   Score,
   TonalPalette,
   Variant,
@@ -103,22 +102,48 @@ export function materialPaletteRoles() {
   }));
 }
 
+/** The chroma Tonal Spot gives every primary palette, whatever its seed's own chroma. */
+const tonalSpotChroma = 36;
+
+export interface SeedPaletteOptions {
+  /** Supplies the tertiary palette, which otherwise follows the primary seed. */
+  tertiarySeed?: string;
+  /** Keeps the primary seed's chroma rather than Tonal Spot's. Defaults to `false`. */
+  preservePrimaryChroma?: boolean;
+  /** Keeps the tertiary seed's chroma rather than Tonal Spot's. Defaults to `true`. */
+  preserveTertiaryChroma?: boolean;
+}
+
+function seedTonalPalette(seed: Hct, preserveChroma: boolean) {
+  return preserveChroma
+    ? TonalPalette.fromHct(seed)
+    : TonalPalette.fromHueAndChroma(seed.hue, tonalSpotChroma);
+}
+
 function createMaterialPalette(
-  sourceHct: Hct,
-  contrast: number,
-  tertiaryHct?: Hct,
+  seedColor: string,
+  contrast: keyof MaterialPalettes,
+  {
+    tertiarySeed,
+    preservePrimaryChroma = false,
+    preserveTertiaryChroma = true,
+  }: SeedPaletteOptions = {},
 ): MaterialPaletteStyles {
-  const tertiaryPalette = tertiaryHct && TonalPalette.fromHct(tertiaryHct);
+  const sourceColorHct = hctFromSeedColor(seedColor);
+  const primaryPalette = seedTonalPalette(sourceColorHct, preservePrimaryChroma);
+  const tertiaryPalette =
+    tertiarySeed === undefined
+      ? undefined
+      : seedTonalPalette(hctFromSeedColor(tertiarySeed), preserveTertiaryChroma);
   const scheme = (isDark: boolean) =>
-    tertiaryPalette
-      ? new DynamicScheme({
-          sourceColorHct: sourceHct,
-          isDark,
-          contrastLevel: contrast,
-          variant: Variant.TONAL_SPOT,
-          tertiaryPalette,
-        })
-      : new SchemeTonalSpot(sourceHct, isDark, contrast);
+    new DynamicScheme({
+      sourceColorHct,
+      isDark,
+      contrastLevel: contrastLevels[contrast],
+      variant: Variant.TONAL_SPOT,
+      primaryPalette,
+      tertiaryPalette,
+    });
   const light = scheme(false);
   const dark = scheme(true);
   const styles: MaterialPaletteStyles = {};
@@ -137,25 +162,19 @@ function createMaterialPalette(
 export function seedToMaterialPalette(
   seedColor: string,
   contrast: keyof MaterialPalettes = "standard",
-  tertiarySeedColor?: string,
+  options?: SeedPaletteOptions,
 ): MaterialPaletteStyles {
-  const sourceHct = hctFromSeedColor(seedColor);
-  const tertiaryHct =
-    tertiarySeedColor === undefined ? undefined : hctFromSeedColor(tertiarySeedColor);
-  return createMaterialPalette(sourceHct, contrastLevels[contrast], tertiaryHct);
+  return createMaterialPalette(seedColor, contrast, options);
 }
 
 export function seedToMaterialPalettes(
   seedColor: string,
-  tertiarySeedColor?: string,
+  options?: SeedPaletteOptions,
 ): MaterialPalettes {
-  const sourceHct = hctFromSeedColor(seedColor);
-  const tertiaryHct =
-    tertiarySeedColor === undefined ? undefined : hctFromSeedColor(tertiarySeedColor);
   return {
-    standard: createMaterialPalette(sourceHct, contrastLevels.standard, tertiaryHct),
-    medium: createMaterialPalette(sourceHct, contrastLevels.medium, tertiaryHct),
-    high: createMaterialPalette(sourceHct, contrastLevels.high, tertiaryHct),
+    standard: createMaterialPalette(seedColor, "standard", options),
+    medium: createMaterialPalette(seedColor, "medium", options),
+    high: createMaterialPalette(seedColor, "high", options),
   };
 }
 

@@ -301,13 +301,16 @@ catalogueTest(
     await page.getByRole("button", { name: "Seed colour" }).click();
     await expect(context).toHaveCookie("keycaplendar-seed_color", "%23dfcde7");
     await expect(context).toHaveCookie("keycaplendar-accent_color", "%23eec06e");
+    await expect(context).toHaveCookie("keycaplendar-preserve_primary_chroma", "true");
     await page.reload();
+    await expect(page.locator("body")).toHaveAttribute("data-palette", "dfcde7.eec06e.preserved");
     await preferences.open();
     await preferences.seedTab.click();
     await expect(preferences.hexColour).toHaveValue("DFCDE7");
     await preferences.hexColour.fill("#123456");
     await expect(context).toHaveCookie("keycaplendar-seed_color", "%23123456");
     await expect(context).not.toHaveCookie("keycaplendar-accent_color");
+    await expect(context).not.toHaveCookie("keycaplendar-preserve_primary_chroma");
   },
 );
 
@@ -322,12 +325,17 @@ signedInTest(
     await expect(context).toHaveCookie("keycaplendar-accent_color", "%23eec06e");
     const { data } = await client
       .from("user_settings")
-      .select("seed_color, accent_color")
+      .select("seed_color, accent_color, preserve_primary_chroma")
       .eq("user_id", testUser.id)
       .single()
       .throwOnError();
-    expect(data).toEqual({ seed_color: "#dfcde7", accent_color: "#eec06e" });
+    expect(data).toEqual({
+      seed_color: "#dfcde7",
+      accent_color: "#eec06e",
+      preserve_primary_chroma: true,
+    });
     await page.reload();
+    await expect(page.locator("body")).toHaveAttribute("data-palette", "dfcde7.eec06e.preserved");
     await expect(page.getByRole("heading", { name: keyset.name })).toBeVisible();
   },
 );
