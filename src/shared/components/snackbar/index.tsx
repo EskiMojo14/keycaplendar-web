@@ -1,11 +1,12 @@
 import { useHydrated } from "@tanstack/react-router";
 import { radEventListeners } from "rad-event-listeners";
-import { useCallback, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
+import { useExitingItem } from "#/shared/hooks/use-exiting-item";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import {
   selectQueuedSnackbar,
@@ -217,18 +218,7 @@ export function SnackbarHost() {
   const queuedMessage = useAppSelector(selectQueuedSnackbar);
   const message = hydrated ? queuedMessage : undefined;
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
-  const [displayed, setDisplayed] = useState<SnackbarMessage>();
-  const [exiting, setExiting] = useState(false);
-  const finishExit = useCallback(() => {
-    setDisplayed(undefined);
-    setExiting(false);
-  }, []);
-
-  if (!displayed && message) {
-    setDisplayed(message);
-  } else if (displayed && displayed.id !== message?.id && !exiting) {
-    setExiting(true);
-  }
+  const { displayed, exiting, finishExit } = useExitingItem(message);
 
   return (
     <section className="snackbar-host" aria-label={copy.notifications}>
