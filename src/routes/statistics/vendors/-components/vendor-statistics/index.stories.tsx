@@ -56,11 +56,13 @@ const vendors = Array.from({ length: 24 }, (_, index) => ({
 }));
 
 /** One vendor count per set, which tells the page that sets match. */
-const perSet = Array.from({ length: 40 }, (_, index) => ({
-  keyset_id: `set-${index}`,
-  group_value: null,
-  duration: index % 9,
-}));
+const perSet = [
+  {
+    group_value: null,
+    durations: Array.from({ length: 40 }, (_, index) => Math.floor(index / 5)),
+    unmeasured: 0,
+  },
+];
 
 const handlers = [
   http.post(rpc("statistics_durations"), () => HttpResponse.json(perSet)),

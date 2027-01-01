@@ -240,31 +240,23 @@ interface DurationOptions {
   measure: DurationMeasure;
 }
 
-// The generated types miss that sets that can't be measured come back without a duration.
-interface DurationRow {
+// The generated types miss that the whole selection comes back without a group.
+interface DurationRow extends Durations {
   group_value: string | null;
-  duration: number | null;
 }
-
-const ascending = (a: number, b: number) => a - b;
 
 /** How long each set took, for the whole selection. */
 export function durationOptions({ supabase, selection, measure }: DurationOptions) {
   return queryOptions({
     queryKey: [statisticsQueryRoot, "duration", measure, selection] as const,
     queryFn: async ({ signal }): Promise<Durations> => {
-      // A row per set can pass the Data API's row limit, so fetch every page.
-      const rows = await batchQuery(
-        supabase.rpc("statistics_durations", { ...filterArgs(selection), p_measure: measure }),
-        signal,
-      );
-      const durations: Array<number> = [];
-      let unmeasured = 0;
-      for (const { duration } of rows as Array<DurationRow>) {
-        if (duration === null) unmeasured++;
-        else durations.push(duration);
-      }
-      return { durations: durations.toSorted(ascending), unmeasured };
+      const { data } = await supabase
+        .rpc("statistics_durations", { ...filterArgs(selection), p_measure: measure })
+        .abortSignal(signal)
+        .throwOnError();
+      // No row comes back when no sets match.
+      const { durations, unmeasured } = data[0] ?? { durations: [], unmeasured: 0 };
+      return { durations, unmeasured };
     },
   });
 }
@@ -289,7 +281,8 @@ export function durationGroupsOptions({
   return queryOptions({
     queryKey: [statisticsQueryRoot, "duration", measure, groupBy, selection] as const,
     queryFn: async ({ signal }): Promise<Array<DurationGroup>> => {
-      const fetched = await batchQuery(
+      // Designers can pass the Data API's row limit, so fetch every page.
+      const rows = await batchQuery(
         supabase.rpc("statistics_durations", {
           ...filterArgs(selection),
           p_measure: measure,
@@ -297,20 +290,14 @@ export function durationGroupsOptions({
         }),
         signal,
       );
-      const measured = (fetched as Array<DurationRow>).filter(
-        (row): row is { group_value: string; duration: number } =>
-          row.group_value !== null && row.duration !== null,
-      );
-      return Array.from(
-        Map.groupBy(measured, (row) => row.group_value),
-        ([value, rows]) => ({
-          value,
-          durations: rows.map((row) => row.duration).toSorted(ascending),
-        }),
-      ).toSorted(
-        (a, b) =>
-          b.durations.length - a.durations.length || naturalCollator.compare(a.value, b.value),
-      );
+      return (rows as Array<DurationRow>)
+        .flatMap(({ group_value: value, durations }) =>
+          value !== null && durations.length ? [{ value, durations }] : [],
+        )
+        .toSorted(
+          (a, b) =>
+            b.durations.length - a.durations.length || naturalCollator.compare(a.value, b.value),
+        );
     },
   });
 }

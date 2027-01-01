@@ -61,22 +61,26 @@ function profileSets(measure: DurationArgs["p_measure"], profileIndex: number) {
 
 const durationHandler = http.post<never, DurationArgs>(endpoint, async ({ request }) => {
   const { p_measure: measure, p_group_by: groupBy, p_profiles: chosen } = await request.json();
-  const rows = profiles
+  const groups = profiles
     .filter((profile) => !chosen || chosen.includes(profile))
-    .flatMap((profile) =>
-      profileSets(measure, profiles.indexOf(profile)).map((duration, index) => ({
-        keyset_id: `${profile}-${index}`,
-        group_value: groupBy === undefined ? null : profile,
-        duration,
-      })),
-    );
-  // One very long set, and two that can't be measured.
-  const extra = [
-    { keyset_id: "GMK-long", group_value: groupBy === undefined ? null : "GMK", duration: 240 },
-    { keyset_id: "GMK-quarter", group_value: groupBy === undefined ? null : "GMK", duration: null },
-    { keyset_id: "SA-quarter", group_value: groupBy === undefined ? null : "SA", duration: null },
-  ];
-  return HttpResponse.json([...rows, ...(chosen ? [] : extra)]);
+    .map((profile) => {
+      const durations = profileSets(measure, profiles.indexOf(profile));
+      // One very long set, and two that can't be measured.
+      if (!chosen && profile === "GMK") durations.push(240);
+      return {
+        group_value: profile,
+        durations: durations.toSorted((a, b) => a - b),
+        unmeasured: !chosen && ["GMK", "SA"].includes(profile) ? 1 : 0,
+      };
+    });
+  if (groupBy !== undefined) return HttpResponse.json(groups);
+  return HttpResponse.json([
+    {
+      group_value: null,
+      durations: groups.flatMap((group) => group.durations).toSorted((a, b) => a - b),
+      unmeasured: groups.reduce((total, group) => total + group.unmeasured, 0),
+    },
+  ]);
 });
 
 const meta = preview.meta({
@@ -177,13 +181,13 @@ export const NarrowRange = meta.story({
     msw.use(
       http.post<never, DurationArgs>(endpoint, async ({ request }) => {
         const { p_group_by: groupBy } = await request.json();
-        return HttpResponse.json(
-          [8, 9, 10, 10, 11, 13].map((duration, index) => ({
-            keyset_id: `set-${index}`,
+        return HttpResponse.json([
+          {
             group_value: groupBy === undefined ? null : "GMK",
-            duration,
-          })),
-        );
+            durations: [8, 9, 10, 10, 11, 13],
+            unmeasured: 0,
+          },
+        ]);
       }),
     );
   },
@@ -210,10 +214,7 @@ export const NoneMeasured = meta.story({
   beforeEach({ msw }) {
     msw.use(
       http.post(endpoint, () =>
-        HttpResponse.json([
-          { keyset_id: "a", group_value: null, duration: null },
-          { keyset_id: "b", group_value: null, duration: null },
-        ]),
+        HttpResponse.json([{ group_value: null, durations: [], unmeasured: 2 }]),
       ),
     );
   },
@@ -235,11 +236,7 @@ export const NoKnownGroups = meta.story({
         const { p_group_by: groupBy } = await request.json();
         return HttpResponse.json(
           groupBy === undefined
-            ? [28, 30, 31].map((duration) => ({
-                keyset_id: `set-${duration}`,
-                group_value: null,
-                duration,
-              }))
+            ? [{ group_value: null, durations: [28, 30, 31], unmeasured: 0 }]
             : [],
         );
       }),

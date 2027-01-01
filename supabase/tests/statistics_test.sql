@@ -229,33 +229,28 @@ SELECT throws_ok(
 );
 
 SELECT results_eq(
-  $$SELECT keyset_id, duration FROM public.statistics_durations('gb', p_profiles => ARRAY['Statistics Test'])
-    ORDER BY keyset_id$$,
-  $$VALUES ('stats-canceled', NULL::integer), ('stats-closed', 27), ('stats-old', 20)$$,
+  $$SELECT group_value, durations, unmeasured
+    FROM public.statistics_durations('gb', p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES (NULL::text, ARRAY[20, 27], 1)$$,
   'GB length counts days from launch to end, leaving out cancelled sets and unlaunched ones'
 );
 
 SELECT results_eq(
-  $$SELECT keyset_id, duration FROM public.statistics_durations('ic', p_profiles => ARRAY['Statistics Test'])
-    ORDER BY keyset_id$$,
-  $$VALUES ('stats-canceled', 7), ('stats-closed', 13), ('stats-old', 23)$$,
+  $$SELECT group_value, durations, unmeasured
+    FROM public.statistics_durations('ic', p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES (NULL::text, ARRAY[7, 13, 23], 0)$$,
   'IC to GB counts calendar months, including month-precision launches'
 );
 
 SELECT results_eq(
-  $$SELECT group_value, keyset_id, duration
-    FROM public.statistics_durations('gb', 'designer', p_profiles => ARRAY['Statistics Test'])
-    ORDER BY group_value, keyset_id$$,
-  $$VALUES
-    ('stats-one', 'stats-closed', 27),
-    ('stats-one', 'stats-old', 20),
-    ('stats-two', 'stats-canceled', NULL::integer),
-    ('stats-two', 'stats-closed', 27)$$,
+  $$SELECT group_value, durations, unmeasured
+    FROM public.statistics_durations('gb', 'designer', p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES ('stats-one', ARRAY[20, 27], 0), ('stats-two', ARRAY[27], 1)$$,
   'a grouped duration counts a set once for each of its groups'
 );
 
 SELECT results_eq(
-  $$SELECT DISTINCT group_value
+  $$SELECT group_value
     FROM public.statistics_durations(
       'gb', 'designer', p_profiles => ARRAY['Statistics Test'], p_designers => ARRAY['stats-two']
     )$$,
@@ -270,16 +265,16 @@ SELECT throws_ok(
 );
 
 SELECT results_eq(
-  $$SELECT keyset_id, duration FROM public.statistics_durations('ship', p_profiles => ARRAY['Statistics Test'])
-    ORDER BY keyset_id$$,
-  $$VALUES ('stats-canceled', NULL::integer), ('stats-closed', 5), ('stats-old', NULL)$$,
+  $$SELECT group_value, durations, unmeasured
+    FROM public.statistics_durations('ship', p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES (NULL::text, ARRAY[5], 2)$$,
   'time to ship counts calendar months from the GB end to the ship date of shipped sets'
 );
 
 SELECT results_eq(
-  $$SELECT keyset_id, duration FROM public.statistics_durations('delay', p_profiles => ARRAY['Statistics Test'])
-    ORDER BY keyset_id$$,
-  $$VALUES ('stats-canceled', NULL::integer), ('stats-closed', 2), ('stats-old', 3)$$,
+  $$SELECT group_value, durations, unmeasured
+    FROM public.statistics_durations('delay', p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES (NULL::text, ARRAY[2, 3], 1)$$,
   'a delay runs from the original ETA to the ship date, or to the current ETA before shipping'
 );
 
@@ -345,9 +340,9 @@ SELECT results_eq(
 );
 
 SELECT results_eq(
-  $$SELECT duration FROM public.statistics_durations('ic', p_profiles => ARRAY['Statistics Test'])
-    WHERE keyset_id = 'stats-quarter'$$,
-  ARRAY[NULL::integer],
+  $$SELECT durations, unmeasured
+    FROM public.statistics_durations('ic', p_profiles => ARRAY['Statistics Test'], p_from => '2026-04-01')$$,
+  $$VALUES ('{}'::integer[], 1)$$,
   'IC to GB leaves out launches known only to the quarter'
 );
 
@@ -359,29 +354,26 @@ VALUES
     '2026-01-01', 'month', '2026-03-01', 'month', '', '', '');
 
 SELECT results_eq(
-  $$SELECT measure, duration
+  $$SELECT measure, -2 = ANY (durations)
     FROM unnest(ARRAY['ship', 'delay']) AS measure,
-      LATERAL public.statistics_durations(measure, p_profiles => ARRAY['Statistics Test'])
-    WHERE keyset_id = 'stats-early'$$,
-  $$VALUES ('ship', NULL::integer), ('delay', -2)$$,
+      LATERAL public.statistics_durations(measure, p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES ('ship', false), ('delay', true)$$,
   'a ship date before the GB end is left out, and shipping early gives a negative delay'
 );
 
 SELECT results_eq(
-  $$SELECT keyset_id, duration
-    FROM public.statistics_durations('vendors', p_profiles => ARRAY['Statistics Test'])
-    WHERE keyset_id IN ('stats-closed', 'stats-canceled')
-    ORDER BY 1$$,
-  $$VALUES ('stats-canceled', 1), ('stats-closed', 2)$$,
+  $$SELECT array_remove(durations, 0)
+    FROM public.statistics_durations('vendors', p_profiles => ARRAY['Statistics Test'])$$,
+  $$VALUES (ARRAY[1, 2])$$,
   'vendors per set counts each vendor once, and keeps cancelled sets'
 );
 
 SELECT results_eq(
-  $$SELECT duration
+  $$SELECT durations
     FROM public.statistics_durations(
       'vendors', p_profiles => ARRAY['Statistics Test'], p_vendors => ARRAY['Stats Vendor A']
     )$$,
-  ARRAY[2],
+  $$VALUES (ARRAY[2])$$,
   'vendors per set counts every vendor of a set the vendor filter matches'
 );
 
