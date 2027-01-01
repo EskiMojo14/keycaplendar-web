@@ -6,6 +6,7 @@ import BEMHelper from "react-bem-helper";
 import { Button } from "#/shared/components/buttons/button";
 import { mainSelector } from "#/shared/components/navigation-rail/main-selector";
 import { MdSymbol } from "#/shared/components/symbol";
+import { useExitingItem } from "#/shared/hooks/use-exiting-item";
 import { bannerActioned, selectQueuedBanner, type BannerMessage } from "#/shared/lib/banner";
 import { useSoundEffect } from "#/shared/lib/feedback/sounds";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
@@ -137,12 +138,7 @@ export function BannerHost() {
   const queuedBanner = useAppSelector(selectQueuedBanner);
   const banner = hydrated ? queuedBanner : undefined;
   const [announcement, setAnnouncement] = useState<BannerMessage | null>(null);
-  const [displayed, setDisplayed] = useState<BannerMessage>();
-  const [exiting, setExiting] = useState(false);
-  const finishExit = useCallback(() => {
-    setDisplayed(undefined);
-    setExiting(false);
-  }, []);
+  const { displayed, exiting, finishExit } = useExitingItem(banner);
   // A sticky banner covers the top of the scroller, so share its height for scroll padding.
   const hostRef = useCallback((host: HTMLDivElement | null) => {
     const scroller = host?.parentElement;
@@ -157,12 +153,6 @@ export function BannerHost() {
       scroller.style.removeProperty("--banner-block-size");
     };
   }, []);
-
-  if (!displayed && banner) {
-    setDisplayed(banner);
-  } else if (displayed && displayed.id !== banner?.id && !exiting) {
-    setExiting(true);
-  }
 
   return (
     <div className="banner-host" ref={hostRef}>
