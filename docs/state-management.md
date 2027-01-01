@@ -12,7 +12,7 @@ Use the typed `useAppSelector`, `useAppDispatch`, and `useAppStore` hooks from
 [`src/shared/store/hooks.ts`](../src/shared/store/hooks.ts). Add application
 slices to `rootReducer` in
 [`src/shared/store/reducer.ts`](../src/shared/store/reducer.ts). Listener
-middleware is available through the typed helpers in
+middleware is available through the typed `addAppListener` action in
 [`src/shared/store/listener.ts`](../src/shared/store/listener.ts).
 For queued app feedback, see [Snackbars](snackbars.md).
 

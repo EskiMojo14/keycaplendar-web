@@ -1,6 +1,5 @@
 import { configureStore, createListenerMiddleware } from "@reduxjs/toolkit";
 
-import { listenerEnhancer } from "./listener";
 import { rootReducer } from "./reducer";
 
 export type PreloadedState = Parameters<typeof rootReducer>[0];
@@ -20,9 +19,6 @@ export function makeStore(
           extraArgument: undefined,
         },
       }).prepend(listenerMiddleware.middleware),
-    enhancers: (getDefaultEnhancers) =>
-      // oxlint-disable-next-line e18e/prefer-spread-syntax
-      getDefaultEnhancers().concat(listenerEnhancer(listenerMiddleware)),
   });
 }
 
