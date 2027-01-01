@@ -1,15 +1,10 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import {
-  QueryErrorResetBoundary,
-  useQueryErrorResetBoundary,
-  useSuspenseQueries,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
-import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense } from "react";
+import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
 import BEMHelper from "react-bem-helper";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import { StatisticsBoundary } from "#/routes/statistics/-components/statistics-boundary";
 import {
   statisticsDateRange,
   statisticsYears,
@@ -24,12 +19,10 @@ import {
   type StatusGroup,
 } from "#/routes/statistics/-queries";
 import { StatusBar } from "#/routes/statistics/status/-components/status-bar";
-import { Button } from "#/shared/components/buttons/button";
 import { Card } from "#/shared/components/card";
 import { DataTable } from "#/shared/components/data-table";
 import { createDataTableColumnHelper } from "#/shared/components/data-table/table";
 import { EmptyState } from "#/shared/components/empty-state";
-import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import type { ExtendedColor } from "#/shared/constants/colors";
 import { keysetStatusColors } from "#/shared/constants/keyset-status";
@@ -39,7 +32,6 @@ import { Constants } from "#types/supabase";
 
 const bem = BEMHelper("status-statistics");
 const rootRouteApi = getRouteApi("__root__");
-const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
 
 const statuses = Constants.public.Enums.keyset_status;
@@ -54,48 +46,14 @@ export interface StatusStatisticsProps {
 /** Sets by status for the selection, overall and for its largest groups. */
 export function StatusStatistics(props: StatusStatisticsProps) {
   return (
-    <QueryErrorResetBoundary>
-      {() => (
-        <CatchBoundary
-          getResetKey={() => JSON.stringify(props)}
-          errorComponent={StatusError}
-          onCatch={(error) => console.error("Could not load status statistics.", error)}
-        >
-          <Suspense
-            fallback={
-              <div {...bem({ element: "loading" })}>
-                <LoadingIndicator label={copy.status.loading} />
-              </div>
-            }
-          >
-            <StatusData {...props} />
-          </Suspense>
-        </CatchBoundary>
-      )}
-    </QueryErrorResetBoundary>
-  );
-}
-
-function StatusError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
-  return (
-    <EmptyState
-      backdrop={errorBackdrop}
-      icon={<MdSymbol>error</MdSymbol>}
-      title={copy.status.error}
-      headingLevel={2}
-      action={
-        <Button
-          color="outlined"
-          onClick={() => {
-            queryReset.reset();
-            reset();
-          }}
-        >
-          {copy.status.retry}
-        </Button>
-      }
-    />
+    <StatisticsBoundary
+      resetKey={JSON.stringify(props)}
+      loading={copy.status.loading}
+      error={copy.status.error}
+      retry={copy.status.retry}
+    >
+      <StatusData {...props} />
+    </StatisticsBoundary>
   );
 }
 

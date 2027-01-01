@@ -14,6 +14,7 @@ import type { Database } from "#types/supabase";
 import { DurationStatistics } from ".";
 
 import "./index.css";
+import "#/routes/statistics/-components/statistics-boundary/index.css";
 import "#/routes/statistics/-components/chart-tooltip/index.css";
 import "#/routes/statistics/-components/duration-box-plot/index.css";
 import "#/routes/statistics/-components/duration-histogram/index.css";

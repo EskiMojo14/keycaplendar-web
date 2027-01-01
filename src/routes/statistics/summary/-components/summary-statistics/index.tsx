@@ -1,13 +1,7 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import {
-  hashKey,
-  QueryErrorResetBoundary,
-  useQueryErrorResetBoundary,
-  useSuspenseQueries,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
-import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, type ReactNode } from "react";
+import { hashKey, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
+import { type ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
@@ -16,6 +10,7 @@ import {
   histogramBins,
   summarise,
 } from "#/routes/statistics/-components/duration-statistics/summary";
+import { StatisticsBoundary } from "#/routes/statistics/-components/statistics-boundary";
 import { statisticsDateRange, statisticsYears, type Tab } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 import {
@@ -29,10 +24,9 @@ import {
 import { StatusBar } from "#/routes/statistics/status/-components/status-bar";
 import { SummaryMonths } from "#/routes/statistics/summary/-components/summary-months";
 import { monthCounts } from "#/routes/statistics/summary/-components/summary-months/months";
-import { Button, InternalLinkButton } from "#/shared/components/buttons/button";
+import { InternalLinkButton } from "#/shared/components/buttons/button";
 import { Card } from "#/shared/components/card";
 import { EmptyState } from "#/shared/components/empty-state";
-import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import { keysetStatusChartColor } from "#/shared/constants/keyset-status";
 import { integer, percent } from "#/shared/lib/intl/numbers";
@@ -40,7 +34,6 @@ import { Constants } from "#types/supabase";
 
 const bem = BEMHelper("summary-statistics");
 const rootRouteApi = getRouteApi("__root__");
-const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
 
 const statuses = Constants.public.Enums.keyset_status;
@@ -54,48 +47,14 @@ export interface SummaryStatisticsProps {
 /** Headline figures and compact charts for the selection, each linking to its tab. */
 export function SummaryStatistics(props: SummaryStatisticsProps) {
   return (
-    <QueryErrorResetBoundary>
-      {() => (
-        <CatchBoundary
-          getResetKey={() => JSON.stringify(props)}
-          errorComponent={SummaryError}
-          onCatch={(error) => console.error("Could not load summary statistics.", error)}
-        >
-          <Suspense
-            fallback={
-              <div {...bem({ element: "loading" })}>
-                <LoadingIndicator label={copy.summary.loading} />
-              </div>
-            }
-          >
-            <SummaryData {...props} />
-          </Suspense>
-        </CatchBoundary>
-      )}
-    </QueryErrorResetBoundary>
-  );
-}
-
-function SummaryError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
-  return (
-    <EmptyState
-      backdrop={errorBackdrop}
-      icon={<MdSymbol>error</MdSymbol>}
-      title={copy.summary.error}
-      headingLevel={2}
-      action={
-        <Button
-          color="outlined"
-          onClick={() => {
-            queryReset.reset();
-            reset();
-          }}
-        >
-          {copy.summary.retry}
-        </Button>
-      }
-    />
+    <StatisticsBoundary
+      resetKey={JSON.stringify(props)}
+      loading={copy.summary.loading}
+      error={copy.summary.error}
+      retry={copy.summary.retry}
+    >
+      <SummaryData {...props} />
+    </StatisticsBoundary>
   );
 }
 

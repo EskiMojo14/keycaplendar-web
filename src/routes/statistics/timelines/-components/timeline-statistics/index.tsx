@@ -1,15 +1,11 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import {
-  QueryErrorResetBoundary,
-  useQueryErrorResetBoundary,
-  useSuspenseQueries,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
-import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useState } from "react";
+import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
+import { useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import { StatisticsBoundary } from "#/routes/statistics/-components/statistics-boundary";
 import {
   statisticsDateRange,
   statisticsYears,
@@ -52,14 +48,12 @@ import { createDataTableColumnHelper } from "#/shared/components/data-table/tabl
 import type { IsoDate } from "#/shared/components/date-time-pickers/date-picker/lib";
 import { ImpreciseDatePicker } from "#/shared/components/date-time-pickers/imprecise-date-picker";
 import { EmptyState } from "#/shared/components/empty-state";
-import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import { monthNamesShort, monthYear } from "#/shared/lib/intl/dates";
 import { integer, percentPrecise } from "#/shared/lib/intl/numbers";
 
 const bem = BEMHelper("timeline-statistics");
 const rootRouteApi = getRouteApi("__root__");
-const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
 
 export interface TimelineStatisticsProps {
@@ -74,58 +68,15 @@ export interface TimelineStatisticsProps {
 export function TimelineStatistics({ category, ...props }: TimelineStatisticsProps) {
   return (
     <div {...bem()}>
-      <QueryErrorResetBoundary>
-        {() => (
-          <CatchBoundary
-            getResetKey={() => JSON.stringify({ category, ...props })}
-            errorComponent={TimelineError}
-            onCatch={(error) => console.error("Could not load timeline statistics.", error)}
-          >
-            <Suspense
-              fallback={
-                <div {...bem({ element: "loading" })}>
-                  <LoadingIndicator label={copy.timelines.loading} />
-                </div>
-              }
-            >
-              <TimelineData category={category} {...props} />
-            </Suspense>
-          </CatchBoundary>
-        )}
-      </QueryErrorResetBoundary>
+      <StatisticsBoundary
+        resetKey={JSON.stringify({ category, ...props })}
+        loading={copy.timelines.loading}
+        error={copy.timelines.error}
+        retry={copy.timelines.retry}
+      >
+        <TimelineData category={category} {...props} />
+      </StatisticsBoundary>
     </div>
-  );
-}
-
-function TimelineError(props: ErrorComponentProps) {
-  return <LoadFailure {...props} headingLevel={2} />;
-}
-
-/** The breakdown table's own failure, inside its card. */
-function BreakdownTableError(props: ErrorComponentProps) {
-  return <LoadFailure {...props} headingLevel={3} />;
-}
-
-function LoadFailure({ reset, headingLevel }: ErrorComponentProps & { headingLevel: 2 | 3 }) {
-  const queryReset = useQueryErrorResetBoundary();
-  return (
-    <EmptyState
-      backdrop={errorBackdrop}
-      icon={<MdSymbol>error</MdSymbol>}
-      title={copy.timelines.error}
-      headingLevel={headingLevel}
-      action={
-        <Button
-          color="outlined"
-          onClick={() => {
-            queryReset.reset();
-            reset();
-          }}
-        >
-          {copy.timelines.retry}
-        </Button>
-      }
-    />
   );
 }
 
@@ -376,31 +327,21 @@ function BreakdownCard({
       </div>
       {view === "table" ? (
         // The table loads its own rows, so its failure mustn't replace the charts already shown.
-        <QueryErrorResetBoundary>
-          {() => (
-            <CatchBoundary
-              getResetKey={() => JSON.stringify({ category, groupBy, selection })}
-              errorComponent={BreakdownTableError}
-              onCatch={(error) => console.error("Could not load the timeline table.", error)}
-            >
-              <Suspense
-                fallback={
-                  <div {...bem({ element: "loading" })}>
-                    <LoadingIndicator label={copy.timelines.loading} />
-                  </div>
-                }
-              >
-                <BreakdownTable
-                  category={category}
-                  groupBy={groupBy}
-                  selection={selection}
-                  chosen={chosen}
-                  totals={totals}
-                />
-              </Suspense>
-            </CatchBoundary>
-          )}
-        </QueryErrorResetBoundary>
+        <StatisticsBoundary
+          resetKey={JSON.stringify({ category, groupBy, selection })}
+          loading={copy.timelines.loading}
+          error={copy.timelines.error}
+          retry={copy.timelines.retry}
+          headingLevel={3}
+        >
+          <BreakdownTable
+            category={category}
+            groupBy={groupBy}
+            selection={selection}
+            chosen={chosen}
+            totals={totals}
+          />
+        </StatisticsBoundary>
       ) : (
         <TimelineBreakdown
           category={category}

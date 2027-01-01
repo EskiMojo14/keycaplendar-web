@@ -16,6 +16,7 @@ import type { Database } from "#types/supabase";
 import { VendorStatistics } from ".";
 
 import "./index.css";
+import "#/routes/statistics/-components/statistics-boundary/index.css";
 import "#/routes/statistics/-components/chart-tooltip/index.css";
 import "#/routes/statistics/vendors/-components/regions-chart/index.css";
 import "#/shared/components/data-table/index.css";
