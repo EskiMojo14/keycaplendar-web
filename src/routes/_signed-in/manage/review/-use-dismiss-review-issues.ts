@@ -35,11 +35,11 @@ export function useDismissReviewIssues(supabase: AppSupabaseClient) {
   const dismissOptions = dismissReviewIssues(supabase);
   const dismiss = useMutation({
     ...dismissOptions,
-    onSuccess: (_data, issues) => {
+    onSuccess: (dismissed) => {
       dispatch(
         showSnackbar({
-          message: copy.dismiss.done(issues.length),
-          action: { label: copy.dismiss.undo, onClick: () => restore.mutate(issues) },
+          message: copy.dismiss.done(dismissed.length),
+          action: { label: copy.dismiss.undo, onClick: () => restore.mutate(dismissed) },
         }),
       );
     },
