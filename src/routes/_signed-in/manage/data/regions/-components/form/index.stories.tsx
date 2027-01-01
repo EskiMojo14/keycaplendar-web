@@ -13,7 +13,7 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, waitFor } from "storybook/test";
 
-import { CreateRegionFab } from "#/routes/_signed-in/manage/data/regions/-components/create-fab";
+import { CreateDataFab } from "#/routes/_signed-in/manage/data/-components/create-fab";
 import { RegionList } from "#/routes/_signed-in/manage/data/regions/-components/list";
 import { getAllRegions } from "#/routes/_signed-in/manage/data/regions/-query";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -41,7 +41,7 @@ function RegionPage() {
   const dispatch = useAppDispatch();
   return (
     <>
-      <CreateRegionFab />
+      <CreateDataFab modal="region" label="Create region" />
       <RegionList
         regions={[region]}
         onCreate={() => dispatch(modalOpened("region"))}

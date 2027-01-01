@@ -13,7 +13,7 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
-import { CreateDesignerFab } from "#/routes/_signed-in/manage/data/designers/-components/create-fab";
+import { CreateDataFab } from "#/routes/_signed-in/manage/data/-components/create-fab";
 import { DesignerList } from "#/routes/_signed-in/manage/data/designers/-components/list";
 import { getAllDesigners } from "#/routes/_signed-in/manage/data/designers/-query";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -51,11 +51,11 @@ function DesignerPage() {
   const dispatch = useAppDispatch();
   return (
     <>
-      <CreateDesignerFab />
+      <CreateDataFab modal="designer" label="Create designer" />
       <DesignerList
         designers={[alice]}
         onCreate={() => dispatch(modalOpened("designer"))}
-        onEdit={(username) => dispatch(modalOpened("designer", { username }))}
+        onEdit={(name) => dispatch(modalOpened("designer", { name }))}
         onDelete={() => {}}
       />
       <DesignerDialogs />

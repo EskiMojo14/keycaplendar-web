@@ -7,7 +7,6 @@ export const createColour = "Create colour";
 export const createSystem = "Create colour system";
 export const editColour = "Edit colour";
 export const editSystem = "Edit colour system";
-export const nameLabel = "Name";
 export const code = "Colour code";
 export const codeHint = (example: string) => `e.g. ${example}`;
 export const invalidCode = (systemName: string, example: string) =>
@@ -21,16 +20,11 @@ export const hexSuggestedHint = (systemName: string) =>
 export const allowCopy = "Allow copying the hex";
 export const required = "This field is required";
 export const invalidHex = "Enter a three- or six-digit hex colour, such as abc or ff0000";
-export const cancel = "Cancel";
-export const create = "Create";
-export const save = "Save";
 export const saveError =
   "Could not save your changes. Check for duplicate names or codes and try again.";
 export const emptyTitle = "No colour systems yet";
 export const emptyDescription = "Create a colour system before adding colours.";
 export const refreshError = "Could not refresh colours.";
-export const retry = "Retry";
-export const deleteAction = "Delete";
 export const deleteError = "Could not delete the item.";
 /** Marks a generic colour system; others need no description. */
 export const genericSystem = "Generic colour system";
