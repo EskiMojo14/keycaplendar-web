@@ -160,7 +160,10 @@ function invalidateReviewSubjects(client: QueryClient, supabase: AppSupabaseClie
   return client.invalidateQueries({ queryKey: getReviewSubjects(supabase).queryKey });
 }
 
-/** Deletes issues an editor has checked; resolving an issue removes it. */
+/**
+ * Deletes issues an editor has checked; resolving an issue removes it. Resolves with those it
+ * deleted, leaving out any that were already gone.
+ */
 export function dismissReviewIssues(supabase: AppSupabaseClient) {
   return mutationOptions({
     mutationKey: ["catalog-review-issues", "dismiss"],
@@ -172,7 +175,10 @@ export function dismissReviewIssues(supabase: AppSupabaseClient) {
         .in("id", ids)
         .select("id")
         .throwOnError();
-      if (data.length !== ids.length) throw new Error("Some review issues were not dismissed.");
+      const deleted = new Set(data.map(({ id }) => id));
+      const dismissed = issues.filter((issue) => deleted.has(issue.id));
+      if (!dismissed.length) throw new Error("No review issues were dismissed.");
+      return dismissed;
     },
     onSettled: (_data, _error, _issues, _result, { client }) =>
       invalidateReviewSubjects(client, supabase),

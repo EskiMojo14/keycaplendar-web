@@ -125,6 +125,22 @@ test("editors dismiss issues one at a time or all at once, and undo each", async
   await expect(reviewPage.getIssue("legacy_invalid_date")).toBeVisible();
   await expect(reviewPage.getIssue("legacy_thumbnail_unavailable")).toBeVisible();
   await expect.poll(issues).toHaveLength(2);
+
+  // Another editor has since resolved one, so only the other is dismissed and restored.
+  await supabaseAdmin
+    .from("catalog_review_issues")
+    .delete()
+    .eq("keyset_id", keyset.id)
+    .eq("reason", "legacy_invalid_date")
+    .throwOnError();
+  await reviewPage.dismissAllButton.click();
+  await expect(reviewPage.getDismissedMessage(1)).toBeVisible();
+  await expect.poll(issues).toEqual([]);
+
+  await reviewPage.undoButton.click();
+  await expect(reviewPage.getIssue("legacy_thumbnail_unavailable")).toBeVisible();
+  await expect(reviewPage.getIssue("legacy_invalid_date")).toBeHidden();
+  await expect.poll(issues).toEqual([{ reason: "legacy_thumbnail_unavailable", details: null }]);
 });
 
 test("editors dismiss a keyset's issues beside the editor, opened from the queue", async ({
