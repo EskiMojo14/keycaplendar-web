@@ -56,6 +56,10 @@ export class ColoursPage extends DataManagementPage {
     return this.page.getByRole("tabpanel", { name, exact: true });
   }
 
+  getColours(system: string) {
+    return this.getSystemPanel(system).getByRole("listitem");
+  }
+
   getEditSystemButton(name: string) {
     return this.page.getByRole("button", { name: copy.editSystemLabel(name) });
   }

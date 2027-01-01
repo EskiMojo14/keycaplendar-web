@@ -28,13 +28,16 @@ export function beginPaletteChange() {
   return () => request === latestRequest;
 }
 
-export async function loadStylesheet(path: string) {
+/** Pass the `precedence` of a link that React will render for the stylesheet, if it has one. */
+export async function loadStylesheet(path: string, precedence?: string) {
   const href = new URL(path, document.baseURI).href;
   if ([...document.styleSheets].some((sheet) => sheet.href === href)) return;
   const link = document.createElement("link");
   link.rel = "stylesheet";
   // React only adopts a link whose attribute matches the path it renders.
   link.href = path;
+  // React doesn't add this to a link it adopts.
+  if (precedence !== undefined) link.dataset.precedence = precedence;
   const loaded = Promise.withResolvers<void>();
   const unsubscribe = radEventListeners(link, {
     load: () => loaded.resolve(),

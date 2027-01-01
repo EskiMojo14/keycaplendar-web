@@ -6,6 +6,7 @@ import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName
 import { ManagePage } from "#/routes/_signed-in/manage/index.e2e.model";
 import * as requirementCopy from "#/shared/components/field-requirements/copy";
 import { joinRequirementText } from "#/shared/components/field-requirements/requirement-text";
+import { PreferencesDialog } from "#/shared/components/prefs/dialog.e2e.model";
 import { uploadColourHexLookup } from "#/shared/lib/colour-codes/hex-lookup.server";
 import {
   adminFixtures,
@@ -24,6 +25,7 @@ const test = createTest({
   coloursPage: ColoursPage,
   keysetDetailPages: KeysetDetailPages,
   managePage: ManagePage,
+  preferences: PreferencesDialog,
 })
   .extend(authenticationFixtures)
   .extend(databaseFixtures)
@@ -331,4 +333,52 @@ test("saves colour codes in their system's standard form", async ({
     SELECT code FROM public.colors WHERE system_name = 'Pantone' AND code ILIKE ${`%${number}%`}
   `;
   expect(saved.rows).toEqual([{ code }]);
+});
+
+test("changing the colour style again keeps the colours below the fold in place", async ({
+  coloursPage,
+  page,
+  preferences,
+  supabaseAdmin,
+  testStack,
+}) => {
+  const system = `Styles ${crypto.randomUUID()}`;
+  testStack.defer(async () => {
+    await supabaseAdmin.from("color_systems").delete().eq("name", system).throwOnError();
+  });
+  await supabaseAdmin.from("color_systems").insert({ name: system }).throwOnError();
+  // Enough colours to scroll, sharing a few palettes. The last palette is only used below the fold.
+  const hexes = ["#b3261e", "#386a20", "#415f91"];
+  await supabaseAdmin
+    .from("colors")
+    .insert(
+      Array.from({ length: 36 }, (_, index) => ({
+        system_name: system,
+        code: `Colour ${index}`,
+        hex: hexes[index % hexes.length],
+      })),
+    )
+    .throwOnError();
+  await coloursPage.goto();
+  await coloursPage.search.fill(system);
+  const colours = coloursPage.getColours(system);
+  await expect(colours).toHaveCount(36);
+  await expect(colours.last()).not.toBeInViewport();
+  // Record whether each reveal captures the list, rather than a loading fallback.
+  await colours.last().evaluate((colour) => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) =>
+      start(async () => {
+        if (typeof update === "function") await update();
+        document.documentElement.dataset.revealedList = `${document.body.dataset.palette}: ${colour.checkVisibility()}`;
+      });
+  });
+
+  await preferences.open();
+  await preferences.option("Colour style", "Vibrant").click();
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-revealed-list", "009688.ffab91.vibrant: true");
+  await expect(root).not.toHaveAttribute("data-seed-colour-transition");
+  await preferences.option("Colour style", "Expressive").click();
+  await expect(root).toHaveAttribute("data-revealed-list", "009688.ffab91.expressive: true");
 });
