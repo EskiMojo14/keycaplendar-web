@@ -76,12 +76,13 @@
     }
 
     &__close-icon {
+      --md-comp-symbol-size: 20;
+
       opacity: 0;
     }
 
     > .fab[aria-expanded="true"] {
       --md-comp-icon-button-container-height: 56px;
-      --md-comp-icon-button-icon-size: 24;
       --md-comp-icon-button-pressed-container-shape: min(var(--md-sys-shape-full), 28px);
       --md-comp-fab-container-color: var(--md-comp-fab-menu-close-button-container-color);
       --md-comp-fab-icon-color: var(--md-comp-fab-menu-close-button-icon-color);
@@ -168,6 +169,7 @@
       --md-comp-button-container-color: var(--md-comp-fab-menu-item-container-color);
       --md-comp-button-label-text-color: var(--md-comp-fab-menu-item-label-text-color);
       --md-comp-button-container-height: 56px;
+      --md-comp-button-hover-container-elevation: var(--md-sys-elevation-shadow-level0);
       --md-comp-button-pressed-container-shape: var(--md-sys-shape-full);
 
       inline-size: auto;
