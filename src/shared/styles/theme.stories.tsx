@@ -146,6 +146,13 @@ function FixedColumn({ accent }: { accent: (typeof accents)[number] }) {
   );
 }
 
+function DimSwatch({ accent }: { accent: Accent }) {
+  const label = accent.charAt(0).toUpperCase() + accent.slice(1);
+  return (
+    <ColorSwatch label={`${label} Dim`} background={`${accent}-dim`} foreground={`on-${accent}`} />
+  );
+}
+
 /**
  * Laid out like the diagram of all colour roles in Material's guidelines, plus the dim accents,
  * which the diagram leaves out.
@@ -165,16 +172,12 @@ function ThemePalette() {
             <FixedColumn accent={accent} key={accent} />
           ))}
         </div>
-        <section className="theme-dim-row" aria-label="Dim accent colours">
-          {([...accents, "error"] as const).map((accent) => (
-            <ColorSwatch
-              key={accent}
-              label={`${accent.charAt(0).toUpperCase() + accent.slice(1)} Dim`}
-              background={`${accent}-dim`}
-              foreground={`on-${accent}`}
-            />
+        <div className="theme-accent-group theme-dim-group">
+          {accents.map((accent) => (
+            <DimSwatch accent={accent} key={accent} />
           ))}
-        </section>
+        </div>
+        <DimSwatch accent="error" />
         <section className="theme-surface-group" aria-label="Surface colours">
           <div className="theme-surface-row">
             {surfaces.map((swatch) => (
