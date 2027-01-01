@@ -1,5 +1,6 @@
 import type { Locator } from "@playwright/test";
 
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import * as materialsCopy from "#/routes/_signed-in/manage/data/materials/-copy";
 import * as regionsCopy from "#/routes/_signed-in/manage/data/regions/-copy";
 import { DataDialog } from "#/routes/_signed-in/manage/data/route.e2e.model";
@@ -38,12 +39,12 @@ export class EditKeysetPage extends PageObjectModel {
   createMaterial = this.page.getByRole("button", { name: formCopy.fields.addMaterial });
   createMaterialDialog = new DataDialog(
     this.page.getByRole("dialog", { name: materialsCopy.create }),
-    materialsCopy.createAction,
+    dataCopy.create,
   );
   createRegion = this.page.getByRole("button", { name: formCopy.fields.addRegion });
   createRegionDialog = new DataDialog(
     this.page.getByRole("dialog", { name: regionsCopy.create }),
-    regionsCopy.createAction,
+    dataCopy.create,
   );
   editListingDialog = new ListingDialog(
     this.page.getByRole("dialog", { name: formCopy.fields.editListing }),

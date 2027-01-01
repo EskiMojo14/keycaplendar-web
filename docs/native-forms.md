@@ -13,6 +13,11 @@ leave the old value on screen. Use `f.getInput` in event handlers and other code
 that runs outside render, or for a value needed only when a component mounts,
 such as a dialog's initial input.
 
+Only the component that calls `useForm`, `useField` or a render prop of `Field`
+re-renders when form state changes. Pass state such as `isSubmitting` to other
+components as its own prop, as `DataFormDialog` requires: the store keeps the same
+identity, so a component given only the store shows stale state.
+
 ## Native inputs
 
 Text fields, checkboxes, radio buttons, switches and `FileInput` wrap a real

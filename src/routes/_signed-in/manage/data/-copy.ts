@@ -5,6 +5,17 @@ export const loadMore = "Load more results";
 export const allResultsLoaded = "All results loaded";
 export const edit = "Edit";
 export const deleteAction = "Delete";
+export const editLabel = (name: string) => `Edit ${name}`;
+export const deleteLabel = (name: string) => `Delete ${name}`;
+export const cancel = "Cancel";
+export const create = "Create";
+export const save = "Save";
+export const retry = "Retry";
+export const nameLabel = "Name";
+export const nameRequired = "Name is required";
+export const country = "Country code";
+export const countryHint = "e.g. GB";
+export const countryInvalid = "Enter a two-letter country code.";
 export const searchLabels = {
   profiles: "Search profiles",
   designers: "Search designers",

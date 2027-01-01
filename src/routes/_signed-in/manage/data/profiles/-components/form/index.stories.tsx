@@ -13,9 +13,9 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
+import { CreateDataFab } from "#/routes/_signed-in/manage/data/-components/create-fab";
 import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
 import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
-import { CreateProfileFab } from "#/routes/_signed-in/manage/data/profiles/-components/create-fab";
 import { ProfileList } from "#/routes/_signed-in/manage/data/profiles/-components/list";
 import { getAllProfiles } from "#/routes/_signed-in/manage/data/profiles/-query";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -59,7 +59,7 @@ function ProfilePage() {
   const dispatch = useAppDispatch();
   return (
     <>
-      <CreateProfileFab />
+      <CreateDataFab modal="profile" label="Create profile" />
       <ProfileList
         profiles={profiles}
         onCreate={() => dispatch(modalOpened("profile"))}

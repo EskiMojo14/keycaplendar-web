@@ -13,7 +13,7 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
-import { CreateVendorFab } from "#/routes/_signed-in/manage/data/vendors/-components/create-fab";
+import { CreateDataFab } from "#/routes/_signed-in/manage/data/-components/create-fab";
 import { VendorList } from "#/routes/_signed-in/manage/data/vendors/-components/list";
 import { getAllVendors } from "#/routes/_signed-in/manage/data/vendors/-query";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -46,7 +46,7 @@ function VendorPage() {
   const dispatch = useAppDispatch();
   return (
     <>
-      <CreateVendorFab />
+      <CreateDataFab modal="vendor" label="Create vendor" />
       <VendorList
         vendors={[vendor]}
         onCreate={() => dispatch(modalOpened("vendor"))}

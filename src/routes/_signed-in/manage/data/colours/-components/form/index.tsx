@@ -1,8 +1,10 @@
 import * as f from "@formisch/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import * as v from "valibot";
 
+import { DataFormDialog } from "#/routes/_signed-in/manage/data/-components/form-dialog";
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import * as copy from "#/routes/_signed-in/manage/data/colours/-copy";
 import { lookUpColourHex } from "#/routes/_signed-in/manage/data/colours/-hex-lookup";
 import {
@@ -11,12 +13,9 @@ import {
   type Colour,
   type ColourSystem,
 } from "#/routes/_signed-in/manage/data/colours/-query";
-import { Button } from "#/shared/components/buttons/button";
 import { Checkbox } from "#/shared/components/checkbox";
 import { ColorField } from "#/shared/components/color-picker";
 import { normalizeHex } from "#/shared/components/color-picker/hct";
-import { Dialog, DialogContent } from "#/shared/components/dialog";
-import { FieldRequirements } from "#/shared/components/field-requirements";
 import { TextField } from "#/shared/components/text-field";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
 import { colourCodeExample, normalizeColourCode } from "#/shared/lib/colour-codes";
@@ -98,7 +97,6 @@ interface SystemFormProps {
 }
 
 export function SystemForm({ supabase, original, onClose }: SystemFormProps) {
-  const id = useId();
   const form = f.useForm({
     schema: systemSchema,
     initialInput: { name: original?.name ?? "" },
@@ -108,54 +106,34 @@ export function SystemForm({ supabase, original, onClose }: SystemFormProps) {
     onError: (error) => console.error("Could not save colour system", error),
   });
   return (
-    <Dialog
-      open
-      closedby="closerequest"
-      onClose={onClose}
-      onCancel={(event) => {
-        if (form.isSubmitting) event.preventDefault();
+    <DataFormDialog
+      form={form}
+      submitting={form.isSubmitting}
+      editing={original !== undefined}
+      copy={{
+        create: copy.createSystem,
+        edit: copy.editSystem,
+        createError: copy.saveError,
+        updateError: copy.saveError,
       }}
+      failed={mutation.isError}
+      onSubmit={({ name }) => mutation.mutateAsync(name)}
+      onClose={onClose}
     >
-      {({ close, requestClose }) => (
-        <DialogContent
-          title={original ? copy.editSystem : copy.createSystem}
-          error={mutation.isError ? copy.saveError : undefined}
-          actions={
-            <>
-              <Button color="text" disabled={form.isSubmitting} onClick={() => requestClose()}>
-                {copy.cancel}
-              </Button>
-              <Button type="submit" form={id} loading={form.isSubmitting}>
-                {original ? copy.save : copy.create}
-              </Button>
-            </>
-          }
-        >
-          <FieldRequirements marking="optional">
-            <f.Form
-              id={id}
-              className="data-management-form"
-              of={form}
-              onSubmit={({ name }) => mutation.mutateAsync(name).then(() => close())}
-            >
-              <f.Field of={form} path={["name"]}>
-                {(field) => (
-                  <TextField
-                    {...field.props}
-                    variant="outlined"
-                    label={copy.nameLabel}
-                    required
-                    disabled={form.isSubmitting}
-                    value={field.input}
-                    error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
-                  />
-                )}
-              </f.Field>
-            </f.Form>
-          </FieldRequirements>
-        </DialogContent>
-      )}
-    </Dialog>
+      <f.Field of={form} path={["name"]}>
+        {(field) => (
+          <TextField
+            {...field.props}
+            variant="outlined"
+            label={dataCopy.nameLabel}
+            required
+            disabled={form.isSubmitting}
+            value={field.input}
+            error={f.getDeepError(form, { path: ["name"] }) ?? undefined}
+          />
+        )}
+      </f.Field>
+    </DataFormDialog>
   );
 }
 
@@ -167,7 +145,6 @@ interface ColourFormProps {
 }
 
 export function ColourForm({ supabase, systems, original, onClose }: ColourFormProps) {
-  const id = useId();
   const form = f.useForm({
     schema: colourSchema,
     initialInput: {
@@ -206,124 +183,103 @@ export function ColourForm({ supabase, systems, original, onClose }: ColourFormP
   }
 
   return (
-    <Dialog
-      open
-      closedby="closerequest"
-      onClose={onClose}
-      onCancel={(event) => {
-        if (form.isSubmitting) event.preventDefault();
+    <DataFormDialog
+      form={form}
+      submitting={form.isSubmitting}
+      editing={original !== undefined}
+      copy={{
+        create: copy.createColour,
+        edit: copy.editColour,
+        createError: copy.saveError,
+        updateError: copy.saveError,
       }}
+      failed={mutation.isError}
+      onSubmit={async ({ hex, ...colour }) => {
+        // Enter or a click on Create can submit before a lookup has started or finished.
+        const settled = await suggestHex.settledHex(hex);
+        await mutation.mutateAsync({ ...colour, hex: settled || null });
+      }}
+      onClose={onClose}
     >
-      {({ close, requestClose }) => (
-        <DialogContent
-          title={original ? copy.editColour : copy.createColour}
-          error={mutation.isError ? copy.saveError : undefined}
-          actions={
-            <>
-              <Button color="text" disabled={form.isSubmitting} onClick={() => requestClose()}>
-                {copy.cancel}
-              </Button>
-              <Button type="submit" form={id} loading={form.isSubmitting}>
-                {original ? copy.save : copy.create}
-              </Button>
-            </>
-          }
-        >
-          <FieldRequirements marking="optional">
-            <f.Form
-              id={id}
-              className="data-management-form"
-              of={form}
-              onSubmit={async ({ hex, ...colour }) => {
-                // Enter or a click on Create can submit before a lookup has started or finished.
-                const settled = await suggestHex.settledHex(hex);
-                await mutation.mutateAsync({ ...colour, hex: settled || null });
-                close();
+      {/* Fields must remain enabled during validation so Formisch can focus errors. */}
+      {/* The system and code together identify the colour. */}
+      <div className="data-management-form__connected">
+        <f.Field of={form} path={["system_name"]}>
+          {(field) => (
+            <AutocompleteField
+              label={copy.system}
+              connectedEdges={["block-end"]}
+              variant="outlined"
+              ref={field.props.ref}
+              options={options}
+              value={field.input ?? ""}
+              onValueChange={(value) => {
+                field.onChange(value);
+                standardiseCode();
+                void suggestHex.lookUp();
               }}
-            >
-              {/* Fields must remain enabled during validation so Formisch can focus errors. */}
-              {/* The system and code together identify the colour. */}
-              <div className="data-management-form__connected">
-                <f.Field of={form} path={["system_name"]}>
-                  {(field) => (
-                    <AutocompleteField
-                      label={copy.system}
-                      connectedEdges={["block-end"]}
-                      variant="outlined"
-                      ref={field.props.ref}
-                      options={options}
-                      value={field.input ?? ""}
-                      onValueChange={(value) => {
-                        field.onChange(value);
-                        standardiseCode();
-                        void suggestHex.lookUp();
-                      }}
-                      required
-                      disabled={mutation.isPending}
-                      error={f.getDeepError(form, { path: ["system_name"] }) ?? undefined}
-                    />
-                  )}
-                </f.Field>
-                <f.Field of={form} path={["code"]}>
-                  {(field) => (
-                    <TextField
-                      {...field.props}
-                      onChange={(event) => {
-                        typedCode.current = event.currentTarget.value;
-                        field.props.onChange(event);
-                      }}
-                      onBlur={() => {
-                        field.props.onBlur();
-                        standardiseCode();
-                        void suggestHex.lookUp();
-                      }}
-                      variant="outlined"
-                      label={copy.code}
-                      supportingText={codeHint(f.getInput(form, { path: ["system_name"] }) ?? "")}
-                      connectedEdges={["block-start"]}
-                      required
-                      disabled={mutation.isPending}
-                      value={field.input}
-                      error={f.getDeepError(form, { path: ["code"] }) ?? undefined}
-                    />
-                  )}
-                </f.Field>
-              </div>
-              <f.Field of={form} path={["hex"]}>
-                {(field) => {
-                  const { onBlur, onChange: _onChange, ...fieldProps } = field.props;
-                  return (
-                    <ColorField
-                      {...fieldProps}
-                      variant="outlined"
-                      onBlur={onBlur}
-                      label={copy.hex}
-                      supportingText={suggestHex.hint(field.input ?? "")}
-                      disabled={mutation.isPending}
-                      value={field.input ?? ""}
-                      onValueChange={field.onChange}
-                      error={f.getDeepError(form, { path: ["hex"] }) ?? undefined}
-                    />
-                  );
-                }}
-              </f.Field>
-              <f.Field of={form} path={["allow_copy"]}>
-                {(field) => (
-                  <Checkbox
-                    name="allow_copy"
-                    checked={field.input}
-                    disabled={mutation.isPending}
-                    onChange={field.props.onChange}
-                  >
-                    {copy.allowCopy}
-                  </Checkbox>
-                )}
-              </f.Field>
-            </f.Form>
-          </FieldRequirements>
-        </DialogContent>
-      )}
-    </Dialog>
+              required
+              disabled={mutation.isPending}
+              error={f.getDeepError(form, { path: ["system_name"] }) ?? undefined}
+            />
+          )}
+        </f.Field>
+        <f.Field of={form} path={["code"]}>
+          {(field) => (
+            <TextField
+              {...field.props}
+              onChange={(event) => {
+                typedCode.current = event.currentTarget.value;
+                field.props.onChange(event);
+              }}
+              onBlur={() => {
+                field.props.onBlur();
+                standardiseCode();
+                void suggestHex.lookUp();
+              }}
+              variant="outlined"
+              label={copy.code}
+              supportingText={codeHint(f.getInput(form, { path: ["system_name"] }) ?? "")}
+              connectedEdges={["block-start"]}
+              required
+              disabled={mutation.isPending}
+              value={field.input}
+              error={f.getDeepError(form, { path: ["code"] }) ?? undefined}
+            />
+          )}
+        </f.Field>
+      </div>
+      <f.Field of={form} path={["hex"]}>
+        {(field) => {
+          const { onBlur, onChange: _onChange, ...fieldProps } = field.props;
+          return (
+            <ColorField
+              {...fieldProps}
+              variant="outlined"
+              onBlur={onBlur}
+              label={copy.hex}
+              supportingText={suggestHex.hint(field.input ?? "")}
+              disabled={mutation.isPending}
+              value={field.input ?? ""}
+              onValueChange={field.onChange}
+              error={f.getDeepError(form, { path: ["hex"] }) ?? undefined}
+            />
+          );
+        }}
+      </f.Field>
+      <f.Field of={form} path={["allow_copy"]}>
+        {(field) => (
+          <Checkbox
+            name="allow_copy"
+            checked={field.input}
+            disabled={mutation.isPending}
+            onChange={field.props.onChange}
+          >
+            {copy.allowCopy}
+          </Checkbox>
+        )}
+      </f.Field>
+    </DataFormDialog>
   );
 }
 

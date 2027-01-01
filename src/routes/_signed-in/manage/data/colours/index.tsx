@@ -74,7 +74,7 @@ function RouteComponent() {
     failed: systems.isRefetchError || colours.isRefetchError,
     errorUpdatedAt: Math.max(systems.errorUpdatedAt, colours.errorUpdatedAt),
     message: copy.refreshError,
-    retryLabel: copy.retry,
+    retryLabel: dataCopy.retry,
     retry: () => promiseAllKeyed({ systems: systems.refetch(), colours: colours.refetch() }),
   });
   const onDeleteError = (error: Error) => {
@@ -112,7 +112,7 @@ function RouteComponent() {
                         heroIcon: <MdSymbol>delete</MdSymbol>,
                         title: copy.deleteSystemLabel(system.name),
                         description: copy.deleteSystemConfirmation(system.name),
-                        confirmLabel: copy.deleteAction,
+                        confirmLabel: dataCopy.deleteAction,
                         destructive: true,
                       }).then((confirmed) => confirmed && systemDeletion.mutate(system.name))
                     }
@@ -133,7 +133,7 @@ function RouteComponent() {
                     heroIcon: <MdSymbol>delete</MdSymbol>,
                     title: copy.deleteColourLabel(colour.system_name, colour.code),
                     description: copy.deleteColourConfirmation(colour.system_name, colour.code),
-                    confirmLabel: copy.deleteAction,
+                    confirmLabel: dataCopy.deleteAction,
                     destructive: true,
                   }).then((confirmed) => confirmed && colourDeletion.mutate(colour))
                 }

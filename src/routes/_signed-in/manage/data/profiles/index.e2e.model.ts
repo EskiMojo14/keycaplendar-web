@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import { DataDialog, DataListPage } from "#/routes/_signed-in/manage/data/route.e2e.model";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 
@@ -23,17 +24,10 @@ class ProfileDialog extends DataDialog {
 }
 
 export class ProfilesPage extends DataListPage<ProfileDialog> {
-  createDialog = new ProfileDialog(this.dialog(copy.create), copy.createAction);
-  editDialog = new ProfileDialog(this.dialog(copy.edit), copy.save);
+  createDialog = new ProfileDialog(this.dialog(copy.create), dataCopy.create);
+  editDialog = new ProfileDialog(this.dialog(copy.edit), dataCopy.save);
 
   constructor(page: Page) {
-    super(page, "profiles", {
-      create: copy.create,
-      edit: copy.edit,
-      emptyTitle: copy.emptyTitle,
-      emptyAction: copy.emptyAction,
-      editLabel: copy.editProfile,
-      deleteLabel: copy.deleteProfile.label,
-    });
+    super(page, "profiles", copy);
   }
 }

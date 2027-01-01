@@ -13,7 +13,7 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, waitFor } from "storybook/test";
 
-import { CreateManufacturerFab } from "#/routes/_signed-in/manage/data/manufacturers/-components/create-fab";
+import { CreateDataFab } from "#/routes/_signed-in/manage/data/-components/create-fab";
 import { ManufacturerList } from "#/routes/_signed-in/manage/data/manufacturers/-components/list";
 import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacturers/-query";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -51,7 +51,7 @@ function ManufacturerPage() {
   const dispatch = useAppDispatch();
   return (
     <>
-      <CreateManufacturerFab />
+      <CreateDataFab modal="manufacturer" label="Create manufacturer" />
       <ManufacturerList
         manufacturers={[manufacturer]}
         onCreate={() => dispatch(modalOpened("manufacturer"))}

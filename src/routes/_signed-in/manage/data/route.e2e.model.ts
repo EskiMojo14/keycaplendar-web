@@ -95,8 +95,6 @@ export interface DataListLabels {
   edit: string;
   emptyTitle: string;
   emptyAction: string;
-  editLabel: (name: string) => string;
-  deleteLabel: (name: string) => string;
 }
 
 /**
@@ -106,7 +104,6 @@ export interface DataListLabels {
 export abstract class DataListPage<
   Dialog extends DataDialog = DataDialog,
 > extends DataManagementPage {
-  protected readonly labels: DataListLabels;
   createButton: Locator;
   emptyTitle: Locator;
   emptyAction: Locator;
@@ -115,7 +112,6 @@ export abstract class DataListPage<
 
   constructor(page: Page, section: DataSection, labels: DataListLabels) {
     super(page, section);
-    this.labels = labels;
     this.createButton = this.page.getByRole("button", { name: labels.create });
     this.emptyTitle = this.page.getByRole("heading", { name: labels.emptyTitle });
     this.emptyAction = this.page.getByRole("button", { name: labels.emptyAction });
@@ -131,11 +127,11 @@ export abstract class DataListPage<
   }
 
   getEditButton(name: string) {
-    return this.page.getByRole("button", { name: this.labels.editLabel(name) });
+    return this.page.getByRole("button", { name: copy.editLabel(name) });
   }
 
   getDeleteButton(name: string) {
-    return this.page.getByRole("button", { name: this.labels.deleteLabel(name) });
+    return this.page.getByRole("button", { name: copy.deleteLabel(name) });
   }
 
   /** The list item containing the named item's Edit button. */
@@ -144,7 +140,7 @@ export abstract class DataListPage<
   }
 
   getDeleteDialog(name: string) {
-    const root = this.alertDialog(this.labels.deleteLabel(name));
+    const root = this.alertDialog(copy.deleteLabel(name));
     return new DataDialog(root, copy.deleteAction);
   }
 

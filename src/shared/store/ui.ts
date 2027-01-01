@@ -9,7 +9,7 @@ type ModalProps = {
   exploreFilters: unknown;
   statisticsFilters: unknown;
   profile: { name?: string } | undefined;
-  designer: { username?: string } | undefined;
+  designer: { name?: string } | undefined;
   vendor: { name?: string } | undefined;
   material: { name?: string } | undefined;
   region: { name?: string } | undefined;

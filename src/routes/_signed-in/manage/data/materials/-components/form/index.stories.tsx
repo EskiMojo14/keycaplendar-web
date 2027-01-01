@@ -13,7 +13,7 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, waitFor } from "storybook/test";
 
-import { CreateMaterialFab } from "#/routes/_signed-in/manage/data/materials/-components/create-fab";
+import { CreateDataFab } from "#/routes/_signed-in/manage/data/-components/create-fab";
 import { MaterialList } from "#/routes/_signed-in/manage/data/materials/-components/list";
 import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import { makeQueryClient } from "#/shared/lib/query";
@@ -46,7 +46,7 @@ function MaterialPage() {
   const dispatch = useAppDispatch();
   return (
     <>
-      <CreateMaterialFab />
+      <CreateDataFab modal="material" label="Create material" />
       <MaterialList
         materials={[material]}
         onCreate={() => dispatch(modalOpened("material"))}

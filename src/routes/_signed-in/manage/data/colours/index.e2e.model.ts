@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
+import * as dataCopy from "#/routes/_signed-in/manage/data/-copy";
 import { DataDialog, DataManagementPage } from "#/routes/_signed-in/manage/data/route.e2e.model";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field/index.e2e.model";
 
@@ -28,10 +29,10 @@ export class ColoursPage extends DataManagementPage {
   createMenu = this.page.getByRole("button", { name: copy.createMenu });
   createSystemItem = this.page.getByRole("menuitem", { name: copy.system });
   createColourItem = this.page.getByRole("menuitem", { name: copy.colour, exact: true });
-  createSystemDialog = new DataDialog(this.dialog(copy.createSystem), copy.create);
-  editSystemDialog = new DataDialog(this.dialog(copy.editSystem), copy.save);
-  createColourDialog = new ColourDialog(this.dialog(copy.createColour), copy.create);
-  editColourDialog = new ColourDialog(this.dialog(copy.editColour), copy.save);
+  createSystemDialog = new DataDialog(this.dialog(copy.createSystem), dataCopy.create);
+  editSystemDialog = new DataDialog(this.dialog(copy.editSystem), dataCopy.save);
+  createColourDialog = new ColourDialog(this.dialog(copy.createColour), dataCopy.create);
+  editColourDialog = new ColourDialog(this.dialog(copy.editColour), dataCopy.save);
   anyDialog = this.page.getByRole("dialog");
 
   constructor(page: Page) {
@@ -69,7 +70,7 @@ export class ColoursPage extends DataManagementPage {
   }
 
   getDeleteSystemDialog(name: string) {
-    return new DataDialog(this.alertDialog(copy.deleteSystemLabel(name)), copy.deleteAction);
+    return new DataDialog(this.alertDialog(copy.deleteSystemLabel(name)), dataCopy.deleteAction);
   }
 
   getEditColourButton(system: string, code: string) {
@@ -83,7 +84,7 @@ export class ColoursPage extends DataManagementPage {
   getDeleteColourDialog(system: string, code: string) {
     return new DataDialog(
       this.alertDialog(copy.deleteColourLabel(system, code)),
-      copy.deleteAction,
+      dataCopy.deleteAction,
     );
   }
 
