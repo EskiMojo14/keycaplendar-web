@@ -2,10 +2,10 @@ import { materialShape } from "@kyralabs/m3e-shapes";
 
 import * as formCopy from "#/routes/(keysets)/-components/collection-form/copy";
 import { CollectionSymbol } from "#/routes/(keysets)/-components/collection-symbol";
+import * as shareCopy from "#/routes/(keysets)/-components/keyset-share-action/copy";
 import * as copy from "#/routes/_signed-in/my-sets/_tabs/collections/-copy";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import * as shareCopy from "#/shared/components/buttons/share-button/copy";
 import { useShare } from "#/shared/components/buttons/share-button/use-share";
 import { EmptyState } from "#/shared/components/empty-state";
 import { InternalLinkListItemAction, List, ListItem } from "#/shared/components/list";
@@ -50,7 +50,14 @@ export function CollectionList({ collections, onCreate, ...actions }: Collection
           key={collection.id}
           leading={<CollectionSymbol icon={collection.icon} />}
           supporting={copy.supporting(collection.keysetCount, collection.shareToken !== null)}
-          trailing={<CollectionMenu collection={collection} {...actions} />}
+          trailing={
+            <>
+              {collection.shareToken !== null && (
+                <CollectionShareButton name={collection.name} shareToken={collection.shareToken} />
+              )}
+              <CollectionMenu collection={collection} {...actions} />
+            </>
+          }
         >
           <InternalLinkListItemAction
             to="/my-sets/collections/$shortId"
@@ -95,12 +102,9 @@ function CollectionMenu({
           {copy.actions.share}
         </MenuItem>
       ) : (
-        <>
-          <ShareLinkMenuItem shareToken={collection.shareToken} />
-          <MenuItem icon={<MdSymbol>link_off</MdSymbol>} onClick={() => onStopSharing(collection)}>
-            {copy.actions.stopSharing}
-          </MenuItem>
-        </>
+        <MenuItem icon={<MdSymbol>link_off</MdSymbol>} onClick={() => onStopSharing(collection)}>
+          {copy.actions.stopSharing}
+        </MenuItem>
       )}
       <MenuDivider />
       <MenuItem icon={<MdSymbol>edit</MdSymbol>} onClick={() => onEdit(collection)}>
@@ -113,18 +117,22 @@ function CollectionMenu({
   );
 }
 
-interface ShareLinkMenuItemProps {
+interface CollectionShareButtonProps {
+  name: string;
   shareToken: string;
 }
 
-function ShareLinkMenuItem({ shareToken }: ShareLinkMenuItemProps) {
-  const { nativeShare, share } = useShare(collectionShareUrl(shareToken));
+function CollectionShareButton({ name, shareToken }: CollectionShareButtonProps) {
+  const { nativeShare, sharing, share } = useShare(collectionShareUrl(shareToken));
   return (
-    <MenuItem
+    <IconButton
+      color="standard"
       icon={nativeShare ? <MdSymbol>share</MdSymbol> : <MdSymbol>content_copy</MdSymbol>}
+      loading={sharing}
+      tooltip={nativeShare ? shareCopy.share : shareCopy.copyLink}
+      tooltipAsLabel={false}
+      aria-label={nativeShare ? shareCopy.shareLabel(name) : shareCopy.copyLinkLabel(name)}
       onClick={() => void share()}
-    >
-      {nativeShare ? shareCopy.share : shareCopy.copyLink}
-    </MenuItem>
+    />
   );
 }

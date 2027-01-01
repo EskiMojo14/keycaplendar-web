@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Provider } from "react-redux";
 import { expect, fn, waitFor } from "storybook/test";
 
-import type { Collection } from "#/shared/lib/keysets/collections";
+import { collectionShareUrl, type Collection } from "#/shared/lib/keysets/collections";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
+import { mockShareSupport } from "#test/common/share-support";
 
 import { CollectionList } from ".";
 
@@ -72,6 +73,24 @@ export const SharedActions = meta.story({
     await waitFor(() =>
       expect(canvas.getByRole("menuitem", { name: "Stop sharing" })).toBeVisible(),
     );
+  },
+});
+
+const share = fn(async (_data: ShareData) => {});
+
+export const ShareSharedCollection = meta.story({
+  beforeEach() {
+    const cleanup = mockShareSupport(share, () => true);
+    return () => cleanup.dispose();
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(
+      canvas.queryByRole("button", { name: "Share Desk rotation" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Share Purple, lilac, and lavender" }),
+    );
+    await expect(share).toHaveBeenCalledWith({ url: collectionShareUrl("q8Zt3_Vw1nLr-X5k") });
   },
 });
 
