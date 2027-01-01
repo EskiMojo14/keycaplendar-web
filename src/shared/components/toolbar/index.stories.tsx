@@ -1,3 +1,4 @@
+import { materialShape } from "@kyralabs/m3e-shapes";
 import { useState } from "react";
 import { fn } from "storybook/test";
 
@@ -68,6 +69,28 @@ export const RoundButtons = meta.story({
       <Button color="tonal" selected>
         Selected
       </Button>
+    </Toolbar>
+  ),
+});
+export const FilledButtonsVibrant = meta.story({
+  args: { color: "vibrant" },
+  render: (args) => (
+    <Toolbar {...args}>
+      <IconButton tooltip="Share" color="standard" icon={<MdSymbol>share</MdSymbol>} />
+      <IconButton tooltip="Draw" color="filled" icon={<MdSymbol>brush</MdSymbol>} />
+      <IconButton
+        tooltip="Seed colour"
+        color="filled"
+        shape={materialShape("SoftBurst")}
+        icon={<MdSymbol>palette</MdSymbol>}
+      />
+      <IconButton tooltip="Record" color="filled" loading icon={<MdSymbol>mic</MdSymbol>} />
+      <IconButton
+        tooltip="Add image"
+        color="filled"
+        aria-disabled
+        icon={<MdSymbol>image</MdSymbol>}
+      />
     </Toolbar>
   ),
 });

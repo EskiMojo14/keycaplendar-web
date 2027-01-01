@@ -133,6 +133,21 @@
     outline-offset: 3px;
   }
 
+  /* The primary colour can be almost the same as the container, so invert the toolbar's colours. */
+  &--vibrant
+    &__surface
+    .icon-button--color-filled:not([aria-pressed="false"]):is(
+      :not(:disabled, [aria-disabled="true"]),
+      .icon-button--loading
+    ) {
+    --md-comp-icon-button-container-color: var(--md-comp-toolbar-icon-color);
+    --md-comp-icon-button-icon-color: var(--md-comp-toolbar-container-color);
+  }
+
+  &--vibrant &__surface :is(.button, .icon-button):not(:disabled):focus-visible {
+    outline-color: var(--md-comp-toolbar-icon-color);
+  }
+
   @media (forced-colors: active) {
     &__surface {
       border: 1px solid CanvasText;
