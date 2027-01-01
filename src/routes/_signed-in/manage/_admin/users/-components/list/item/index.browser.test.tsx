@@ -155,6 +155,36 @@ test("a pending admin confirmation is cancelled when the item becomes the curren
   expect(onAdminChange).not.toHaveBeenCalled();
 });
 
+test("repeated admin access presses ask for confirmation once", async () => {
+  const onAdminChange = vi.fn<(isAdmin: boolean) => void>();
+  await page.renderWithProviders(
+    <Item
+      user={account}
+      draft={{ isEditor: false, designerUsername: null }}
+      onChange={() => {}}
+      onAdminChange={onAdminChange}
+    />,
+  );
+  await page.getByText("Alex Morgan", { exact: true }).click();
+  const toggle = page.getByRole("button", { name: "Admin access for Alex Morgan" });
+  await expect.element(toggle).toBeVisible();
+  const toggleElement = toggle.element();
+  if (!(toggleElement instanceof HTMLElement)) throw new Error("Admin toggle is not HTML");
+  toggleElement.click();
+  toggleElement.click();
+  const dialog = page.getByRole("alertdialog", { name: "Grant admin access to Alex Morgan?" });
+  await expect.element(dialog).toBeVisible();
+  const firstDialog = dialog.element();
+  await page.getByRole("button", { name: "Grant admin access", exact: true }).click();
+  // A queued prompt would replace the first dialog in the same commit that removes it.
+  await expect.poll(() => firstDialog.isConnected).toBe(false);
+  expect(page.getByRole("alertdialog", { includeHidden: true }).elements()).toHaveLength(0);
+  expect(onAdminChange.mock.calls).toEqual([[true]]);
+
+  await toggle.click();
+  await expect.element(dialog).toBeVisible();
+});
+
 test("expanded controls keep focus when admin access changes", async () => {
   const draft = { isEditor: false, designerUsername: null };
   const onChange = vi.fn<(draft: AdminUserDraft) => void>();
