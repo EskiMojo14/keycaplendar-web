@@ -1005,6 +1005,15 @@ export type Database = {
         }[];
       };
       catalogue_designers: { Args: Record<PropertyKey, never>; Returns: string[] };
+      create_collection: {
+        Args: {
+          p_icon: Database["public"]["Enums"]["collection_icon"];
+          p_keyset_id?: string;
+          p_name: string;
+          p_share_token?: string;
+        };
+        Returns: string;
+      };
       create_keyset: {
         Args: {
           p_colorway: string;

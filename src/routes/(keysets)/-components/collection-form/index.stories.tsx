@@ -17,6 +17,7 @@ import "./index.css";
 
 const origin = "https://collection-form.storybook.test";
 const endpoint = `${origin}/rest/v1/collections`;
+const createEndpoint = `${origin}/rest/v1/rpc/create_collection`;
 const supabase = createClient<Database>(origin, "storybook-public-key", {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
@@ -48,11 +49,7 @@ const meta = preview.meta({
 
 export const Create = meta.story({
   beforeEach({ msw }) {
-    msw.use(
-      http.post(endpoint, () =>
-        HttpResponse.json({ id: "wish", share_token: null }, { status: 201 }),
-      ),
-    );
+    msw.use(http.post(createEndpoint, () => HttpResponse.json("wish")));
   },
   play: async ({ args, canvas, userEvent }) => {
     await expect(canvas.getByRole("radio", { name: "Private" })).toBeChecked();
@@ -69,7 +66,9 @@ export const Create = meta.story({
 export const CreateError = meta.story({
   beforeEach({ msw }) {
     msw.use(
-      http.post(endpoint, () => HttpResponse.json({ message: "Unavailable" }, { status: 400 })),
+      http.post(createEndpoint, () =>
+        HttpResponse.json({ message: "Unavailable" }, { status: 400 }),
+      ),
     );
   },
   play: async ({ args, canvas, userEvent }) => {

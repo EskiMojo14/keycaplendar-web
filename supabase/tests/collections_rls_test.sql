@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(49);
+SELECT plan(54);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -30,6 +30,10 @@ SELECT throws_ok(
   $$INSERT INTO public.collection_keysets (collection_id, keyset_id)
     VALUES ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'collections-test-one')$$,
   '42501', NULL, 'anonymous users cannot add collection items'
+);
+SELECT throws_ok(
+  $$SELECT public.create_collection('Anonymous', 'keyboard')$$,
+  '42501', NULL, 'anonymous users cannot create collections through the function'
 );
 
 SET LOCAL ROLE authenticated;
@@ -98,6 +102,28 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$INSERT INTO public.collections (name) VALUES ('   ')$$,
   '23514', NULL, 'a collection cannot have a blank name'
+);
+
+SELECT lives_ok(
+  $$SELECT public.create_collection('Made with a set', 'keyboard', 'made-test-token1', 'collections-test-one')$$,
+  'an owner can create a collection with its first keyset'
+);
+SELECT results_eq(
+  $$SELECT collection.user_id, collection.icon::text, collection.share_token, item.keyset_id
+    FROM public.collections AS collection
+    JOIN public.collection_keysets AS item ON item.collection_id = collection.id
+    WHERE collection.name = 'Made with a set'$$,
+  $$VALUES ('11111111-1111-1111-1111-111111111111'::uuid, 'keyboard', 'made-test-token1', 'collections-test-one')$$,
+  'the new collection belongs to its creator and contains the keyset'
+);
+DELETE FROM public.collections WHERE name = 'Made with a set';
+SELECT throws_ok(
+  $$SELECT public.create_collection('Unfinished', 'keyboard', NULL, 'collections-test-missing')$$,
+  '23503', NULL, 'a collection cannot be created with an unknown keyset'
+);
+SELECT is_empty(
+  $$SELECT id FROM public.collections WHERE name = 'Unfinished'$$,
+  'failing to add the keyset leaves no collection behind'
 );
 
 SET LOCAL ROLE anon;
