@@ -2,6 +2,7 @@
   --md-comp-search-bar-container-color: var(--md-sys-color-surface-container-high);
   --md-comp-search-bar-input-text-color: var(--md-sys-color-on-surface);
   --md-comp-search-bar-icon-color: var(--md-sys-color-on-surface-variant);
+  --md-comp-search-bar-leading-icon-color: var(--md-sys-color-on-surface);
 
   /* Contains the visually hidden label, so it cannot escape a scrolling ancestor and extend the page. */
   position: relative;
@@ -39,6 +40,7 @@
       --md-extended-color-light-blue-harmonized-styled-on-color-container
     );
     --md-comp-search-bar-icon-color: var(--md-comp-search-bar-input-text-color);
+    --md-comp-search-bar-leading-icon-color: var(--md-comp-search-bar-input-text-color);
   }
 
   &:has(.search-bar__input:focus-visible) {
@@ -52,6 +54,7 @@
       var(--md-sys-color-on-surface) 38%,
       transparent
     );
+    --md-comp-search-bar-leading-icon-color: var(--md-comp-search-bar-icon-color);
   }
 
   &__leading {
@@ -60,7 +63,10 @@
     place-items: center;
     inline-size: 48px;
     min-block-size: 48px;
+    color: var(--md-comp-search-bar-leading-icon-color);
     cursor: text;
+    transition: color var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
   }
 
   &__label {
@@ -170,6 +176,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .search-bar,
+  .search-bar__leading,
   .search-bar__trailing,
   .search-bar__clear,
   .search-bar__input,
@@ -187,8 +194,9 @@
     }
 
     &:has(.search-bar__input:disabled) {
+      --md-comp-search-bar-icon-color: GrayText;
+
       border-color: GrayText;
-      color: GrayText;
     }
   }
 }

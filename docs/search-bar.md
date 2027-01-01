@@ -32,8 +32,9 @@ Set `loading` to replace the leading search icon with an accessible,
 indeterminate progress indicator without affecting input interaction.
 
 The bar uses a 56px default minimum height, the surface-container-high role,
-body-large input text and a full corner shape. It follows the density preference
-and follows the requested app-bar sizing: it fills available widths below
+body-large input text and a full corner shape. The leading icon uses `on-surface`
+and trailing icons use `on-surface-variant`. The bar follows the
+density preference and follows the requested app-bar sizing: it fills available widths below
 312px, then remains 312px wide until half the available width is larger.
 Placement and surrounding margins belong to the caller.
 Keyboard focus has a visible outline, including in forced-colours mode.
