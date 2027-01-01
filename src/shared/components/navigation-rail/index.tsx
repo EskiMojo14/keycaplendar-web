@@ -49,11 +49,35 @@ export interface NavigationRailProps extends ComponentPropsWithRef<"nav"> {
   hideOnMobile?: boolean;
 }
 
-interface NavigationFabState {
-  source: ReactElement | null | undefined;
-  rendered: ReactElement | null | undefined;
-  outgoing: ReactElement | null;
+type NavigationFab = ReactElement | null | undefined;
+
+/** Keeps a FAB rendered until it has animated out, whether another replaces it or not. */
+type NavigationFabState = {
+  /** The FAB last passed in, to detect a change. */
+  source: NavigationFab;
+  /** Increases whenever one FAB replaces another, so each has its own element. */
   version: number;
+} & (
+  | { phase: "absent" | "present" | "exiting"; rendered: NavigationFab }
+  | { phase: "swapping"; rendered: NavigationFab; outgoing: NavigationFab }
+);
+
+function changeFab(state: NavigationFabState, fab: NavigationFab): NavigationFabState {
+  const { source, version, rendered } = state;
+  if (fab == null) {
+    const phase = source == null ? state.phase : "exiting";
+    if (phase === "swapping") return { ...state, source: fab };
+    return { source: fab, version, phase, rendered };
+  }
+  // A FAB that returns while the last one exits takes over its element.
+  if (source == null) return { source: fab, version, phase: "present", rendered: fab };
+  return {
+    source: fab,
+    version: version + 1,
+    phase: "swapping",
+    rendered: fab,
+    outgoing: rendered,
+  };
 }
 
 function updateFabSize(incoming: HTMLDivElement) {
@@ -95,7 +119,7 @@ export function NavigationRail({
   const [fabState, setFabState] = useState<NavigationFabState>({
     source: fab,
     rendered: fab,
-    outgoing: null,
+    phase: fab == null ? "absent" : "present",
     version: 0,
   });
   const hasFab = fab != null;
@@ -133,18 +157,12 @@ export function NavigationRail({
 
   // Keep the outgoing node until its visual exit finishes.
   if (fabState.source !== fab) {
-    const swapping = hasFab && fabState.source != null;
-    setFabState({
-      source: fab,
-      rendered: hasFab ? fab : fabState.rendered,
-      outgoing: swapping ? (fabState.rendered ?? null) : null,
-      version: swapping ? fabState.version + 1 : fabState.version,
-    });
+    setFabState(changeFab(fabState, fab));
   }
 
+  const { phase, version } = fabState;
   useEffect(() => {
-    if (hasFab && !outgoingRef.current) return undefined;
-    const version = fabState.version;
+    if (phase !== "swapping" && phase !== "exiting") return undefined;
     const animations = fabRef.current?.getAnimations() ?? [];
     animations.push(...(incomingRef.current?.getAnimations() ?? []));
     animations.push(...(outgoingRef.current?.getAnimations() ?? []));
@@ -152,15 +170,17 @@ export function NavigationRail({
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
       if (!cancelled) {
         setFabState((state) => {
-          if (state.version !== version) return state;
-          return { ...state, rendered: hasFab ? state.rendered : null, outgoing: null };
+          if (state.phase !== phase || state.version !== version) return state;
+          const { source } = state;
+          if (phase === "exiting") return { source, version, phase: "absent", rendered: null };
+          return { source, version, phase: "present", rendered: state.rendered };
         });
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [hasFab, fabState.version]);
+  }, [phase, version]);
 
   return (
     <nav
@@ -179,7 +199,7 @@ export function NavigationRail({
       >
         <div {...navigationBem({ element: "fab-content" })}>
           <div {...navigationBem({ element: "fab-stage" })}>
-            {fabState.outgoing != null && (
+            {fabState.phase === "swapping" && (
               <div
                 key={fabState.version - 1}
                 ref={outgoingRef}
@@ -195,7 +215,7 @@ export function NavigationRail({
               key={fabState.version}
               ref={observeIncoming}
               {...navigationBem({ element: "fab-item" })}
-              data-incoming={fabState.outgoing != null || undefined}
+              data-incoming={fabState.phase === "swapping" || undefined}
             >
               {fabState.rendered}
             </div>

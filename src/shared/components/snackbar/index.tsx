@@ -25,6 +25,10 @@ interface Announcement {
   text: string;
 }
 
+type Countdown =
+  | { status: "paused"; remaining: number | null }
+  | { status: "running"; endsAt: number; timeout: ReturnType<typeof setTimeout> };
+
 interface SnackbarProps {
   message: SnackbarMessage;
   announce: (announcement: Announcement | null) => void;
@@ -36,8 +40,7 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
   const dispatch = useAppDispatch();
   const surfaceRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<Element | null>(null);
-  const pauseRef = useRef<() => void>(() => {});
-  const exitingRef = useRef(exiting);
+  const endRef = useRef<() => void>(() => {});
   const playSoundEffect = useSoundEffect();
   const playNotifySound = useEffectEvent(() => {
     if (message.sound !== "none") playSoundEffect(message.sound === "error" ? "error" : "notify");
@@ -47,39 +50,41 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
     const surface = surfaceRef.current;
     if (!surface) return undefined;
 
-    let remaining = message.duration;
-    let startedAt = 0;
-    let timeout: ReturnType<typeof setTimeout> | undefined;
-    let visible = false;
+    let visibility: "unseen" | "visible" | "hidden" = "unseen";
+    let countdown: Countdown = { status: "paused", remaining: message.duration };
     let hovered = false;
-    let active = true;
-    let notified = false;
+    let ended = false;
     previousFocusRef.current = document.activeElement;
 
     const pause = () => {
-      if (timeout === undefined || remaining === null) return;
-      clearTimeout(timeout);
-      timeout = undefined;
-      remaining = Math.max(0, remaining - (performance.now() - startedAt));
+      if (countdown.status === "paused") return;
+      clearTimeout(countdown.timeout);
+      const remaining = Math.max(0, countdown.endsAt - performance.now());
+      countdown = { status: "paused", remaining };
     };
-    pauseRef.current = pause;
+    const resume = () => {
+      // A snackbar without a duration stays until it is dismissed.
+      if (countdown.status === "running" || countdown.remaining === null) return;
+      const { remaining } = countdown;
+      const timeout = setTimeout(() => dispatch(snackbarDismissed(message.id)), remaining);
+      countdown = { status: "running", endsAt: performance.now() + remaining, timeout };
+    };
+    const end = () => {
+      ended = true;
+      pause();
+    };
+    endRef.current = end;
 
     const synchronize = () => {
-      if (!active) return;
-      if (exitingRef.current) {
-        pause();
-        return;
-      }
+      if (ended) return;
       const canShow = !document.hidden && !document.querySelector("dialog:modal");
-      if (canShow !== visible) {
-        visible = canShow;
-        if (visible) {
+      if (canShow !== (visibility === "visible")) {
+        const unseen = visibility === "unseen";
+        visibility = canShow ? "visible" : "hidden";
+        if (canShow) {
           surface.showPopover();
           // Showing again after the tab or a modal hid the message is not a new notification.
-          if (!notified) {
-            notified = true;
-            playNotifySound();
-          }
+          if (unseen) playNotifySound();
           const text = copy.announcement(message.message, !!message.action);
           if (document.ariaNotify) document.ariaNotify(text, { priority: "normal" });
           else announce({ id: message.id, text });
@@ -89,12 +94,8 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
         }
       }
 
-      if (!visible || hovered || surface.contains(document.activeElement)) {
-        pause();
-      } else if (remaining !== null && timeout === undefined) {
-        startedAt = performance.now();
-        timeout = setTimeout(() => dispatch(snackbarDismissed(message.id)), remaining);
-      }
+      if (!canShow || hovered || surface.contains(document.activeElement)) pause();
+      else resume();
     };
 
     const pointerEnter = () => {
@@ -134,12 +135,11 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
     synchronize();
 
     return () => {
-      active = false;
-      pause();
+      end();
       observer.disconnect();
       listeners.abort();
       const restoreFocus = surface.contains(document.activeElement);
-      if (visible) surface.hidePopover();
+      if (visibility === "visible") surface.hidePopover();
       const previousFocus = previousFocusRef.current;
       if (restoreFocus && previousFocus instanceof HTMLElement && previousFocus.isConnected) {
         previousFocus.focus();
@@ -151,8 +151,7 @@ function Snackbar({ message, announce, exiting, onExited }: SnackbarProps) {
     const surface = surfaceRef.current;
     if (!surface || !exiting) return undefined;
 
-    exitingRef.current = true;
-    pauseRef.current();
+    endRef.current();
     const previousFocus = previousFocusRef.current;
     if (
       surface.contains(document.activeElement) &&

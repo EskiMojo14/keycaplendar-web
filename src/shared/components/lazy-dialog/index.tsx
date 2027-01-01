@@ -12,6 +12,12 @@ interface LazyDialogProps {
   onClose: () => void;
 }
 
+/** A dialog that is open but not loaded is loading, including when it is opened after failing. */
+type LazyDialogState<Props> =
+  | { status: "unloaded" }
+  | { status: "loaded"; Dialog: ComponentType<Props> }
+  | { status: "failed"; errorId: string };
+
 interface LoadingChangeProps {
   /** Reports whether an opened dialog is still loading, so whatever opened it can show progress. */
   onLoadingChange?: (loading: boolean) => void;
@@ -40,24 +46,24 @@ export function lazyDialog<Props extends LazyDialogProps>(
   function LazyDialog(props: Props & LoadingChangeProps) {
     const { open, onClose, onLoadingChange } = props;
     const dispatch = useAppDispatch();
-    const [Dialog, setDialog] = useState<ComponentType<Props> | null>(null);
-    const [errorId, setErrorId] = useState<string | null>(null);
+    const [state, setState] = useState<LazyDialogState<Props>>({ status: "unloaded" });
+    const loaded = state.status === "loaded";
+    const errorId = state.status === "failed" ? state.errorId : null;
     // A preloaded dialog opens at once, without reporting that it is loading.
-    const preloaded = open && Dialog === null ? module.loaded() : undefined;
-    if (preloaded) setDialog(() => preloaded);
-    const waiting = open && Dialog === null && !preloaded;
+    const preloaded = open && !loaded ? module.loaded() : undefined;
+    if (preloaded) setState({ status: "loaded", Dialog: preloaded });
+    const waiting = open && !loaded && !preloaded;
 
     const fail = useEffectEvent((error: unknown) => {
       console.error("Could not load a dialog.", error);
-      setErrorId(
-        dispatch(
-          showSnackbar({
-            message: copy.error,
-            action: { label: copy.reload, onClick: () => window.location.reload() },
-            sound: "error",
-          }),
-        ),
+      const snackbarId = dispatch(
+        showSnackbar({
+          message: copy.error,
+          action: { label: copy.reload, onClick: () => window.location.reload() },
+          sound: "error",
+        }),
       );
+      setState({ status: "failed", errorId: snackbarId });
       onClose();
     });
     const reportLoading = useEffectEvent((loading: boolean) => onLoadingChange?.(loading));
@@ -75,8 +81,8 @@ export function lazyDialog<Props extends LazyDialogProps>(
       let current = true;
       reportLoading(true);
       module.load().then(
-        (loaded) => {
-          if (current) setDialog(() => loaded);
+        (Dialog) => {
+          if (current) setState({ status: "loaded", Dialog });
         },
         (error: unknown) => {
           module.reset();
@@ -89,7 +95,7 @@ export function lazyDialog<Props extends LazyDialogProps>(
       };
     }, [waiting]);
 
-    return Dialog && <Dialog {...props} />;
+    return state.status === "loaded" && <state.Dialog {...props} />;
   }
 
   return Object.assign(LazyDialog, { preload: () => void module.preload(), load });
