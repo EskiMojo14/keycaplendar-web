@@ -34,6 +34,7 @@
                 - git-like-corbin
                 - maintain-like-corbin
                 - make-change-descriptions-like-corbin
+                - monorepo-like-corbin
                 - perf-like-corbin
                 - rethink-code-like-corbin
                 - scaffold-like-corbin
@@ -191,8 +192,7 @@
     skill: maintain-like-corbin
     kind: behavior
     request: Finish the Jest to Vitest migration.
-    context:
-      All tests now run under Vitest. `jest.config.js`, `@types/jest`, `jest`, `ts-jest`, and a
+    context: All tests now run under Vitest. `jest.config.js`, `@types/jest`, `jest`, `ts-jest`, and a
       `test:jest` script remain. A file named `src/legacyRunner.ts` exists; its name looks old but
       it is imported by the CLI.
     skillSource: file://maintain-like-corbin/SKILL.md

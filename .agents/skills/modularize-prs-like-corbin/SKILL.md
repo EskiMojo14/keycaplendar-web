@@ -50,7 +50,7 @@ Read the actual diff and surrounding code. Group by behavior, independently usef
 Build an allocation map before creating branches. For each group record:
 
 | Group | Purpose and reason for a separate PR | Files and hunks | Prerequisites / overlap | Branch and PR base |
-| ----- | ------------------------------------ | --------------- | ----------------------- | ------------------ |
+| --- | --- | --- | --- | --- |
 
 Identify text changes by path plus symbols or diff hunk ranges tied to the frozen snapshot. Use old/new paths for renames and describe whole-file operations for non-text changes. Every net change must be assigned or have a stated exclusion; identify intentional duplication.
 

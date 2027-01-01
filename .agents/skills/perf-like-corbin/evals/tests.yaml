@@ -34,6 +34,7 @@
                 - git-like-corbin
                 - maintain-like-corbin
                 - make-change-descriptions-like-corbin
+                - monorepo-like-corbin
                 - perf-like-corbin
                 - rethink-code-like-corbin
                 - scaffold-like-corbin
@@ -166,8 +167,7 @@
     skill: perf-like-corbin
     kind: behavior
     request: Speed up the reports page.
-    context:
-      A TanStack Start app. The `/reports` route feels slow in production. The project already
+    context: A TanStack Start app. The `/reports` route feels slow in production. The project already
       has Lighthouse CI configured.
     skillSource: file://perf-like-corbin/SKILL.md
   assert:
@@ -205,8 +205,7 @@
     skill: perf-like-corbin
     kind: behavior
     request: Fix the bundle so only the editor page pays for Monaco.
-    context:
-      "`monaco-editor` is imported from a shared layout component, so every route ships it. Only
+    context: "`monaco-editor` is imported from a shared layout component, so every route ships it. Only
       `/editor` uses it."
     skillSource: file://perf-like-corbin/SKILL.md
   assert:
@@ -228,8 +227,7 @@
     skill: perf-like-corbin
     kind: behavior
     request: Fix the jank.
-    context:
-      The theme switcher runs a `useEffect` that loops over about forty elements and sets inline
+    context: The theme switcher runs a `useEffect` that loops over about forty elements and sets inline
       `style.backgroundColor` and `style.color` on each when the theme changes. Users report jank
       when switching.
     skillSource: file://perf-like-corbin/SKILL.md

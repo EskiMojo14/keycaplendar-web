@@ -34,6 +34,7 @@
                 - git-like-corbin
                 - maintain-like-corbin
                 - make-change-descriptions-like-corbin
+                - monorepo-like-corbin
                 - perf-like-corbin
                 - rethink-code-like-corbin
                 - scaffold-like-corbin
@@ -165,8 +166,7 @@
   vars:
     skill: scaffold-like-corbin
     kind: behavior
-    request:
-      "Scaffold a new project: a React app with SSR and a substantial backend API. No marketing
+    request: "Scaffold a new project: a React app with SSR and a substantial backend API. No marketing
       site yet."
     context: ""
     skillSource: file://scaffold-like-corbin/SKILL.md
@@ -193,8 +193,7 @@
     skill: scaffold-like-corbin
     kind: behavior
     request: Add a GitHub Actions workflow that runs our checks.
-    context:
-      "The repo has root scripts: `lint`, `typecheck`, `test`, `build`. Node and pnpm versions
+    context: "The repo has root scripts: `lint`, `typecheck`, `test`, `build`. Node and pnpm versions
       are declared in `package.json` `engines` and `packageManager`."
     skillSource: file://scaffold-like-corbin/SKILL.md
     reference: file://scaffold-like-corbin/references/workspace-ci-and-releases.md

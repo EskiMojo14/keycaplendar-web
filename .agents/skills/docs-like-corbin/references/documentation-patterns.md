@@ -4,15 +4,15 @@ Adapt these patterns to the repository. The filenames are illustrative; create o
 
 ## Placement examples
 
-| Material                                                                   | Home                                                         | Reason                                      |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------- |
-| Why a service owns its database and how schema changes are reviewed        | `/docs/data-ownership.md`                                    | Durable architecture and decision criteria  |
-| Investigation of an intermittent timeout, including tentative explanations | `/notes/timeout-investigation.md`                            | Provisional work that requires verification |
-| Steps for running the application as an end user                           | Project `README.md`                                          | Directly supports using the project         |
-| Local environment setup for changing the application                       | `CONTRIBUTING.md`                                            | Contributor workflow                        |
-| Rules for agents modifying database access                                 | `AGENTS.md`                                                  | Instructions governing repository work      |
-| Why a dependency patch exists and when it can be removed                   | `patches/README.md`                                          | Explicitly requested patch ledger           |
-| A breaking API change and its upgrade steps                                | `/docs/migrations/` or the existing migration-guide location | Durable guidance for users upgrading        |
+| Material | Home | Reason |
+| --- | --- | --- |
+| Why a service owns its database and how schema changes are reviewed | `/docs/data-ownership.md` | Durable architecture and decision criteria |
+| Investigation of an intermittent timeout, including tentative explanations | `/notes/timeout-investigation.md` | Provisional work that requires verification |
+| Steps for running the application as an end user | Project `README.md` | Directly supports using the project |
+| Local environment setup for changing the application | `CONTRIBUTING.md` | Contributor workflow |
+| Rules for agents modifying database access | `AGENTS.md` | Instructions governing repository work |
+| Why a dependency patch exists and when it can be removed | `patches/README.md` | Explicitly requested patch ledger |
+| A breaking API change and its upgrade steps | `/docs/migrations/` or the existing migration-guide location | Durable guidance for users upgrading |
 
 Separate mixed-purpose material by audience. Keep the explanation of a durable decision in `/docs`; put commands and rules contributors or agents must follow in their respective entrypoints. Link instead of duplicating a long explanation.
 

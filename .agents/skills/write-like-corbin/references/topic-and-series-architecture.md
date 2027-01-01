@@ -46,12 +46,12 @@ State prerequisites and exclusions explicitly. Make each article hospitable to a
 
 Do not impose one universal series shape. Choose the architecture that matches the subject:
 
-| Architecture                   | Characteristic flow                                                                               | Best fit                                                                          |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Dependency chain               | baseline primitive → mechanism → new capability → limitation → deeper capability → synthesis      | Frameworks, internals, and systems whose concepts genuinely depend on one another |
-| Parallel lenses                | shared syllabus → repeat it across tools → compare the resulting ergonomics and tradeoffs         | Framework or library comparisons                                                  |
-| Chronological-causal narrative | initial tension → inciting opportunity → experiment or decision → consequence → extracted lessons | Career, project history, and leadership journeys                                  |
-| Widening lens                  | personal observation → interpersonal pattern → team or structural effect → bounded recommendation | Leadership, accessibility, and human-centered engineering                         |
+| Architecture | Characteristic flow | Best fit |
+| --- | --- | --- |
+| Dependency chain | baseline primitive → mechanism → new capability → limitation → deeper capability → synthesis | Frameworks, internals, and systems whose concepts genuinely depend on one another |
+| Parallel lenses | shared syllabus → repeat it across tools → compare the resulting ergonomics and tradeoffs | Framework or library comparisons |
+| Chronological-causal narrative | initial tension → inciting opportunity → experiment or decision → consequence → extracted lessons | Career, project history, and leadership journeys |
+| Widening lens | personal observation → interpersonal pattern → team or structural effect → bounded recommendation | Leadership, accessibility, and human-centered engineering |
 
 Most technical collections still follow a broader learning rhythm:
 

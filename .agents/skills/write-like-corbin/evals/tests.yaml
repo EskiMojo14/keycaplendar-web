@@ -34,6 +34,7 @@
                 - git-like-corbin
                 - maintain-like-corbin
                 - make-change-descriptions-like-corbin
+                - monorepo-like-corbin
                 - perf-like-corbin
                 - rethink-code-like-corbin
                 - scaffold-like-corbin
@@ -166,8 +167,7 @@
     skill: write-like-corbin
     kind: behavior
     request: Write a short tutorial on why useEffect runs twice in React Strict Mode.
-    context:
-      A current React app has <StrictMode> around the root. The reader sees an Effect run again
+    context: A current React app has <StrictMode> around the root. The reader sees an Effect run again
       on initial mount in a development build.
     skillSource: file://write-like-corbin/SKILL.md
     reference: file://write-like-corbin/references/formats.md
@@ -211,8 +211,7 @@
   vars:
     skill: write-like-corbin
     kind: behavior
-    request:
-      "Message my team: the release slips to Thursday because our payment provider had an outage
+    request: "Message my team: the release slips to Thursday because our payment provider had an outage
       during final testing."
     context: ""
     skillSource: file://write-like-corbin/SKILL.md
@@ -255,8 +254,7 @@
   vars:
     skill: write-like-corbin
     kind: behavior
-    request:
-      Does this sound like Corbin? 'Signals are a reactive primitive. Use them for state. They
+    request: Does this sound like Corbin? 'Signals are a reactive primitive. Use them for state. They
       are efficient.'
     context: ""
     skillSource: file://write-like-corbin/SKILL.md

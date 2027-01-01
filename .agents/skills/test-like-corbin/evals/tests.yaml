@@ -34,6 +34,7 @@
                 - git-like-corbin
                 - maintain-like-corbin
                 - make-change-descriptions-like-corbin
+                - monorepo-like-corbin
                 - perf-like-corbin
                 - rethink-code-like-corbin
                 - scaffold-like-corbin
@@ -166,8 +167,7 @@
     skill: test-like-corbin
     kind: behavior
     request: When saving a profile fails, the form loses everything I typed. Cover this with a test.
-    context:
-      React app using Vitest Browser Mode with Playwright and MSW. The profile form calls `PUT
+    context: React app using Vitest Browser Mode with Playwright and MSW. The profile form calls `PUT
       /api/profile`.
     skillSource: file://test-like-corbin/SKILL.md
     reference: file://test-like-corbin/references/test-decisions.md

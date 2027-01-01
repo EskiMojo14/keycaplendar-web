@@ -34,6 +34,7 @@
                 - git-like-corbin
                 - maintain-like-corbin
                 - make-change-descriptions-like-corbin
+                - monorepo-like-corbin
                 - perf-like-corbin
                 - rethink-code-like-corbin
                 - scaffold-like-corbin
@@ -188,8 +189,7 @@
   vars:
     skill: choose-libraries-like-corbin
     kind: behavior
-    request:
-      Should I add a library to compute a percentage rounded to two decimal places, or write it
+    request: Should I add a library to compute a percentage rounded to two decimal places, or write it
       myself?
     context: ""
     skillSource: file://choose-libraries-like-corbin/SKILL.md
@@ -209,8 +209,7 @@
   vars:
     skill: choose-libraries-like-corbin
     kind: behavior
-    request:
-      The web app needs to parse user-uploaded CSV files with quoted fields, embedded newlines,
+    request: The web app needs to parse user-uploaded CSV files with quoted fields, embedded newlines,
       and mixed encodings. How should I handle it?
     context: The monorepo's `packages/importer` already depends on `papaparse`.
     skillSource: file://choose-libraries-like-corbin/SKILL.md
@@ -235,8 +234,7 @@
   vars:
     skill: choose-libraries-like-corbin
     kind: behavior
-    request:
-      While fixing this validation bug in the signup form, I noticed we still use axios. Should I
+    request: While fixing this validation bug in the signup form, I noticed we still use axios. Should I
       switch to fetch while I'm in here?
     context: The app uses axios for all HTTP calls.
     skillSource: file://choose-libraries-like-corbin/SKILL.md

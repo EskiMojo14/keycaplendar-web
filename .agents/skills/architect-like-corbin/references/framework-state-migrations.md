@@ -23,9 +23,7 @@ function createReportModel(initialTitle: string) {
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) {
       listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
+      return () => { listeners.delete(listener); };
     },
     updateTitle(title: string) {
       replace({ ...snapshot, title, status: "unsaved" });
@@ -95,7 +93,9 @@ function useReportEditor() {
 The owner publishes the values and actions through that context. This is its render boundary; the persistence actions above still need their actual policy implementation:
 
 ```tsx
-<ReportEditorContext.Provider value={{ title, status, updateTitle, retry, flush, resolveConflict }}>
+<ReportEditorContext.Provider
+  value={{ title, status, updateTitle, retry, flush, resolveConflict }}
+>
   {children}
 </ReportEditorContext.Provider>
 ```
@@ -131,16 +131,16 @@ The input and toolbar receive the same provider-owned state. React propagates ch
 
 State primitives replace notification plumbing. They do not implement server persistence or its concurrency rules. Before changing the real implementation, inventory the relevant contracts and preserve them at the new owner:
 
-| Existing requirement                 | What the migration must retain                                                                                                                                                                                    |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Debounced autosave                   | Edits schedule saves with the same timing; teardown and session changes handle pending work deliberately.                                                                                                         |
-| Edits during load/save               | Late responses do not replace newer text or report an unsaved revision as saved.                                                                                                                                  |
-| Ordered writes and uncertain retries | Capture payload/version/mutation identity; preserve required ordering and retry identity rather than sending conflicting parallel requests.                                                                       |
-| Server version conflicts             | Preserve the user's text and expose the actual resolution choices.                                                                                                                                                |
-| Publish requires persistence         | Await a successful flush of the intended revision before publishing; a render's `status === "saved"` is not a flush guarantee.                                                                                    |
-| Edit and flush in the same event     | React state updates are not immediate. Capture the intended payload/revision or provide an action that combines the edit and flush; `updateTitle(next); await flush()` must not read the previous render's title. |
-| Multiple views and navigation        | Use the same session while its required owner remains alive. Separate hook calls must not create independent drafts or duplicate autosave workers.                                                                |
-| Account/report changes               | Keep requests scoped to the correct session; prevent stale completions or cleanup from applying old content to a new account/report.                                                                              |
+| Existing requirement | What the migration must retain |
+| --- | --- |
+| Debounced autosave | Edits schedule saves with the same timing; teardown and session changes handle pending work deliberately. |
+| Edits during load/save | Late responses do not replace newer text or report an unsaved revision as saved. |
+| Ordered writes and uncertain retries | Capture payload/version/mutation identity; preserve required ordering and retry identity rather than sending conflicting parallel requests. |
+| Server version conflicts | Preserve the user's text and expose the actual resolution choices. |
+| Publish requires persistence | Await a successful flush of the intended revision before publishing; a render's `status === "saved"` is not a flush guarantee. |
+| Edit and flush in the same event | React state updates are not immediate. Capture the intended payload/revision or provide an action that combines the edit and flush; `updateTitle(next); await flush()` must not read the previous render's title. |
+| Multiple views and navigation | Use the same session while its required owner remains alive. Separate hook calls must not create independent drafts or duplicate autosave workers. |
+| Account/report changes | Keep requests scoped to the correct session; prevent stale completions or cleanup from applying old content to a new account/report. |
 
 Retain pure transition functions, payload mapping, and protocol helpers when useful. Do not turn a migration into a new generic synchronization library, introduce a state dependency without a concrete need, or replace the domain behavior with a naive save-on-every-render effect. Effects may still synchronize with the network; removing every effect is not the goal.
 

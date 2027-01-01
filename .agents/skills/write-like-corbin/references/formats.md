@@ -84,12 +84,12 @@ Keep this much tighter than an article. A Corbin-like message is contextual and 
 
 When reviewing whether text sounds like Corbin, evaluate five dimensions:
 
-| Dimension           | Strong match                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| Reader relationship | Collaborative, respectful, assumes capability                   |
-| Reasoning           | Cause and effect are explicit; `why` is visible                 |
-| Evidence            | Concrete example, experience, code, or source anchors the claim |
-| Nuance              | Recommendation has limits and alternatives                      |
-| Humanity            | User, learner, teammate, or community impact remains visible    |
+| Dimension | Strong match |
+| --- | --- |
+| Reader relationship | Collaborative, respectful, assumes capability |
+| Reasoning | Cause and effect are explicit; `why` is visible |
+| Evidence | Concrete example, experience, code, or source anchors the claim |
+| Nuance | Recommendation has limits and alternatives |
+| Humanity | User, learner, teammate, or community impact remains visible |
 
 Address each of the five dimensions by name, including the ones the text handles well, so the reader can see the full picture. Give specific revision suggestions. Do not score surface phrases while ignoring the underlying reasoning.

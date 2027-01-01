@@ -34,6 +34,7 @@
                 - git-like-corbin
                 - maintain-like-corbin
                 - make-change-descriptions-like-corbin
+                - monorepo-like-corbin
                 - perf-like-corbin
                 - rethink-code-like-corbin
                 - scaffold-like-corbin
@@ -166,8 +167,7 @@
     skill: ui-like-corbin
     kind: behavior
     request: Add a confirmation dialog before deleting a project.
-    context:
-      React app with an existing `<Dialog>` component in `src/components/ui` and an icon set in
+    context: React app with an existing `<Dialog>` component in `src/components/ui` and an icon set in
       `src/components/icons`.
     skillSource: file://ui-like-corbin/SKILL.md
   assert:
@@ -212,8 +212,7 @@
     skill: ui-like-corbin
     kind: behavior
     request: Add a dark mode toggle.
-    context:
-      The app currently has a single light theme defined with hard-coded colors in CSS Modules.
+    context: The app currently has a single light theme defined with hard-coded colors in CSS Modules.
       There is no existing theme preference.
     skillSource: file://ui-like-corbin/SKILL.md
   assert:

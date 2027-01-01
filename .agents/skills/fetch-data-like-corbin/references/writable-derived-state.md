@@ -32,12 +32,7 @@ Variations of the same problem:
 Hold only the user's edits locally. Derive the displayed value from the edits when they exist and from the server otherwise:
 
 ```tsx
-const {
-  data: serverTodos,
-  isLoading,
-  isRefetching,
-  error,
-} = useQuery({
+const { data: serverTodos, isLoading, isRefetching, error } = useQuery({
   queryKey: ["todos"],
   queryFn: ({ signal }) => getTodos({ signal }),
 });
@@ -68,7 +63,7 @@ const saveTodos = useMutation({
 
 <button disabled={saveTodos.isPending} onClick={() => saveTodos.mutate(todos)}>
   Save
-</button>;
+</button>
 ```
 
 If the user clicks Save, then adds another todo before the request returns, `current` is a newer array than `submitted`, so the override stays and the new todo is not lost. The next Save sends the newer list. If the save fails, `localTodos` is untouched, so the user can retry with the same edits visible.

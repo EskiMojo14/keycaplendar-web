@@ -7,13 +7,9 @@ These fictional examples show how to apply the readability preferences within th
 Give the shapes of a function's inputs and outputs names even when each type is used only in that signature. For example, replace:
 
 ```ts
-function summarizeReport({
-  title,
-  entries,
-}: {
-  readonly title: string;
-  entries: readonly string[];
-}): { title: string; entryCount: number } {
+function summarizeReport(
+  { title, entries }: { readonly title: string; entries: readonly string[] },
+): { title: string; entryCount: number } {
   return { title, entryCount: entries.length };
 }
 ```
@@ -96,7 +92,9 @@ Explain a relationship a maintainer could otherwise simplify incorrectly:
 ```ts
 // A group's validation mode changes only after that group is submitted;
 // submitting the parent form must not change an untouched group's mode.
-const submissionAttempts = group ? group.submissionAttempts : form.submissionAttempts;
+const submissionAttempts = group
+  ? group.submissionAttempts
+  : form.submissionAttempts;
 ```
 
 The useful information is the independence of the two submission counters. A comment such as "Get the submission attempts" would only repeat the assignment. Put explanations of subtle type behavior beside the relevant type branch for the same reason.

@@ -16,9 +16,7 @@ if (isLoadingError) return <ErrorPanel error={error} onRetry={refetch} />;
 return (
   <>
     {isRefetching && <Spinner size="small" aria-label="Refreshing projects" />}
-    {isRefetchError && (
-      <InlineError>Could not refresh. Showing the last loaded results.</InlineError>
-    )}
+    {isRefetchError && <InlineError>Could not refresh. Showing the last loaded results.</InlineError>}
     <ProjectList projects={data ?? []} />
   </>
 );
@@ -105,10 +103,7 @@ useEffect(() => {
 
 ```ts
 export class HttpError extends Error {
-  constructor(
-    public readonly status: number,
-    message: string,
-  ) {
+  constructor(public readonly status: number, message: string) {
     super(message);
     this.name = "HttpError";
   }
@@ -182,9 +177,7 @@ const addComment = useMutation({
 });
 
 <ul>
-  {comments.map((comment) => (
-    <li key={comment.id}>{comment.text}</li>
-  ))}
+  {comments.map((comment) => <li key={comment.id}>{comment.text}</li>)}
   {addComment.isPending && <li className={styles.pending}>{addComment.variables}</li>}
   {addComment.isError && (
     <li className={styles.failed}>
@@ -192,7 +185,7 @@ const addComment = useMutation({
       <button onClick={() => addComment.mutate(addComment.variables)}>Retry</button>
     </li>
   )}
-</ul>;
+</ul>
 ```
 
 There is no cache write and nothing to roll back; the pending item disappears when the refetch completes, and a failed item stays visible with a retry action so the user's text is not lost.
