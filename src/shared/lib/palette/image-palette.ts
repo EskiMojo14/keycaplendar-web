@@ -87,17 +87,11 @@ function hctFromSeedColor(seedColor: string): Hct {
   return Hct.fromInt(argb);
 }
 
-/**
- * Roles that only Material's 2025 colour spec defines. Our schemes use the 2021 spec, where they
- * don't fit the other accents: in dark themes, primary dim would be brighter than primary.
- */
-const accentDimRoles = new Set(["primary_dim", "secondary_dim", "tertiary_dim", "error_dim"]);
-
 export function materialPaletteRoles() {
   const colors = new MaterialDynamicColors();
   // allColors omits these roles, which are used by the project's existing tokens.
   return [
-    ...colors.allColors.filter((role) => !accentDimRoles.has(role.name)),
+    ...colors.allColors,
     colors.surfaceVariant(),
     colors.surfaceTint(),
     colors.shadow(),
@@ -115,12 +109,15 @@ const tertiaryHueRotation = 60;
 
 export interface SeedPaletteOptions {
   /**
-   * Supplies the tertiary palette. Otherwise it's generated from the primary seed's hue, with a
-   * fixed chroma of 36 rather than Tonal Spot's weaker 24, to match the default theme. This applies
-   * even when the primary keeps its own chroma, so a grey primary still gets a coloured tertiary.
+   * Supplies the tertiary palette. Otherwise it's generated from the primary seed: at another hue
+   * with a fixed chroma of 36, rather than Tonal Spot's weaker 24, or as a softer version of the
+   * primary when that keeps its seed's chroma.
    */
   tertiarySeed?: string;
-  /** Keeps the primary seed's chroma rather than Tonal Spot's. Defaults to `false`. */
+  /**
+   * Keeps the primary seed's chroma rather than Tonal Spot's, and keeps the secondary and neutral
+   * colours from being more colourful than the seed, so grey seeds stay grey. Defaults to `false`.
+   */
   preservePrimaryChroma?: boolean;
   /** Keeps the tertiary seed's chroma rather than Tonal Spot's. Defaults to `true`. */
   preserveTertiaryChroma?: boolean;
@@ -132,35 +129,55 @@ function seedTonalPalette(seed: Hct, preserveChroma: boolean) {
     : TonalPalette.fromHueAndChroma(seed.hue, tonalSpotChroma);
 }
 
-function createMaterialPalette(
-  seedColor: string,
-  contrast: keyof MaterialPalettes,
+function generatedTertiaryPalette(primary: Hct, preservePrimaryChroma: boolean) {
+  return preservePrimaryChroma
+    ? TonalPalette.fromHueAndChroma(primary.hue, primary.chroma / 2)
+    : TonalPalette.fromHueAndChroma((primary.hue + tertiaryHueRotation) % 360, tonalSpotChroma);
+}
+
+const limitChroma = ({ hue, chroma }: TonalPalette, limit: number) =>
+  TonalPalette.fromHueAndChroma(hue, Math.min(chroma, limit));
+
+function createScheme(
+  primary: Hct,
+  contrastLevel: number,
+  isDark: boolean,
   {
     tertiarySeed,
     preservePrimaryChroma = false,
     preserveTertiaryChroma = true,
-  }: SeedPaletteOptions = {},
+  }: SeedPaletteOptions,
+): DynamicScheme {
+  const options = {
+    sourceColorHct: primary,
+    isDark,
+    contrastLevel,
+    variant: Variant.TONAL_SPOT,
+    specVersion: "2025",
+    primaryPalette: seedTonalPalette(primary, preservePrimaryChroma),
+    tertiaryPalette:
+      tertiarySeed === undefined
+        ? generatedTertiaryPalette(primary, preservePrimaryChroma)
+        : seedTonalPalette(hctFromSeedColor(tertiarySeed), preserveTertiaryChroma),
+  } as const;
+  const scheme = new DynamicScheme(options);
+  if (!preservePrimaryChroma) return scheme;
+  return new DynamicScheme({
+    ...options,
+    secondaryPalette: limitChroma(scheme.secondaryPalette, primary.chroma),
+    neutralPalette: limitChroma(scheme.neutralPalette, primary.chroma),
+    neutralVariantPalette: limitChroma(scheme.neutralVariantPalette, primary.chroma),
+  });
+}
+
+function createMaterialPalette(
+  seedColor: string,
+  contrast: keyof MaterialPalettes,
+  options: SeedPaletteOptions = {},
 ): MaterialPaletteStyles {
-  const sourceColorHct = hctFromSeedColor(seedColor);
-  const primaryPalette = seedTonalPalette(sourceColorHct, preservePrimaryChroma);
-  const tertiaryPalette =
-    tertiarySeed === undefined
-      ? TonalPalette.fromHueAndChroma(
-          (sourceColorHct.hue + tertiaryHueRotation) % 360,
-          tonalSpotChroma,
-        )
-      : seedTonalPalette(hctFromSeedColor(tertiarySeed), preserveTertiaryChroma);
-  const scheme = (isDark: boolean) =>
-    new DynamicScheme({
-      sourceColorHct,
-      isDark,
-      contrastLevel: contrastLevels[contrast],
-      variant: Variant.TONAL_SPOT,
-      primaryPalette,
-      tertiaryPalette,
-    });
-  const light = scheme(false);
-  const dark = scheme(true);
+  const primary = hctFromSeedColor(seedColor);
+  const light = createScheme(primary, contrastLevels[contrast], false, options);
+  const dark = createScheme(primary, contrastLevels[contrast], true, options);
   const styles: MaterialPaletteStyles = {};
   for (const { role, property } of materialPaletteRoles()) {
     const lightArgb = role.getArgb(light);

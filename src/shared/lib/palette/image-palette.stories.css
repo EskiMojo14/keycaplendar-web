@@ -5,6 +5,12 @@
   margin-inline: auto;
   color: var(--md-sys-color-on-surface);
 
+  &--wide {
+    box-sizing: border-box;
+    inline-size: min(100%, 1120px);
+    padding: 24px;
+  }
+
   > header {
     display: grid;
     gap: 8px;
@@ -88,6 +94,50 @@
     gap: 16px;
   }
 
+  &__keyset {
+    display: grid;
+    gap: 12px;
+
+    > h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font: var(--md-sys-typescale-title-large);
+      letter-spacing: var(--md-sys-typescale-title-large-letter-spacing);
+    }
+  }
+
+  &__source {
+    inline-size: 24px;
+    block-size: 24px;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-full);
+  }
+
+  &__pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: 16px;
+  }
+
+  &__sample {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--md-sys-shape-large);
+    background: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+
+    > :is(h2, h3) {
+      margin: 0;
+      color: var(--md-sys-color-primary);
+      font: var(--md-sys-typescale-title-medium);
+      letter-spacing: var(--md-sys-typescale-title-medium-letter-spacing);
+    }
+  }
+
   &__swatches {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -119,6 +169,46 @@
     &--tertiary-container {
       background: var(--md-sys-color-tertiary-container);
       color: var(--md-sys-color-on-tertiary-container);
+    }
+
+    &--secondary {
+      background: var(--md-sys-color-secondary);
+      color: var(--md-sys-color-on-secondary);
+    }
+
+    &--secondary-container {
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    &--error {
+      background: var(--md-sys-color-error);
+      color: var(--md-sys-color-on-error);
+    }
+
+    &--error-container {
+      background: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+    }
+
+    &--primary-dim {
+      background: var(--md-sys-color-primary-dim);
+      color: var(--md-sys-color-on-primary);
+    }
+
+    &--secondary-dim {
+      background: var(--md-sys-color-secondary-dim);
+      color: var(--md-sys-color-on-secondary);
+    }
+
+    &--tertiary-dim {
+      background: var(--md-sys-color-tertiary-dim);
+      color: var(--md-sys-color-on-tertiary);
+    }
+
+    &--error-dim {
+      background: var(--md-sys-color-error-dim);
+      color: var(--md-sys-color-on-error);
     }
   }
 }

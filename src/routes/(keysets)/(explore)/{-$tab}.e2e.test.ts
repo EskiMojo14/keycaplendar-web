@@ -116,7 +116,7 @@ catalogueTest(
     if (!response) throw new Error("Explore document response unavailable.");
     const html = await response.text();
     const head = html.slice(0, html.indexOf("</head>"));
-    expect(head.match(/href="\/palettes\/v3\/6750a4\.css"/g)).toHaveLength(1);
+    expect(head.match(/href="\/palettes\/v4\/6750a4\.css"/g)).toHaveLength(1);
     await page.getByRole("link", { name: `${profile} Example`, exact: true }).click();
     await stylesheetRequest.promise;
     await expect(page.getByRole("heading", { name: `${profile} Example`, level: 1 })).toBeVisible();
@@ -136,7 +136,7 @@ catalogueTest(
     await expect(page.getByText("Example", { exact: true })).toBeVisible();
     await expect.poll(() => colourSection.boundingBox()).toMatchObject(pendingLayout);
     const stylesheet = page.locator(
-      'head > link[rel="stylesheet"][href="/palettes/v3/6750a4.css"]',
+      'head > link[rel="stylesheet"][href="/palettes/v4/6750a4.css"]',
     );
     await expect(stylesheet.first()).toHaveCount(1);
     await expect
@@ -155,7 +155,7 @@ catalogueTest(
     await page.clock.setSystemTime(Date.now() + 6 * 60 * 1000);
     await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
     const refreshedStylesheet = page.locator(
-      'link[rel="stylesheet"][href="/palettes/v3/b14532.css"]',
+      'link[rel="stylesheet"][href="/palettes/v4/b14532.css"]',
     );
     await expect(refreshedStylesheet).toHaveCount(1);
     await expect

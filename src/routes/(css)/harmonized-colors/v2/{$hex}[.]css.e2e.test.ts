@@ -24,13 +24,13 @@ function expectedValue(contrast: "standard" | "medium" | "high", name: string) {
 }
 
 test("serves immutable harmonised colours for canonical hex values only", async ({ request }) => {
-  const response = await request.get(`/harmonized-colors/v1/${hex}.css`);
+  const response = await request.get(`/harmonized-colors/v2/${hex}.css`);
   expect(response.status()).toBe(200);
   expect(response.headers()).toMatchObject({
     "content-type": "text/css; charset=utf-8",
     "cache-control": "public, max-age=31536000, immutable",
     "netlify-cdn-cache-control": "public, durable, s-maxage=31536000, immutable",
-    "netlify-cache-id": "harmonized-colors-v1",
+    "netlify-cache-id": "harmonized-colors-v2",
     "x-content-type-options": "nosniff",
   });
   const rules = parse(await response.text()).nodes.filter((node) => node.type === "rule");
@@ -52,7 +52,7 @@ test("serves immutable harmonised colours for canonical hex values only", async 
   }
 
   for (const invalid of ["7A3FD1", "7a3fd", "7a3fd12", "zzzzzz"]) {
-    const missing = await request.get(`/harmonized-colors/v1/${invalid}.css`);
+    const missing = await request.get(`/harmonized-colors/v2/${invalid}.css`);
     expect(missing.status()).toBe(404);
   }
 });
@@ -63,7 +63,7 @@ test("applies to palettes with the primary, with or without an accent", async ({
     async ({ seed, tertiary, colorProperty, foregroundProperty }) => {
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = `/harmonized-colors/v1/${seed}.css`;
+      link.href = `/harmonized-colors/v2/${seed}.css`;
       const loaded = Promise.withResolvers();
       link.addEventListener("load", loaded.resolve, { once: true });
       link.addEventListener("error", loaded.reject, { once: true });

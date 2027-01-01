@@ -46,7 +46,7 @@ export async function loadSeedPalette(
   const { href } = paletteLink({ primary: seedColor, accent: accentColor, preservePrimaryChroma });
   await promiseAllKeyed({
     palette: loadStylesheet(href),
-    harmonized: loadStylesheet(`/harmonized-colors/v1/${seedColor.slice(1)}.css`).catch(
+    harmonized: loadStylesheet(`/harmonized-colors/v2/${seedColor.slice(1)}.css`).catch(
       (error: unknown) => {
         console.error("Could not load the harmonised colours for the seed colour.", error);
       },

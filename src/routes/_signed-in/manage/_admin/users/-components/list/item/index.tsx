@@ -326,7 +326,7 @@ export function AdminUserItem({
       )}
       {/* Only the coloured initial uses harmonised colours; an avatar image hides it. */}
       {avatarPalette && !avatarPalette.fromImage && (
-        <link rel="stylesheet" href={`/harmonized-colors/v1/${palette}.css`} precedence="palette" />
+        <link rel="stylesheet" href={`/harmonized-colors/v2/${palette}.css`} precedence="palette" />
       )}
       {(detailsMounted || open) && (
         <List aria-label={copy.userItem.detailsLabel(displayName)}>

@@ -748,7 +748,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
   const savedPalette = seedColor
     ? paletteLink({ primary: seedColor, accent: accentColor, preservePrimaryChroma })
     : undefined;
-  const savedHarmonizedHref = seedColor && `/harmonized-colors/v1/${seedColor.slice(1)}.css`;
+  const savedHarmonizedHref = seedColor && `/harmonized-colors/v2/${seedColor.slice(1)}.css`;
   const preview = usePreviewPalette(previewColor);
   const palette = preview?.palette ?? savedPalette?.selector;
   return (

@@ -1,6 +1,6 @@
 interface ImmutableStylesheetOptions {
   /**
-   * Netlify cache ID for this stylesheet family and URL version, such as `palettes-v3`. It keeps
+   * Netlify cache ID for this stylesheet family and URL version, such as `palettes-v4`. It keeps
    * cached responses across deploys and doubles as the cache tag to purge them by.
    */
   cacheId: string;
