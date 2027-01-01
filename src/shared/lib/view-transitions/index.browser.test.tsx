@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
-import { holdCssTransitions } from "./view-transitions";
+import { holdCssTransitions } from ".";
 
 function flushStyle(element: Element) {
   return getComputedStyle(element).opacity;

@@ -1,5 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+
+import { useScopedViewTransition } from "#/shared/lib/view-transitions/use-scoped-view-transition";
 
 import type { KeysetGridEntry, KeysetGroupBy } from "./keyset-group";
 
@@ -56,23 +58,12 @@ export function useKeysetGridTransition<ElementType extends HTMLElement = HTMLOL
   const [displayed, setDisplayed] = useState<GridContents>({ entries, groupBy });
   const requested = useRef<GridContents>({ entries, groupBy });
   const gridRef = useRef<ElementType>(null);
-  const transitionRef = useRef<ViewTransition | null>(null);
-  const generationRef = useRef(0);
-
-  useEffect(
-    () => () => {
-      generationRef.current += 1;
-      transitionRef.current?.skipTransition();
-    },
-    [],
-  );
+  const { start, supersede } = useScopedViewTransition("Keyset results");
 
   useLayoutEffect(() => {
     if (requested.current.entries === entries && requested.current.groupBy === groupBy) return;
     requested.current = { entries, groupBy };
-    const generation = ++generationRef.current;
-    transitionRef.current?.skipTransition();
-    transitionRef.current = null;
+    supersede();
     if (displayed.entries === entries && displayed.groupBy === groupBy) return;
 
     const unchangedPrefix =
@@ -83,42 +74,18 @@ export function useKeysetGridTransition<ElementType extends HTMLElement = HTMLOL
           keyset.id === entries[index]?.keyset.id && group === entries[index]?.group,
       );
     const grid = gridRef.current;
-    if (
-      unchangedPrefix ||
-      !grid?.startViewTransition ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setDisplayed({ entries, groupBy });
-      return;
-    }
-
-    const transition = grid.startViewTransition({
-      types: ["keyset-results"],
-      update: () => {
-        if (generationRef.current !== generation) return;
-        flushSync(() => setDisplayed({ entries, groupBy }));
-      },
-    });
-    transitionRef.current = transition;
-    void transition.ready.then(
-      () => endBeforeAnimationsFinish(grid, transition),
-      (error: unknown) => {
-        if (!(error instanceof DOMException && error.name === "AbortError")) {
-          console.error("Keyset results view transition could not start.", error);
-        }
-      },
-    );
-    const clearTransition = () => {
-      if (transitionRef.current === transition) transitionRef.current = null;
-    };
-    void Promise.all([transition.updateCallbackDone, transition.finished]).then(
-      clearTransition,
-      (error: unknown) => {
-        console.error("Keyset results view transition update failed.", error);
-        clearTransition();
-      },
-    );
-  }, [displayed, entries, groupBy]);
+    const animated =
+      !unchangedPrefix &&
+      start({
+        scope: grid,
+        types: ["keyset-results"],
+        update: () => flushSync(() => setDisplayed({ entries, groupBy })),
+        onReady: (transition) => {
+          if (grid) endBeforeAnimationsFinish(grid, transition);
+        },
+      });
+    if (!animated) setDisplayed({ entries, groupBy });
+  }, [displayed, entries, groupBy, start, supersede]);
 
   return { displayedEntries: displayed.entries, displayedGroupBy: displayed.groupBy, gridRef };
 }

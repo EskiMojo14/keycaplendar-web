@@ -35,6 +35,7 @@ import { useHapticFeedback, type TriggerHaptic } from "#/shared/lib/feedback/hap
 import { useSoundEffect, type PlaySoundEffect } from "#/shared/lib/feedback/sounds";
 import { isLinkNavigationClick } from "#/shared/lib/links";
 import { mergeRefs } from "#/shared/lib/merge-refs";
+import { useScopedViewTransition } from "#/shared/lib/view-transitions/use-scoped-view-transition";
 
 import * as copy from "./copy";
 import { revealTab } from "./scroll";
@@ -510,25 +511,14 @@ function LocalTabPanels({ children, className, ref, ...props }: TabPanelsProps) 
   const [displayedValue, setDisplayedValue] = useState(context.value);
   const requestedValue = useRef(context.value);
   const scopeRef = useRef<HTMLDivElement>(null);
-  const transitionRef = useRef<ViewTransition | null>(null);
-  const generationRef = useRef(0);
+  const { start, supersede } = useScopedViewTransition("Tab panel");
   const { value, idFor } = context;
   const mergedRef = useMemo(() => mergeRefs(scopeRef, ref), [ref]);
-
-  useEffect(
-    () => () => {
-      generationRef.current += 1;
-      transitionRef.current?.skipTransition();
-    },
-    [],
-  );
 
   useLayoutEffect(() => {
     if (requestedValue.current === value) return;
     requestedValue.current = value;
-    const generation = ++generationRef.current;
-    transitionRef.current?.skipTransition();
-    transitionRef.current = null;
+    supersede();
     if (displayedValue === value) return;
 
     const scope = scopeRef.current;
@@ -540,53 +530,29 @@ function LocalTabPanels({ children, className, ref, ...props }: TabPanelsProps) 
       value === undefined ? null : scope?.ownerDocument.getElementById(idFor(value, "tab"));
     const list = previousTab?.parentElement;
 
-    if (
-      !scope?.startViewTransition ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !previousTab ||
-      !nextTab ||
-      !list ||
-      nextTab.parentElement !== list
-    ) {
-      if (scope?.contains(scope.ownerDocument.activeElement)) {
-        nextTab?.focus({ preventScroll: true });
-      }
-      setDisplayedValue(value);
-      return;
+    if (previousTab && nextTab && list && nextTab.parentElement === list) {
+      const tabs = [...list.querySelectorAll(":scope > [role='tab']")];
+      const forward = tabs.indexOf(nextTab) > tabs.indexOf(previousTab);
+      const types = [forward ? "tabs-forward" : "tabs-backward"];
+      if (list.getAttribute("aria-orientation") === "vertical") types.push("tabs-vertical");
+
+      const animated = start({
+        scope,
+        types,
+        update: () => {
+          const hadPanelFocus = scope?.contains(scope.ownerDocument.activeElement);
+          flushSync(() => setDisplayedValue(value));
+          if (hadPanelFocus) nextTab.focus({ preventScroll: true });
+        },
+      });
+      if (animated) return;
     }
 
-    const tabs = [...list.querySelectorAll(":scope > [role='tab']")];
-    const forward = tabs.indexOf(nextTab) > tabs.indexOf(previousTab);
-    const types = [forward ? "tabs-forward" : "tabs-backward"];
-    if (list.getAttribute("aria-orientation") === "vertical") types.push("tabs-vertical");
-
-    const transition = scope.startViewTransition({
-      types,
-      update: () => {
-        if (generationRef.current !== generation) return;
-        const hadPanelFocus = scope.contains(scope.ownerDocument.activeElement);
-        flushSync(() => setDisplayedValue(value));
-        if (hadPanelFocus) nextTab.focus({ preventScroll: true });
-      },
-    });
-    transitionRef.current = transition;
-
-    void transition.ready.catch((error: unknown) => {
-      if (!(error instanceof DOMException && error.name === "AbortError")) {
-        console.error("Tab panel view transition could not start.", error);
-      }
-    });
-    const clearTransition = () => {
-      if (transitionRef.current === transition) transitionRef.current = null;
-    };
-    void Promise.all([transition.updateCallbackDone, transition.finished]).then(
-      clearTransition,
-      (error: unknown) => {
-        console.error("Tab panel view transition update failed.", error);
-        clearTransition();
-      },
-    );
-  }, [value, displayedValue, idFor]);
+    if (scope?.contains(scope.ownerDocument.activeElement)) {
+      nextTab?.focus({ preventScroll: true });
+    }
+    setDisplayedValue(value);
+  }, [value, displayedValue, idFor, start, supersede]);
 
   return (
     <div {...props} {...tabsBem({ element: "panels", extra: className })} ref={mergedRef}>
