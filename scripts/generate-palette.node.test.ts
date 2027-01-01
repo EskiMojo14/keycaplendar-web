@@ -16,17 +16,27 @@ import { namedExtendedColorTokens } from "#/shared/lib/palette/named-extended-co
 import { code } from "#/utils";
 
 import { cssConfig } from "../config/css.config";
-import { generatePalette } from "./generate-palette";
+import { generatePalette, generatePresetColors } from "./generate-palette";
 import { writeFormatted } from "./write-formatted";
 
 const stylesDir = new URL("../src/shared/styles/", import.meta.url);
-test("generates system and extended colours for each scheme", async () => {
-  const generated = generatePalette();
+const presetColorsFile = new URL(
+  "../src/shared/components/color-picker/preset-colors.gen.css",
+  import.meta.url,
+);
+
+/** Formats generated CSS as the script does, to compare it with the committed file. */
+async function formatted(css: string) {
   await using tempDir = await fsPromises.mkdtempDisposable(nodePath.join(os.tmpdir(), "palette-"));
-  const output = nodeUrl.pathToFileURL(nodePath.join(tempDir.path, "palette.gen.css"));
-  await writeFormatted(output, generated);
+  const output = nodeUrl.pathToFileURL(nodePath.join(tempDir.path, "generated.gen.css"));
+  await writeFormatted(output, css);
+  return await fsPromises.readFile(output, "utf8");
+}
+
+test("generates system and harmonised colours for each scheme", async () => {
+  const generated = generatePalette();
   expect(fs.readFileSync(new URL("palette.gen.css", stylesDir), "utf8")).toBe(
-    await fsPromises.readFile(output, "utf8"),
+    await formatted(generated),
   );
 
   const root = parse(generated);
@@ -43,30 +53,6 @@ test("generates system and extended colours for each scheme", async () => {
     expect(count).toBeGreaterThan(0);
 
     let extendedCount = 0;
-    for (const [color, shades] of Object.entries({
-      ...colors,
-      beige: { 500: "#d6c3a3" },
-    })) {
-      if (typeof shades !== "object" || !("500" in shades)) continue;
-      const seed = shades[500].toLowerCase();
-      const tokens = extendedColorTokens(seed, name);
-      for (const [role, expectedValue] of [
-        ["color", tokens.color],
-        ["on-color", tokens.onColor],
-        ["color-container", tokens.colorContainer],
-        ["on-color-container", tokens.onColorContainer],
-      ] as const) {
-        const property = `--md-extended-color-${color}-${role}`;
-        expect(actual.get(property)).toBe(expectedValue);
-        const [lightHex, darkHex] = expectedValue.match(/#[0-9a-f]{6}/g) ?? [];
-        if (!lightHex || !darkHex) throw new Error(`Missing colours for ${property}`);
-        const flags = schemeLightnessTokens(property, argbFromHex(lightHex), argbFromHex(darkHex));
-        for (const [flag, expected] of Object.entries(flags)) {
-          expect(actual.get(flag)).toBe(expected);
-        }
-        extendedCount++;
-      }
-    }
     // Outside a palette scope, the harmonised family follows the default theme's primary.
     for (const { property, value, flags } of namedExtendedColorTokens({
       contrast: name,
@@ -99,23 +85,70 @@ test("generates system and extended colours for each scheme", async () => {
   expect(flags("high").get("--md-sys-color-on-primary-container-is-light-in-dark")).toBe("0");
 });
 
-test("keeps tonal colours at a fixed chroma while preserving grey's chroma", () => {
-  const generated = fs.readFileSync(new URL("palette.gen.css", stylesDir), "utf8");
+test("generates the colour picker's preset colours at every contrast", async () => {
+  const generated = generatePresetColors();
+  expect(fs.readFileSync(presetColorsFile, "utf8")).toBe(await formatted(generated));
+
   const root = parse(generated);
-  const values = new Map<string, string>();
-  root.walkRules("%standard", (rule) => {
-    rule.walkDecls((decl) => {
-      values.set(decl.prop, decl.value);
+  for (const [selector, name] of [
+    ['[data-preset-colors],[data-contrast="standard"] [data-preset-colors]', "standard"],
+    ['[data-contrast="medium"] [data-preset-colors]', "medium"],
+    ['[data-contrast="high"] [data-preset-colors]', "high"],
+  ] as const) {
+    const actual = new Map<string, string>();
+    root.walkRules((rule) => {
+      if (rule.selector !== selector) return;
+      rule.walkDecls((decl) => {
+        actual.set(decl.prop, decl.value);
+      });
     });
-  });
+    let count = 0;
+    for (const [color, shades] of Object.entries({
+      ...colors,
+      beige: { 500: "#d6c3a3" },
+    })) {
+      if (typeof shades !== "object" || !("500" in shades)) continue;
+      const seed = shades[500].toLowerCase();
+      const tokens = extendedColorTokens(seed, name);
+      for (const [role, expectedValue] of [
+        ["color", tokens.color],
+        ["on-color", tokens.onColor],
+        ["color-container", tokens.colorContainer],
+        ["on-color-container", tokens.onColorContainer],
+      ] as const) {
+        const property = `--md-extended-color-${color}-${role}`;
+        expect(actual.get(property)).toBe(expectedValue);
+        const [lightHex, darkHex] = expectedValue.match(/#[0-9a-f]{6}/g) ?? [];
+        if (!lightHex || !darkHex) throw new Error(`Missing colours for ${property}`);
+        const flags = schemeLightnessTokens(property, argbFromHex(lightHex), argbFromHex(darkHex));
+        for (const [flag, expected] of Object.entries(flags)) {
+          expect(actual.get(flag)).toBe(expected);
+        }
+        count++;
+      }
+    }
+    // Each role has a lightness flag for each colour scheme.
+    expect(actual.size).toBe(count * 3);
+  }
+});
+
+test("harmonised tonal colours use a fixed chroma while presets keep grey's chroma", () => {
+  const values = new Map<string, string>();
+  for (const css of [generatePresetColors(), generatePalette()]) {
+    parse(css).walkRules(/%standard|="standard"/, (rule) => {
+      rule.walkDecls((decl) => {
+        values.set(decl.prop, decl.value);
+      });
+    });
+  }
   expect(values.get("--md-extended-color-grey-color")).toBe("light-dark(#5e5e5f, #c7c6c6)");
+  expect(values.get("--md-extended-color-beige-color")).toBe("light-dark(#6b5d42, #d7c4a4)");
   expect(values.get("--md-extended-color-grey-harmonized-tonal-color")).toBe(
     "light-dark(#006874, #82d3e0)",
   );
   expect(values.get("--md-extended-color-red-harmonized-tonal-color")).toBe(
     "light-dark(#8e4d30, #ffb597)",
   );
-  expect(values.get("--md-extended-color-beige-color")).toBe("light-dark(#6b5d42, #d7c4a4)");
 });
 
 test("gives the default tertiary the same chroma as the primary", () => {

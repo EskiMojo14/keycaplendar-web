@@ -32,6 +32,8 @@ import {
 import type { HctChannel, HctColor } from "./hct";
 import { ColorSwatch } from "./swatch";
 
+import presetColorStyles from "./preset-colors.gen.css?url";
+
 const pickerBem = BEMHelper("color-picker");
 
 const presetShape = materialShape("SoftBurst");
@@ -139,7 +141,7 @@ function PresetColorPalette({ selectedHex, onSelect, resetAction }: PresetColorP
       role="group"
       aria-label={copy.presetColors}
     >
-      <div {...pickerBem({ element: "preset-grid" })}>
+      <div {...pickerBem({ element: "preset-grid" })} data-preset-colors="">
         {unsafeKeys(copy.colourLabels).map((preset) => {
           const presetHex = extendedColorSeed(preset);
           const selected = selectedHex === presetHex;
@@ -262,6 +264,8 @@ export function ColorPicker({
 
   return (
     <UnmarkedFields>
+      {/* The precedence suspends the picker until the presets have their colours. */}
+      <link rel="stylesheet" href={presetColorStyles} precedence="preset-colors" />
       <fieldset
         {...pickerBem({ extra: className ?? "" })}
         aria-label={hideLabel ? label : undefined}
