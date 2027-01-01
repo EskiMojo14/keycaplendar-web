@@ -155,7 +155,8 @@ content cards. Disabled elevated cards use surface; disabled filled cards blend
 surface-variant, which our palettes [leave out](image-palettes.md#omitted-roles). Disabled text
 uses 38% on-surface. Outlined cards strengthen their outline on keyboard focus. Borders
 are inset overlays, so variants and state changes don't shift content.
-Effects spring tokens animate shadow, color, outline, and state-layer changes,
+Effects spring tokens animate color, outline, and state-layer changes, and the
+[elevation timing](elevation.md) animates shadows,
 including disabling/re-enabling. Reduced motion uses the ripple's existing
 non-expanding feedback; forced colors preserve boundaries and focus indicators.
 

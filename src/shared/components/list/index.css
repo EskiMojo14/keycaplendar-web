@@ -74,6 +74,7 @@
       var(--md-sys-motion-spring-fast-spatial),
     background-color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects),
+    box-shadow var(--md-sys-elevation-transition-duration) var(--md-sys-elevation-transition-easing),
     color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
 
   &::before {
@@ -613,7 +614,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .list-item {
-    transition: none;
+    transition: box-shadow var(--md-sys-elevation-transition-duration)
+      var(--md-sys-elevation-transition-easing);
 
     &::before,
     &__leading,

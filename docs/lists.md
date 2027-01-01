@@ -201,6 +201,8 @@ inner corners 4px; selection changes all corners to 16px and uses the
 secondary-container color. The project keeps its squircle corner convention.
 Shape changes use the fast spatial spring; container, content, and state-layer
 colors use the fast effects spring. Reduced motion disables these transitions.
+A dragged item's shadow uses the [elevation timing](elevation.md), including under
+reduced motion.
 Ripples, visible focus, disabled states, and forced colors are supported.
 Swipe gestures are not implemented by these primitives.
 
