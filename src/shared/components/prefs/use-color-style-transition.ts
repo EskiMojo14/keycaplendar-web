@@ -29,26 +29,32 @@ function isOnScreen(element: Element) {
 const findStylesheet = (path: string) =>
   document.querySelector<HTMLLinkElement>(`link[rel="stylesheet"][href="${CSS.escape(path)}"]`);
 
+interface NestedStylesheet {
+  path: string;
+  /** The precedence of the link it replaces, which React suspends on when it has one. */
+  precedence?: string;
+}
+
 /**
  * The stylesheets that the page's nested palettes, such as keyset cards, need in another style.
  * Palettes that are off screen load once the style changes, unless React would hide their content
  * to wait for them.
  */
 function nestedStylesheets(current: ColorStylePreference, next: ColorStylePreference) {
-  const paths = new Set<string>();
+  const stylesheets = new Map<string, NestedStylesheet>();
+  const add = (path: string, replaced?: HTMLLinkElement | null) => {
+    stylesheets.set(path, { path, precedence: replaced?.dataset.precedence });
+  };
   for (const element of document.body.querySelectorAll<HTMLElement>("[data-palette]")) {
     const seeds = parsePaletteSelector(element.dataset.palette ?? "");
     if (!seeds) continue;
-    const suspends = findStylesheet(paletteLink({ ...seeds, style: current }).href)?.hasAttribute(
-      "data-precedence",
-    );
-    if (!suspends && !isOnScreen(element)) continue;
-    paths.add(paletteLink({ ...seeds, style: next }).href);
-    if (findStylesheet(harmonizedColorsHref({ ...seeds, style: current }))) {
-      paths.add(harmonizedColorsHref({ ...seeds, style: next }));
-    }
+    const palette = findStylesheet(paletteLink({ ...seeds, style: current }).href);
+    if (palette?.dataset.precedence === undefined && !isOnScreen(element)) continue;
+    add(paletteLink({ ...seeds, style: next }).href, palette);
+    const harmonized = findStylesheet(harmonizedColorsHref({ ...seeds, style: current }));
+    if (harmonized) add(harmonizedColorsHref({ ...seeds, style: next }), harmonized);
   }
-  return [...paths];
+  return [...stylesheets.values()];
 }
 
 /**
@@ -69,7 +75,7 @@ export function useColorStyleTransition() {
   function stylesheets(style: ColorStylePreference) {
     const site = sitePalette({ seedColor, accentColor, preservePrimaryChroma, colorStyle: style });
     const optional = nestedStylesheets(colorStyle, style);
-    if (site) optional.push(site.harmonizedHref);
+    if (site) optional.push({ path: site.harmonizedHref });
     return { required: site?.href, optional };
   }
 
@@ -78,7 +84,7 @@ export function useColorStyleTransition() {
     (style: ColorStylePreference) => {
       const { required, optional } = stylesheets(style);
       if (required) preload(required, { as: "style" });
-      for (const path of optional) preload(path, { as: "style" });
+      for (const { path } of optional) preload(path, { as: "style" });
     },
     { wait: 100 },
   );
@@ -91,8 +97,8 @@ export function useColorStyleTransition() {
     try {
       await Promise.all([
         required && loadStylesheet(required),
-        ...optional.map((path) =>
-          loadStylesheet(path).catch((error: unknown) => {
+        ...optional.map(({ path, precedence }) =>
+          loadStylesheet(path, precedence).catch((error: unknown) => {
             console.error("Could not load a palette in the new colour style.", error);
           }),
         ),
