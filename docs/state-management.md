@@ -54,6 +54,26 @@ editor groups its Edit and Preview phases with formatting feedback; the colour
 picker groups its requested colour and field draft, so replacing the colour
 discards the draft in one transition instead of several independent setters.
 
+When a flow moves through phases, hold the phase in one discriminated union
+instead of several flags, so combinations that make no sense can't be written.
+Put data that only one phase has on that phase: the sign-in panel's code step
+holds the address the code was sent to, and a failed lazy dialog holds its
+snackbar's ID. Use the same unions in refs and effects for gestures and timers
+that don't affect rendering, such as the carousel's drag. Don't copy state that
+something else owns, such as a query's or mutation's status, into a phase.
+
+Two flows recur, so they have shared hooks:
+
+- [`useExitingItem`](../src/shared/hooks/use-exiting-item.ts) keeps an item
+  displayed until its exit animation finishes, for the snackbar and banner hosts.
+- [`useScopedViewTransition`](../src/shared/lib/view-transitions/use-scoped-view-transition.ts)
+  runs one element-scoped view transition at a time, so the latest change wins,
+  for tab panels and keyset results.
+
+A debounced search box that writes to the URL uses
+[`useSearchDraft`](../src/shared/components/search/use-search-draft.ts), which
+replaces the draft only when something else changes the query.
+
 A single independent value does not need a slice. Native checkbox, radio and
 switch selection remains browser-owned when uncontrolled. Keep DOM handles,
 timers and pending browser work in refs/effects rather than reducer state.
