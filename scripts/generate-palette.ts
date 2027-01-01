@@ -10,6 +10,7 @@ import {
   seedToMaterialPalettes,
 } from "#/shared/lib/palette/image-palette";
 import { namedExtendedColorTokens } from "#/shared/lib/palette/named-extended-colors";
+import { statusChartColorTokens } from "#/shared/lib/palette/status-chart-colors";
 import { code } from "#/utils";
 
 import { writeFormatted } from "./write-formatted";
@@ -31,7 +32,11 @@ function defaultHarmonizationSource(): string {
 }
 
 export function generatePalette(): string {
-  const defaultSource = defaultHarmonizationSource();
+  const harmonizeWith = defaultHarmonizationSource();
+  const harmonizedTokens = (contrast: keyof MaterialPalettes) => [
+    ...namedExtendedColorTokens({ contrast, harmonizeWith }),
+    ...statusChartColorTokens({ contrast, harmonizeWith }),
+  ];
   const sections = (["standard", "medium", "high"] as const).map((name) => {
     const declarations: Array<string> = [];
     const lightnessDeclarations: Array<string> = [];
@@ -42,10 +47,7 @@ export function generatePalette(): string {
       target.push(code.css`${property}: ${String(value)};`);
     }
 
-    for (const { property, value, flags } of namedExtendedColorTokens({
-      contrast: name,
-      harmonizeWith: defaultSource,
-    })) {
+    for (const { property, value, flags } of harmonizedTokens(name)) {
       declarations.push(code.css`${property}: ${value};`);
       for (const [flag, flagValue] of Object.entries(flags)) {
         lightnessDeclarations.push(code.css`${flag}: ${flagValue};`);
@@ -63,9 +65,7 @@ export function generatePalette(): string {
   // Palette stylesheets redeclare these roles, so their aliases must resolve in each palette scope.
   const paletteProperties = [
     ...materialPaletteRoles().map(({ property }) => property),
-    ...namedExtendedColorTokens({ contrast: "standard", harmonizeWith: defaultSource }).map(
-      ({ property }) => property,
-    ),
+    ...harmonizedTokens("standard").map(({ property }) => property),
   ];
   const aliases = paletteProperties.map(
     (property) => code.css`${lightnessProperty(property)}: ${schemeLightnessValue(property)};`,

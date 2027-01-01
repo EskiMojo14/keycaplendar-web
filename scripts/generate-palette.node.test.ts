@@ -13,6 +13,7 @@ import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
 import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import { schemeLightnessTokens } from "#/shared/lib/palette/lightness-tokens";
 import { namedExtendedColorTokens } from "#/shared/lib/palette/named-extended-colors";
+import { statusChartColorTokens } from "#/shared/lib/palette/status-chart-colors";
 import { code } from "#/utils";
 
 import { cssConfig } from "../config/css.config";
@@ -64,6 +65,15 @@ test("generates system and harmonised colours for each scheme", async () => {
         expect(actual.get(flag)).toBe(expected);
       }
       extendedCount++;
+    }
+    for (const { property, value, flags } of statusChartColorTokens({
+      contrast: name,
+      harmonizeWith: "#006b61",
+    })) {
+      expect(actual.get(property)).toBe(value);
+      for (const [flag, expected] of Object.entries(flags)) {
+        expect(actual.get(flag)).toBe(expected);
+      }
     }
     // Each family has a lightness flag for each color scheme.
     expect(actual.size).toBe((count + extendedCount) * 3);

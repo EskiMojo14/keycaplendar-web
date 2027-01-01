@@ -223,6 +223,11 @@
   --md-extended-color-beige-harmonized-styled-color-container: light-dark(#f8e287, #605200);
   --md-extended-color-beige-harmonized-on-color-container: light-dark(#4d472d, #ede2c0);
   --md-extended-color-beige-harmonized-styled-on-color-container: light-dark(#605100, #f9e388);
+  --md-sys-color-chart-status-ic: light-dark(#781bbd, #a04ce6);
+  --md-sys-color-chart-status-future: light-dark(#968400, #c2ab00);
+  --md-sys-color-chart-status-ongoing: light-dark(#005f3a, #008856);
+  --md-sys-color-chart-status-closed: light-dark(#838484, #ababab);
+  --md-sys-color-chart-status-canceled: light-dark(#913400, #ce4d00);
 
   --md-sys-color-background-is-light-in-light: 1;
   --md-sys-color-background-is-light-in-dark: 0;
@@ -650,6 +655,16 @@
   --md-extended-color-beige-harmonized-on-color-container-is-light-in-dark: 1;
   --md-extended-color-beige-harmonized-styled-on-color-container-is-light-in-light: 0;
   --md-extended-color-beige-harmonized-styled-on-color-container-is-light-in-dark: 1;
+  --md-sys-color-chart-status-ic-is-light-in-light: 0;
+  --md-sys-color-chart-status-ic-is-light-in-dark: 1;
+  --md-sys-color-chart-status-future-is-light-in-light: 1;
+  --md-sys-color-chart-status-future-is-light-in-dark: 1;
+  --md-sys-color-chart-status-ongoing-is-light-in-light: 0;
+  --md-sys-color-chart-status-ongoing-is-light-in-dark: 1;
+  --md-sys-color-chart-status-closed-is-light-in-light: 1;
+  --md-sys-color-chart-status-closed-is-light-in-dark: 1;
+  --md-sys-color-chart-status-canceled-is-light-in-light: 0;
+  --md-sys-color-chart-status-canceled-is-light-in-dark: 1;
 }
 
 %medium {
@@ -875,6 +890,11 @@
   --md-extended-color-beige-harmonized-styled-color-container: light-dark(#857425, #857425);
   --md-extended-color-beige-harmonized-on-color-container: light-dark(#ffffff, #000000);
   --md-extended-color-beige-harmonized-styled-on-color-container: light-dark(#ffffff, #ffffff);
+  --md-sys-color-chart-status-ic: light-dark(#6b00af, #bb6aff);
+  --md-sys-color-chart-status-future: light-dark(#887700, #e0c714);
+  --md-sys-color-chart-status-ongoing: light-dark(#005232, #00a669);
+  --md-sys-color-chart-status-closed: light-dark(#777777, #c7c6c6);
+  --md-sys-color-chart-status-canceled: light-dark(#7e2c00, #f56212);
 
   --md-sys-color-background-is-light-in-light: 1;
   --md-sys-color-background-is-light-in-dark: 0;
@@ -1302,6 +1322,16 @@
   --md-extended-color-beige-harmonized-on-color-container-is-light-in-dark: 0;
   --md-extended-color-beige-harmonized-styled-on-color-container-is-light-in-light: 1;
   --md-extended-color-beige-harmonized-styled-on-color-container-is-light-in-dark: 1;
+  --md-sys-color-chart-status-ic-is-light-in-light: 0;
+  --md-sys-color-chart-status-ic-is-light-in-dark: 1;
+  --md-sys-color-chart-status-future-is-light-in-light: 1;
+  --md-sys-color-chart-status-future-is-light-in-dark: 1;
+  --md-sys-color-chart-status-ongoing-is-light-in-light: 0;
+  --md-sys-color-chart-status-ongoing-is-light-in-dark: 1;
+  --md-sys-color-chart-status-closed-is-light-in-light: 1;
+  --md-sys-color-chart-status-closed-is-light-in-dark: 1;
+  --md-sys-color-chart-status-canceled-is-light-in-light: 0;
+  --md-sys-color-chart-status-canceled-is-light-in-dark: 1;
 }
 
 %high {
@@ -1527,6 +1557,11 @@
   --md-extended-color-beige-harmonized-styled-color-container: light-dark(#605100, #b6a350);
   --md-extended-color-beige-harmonized-on-color-container: light-dark(#ffffff, #0f0b00);
   --md-extended-color-beige-harmonized-styled-on-color-container: light-dark(#ffffff, #000000);
+  --md-sys-color-chart-status-ic: light-dark(#4b007d, #c47fff);
+  --md-sys-color-chart-status-future: light-dark(#7a6b00, #fee338);
+  --md-sys-color-chart-status-ongoing: light-dark(#003921, #0db474);
+  --md-sys-color-chart-status-closed: light-dark(#6a6b6b, #e3e2e2);
+  --md-sys-color-chart-status-canceled: light-dark(#591d00, #ff7433);
 
   --md-sys-color-background-is-light-in-light: 1;
   --md-sys-color-background-is-light-in-dark: 0;
@@ -1954,6 +1989,16 @@
   --md-extended-color-beige-harmonized-on-color-container-is-light-in-dark: 0;
   --md-extended-color-beige-harmonized-styled-on-color-container-is-light-in-light: 1;
   --md-extended-color-beige-harmonized-styled-on-color-container-is-light-in-dark: 0;
+  --md-sys-color-chart-status-ic-is-light-in-light: 0;
+  --md-sys-color-chart-status-ic-is-light-in-dark: 1;
+  --md-sys-color-chart-status-future-is-light-in-light: 0;
+  --md-sys-color-chart-status-future-is-light-in-dark: 1;
+  --md-sys-color-chart-status-ongoing-is-light-in-light: 0;
+  --md-sys-color-chart-status-ongoing-is-light-in-dark: 1;
+  --md-sys-color-chart-status-closed-is-light-in-light: 0;
+  --md-sys-color-chart-status-closed-is-light-in-dark: 1;
+  --md-sys-color-chart-status-canceled-is-light-in-light: 0;
+  --md-sys-color-chart-status-canceled-is-light-in-dark: 1;
 }
 
 [data-palette] {
@@ -3652,6 +3697,46 @@
       (
         var(--md-extended-color-beige-harmonized-styled-on-color-container-is-light-in-dark) -
           var(--md-extended-color-beige-harmonized-styled-on-color-container-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-sys-color-chart-status-ic-is-light: calc(
+    var(--md-sys-color-chart-status-ic-is-light-in-light) +
+      (
+        var(--md-sys-color-chart-status-ic-is-light-in-dark) -
+          var(--md-sys-color-chart-status-ic-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-sys-color-chart-status-future-is-light: calc(
+    var(--md-sys-color-chart-status-future-is-light-in-light) +
+      (
+        var(--md-sys-color-chart-status-future-is-light-in-dark) -
+          var(--md-sys-color-chart-status-future-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-sys-color-chart-status-ongoing-is-light: calc(
+    var(--md-sys-color-chart-status-ongoing-is-light-in-light) +
+      (
+        var(--md-sys-color-chart-status-ongoing-is-light-in-dark) -
+          var(--md-sys-color-chart-status-ongoing-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-sys-color-chart-status-closed-is-light: calc(
+    var(--md-sys-color-chart-status-closed-is-light-in-light) +
+      (
+        var(--md-sys-color-chart-status-closed-is-light-in-dark) -
+          var(--md-sys-color-chart-status-closed-is-light-in-light)
+      ) *
+      var(--md-sys-color-scheme-is-dark, 0)
+  );
+  --md-sys-color-chart-status-canceled-is-light: calc(
+    var(--md-sys-color-chart-status-canceled-is-light-in-light) +
+      (
+        var(--md-sys-color-chart-status-canceled-is-light-in-dark) -
+          var(--md-sys-color-chart-status-canceled-is-light-in-light)
       ) *
       var(--md-sys-color-scheme-is-dark, 0)
   );

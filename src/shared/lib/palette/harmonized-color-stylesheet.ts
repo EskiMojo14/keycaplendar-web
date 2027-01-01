@@ -5,6 +5,7 @@ import type { MaterialPalettes } from "./image-palette";
 import { namedExtendedColorTokens } from "./named-extended-colors";
 import { isPaletteHex, defaultPaletteStyle, type PaletteStyle } from "./palette-link";
 import { paletteAttribute } from "./palette-stylesheet";
+import { statusChartColorTokens } from "./status-chart-colors";
 
 function declarationBlock(
   contrast: keyof MaterialPalettes,
@@ -12,11 +13,10 @@ function declarationBlock(
   style: PaletteStyle,
 ): string {
   const declarations: Array<string> = [];
-  for (const { property, value, flags } of namedExtendedColorTokens({
-    contrast,
-    harmonizeWith: seed,
-    style,
-  })) {
+  for (const { property, value, flags } of [
+    ...namedExtendedColorTokens({ contrast, harmonizeWith: seed, style }),
+    ...statusChartColorTokens({ contrast, harmonizeWith: seed }),
+  ]) {
     declarations.push(code.css`${property}:${value}`);
     for (const [flag, flagValue] of Object.entries(flags)) {
       declarations.push(code.css`${flag}:${flagValue}`);
@@ -41,7 +41,7 @@ function paletteStyleSelector(hex: string, style: PaletteStyle): string {
       `[${paletteAttribute}^="${hex}."][${paletteAttribute}$=".${style}"]`;
 }
 
-/** Builds the named extended colours harmonised with a palette's primary seed. */
+/** Builds the named extended and status chart colours harmonised with a palette's primary seed. */
 export function hexToHarmonizedColorStylesheet(
   hex: string,
   {
