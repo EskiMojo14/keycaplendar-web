@@ -53,16 +53,13 @@ or uncontrolled (`defaultChecked`).
 - Colors follow the MD3 token mapping for selected, unselected, hover, focus,
   pressed and disabled states. The disabled track opacity sits on a
   pseudo-element so it does not fade the handle.
-- One deliberate deviation: at medium and high contrast, including the
-  system `prefers-contrast: more` default, a selected switch at rest uses
-  `primary` for its icon. MD3's `on-primary-container` icon matches the
-  `on-primary` handle in those schemes, which hides the icon. Standard contrast
-  and the `primary-container` hover, focus and pressed handles keep the MD3
-  roles. MD3 does not guarantee contrast
-  between `on-primary-container` and the `on-primary` handle, and in medium
-  and high contrast schemes the two are nearly the same, so the icon
-  disappeared. Hover, focus and pressed handles use `primary-container`, so
-  they keep `on-primary-container`.
+- The selected icon uses `primary`, MD3's current token, like the track. Compose
+  still uses `on-primary-container`, which its source calls outdated.
+- As in Compose, a selected switch keeps its `on-primary` handle while hovered,
+  focused, or pressed; the state layer and the pressed handle's size show the
+  state. MD3's tokens change the handle to `primary-container`, which nearly
+  matches the `primary` track in the dark theme's vibrant and expressive
+  [colour styles](image-palettes.md#colour-styles), hiding the handle.
 - The 52×32px size is fixed. Switches do not scale with
   [density](density.md), matching MD3.
 - The project-wide squircle treatment applies to the track, handle and state
