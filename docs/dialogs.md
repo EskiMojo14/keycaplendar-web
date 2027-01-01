@@ -97,7 +97,7 @@ to `medium`; standard dialogs inherit it unless they pass `density` (see
 [Component density](density.md#where-density-applies)). Titles use the
 headline-small typography token; supporting text and body content use body-medium.
 The optional `heroIcon` is
-decorative, centered above the title at 24px, and should not repeat information already
+decorative, centered above the title at 24px in `secondary`, and should not repeat information already
 conveyed by the title. Dialogs with a hero icon center the title while keeping
 supporting text start-aligned; without one, the title is start-aligned. Provide
 a visible title with `DialogContent` or an explicit
