@@ -1,7 +1,9 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import { useEffect, useId, useRef, useState } from "react";
 import type { SubmitEvent } from "react";
 import BEMHelper from "react-bem-helper";
+import { useLocalSlice } from "use-local-slice";
 
 import GithubIcon from "#/shared/assets/icons/github.svg?react";
 import { Button } from "#/shared/components/buttons/button";
@@ -39,7 +41,56 @@ export interface SignInPanelProps {
   onError: (message: string) => void;
 }
 
-type Step = { name: "link" } | { name: "email" } | { name: "code"; email: string };
+type Step =
+  | { name: "link" }
+  | { name: "email"; alert?: string }
+  | { name: "code"; email: string; error?: string };
+
+type Method = "link" | "email" | "code" | "github";
+
+interface SignInState {
+  step: Step;
+  /** The method in progress. It stays set once signed in, while the page redirects. */
+  busy: Method | null;
+}
+
+interface InitialStateOptions {
+  callbackError: boolean;
+  hasLink: boolean;
+}
+
+function getInitialState({ callbackError, hasLink }: InitialStateOptions): SignInState {
+  if (hasLink) return { step: { name: "link" }, busy: null };
+  const alert = callbackError ? copy.signIn.callbackError : undefined;
+  return { step: { name: "email", alert }, busy: null };
+}
+
+const signInReducers = {
+  started(state: SignInState, { payload }: PayloadAction<Method>) {
+    state.busy = payload;
+  },
+  failed(state: SignInState) {
+    state.busy = null;
+  },
+  emailSent(state: SignInState, { payload }: PayloadAction<string>) {
+    state.step = { name: "code", email: payload };
+    state.busy = null;
+  },
+  codeRejected(state: SignInState) {
+    if (state.step.name === "code") state.step.error = copy.checkEmail.invalidCode;
+    state.busy = null;
+  },
+  codeEdited(state: SignInState) {
+    if (state.step.name === "code") state.step.error = undefined;
+  },
+  linkRejected(state: SignInState) {
+    state.step = { name: "email", alert: copy.emailLink.expired };
+    state.busy = null;
+  },
+  emailRequested(state: SignInState) {
+    state.step = { name: "email" };
+  },
+};
 
 export function SignInPanel({
   callbackError = false,
@@ -49,14 +100,11 @@ export function SignInPanel({
   verifyLink,
   onError,
 }: SignInPanelProps) {
-  const [step, setStep] = useState<Step>(verifyLink ? { name: "link" } : { name: "email" });
-  const [linkExpired, setLinkExpired] = useState(false);
+  const [{ step, busy }, actions] = useLocalSlice({
+    initialState: getInitialState({ callbackError, hasLink: verifyLink !== undefined }),
+    reducers: signInReducers,
+  });
   const [email, setEmail] = useState("");
-  const [codeError, setCodeError] = useState<string>();
-  const [redirecting, setRedirecting] = useState(false);
-  const [sending, startSending] = useTransition();
-  const [verifying, startVerifying] = useTransition();
-  const [startingGithub, startGithub] = useTransition();
   const emailRef = useRef<HTMLInputElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const previousStep = useRef(step.name);
@@ -69,70 +117,62 @@ export function SignInPanel({
     (step.name === "code" ? codeRef : emailRef).current?.focus();
   }, [step.name]);
 
-  function handleEmailSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleEmailSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const address = email.trim();
-    startSending(async () => {
-      try {
-        const result = await sendEmail(address);
-        if (result === "rate-limited") {
-          onError(copy.signIn.rateLimited);
-          return;
-        }
-        setCodeError(undefined);
-        setStep({ name: "code", email: address });
-      } catch (error) {
-        console.error("Could not send the sign-in email.", error);
-        onError(copy.signIn.sendError);
+    actions.started("email");
+    try {
+      const result = await sendEmail(address);
+      if (result === "sent") {
+        actions.emailSent(address);
+        return;
       }
-    });
+      actions.failed();
+      onError(copy.signIn.rateLimited);
+    } catch (error) {
+      console.error("Could not send the sign-in email.", error);
+      actions.failed();
+      onError(copy.signIn.sendError);
+    }
   }
 
-  function handleCodeSubmit(event: SubmitEvent<HTMLFormElement>, address: string) {
+  async function handleCodeSubmit(event: SubmitEvent<HTMLFormElement>, address: string) {
     event.preventDefault();
     const code = new FormData(event.currentTarget).get("code");
     if (typeof code !== "string") return;
-    startVerifying(async () => {
-      try {
-        if (await verifyCode({ email: address, code: code.trim() })) {
-          setRedirecting(true);
-          return;
-        }
-        setCodeError(copy.checkEmail.invalidCode);
-        codeRef.current?.focus();
-      } catch (error) {
-        console.error("Could not verify the sign-in code.", error);
-        onError(copy.checkEmail.verifyError);
-      }
-    });
+    actions.started("code");
+    try {
+      if (await verifyCode({ email: address, code: code.trim() })) return;
+      actions.codeRejected();
+      codeRef.current?.focus();
+    } catch (error) {
+      console.error("Could not verify the sign-in code.", error);
+      actions.failed();
+      onError(copy.checkEmail.verifyError);
+    }
   }
 
-  function handleLink(verify: () => Promise<boolean>) {
-    startVerifying(async () => {
-      try {
-        if (await verify()) {
-          setRedirecting(true);
-          return;
-        }
-        setLinkExpired(true);
-        setStep({ name: "email" });
-      } catch (error) {
-        console.error("Could not verify the sign-in link.", error);
-        onError(copy.emailLink.verifyError);
-      }
-    });
+  async function handleLink(verify: () => Promise<boolean>) {
+    actions.started("link");
+    try {
+      if (await verify()) return;
+      actions.linkRejected();
+    } catch (error) {
+      console.error("Could not verify the sign-in link.", error);
+      actions.failed();
+      onError(copy.emailLink.verifyError);
+    }
   }
 
-  function handleGithub() {
-    startGithub(async () => {
-      try {
-        await signInWithGithub();
-        setRedirecting(true);
-      } catch (error) {
-        console.error("Could not start sign-in.", error);
-        onError(copy.signIn.githubError);
-      }
-    });
+  async function handleGithub() {
+    actions.started("github");
+    try {
+      await signInWithGithub();
+    } catch (error) {
+      console.error("Could not start sign-in.", error);
+      actions.failed();
+      onError(copy.signIn.githubError);
+    }
   }
 
   if (step.name === "link" && verifyLink) {
@@ -149,17 +189,13 @@ export function SignInPanel({
             <Button
               color="filled"
               size="medium"
-              loading={verifying || redirecting}
+              loading={busy === "link"}
               icon={<MdSymbol>login</MdSymbol>}
               onClick={() => handleLink(verifyLink)}
             >
               {copy.emailLink.continue}
             </Button>
-            <Button
-              color="text"
-              disabled={verifying || redirecting}
-              onClick={() => setStep({ name: "email" })}
-            >
+            <Button color="text" disabled={busy !== null} onClick={() => actions.emailRequested()}>
               {copy.emailLink.otherMethod}
             </Button>
           </div>
@@ -199,15 +235,15 @@ export function SignInPanel({
                 maxLength={10}
                 aria-describedby={sentId}
                 supportingText={copy.checkEmail.codeHint}
-                error={codeError}
-                onChange={() => setCodeError(undefined)}
+                error={step.error}
+                onChange={() => actions.codeEdited()}
                 leadingIcon={<MdSymbol>key</MdSymbol>}
               />
               <Button
                 type="submit"
                 color="filled"
                 size="medium"
-                loading={verifying || redirecting}
+                loading={busy === "code"}
                 icon={<MdSymbol>login</MdSymbol>}
               >
                 {copy.checkEmail.verify}
@@ -215,8 +251,8 @@ export function SignInPanel({
               <Button
                 type="button"
                 color="text"
-                disabled={verifying || redirecting}
-                onClick={() => setStep({ name: "email" })}
+                disabled={busy !== null}
+                onClick={() => actions.emailRequested()}
               >
                 {copy.checkEmail.differentEmail}
               </Button>
@@ -227,8 +263,7 @@ export function SignInPanel({
     );
   }
 
-  // Only GitHub sign-in redirects from this step.
-  const githubBusy = startingGithub || redirecting;
+  const alert = step.name === "email" ? step.alert : undefined;
   return (
     <EmptyState
       {...panelBem()}
@@ -239,9 +274,7 @@ export function SignInPanel({
       supporting={
         <>
           <p>{copy.signIn.description}</p>
-          {(linkExpired || callbackError) && (
-            <p role="alert">{linkExpired ? copy.emailLink.expired : copy.signIn.callbackError}</p>
-          )}
+          {alert && <p role="alert">{alert}</p>}
         </>
       }
       action={
@@ -263,8 +296,8 @@ export function SignInPanel({
                 type="submit"
                 color="filled"
                 size="medium"
-                loading={sending}
-                disabled={githubBusy}
+                loading={busy === "email"}
+                disabled={busy === "github"}
                 icon={<MdSymbol>send</MdSymbol>}
               >
                 {copy.signIn.sendEmail}
@@ -275,8 +308,8 @@ export function SignInPanel({
           <Button
             color="outlined"
             size="medium"
-            loading={githubBusy}
-            disabled={sending}
+            loading={busy === "github"}
+            disabled={busy === "email"}
             onClick={handleGithub}
             icon={<GithubIcon aria-hidden="true" fill="currentColor" height="1em" width="1em" />}
           >

@@ -169,8 +169,15 @@ export const ExpiredLink = meta.story({
     await expect(await canvas.findByRole("alert")).toHaveTextContent(
       "That sign-in link has expired or has already been used. Please sign in again.",
     );
-    await expect(canvas.getByRole("textbox", { name: /Email/ })).toHaveFocus();
+    const field = canvas.getByRole("textbox", { name: /Email/ });
+    await expect(field).toHaveFocus();
     await expect(args.onError).not.toHaveBeenCalled();
+    // A new email replaces the expired link, so going back must not report it again.
+    await userEvent.type(field, email);
+    await userEvent.click(canvas.getByRole("button", { name: "Continue with email" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Use a different email" }));
+    await expect(canvas.getByRole("textbox", { name: /Email/ })).toHaveFocus();
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
   },
 });
 
