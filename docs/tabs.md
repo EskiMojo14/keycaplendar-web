@@ -244,6 +244,8 @@ around its infinity symbol; the dot starts and ends hidden behind the crossing,
 clipped where the broken strand stops so the glyph's clearance stays clear.
 Reduced motion skips these movements
 and keeps the normal selected icons and underline.
+Primary tabs colour the selected label with `primary`, and secondary tabs with
+`on-surface`; the indicator is `primary` in both.
 Indicators use borders so selection remains visible in forced-colors mode.
 Without CSS anchors, a static tab underline remains; browsers without anchor
 interpolation move the anchored underline immediately.
