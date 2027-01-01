@@ -1,8 +1,4 @@
-import {
-  useQueryErrorResetBoundary,
-  QueryErrorResetBoundary,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import { QueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
 import {
   createContext,
@@ -25,6 +21,7 @@ import * as controlsCopy from "#/shared/components/filter-controls/copy";
 import { MdSymbol } from "#/shared/components/symbol";
 import { CherriesSymbol } from "#/shared/components/symbol/cherries";
 import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
+import { useQueryRetry } from "#/shared/hooks/use-query-retry";
 
 import * as copy from "./copy";
 
@@ -114,19 +111,14 @@ function FilterError({ reset }: ErrorComponentProps) {
   const boundary = useContext(FilterBoundaryContext);
   if (!boundary) throw new Error("FilterError must be rendered by FilterBoundary.");
   const { label, revealed } = boundary;
-  const queryReset = useQueryErrorResetBoundary();
-  const retry = () => {
-    queryReset.reset();
-    reset();
-  };
+  const retry = useQueryRetry(reset);
 
   useEffect(() => {
     // Runs before the boundary's own effect when both are revealed together, so an error that
     // appears while the filter is already visible is left for the user to retry.
     if (revealed.current) return;
-    queryReset.reset();
-    reset();
-  }, [queryReset, reset, revealed]);
+    retry();
+  }, [retry, revealed]);
 
   return (
     <div>

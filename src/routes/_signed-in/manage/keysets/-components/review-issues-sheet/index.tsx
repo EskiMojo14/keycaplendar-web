@@ -1,5 +1,5 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import { QueryErrorResetBoundary, useQueryErrorResetBoundary } from "@tanstack/react-query";
+import { QueryErrorResetBoundary } from "@tanstack/react-query";
 import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
 import { Suspense } from "react";
 import BEMHelper from "react-bem-helper";
@@ -16,6 +16,7 @@ import { EmptyState } from "#/shared/components/empty-state";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { SideSheet } from "#/shared/components/side-sheet";
 import { MdSymbol } from "#/shared/components/symbol";
+import { useQueryRetry } from "#/shared/hooks/use-query-retry";
 
 const routeApi = getRouteApi("/_signed-in/manage/keysets/edit/$id");
 const bem = BEMHelper("review-issues-sheet");
@@ -41,7 +42,7 @@ function ReviewIssuesContent() {
 }
 
 function ReviewIssuesError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
+  const retry = useQueryRetry(reset);
   return (
     <EmptyState
       backdrop={errorBackdrop}
@@ -50,13 +51,7 @@ function ReviewIssuesError({ reset }: ErrorComponentProps) {
       title={copy.reviewIssues.loadError}
       headingLevel={3}
       action={
-        <Button
-          color="tonal"
-          onClick={() => {
-            queryReset.reset();
-            reset();
-          }}
-        >
+        <Button color="tonal" onClick={retry}>
           {copy.reviewIssues.retry}
         </Button>
       }

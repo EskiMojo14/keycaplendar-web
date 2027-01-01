@@ -1,10 +1,6 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import {
-  QueryErrorResetBoundary,
-  useQueryErrorResetBoundary,
-  useSuspenseInfiniteQuery,
-} from "@tanstack/react-query";
+import { QueryErrorResetBoundary, useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { Suspense, useId, useMemo, useState } from "react";
 import BEMHelper from "react-bem-helper";
@@ -28,6 +24,7 @@ import { useView } from "#/shared/components/prefs/context";
 import type { SortSelection } from "#/shared/components/sort-modal";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextPulse } from "#/shared/components/text-pulse";
+import { useQueryRetry } from "#/shared/hooks/use-query-retry";
 import type { Keyset } from "#/shared/lib/keysets";
 import type { AppSupabaseClient } from "#types/supabase";
 
@@ -86,7 +83,7 @@ function ResultsLoading() {
 }
 
 function SearchResultsError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
+  const retry = useQueryRetry(reset);
   return (
     <EmptyState
       backdrop={errorBackdrop}
@@ -94,13 +91,7 @@ function SearchResultsError({ reset }: ErrorComponentProps) {
       title={copy.results.errorTitle}
       supporting={<span role="alert">{copy.results.errorDescription}</span>}
       action={
-        <Button
-          color="outlined"
-          onClick={() => {
-            queryReset.reset();
-            reset();
-          }}
-        >
+        <Button color="outlined" onClick={retry}>
           {copy.results.retry}
         </Button>
       }

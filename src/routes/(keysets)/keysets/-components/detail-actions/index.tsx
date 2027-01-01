@@ -5,7 +5,6 @@ import {
   useMutation,
   useMutationState,
   useQueryClient,
-  useQueryErrorResetBoundary,
   useSuspenseQuery,
   type InfiniteData,
 } from "@tanstack/react-query";
@@ -30,6 +29,7 @@ import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { useSeedColorTransition } from "#/shared/components/prefs/use-seed-color-transition";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Toolbar } from "#/shared/components/toolbar";
+import { useQueryRetry } from "#/shared/hooks/use-query-retry";
 import type { PublicProfile } from "#/shared/lib/auth/account";
 import { collectionChoicesOptions } from "#/shared/lib/keysets/collections";
 import {
@@ -525,11 +525,7 @@ export function SavedSetsError({
   preservePrimaryChroma,
   canEdit,
 }: SavedSetsErrorProps) {
-  const queryReset = useQueryErrorResetBoundary();
-  const retry = useCallback(async () => {
-    queryReset.reset();
-    reset();
-  }, [queryReset, reset]);
+  const retry = useQueryRetry(reset);
   useFetchErrorSnackbar({
     failed: true,
     errorUpdatedAt: 0,

@@ -8,7 +8,7 @@ interface FetchErrorSnackbarOptions {
   errorUpdatedAt: number;
   message: string;
   retryLabel: string;
-  retry: () => Promise<unknown>;
+  retry: () => unknown;
 }
 
 export function useFetchErrorSnackbar({
