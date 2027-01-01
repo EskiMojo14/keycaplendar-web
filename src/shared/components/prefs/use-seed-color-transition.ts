@@ -135,16 +135,20 @@ export function useSeedColorTransition() {
   const { setSeedColor } = useSeedColor();
   const { colorStyle } = useColorStyle();
   const dispatch = useAppDispatch();
-  const [loadingColour, setLoadingColour] = useState(false);
+  const [loadingRequest, setLoadingRequest] = useState<symbol | null>(null);
 
   async function applyColour(colour: string, origin: HTMLElement, options?: SeedColorOptions) {
     const isLatest = beginPaletteChange();
-    setLoadingColour(true);
+    const request = Symbol(colour);
+    // An earlier request can finish while a later one is still loading.
+    const finishLoading = () =>
+      setLoadingRequest((current) => (current === request ? null : current));
+    setLoadingRequest(request);
     try {
       await loadSeedPalette(colour, { ...options, style: colorStyle });
       if (!isLatest()) return;
       // Neither snapshot should freeze a loading spinner into the reveal.
-      flushSync(() => setLoadingColour(false));
+      flushSync(finishLoading);
       await revealPaletteChange(origin, () => {
         if (isLatest()) setSeedColor(colour, options);
       });
@@ -153,9 +157,9 @@ export function useSeedColorTransition() {
       console.error("Could not apply seed colour.", error);
       dispatch(showSnackbar({ message: copy.applyColourError, sound: "error" }));
     } finally {
-      setLoadingColour(false);
+      finishLoading();
     }
   }
 
-  return { loadingColour, applyColour };
+  return { loadingColour: loadingRequest !== null, applyColour };
 }

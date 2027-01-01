@@ -116,6 +116,12 @@ function canAnimateLayout(scope: HTMLElement | null): scope is TransitionScope {
   );
 }
 
+/**
+ * Content mounts on first open or preload, then stays mounted. It is visible while closing, and
+ * hidden once closed.
+ */
+type SideSheetPhase = "unmounted" | "open" | "closing" | "closed";
+
 export interface SideSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -157,15 +163,11 @@ export function SideSheet({
   const requested = useRef({ open, standard });
   const layoutTransition = useRef<ViewTransition | null>(null);
 
-  // Content mounts on first open or preload, then stays mounted and is hidden once fully closed.
-  const [contentMounted, setContentMounted] = useState(open || preload);
-  if ((open || preload) && !contentMounted) setContentMounted(true);
-  const [previousOpen, setPreviousOpen] = useState(open);
-  const [closing, setClosing] = useState(false);
-  if (open !== previousOpen) {
-    setPreviousOpen(open);
-    setClosing(!open);
-  }
+  const closedPhase = preload ? "closed" : "unmounted";
+  const [phase, setPhase] = useState<SideSheetPhase>(open ? "open" : closedPhase);
+  if (open && phase !== "open") setPhase("open");
+  else if (!open && phase === "open") setPhase("closing");
+  else if (!open && preload && phase === "unmounted") setPhase("closed");
 
   useEffect(
     () => () => {
@@ -200,7 +202,8 @@ export function SideSheet({
 
     // Keeps the content visible until the sheet has finished leaving.
     const settleClosed = () => {
-      if (!requested.current.open) setClosing(false);
+      if (requested.current.open) return;
+      setPhase((current) => (current === "closing" ? "closed" : current));
     };
 
     const scope = dialog.parentElement;
@@ -294,8 +297,8 @@ export function SideSheet({
           />
         </header>
         <div {...bem({ element: "body" })}>
-          {contentMounted && (
-            <Activity mode={open || closing ? "visible" : "hidden"}>{children}</Activity>
+          {phase !== "unmounted" && (
+            <Activity mode={phase === "closed" ? "hidden" : "visible"}>{children}</Activity>
           )}
         </div>
         {actions && <footer {...bem({ element: "actions" })}>{actions}</footer>}

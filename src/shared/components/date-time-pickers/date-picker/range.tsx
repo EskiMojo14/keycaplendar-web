@@ -1,6 +1,8 @@
+import type { PayloadAction } from "@reduxjs/toolkit";
 import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
+import { useLocalSlice } from "use-local-slice";
 
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
@@ -62,6 +64,46 @@ export function DateRangePicker({ open, ...props }: DateRangePickerProps) {
   );
 }
 
+interface RangeEditingState {
+  /** Empty, a start alone while the end is still to be chosen, or complete. */
+  draft: DateRangeValue;
+  startText: string;
+  endText: string;
+  error?: RangeInputError;
+}
+
+interface RangeTextEdit {
+  field: "startText" | "endText";
+  text: string;
+}
+
+function formatRangeInput(isoDate: DateRangeValue["start"]) {
+  const date = parseIsoDate(isoDate);
+  return date ? formatInputDate(date) : "";
+}
+
+function rangeEditingState(draft: DateRangeValue): RangeEditingState {
+  return { draft, startText: formatRangeInput(draft.start), endText: formatRangeInput(draft.end) };
+}
+
+const rangeReducers = {
+  rangeChanged(_state: RangeEditingState, { payload }: PayloadAction<DateRangeValue>) {
+    return rangeEditingState(payload);
+  },
+  dateChosen({ draft }: RangeEditingState, { payload }: PayloadAction<IsoDate>) {
+    const { start, end } = draft;
+    const choosingEnd = start !== null && end === null && payload >= start;
+    return rangeEditingState(choosingEnd ? { start, end: payload } : { start: payload, end: null });
+  },
+  textEdited(state: RangeEditingState, { payload }: PayloadAction<RangeTextEdit>) {
+    state[payload.field] = payload.text;
+    state.error = undefined;
+  },
+  inputRejected(state: RangeEditingState, { payload }: PayloadAction<RangeInputError>) {
+    state.error = payload;
+  },
+};
+
 type DateRangePickerContentProps = Pick<
   DateRangePickerProps,
   | "value"
@@ -85,20 +127,12 @@ function DateRangePickerContent({
   isDateDisabled,
 }: DateRangePickerContentProps) {
   const triggerHaptic = useHapticFeedback();
-  const [draft, setDraft] = useState(value);
+  const [{ draft, startText, endText, error }, actions] = useLocalSlice({
+    initialState: rangeEditingState(value),
+    reducers: rangeReducers,
+  });
   const [mode, setMode] = useState<"calendar" | "input">("calendar");
   const rootRef = useRef<HTMLDivElement>(null);
-  const [startText, setStartText] = useState(() => {
-    const date = parseIsoDate(value.start);
-
-    return date ? formatInputDate(date) : "";
-  });
-  const [endText, setEndText] = useState(() => {
-    const date = parseIsoDate(value.end);
-
-    return date ? formatInputDate(date) : "";
-  });
-  const [error, setError] = useState<RangeInputError>();
   const bounds = useMemo(() => getDateBounds(min, max), [max, min]);
   const constraints = useMemo<DateConstraints>(
     () => ({ bounds, isDateDisabled }),
@@ -114,55 +148,33 @@ function DateRangePickerContent({
         ? formatRangeHeadline(startDate)
         : copy.rangeTitle;
 
-  const updateDraft = (next: DateRangeValue) => {
-    setDraft(next);
-    const nextStartDate = parseIsoDate(next.start);
-    const nextEndDate = parseIsoDate(next.end);
-    setStartText(nextStartDate ? formatInputDate(nextStartDate) : "");
-    setEndText(nextEndDate ? formatInputDate(nextEndDate) : "");
-    setError(undefined);
-  };
-  const chooseDate = (isoDate: IsoDate) => {
-    if (!startDate || endDate) {
-      updateDraft({ start: isoDate, end: null });
-      return;
-    }
-
-    if (draft.start && isoDate < draft.start) {
-      updateDraft({ start: isoDate, end: null });
-      return;
-    }
-
-    updateDraft({ start: draft.start, end: isoDate });
-  };
   const updateFromInputs = () => {
     const startResult = parseInputDate(startText, constraints);
     const endResult = parseInputDate(endText, constraints);
 
     if (startResult.status === "invalid") {
-      setError({ field: "start", message: startResult.message });
+      actions.inputRejected({ field: "start", message: startResult.message });
       return null;
     }
 
     if (endResult.status === "invalid") {
-      setError({ field: "end", message: endResult.message });
+      actions.inputRejected({ field: "end", message: endResult.message });
       return null;
     }
 
     if (startResult.status !== "valid" || endResult.status !== "valid") {
-      setError({ field: "range", message: copy.validation.rangeRequired });
+      actions.inputRejected({ field: "range", message: copy.validation.rangeRequired });
       return null;
     }
 
     const start = startResult.date.toString();
     const end = endResult.date.toString();
     if (start > end) {
-      setError({ field: "range", message: copy.validation.rangeOrder });
+      actions.inputRejected({ field: "range", message: copy.validation.rangeOrder });
       return null;
     }
 
-    setDraft({ start, end });
-    setError(undefined);
+    actions.rangeChanged({ start, end });
     return { start, end };
   };
   const syncInputs = () => {
@@ -170,28 +182,28 @@ function DateRangePickerContent({
     const endResult = parseInputDate(endText, constraints);
 
     if (startResult.status === "invalid") {
-      setError({ field: "start", message: startResult.message });
+      actions.inputRejected({ field: "start", message: startResult.message });
       return false;
     }
 
     if (endResult.status === "invalid") {
-      setError({ field: "end", message: endResult.message });
+      actions.inputRejected({ field: "end", message: endResult.message });
       return false;
     }
 
     const start = startResult.status === "valid" ? startResult.date : null;
     const end = endResult.status === "valid" ? endResult.date : null;
     if ((!start && end) || (!start && !end)) {
-      setError({ field: "range", message: copy.validation.rangeRequired });
+      actions.inputRejected({ field: "range", message: copy.validation.rangeRequired });
       return false;
     }
 
     if (start && end && start.compare(end) > 0) {
-      setError({ field: "range", message: copy.validation.rangeOrder });
+      actions.inputRejected({ field: "range", message: copy.validation.rangeOrder });
       return false;
     }
 
-    updateDraft({ start: start && start.toString(), end: end && end.toString() });
+    actions.rangeChanged({ start: start && start.toString(), end: end && end.toString() });
     return true;
   };
   const toggleMode = () => {
@@ -270,8 +282,7 @@ function DateRangePickerContent({
               supportingText={error?.field === "start" ? error.message : copy.input.format}
               error={error?.field === "start" ? error.message : undefined}
               onChange={(event) => {
-                setStartText(event.currentTarget.value);
-                setError(undefined);
+                actions.textEdited({ field: "startText", text: event.currentTarget.value });
               }}
             />
             <TextField
@@ -286,8 +297,7 @@ function DateRangePickerContent({
               supportingText={error?.field === "end" ? error.message : copy.input.format}
               error={error?.field === "end" ? error.message : undefined}
               onChange={(event) => {
-                setEndText(event.currentTarget.value);
-                setError(undefined);
+                actions.textEdited({ field: "endText", text: event.currentTarget.value });
               }}
             />
           </div>
@@ -311,7 +321,7 @@ function DateRangePickerContent({
           startDate={startDate}
           endDate={endDate}
           constraints={constraints}
-          onChooseDate={chooseDate}
+          onChooseDate={actions.dateChosen}
         />
       )}
     </div>
