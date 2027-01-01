@@ -536,7 +536,8 @@
       grid-column: 1;
     }
 
-    &__main {
+    &__main,
+    .pane__main {
       @media (prefers-reduced-motion: no-preference) {
         transition: padding-block-end var(--md-sys-motion-spring-fast-spatial-duration)
           var(--md-sys-motion-spring-fast-spatial);
@@ -546,7 +547,8 @@
     &:has(> .navigation-rail:not([data-hidden-mobile]) .navigation-rail__fab[data-present]):not(
         :has(.root-fallback)
       )
-      &__main {
+      :is(.navigation-rail-layout__main:not(.navigation-rail-layout__main--pane), .pane__main) {
+      /* A pane holds the footer too, so its main region makes the space above the footer. */
       padding-block-end: 128px;
     }
 
