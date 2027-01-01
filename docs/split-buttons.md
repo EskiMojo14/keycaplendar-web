@@ -65,9 +65,10 @@ using the standard motion scheme, even under an expressive ancestor.
 Colors follow the shared button system: primary/on-primary, secondary-container/
 on-secondary-container, surface-container-low/primary with level-1 elevation, or
 outline-variant/on-surface-variant. Hovering either segment raises it by one
-level, except when outlined. Disabled containers use on-surface at 10%, and
-disabled outlines use outline-variant at 10%, with content at 38%. The open dropdown retains its color and adds the
-shared pressed-state layer rather than adopting toggle-button colors.
+level, except when outlined. Disabled containers use on-surface at 10%, with
+content at 38%. Disabled outlines keep their enabled color, as in Material Web,
+because Compose's 10% is too faint to see. The open dropdown retains its color and
+adds the shared pressed-state layer rather than adopting toggle-button colors.
 
 Reduced motion removes the introduced transitions; forced colors retain separate
 control borders and a highlighted open state. Labels can wrap in narrow layouts,

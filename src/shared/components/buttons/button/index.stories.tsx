@@ -127,7 +127,7 @@ export const Disabled = meta.story({
     docs: {
       description: {
         story:
-          "Disabled containers use on-surface at 10%, outlines use outline-variant at 10%, and labels use on-surface at 38%.",
+          "Disabled containers use on-surface at 10%, and labels use on-surface at 38%. Outlines keep their enabled colour, as in Material Web, because Compose's 10% is too faint to see.",
       },
     },
   },
