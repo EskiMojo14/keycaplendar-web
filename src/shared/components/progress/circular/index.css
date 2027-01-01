@@ -21,9 +21,6 @@
 }
 
 .circular-progress {
-  --_circular-progress-rotation-duration: 1568ms;
-  --_circular-progress-sweep-duration: 1333ms;
-
   position: relative;
   display: inline-flex;
   flex: none;
@@ -43,10 +40,8 @@
 
   &--indeterminate .circular-progress__visual {
     animation:
-      circular-progress-rotate var(--_circular-progress-rotation-duration)
-        var(--md-sys-motion-easing-linear) infinite,
-      circular-progress-sweep var(--_circular-progress-sweep-duration)
-        var(--md-sys-motion-easing-legacy) infinite;
+      circular-progress-global-rotation 6s var(--md-sys-motion-easing-linear) infinite,
+      circular-progress-sweep 6s linear infinite;
   }
 
   &--determinate .circular-progress__visual {
@@ -54,14 +49,14 @@
       var(--md-sys-motion-spring-default-effects);
   }
 
-  &--wavy&--indeterminate .circular-progress__wave {
+  &--indeterminate .circular-progress__wave {
     animation:
-      circular-wave-global-rotation 6s var(--md-sys-motion-easing-linear) infinite,
+      circular-progress-global-rotation 6s var(--md-sys-motion-easing-linear) infinite,
       circular-wave-sweep 6s linear infinite;
   }
 
-  &--wavy&--indeterminate .circular-progress__wave-rotation {
-    animation: circular-wave-additional-rotation 6s infinite;
+  &--indeterminate .circular-progress__rotation {
+    animation: circular-progress-additional-rotation 6s infinite;
   }
 
   &__semantics {
@@ -127,7 +122,7 @@
         var(--_circular-progress-wave-amplitude-easing);
   }
 
-  &__wave-rotation {
+  &__rotation {
     transform-box: view-box;
     transform-origin: center;
   }
@@ -145,12 +140,6 @@
   stroke-dasharray: none;
 }
 
-@keyframes circular-progress-rotate {
-  to {
-    rotate: 270deg;
-  }
-}
-
 @keyframes circular-progress-sweep {
   0%,
   100% {
@@ -158,11 +147,17 @@
   }
 
   50% {
-    --_circular-progress-length: 75;
+    --_circular-progress-length: 87;
+    animation-timing-function: var(--md-sys-motion-easing-standard);
   }
 }
 
-@keyframes circular-wave-global-rotation {
+/* The flat and wavy visuals rest at different angles, so loops set their own start. */
+@keyframes circular-progress-global-rotation {
+  from {
+    rotate: 0deg;
+  }
+
   to {
     rotate: 1080deg;
   }
@@ -180,7 +175,7 @@
   }
 }
 
-@keyframes circular-wave-additional-rotation {
+@keyframes circular-progress-additional-rotation {
   0% {
     rotate: 90deg;
     animation-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
@@ -210,7 +205,11 @@
   }
 }
 
-@keyframes circular-wave-slow-rotation {
+@keyframes circular-progress-slow-rotation {
+  from {
+    rotate: 0deg;
+  }
+
   to {
     rotate: 360deg;
   }
@@ -218,23 +217,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .circular-progress {
-    --_circular-progress-rotation-duration: 6s;
+    &--indeterminate :is(.circular-progress__visual, .circular-progress__wave) {
+      animation: circular-progress-slow-rotation 6s var(--md-sys-motion-easing-linear) infinite;
+    }
 
-    &--indeterminate .circular-progress__visual {
-      animation: circular-progress-rotate var(--_circular-progress-rotation-duration)
-        var(--md-sys-motion-easing-linear) infinite;
+    &--indeterminate .circular-progress__rotation {
+      animation: none;
     }
 
     &--determinate .circular-progress__visual {
       transition: none;
-    }
-
-    &--wavy&--indeterminate .circular-progress__wave {
-      animation: circular-wave-slow-rotation 6s var(--md-sys-motion-easing-linear) infinite;
-    }
-
-    &--wavy&--indeterminate .circular-progress__wave-rotation {
-      animation: none;
     }
 
     &__wave {

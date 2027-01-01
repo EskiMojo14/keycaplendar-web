@@ -70,18 +70,20 @@ export function CircularProgress({
           aria-hidden="true"
           focusable="false"
         >
-          {track && (
+          <g {...progressBem({ element: "rotation" })}>
+            {track && (
+              <path
+                {...progressBem({ element: "track" })}
+                d={ringPath}
+                visibility={progress === max ? "hidden" : undefined}
+              />
+            )}
             <path
-              {...progressBem({ element: "track" })}
+              {...progressBem({ element: "indicator" })}
               d={ringPath}
-              visibility={progress === max ? "hidden" : undefined}
+              visibility={progress === 0 ? "hidden" : undefined}
             />
-          )}
-          <path
-            {...progressBem({ element: "indicator" })}
-            d={ringPath}
-            visibility={progress === 0 ? "hidden" : undefined}
-          />
+          </g>
         </svg>
       )}
     </span>

@@ -112,7 +112,7 @@ export function WavyCircularVisual({ progress, track }: WavyCircularVisualProps)
       aria-hidden="true"
       focusable="false"
     >
-      <g {...progressBem({ element: "wave-rotation" })}>
+      <g {...progressBem({ element: "rotation" })}>
         {track && (
           <path
             ref={trackRef}
