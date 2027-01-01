@@ -25,3 +25,7 @@ export function immutableStylesheetResponse(css: string, { cacheId }: ImmutableS
     },
   });
 }
+
+/** The response to a stylesheet URL that isn't canonical, cached briefly. */
+export const missingStylesheetResponse = () =>
+  new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=3600" } });

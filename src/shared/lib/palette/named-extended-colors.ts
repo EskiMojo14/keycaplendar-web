@@ -7,6 +7,8 @@ import type { ExtendedColorTokens } from "./extended-color";
 import { seedToMaterialRoles } from "./image-palette";
 import type { MaterialPalettes } from "./image-palette";
 import { schemeLightnessTokens } from "./lightness-tokens";
+import { isNeutralColor } from "./neutral";
+import type { PaletteStyle } from "./palette-link";
 
 export interface NamedExtendedColorToken {
   property: string;
@@ -22,6 +24,8 @@ export interface NamedExtendedColorOptions {
    * name the roles `--md-extended-color-<name>-harmonized-…`.
    */
   harmonizeWith?: string;
+  /** The colour style of the harmonised colours that follow one. Defaults to `tonal`. */
+  style?: PaletteStyle;
 }
 
 const roles = [
@@ -31,7 +35,7 @@ const roles = [
   ["on-color-container", "onColorContainer", "--md-sys-color-on-primary-container"],
 ] as const satisfies ReadonlyArray<readonly [string, keyof ExtendedColorTokens, string]>;
 
-const tonalProperties = new Set<string>(roles.map(([, , property]) => property));
+const styledProperties = new Set<string>(roles.map(([, , property]) => property));
 
 const hexColorPattern = /#[0-9a-f]{6}/g;
 
@@ -41,25 +45,32 @@ function harmonize(seed: string, source: string): string {
 
 /**
  * The roles of every named extended colour. Without `harmonizeWith`, each seed keeps its own hue
- * and chroma, to represent a real colour. Harmonised colours also have Tonal Spot variants.
+ * and chroma, to represent a real colour. Harmonised colours also have `-styled` variants, whose
+ * chroma follows the colour style, except that grey stays grey.
  */
 export function namedExtendedColorTokens({
   contrast,
   harmonizeWith,
+  style,
 }: NamedExtendedColorOptions): Array<NamedExtendedColorToken> {
   const family = harmonizeWith === undefined ? "" : "-harmonized";
   const tokens: Array<NamedExtendedColorToken> = [];
   for (const [color, colorSeed] of extendedColorSeeds()) {
     const seed = harmonizeWith === undefined ? colorSeed : harmonize(colorSeed, harmonizeWith);
     const original = extendedColorTokens(seed, contrast);
-    const tonal =
+    const styled =
       harmonizeWith === undefined
         ? undefined
-        : seedToMaterialRoles(seed, { contrast, properties: tonalProperties });
-    for (const [role, originalRole, tonalRole] of roles) {
+        : seedToMaterialRoles(seed, {
+            contrast,
+            properties: styledProperties,
+            preservePrimaryChroma: isNeutralColor(colorSeed),
+            style,
+          });
+    for (const [role, originalRole, styledRole] of roles) {
       for (const [variant, value] of [
         ["", original[originalRole]],
-        ...(tonal ? [["-tonal", tonal[tonalRole]] as const] : []),
+        ...(styled ? [["-styled", styled[styledRole]] as const] : []),
       ] as const) {
         const property = `--md-extended-color-${color}${family}${variant}-${role}`;
         if (!value) throw new Error(`Missing value for ${property}`);

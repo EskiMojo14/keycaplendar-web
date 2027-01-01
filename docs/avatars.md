@@ -29,7 +29,7 @@ give the button its own accessible label and the chip a visible name.
 
 Set `color` to any extended color name, such as `red`, `deep-purple`, or
 `blue-grey`, to use its [harmonised](image-palettes.md#harmonised-extended-colours)
-tonal container and matching foreground tokens. The default
+styled container and matching foreground tokens. The default
 remains the theme's tertiary container. The selected colors follow the active
 theme and contrast preference, and appear while the initial is shown.
 

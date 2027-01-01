@@ -2,7 +2,7 @@ import { radEventListeners } from "rad-event-listeners";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 
-import { paletteLink } from "#/shared/lib/palette/palette-link";
+import { harmonizedColorsHref, paletteLink } from "#/shared/lib/palette/palette-link";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
@@ -46,7 +46,7 @@ export async function loadSeedPalette(
   const { href } = paletteLink({ primary: seedColor, accent: accentColor, preservePrimaryChroma });
   await promiseAllKeyed({
     palette: loadStylesheet(href),
-    harmonized: loadStylesheet(`/harmonized-colors/v2/${seedColor.slice(1)}.css`).catch(
+    harmonized: loadStylesheet(harmonizedColorsHref({ primary: seedColor })).catch(
       (error: unknown) => {
         console.error("Could not load the harmonised colours for the seed colour.", error);
       },

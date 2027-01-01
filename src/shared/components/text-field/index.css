@@ -135,16 +135,16 @@
    */
   &:where(:has(.text-field__input:autofill:not(:disabled, [aria-disabled="true"]))) {
     --md-comp-text-field-container-color: var(
-      --md-extended-color-light-blue-harmonized-tonal-color-container
+      --md-extended-color-light-blue-harmonized-styled-color-container
     );
     --md-comp-text-field-input-text-color: var(
-      --md-extended-color-light-blue-harmonized-tonal-on-color-container
+      --md-extended-color-light-blue-harmonized-styled-on-color-container
     );
     --md-comp-text-field-leading-icon-color: var(
-      --md-extended-color-light-blue-harmonized-tonal-on-color-container
+      --md-extended-color-light-blue-harmonized-styled-on-color-container
     );
     --md-comp-text-field-trailing-icon-color: var(
-      --md-extended-color-light-blue-harmonized-tonal-on-color-container
+      --md-extended-color-light-blue-harmonized-styled-on-color-container
     );
   }
 

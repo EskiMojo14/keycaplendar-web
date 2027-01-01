@@ -10,7 +10,7 @@ const hex = "7a3fd1";
 const accent = "eec06e";
 // Material red 500, harmonised with the palette's primary.
 const red = hexFromArgb(Blend.harmonize(argbFromHex("#f44336"), argbFromHex(`#${hex}`)));
-const property = "--md-extended-color-red-harmonized-tonal-color-container";
+const property = "--md-extended-color-red-harmonized-styled-color-container";
 const foreground = "--md-extended-color-red-harmonized-on-color-container";
 
 function expectedValue(contrast: "standard" | "medium" | "high", name: string) {
@@ -24,7 +24,7 @@ function expectedValue(contrast: "standard" | "medium" | "high", name: string) {
 }
 
 test("serves immutable harmonised colours for canonical hex values only", async ({ request }) => {
-  const response = await request.get(`/harmonized-colors/v2/${hex}.css`);
+  const response = await request.get(`/harmonized-colors/v2/tonal/${hex}.css`);
   expect(response.status()).toBe(200);
   expect(response.headers()).toMatchObject({
     "content-type": "text/css; charset=utf-8",
@@ -52,7 +52,7 @@ test("serves immutable harmonised colours for canonical hex values only", async 
   }
 
   for (const invalid of ["7A3FD1", "7a3fd", "7a3fd12", "zzzzzz"]) {
-    const missing = await request.get(`/harmonized-colors/v2/${invalid}.css`);
+    const missing = await request.get(`/harmonized-colors/v2/tonal/${invalid}.css`);
     expect(missing.status()).toBe(404);
   }
 });
@@ -63,7 +63,7 @@ test("applies to palettes with the primary, with or without an accent", async ({
     async ({ seed, tertiary, colorProperty, foregroundProperty }) => {
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = `/harmonized-colors/v2/${seed}.css`;
+      link.href = `/harmonized-colors/v2/tonal/${seed}.css`;
       const loaded = Promise.withResolvers();
       link.addEventListener("load", loaded.resolve, { once: true });
       link.addEventListener("error", loaded.reject, { once: true });
@@ -95,4 +95,25 @@ test("applies to palettes with the primary, with or without an accent", async ({
   const flag = expectedValue("high", foreground).flags[`${foreground}-is-light-in-light`];
   expect(resolved[0]?.flag).toBe(flag);
   expect(resolved[1]?.flag).toBe(flag);
+});
+
+test("serves decorative colours in each style, and keeps the others the same", async ({
+  request,
+}) => {
+  const valueIn = async (style: string, name: string) => {
+    const response = await request.get(`/harmonized-colors/v2/${style}/${hex}.css`);
+    expect(response.status(), style).toBe(200);
+    const [rule] = parse(await response.text()).nodes.filter((node) => node.type === "rule");
+    const declaration = rule?.nodes.find((node) => node.type === "decl" && node.prop === name);
+    return declaration?.type === "decl" ? declaration.value : undefined;
+  };
+  const fixed = "--md-extended-color-red-harmonized-color-container";
+  for (const style of ["neutral", "vibrant", "expressive"] as const) {
+    expect(await valueIn(style, property)).toBe(
+      seedToMaterialPalette(red, "standard", { style })["--md-sys-color-primary-container"],
+    );
+    expect(await valueIn(style, fixed)).toBe(extendedColorTokens(red).colorContainer);
+  }
+  const unknown = await request.get(`/harmonized-colors/v2/monochrome/${hex}.css`);
+  expect(unknown.status()).toBe(404);
 });

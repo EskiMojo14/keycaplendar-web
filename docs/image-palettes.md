@@ -99,9 +99,10 @@ Outside `tonal`, seeds only supply hues:
 - Assigned greys stay grey, whether they're the primary or the accent, because the
   hue of a grey is meaningless. `isNeutralColor` decides what counts as grey.
 
-Extended colours, including harmonised ones, are the same in every style. Neutral
-would make the [status colours](keyset-status-colours.md) nearly identical, and
-charts rely on them to tell statuses apart.
+Decorative [harmonised colours](#harmonised-extended-colours) follow the style too.
+The others are the same in every style, because Neutral would make the
+[status colours](keyset-status-colours.md) nearly identical, and charts rely on them
+to tell statuses apart.
 
 The palette is a plain, serializable object of `--md-sys-color-*` properties,
 including every system role in the existing palette. Each colour value is
@@ -414,9 +415,9 @@ labels. The displayed values include both light and dark colours.
 Semantic and decorative colours follow the surrounding palette's hue instead of
 keeping their seed's. For each named colour, the global palette also includes
 `--md-extended-color-<name>-harmonized-<role>` and
-`--md-extended-color-<name>-harmonized-tonal-<role>`, with the same roles and
-lightness flags as the original colours. The tonal variant uses Tonal Spot, for
-decorative uses such as avatars. Material Color Utilities'
+`--md-extended-color-<name>-harmonized-styled-<role>`, with the same roles and
+lightness flags as the original colours. The styled variant uses the palette's
+[colour style](#colour-styles), for decorative uses such as avatars and chips. Material Color Utilities'
 `Blend.harmonize` rotates each seed's hue towards the source colour by at most
 15° before generating the roles. Globally, the source is the default theme's
 primary.
@@ -424,14 +425,14 @@ primary.
 ### Choosing harmonised or original colours
 
 Each type of extended colour makes two separate choices: whether its hue shifts
-towards the surrounding palette, and whether it keeps its seed's chroma or uses
-Tonal Spot's fixed chroma of 36.
+towards the surrounding palette, and whether it keeps its seed's chroma or takes
+the colour style's, which is 36 in the tonal style.
 
-| Type             | Hue     | Chroma | Used for                                                                       |
-| ---------------- | ------- | ------ | ------------------------------------------------------------------------------ |
-| Original         | Seed's  | Seed's | Colour picker presets, keyset colour chips and the keyset form's seed swatches |
-| Harmonised       | Shifted | Seed's | Status and shipping chips, status statistics tiles and status charts           |
-| Harmonised tonal | Shifted | 36     | Avatars, and the autofill tint of text fields and the search bar               |
+| Type              | Hue     | Chroma      | Used for                                                                                    |
+| ----------------- | ------- | ----------- | ------------------------------------------------------------------------------------------- |
+| Original          | Seed's  | Seed's      | Colour picker presets, keyset colour chips and the keyset form's seed swatches              |
+| Harmonised        | Shifted | Seed's      | Status statistics tiles and status charts                                                   |
+| Harmonised styled | Shifted | The style's | Status and shipping chips, avatars, and the autofill tint of text fields and the search bar |
 
 Choose the first that applies:
 
@@ -441,29 +442,29 @@ Choose the first that applies:
    judge or choose it. Harmonising it would misrepresent the colour. Original
    colours can clash with the palette around them.
 3. **Harmonise** when the hue carries a meaning, such as a status. It stays vivid
-   and recognisable, which suits small, emphatic elements, while sitting within
-   the palette. It no longer represents a real colour accurately.
-4. **Harmonise with the tonal variant** when the colour is decorative or fills a
-   large, quiet surface. Every colour has a similar strength, so none stands out.
-   It mutes vivid colours but strengthens dull ones, so grey looks teal.
+   and recognisable, which suits charts, where colour tells items apart, while
+   sitting within the palette. It no longer represents a real colour accurately.
+4. **Harmonise with the styled variant** when the colour is decorative or fills a
+   large, quiet surface, such as a chip whose label carries its meaning. Every
+   colour has a similar strength, so none stands out, except that grey stays grey.
 
 For example, these are the `color` roles in the default light theme at standard
 contrast:
 
-| Type             | Red       | Grey      |
-| ---------------- | --------- | --------- |
-| Original         | `#bb1614` | `#5e5e5f` |
-| Harmonised       | `#a53c00` | `#5e5e5f` |
-| Harmonised tonal | `#8f4d31` | `#006975` |
+| Type              | Red       | Grey      |
+| ----------------- | --------- | --------- |
+| Original          | `#bb1614` | `#5e5e5f` |
+| Harmonised        | `#a53c00` | `#5e5e5f` |
+| Harmonised styled | `#8f4d31` | `#5e5f5f` |
 
 Lightness always comes from the role, theme and contrast setting, so even an
 original colour doesn't match its seed exactly: Material's red 500 is `#f44336`.
 Never rely on colour alone to convey meaning.
 
-Inside a `[data-palette]` scope, link `/harmonized-colors/v2/<primary-hex>.css`
+Inside a `[data-palette]` scope, link `/harmonized-colors/v2/<style>/<primary-hex>.css`
 alongside the palette stylesheet. It redeclares every harmonised role for
-palettes with that primary, with or without a custom tertiary seed, so link one
-stylesheet per primary. Without it, the scope inherits its ancestor's
+palettes with that primary and style, with or without a custom tertiary seed, so
+link one stylesheet for each pair. Without it, the scope inherits its ancestor's
 harmonised colours. The theme declares the `-is-light` aliases on
 `[data-palette]`. `hexToHarmonizedColorStylesheet` in
 `src/shared/lib/palette/harmonized-color-stylesheet.ts` builds the same CSS, and

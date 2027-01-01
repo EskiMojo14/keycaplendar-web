@@ -2,7 +2,7 @@
 
 Each keyset status has one colour family, in
 [`keysetStatusColors`](../src/shared/constants/keyset-status.ts), so a status
-looks the same on its chip, its statistics tile and its chart segment.
+has the same hue on its chip, its statistics tile and its chart segment.
 Colours carry the status's tone:
 
 | Status         | Family | Why                            |
@@ -15,8 +15,13 @@ Colours carry the status's tone:
 
 All of them are [harmonised extended colours](image-palettes.md#harmonised-extended-colours),
 as statuses are semantic, so their hues shift a little with the seed colour.
-Status chips and statistics tiles fill with the family's `color-container` and
-use its `on-color-container` for text.
+Statistics tiles fill with the family's `color-container` and use its
+`on-color-container` for text, and [chart colours](#chart-colours) mix the same
+family. These stay the same in every [colour style](image-palettes.md#colour-styles),
+because colour is the main way to tell the statuses in a chart apart.
+
+Status chips use the `-harmonized-styled` roles instead, whose chroma follows the
+colour style. Their label and icon carry the meaning, so their colour is decorative.
 
 ## Chart colours
 

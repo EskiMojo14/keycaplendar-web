@@ -8,8 +8,8 @@ import {
 import { network } from "virtual:msw";
 
 import { hexToExtendedColorStylesheet } from "#/shared/lib/palette/extended-color-stylesheet";
-import { hexToHarmonizedColorStylesheet } from "#/shared/lib/palette/harmonized-color-stylesheet";
-import { palettesPath } from "#/shared/lib/palette/palette-link";
+import { harmonizedColorStylesheetResponse } from "#/shared/lib/palette/harmonized-color-response";
+import { harmonizedColorsPath, palettesPath } from "#/shared/lib/palette/palette-link";
 import { paletteStylesheetResponse } from "#/shared/lib/palette/palette-response";
 import { isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
 import { code } from "#/utils";
@@ -55,19 +55,9 @@ const extendedColorStylesheetHandler = http.get("/extended-colors/v1/:hex.css", 
   });
 });
 
-const harmonizedColorStylesheetHandler = http.get(
-  "/harmonized-colors/v2/:hex.css",
-  ({ params }) => {
-    const { hex } = params;
-    if (typeof hex !== "string" || !isPaletteHex(hex)) {
-      return new HttpResponse(null, { status: 404 });
-    }
-
-    const stylesheet = hexToHarmonizedColorStylesheet(hex);
-    return new HttpResponse(stylesheet, {
-      headers: { "Content-Type": "text/css; charset=utf-8" },
-    });
-  },
+const harmonizedColorStylesheetHandler = http.get<{ style: string; hex: string }>(
+  `${harmonizedColorsPath}/:style/:hex.css`,
+  ({ params }) => harmonizedColorStylesheetResponse(params),
 );
 
 const placeholderImage = code.html`<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>`;

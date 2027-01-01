@@ -78,7 +78,7 @@ import type { Account, AccountSource } from "#/shared/lib/auth/account";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { sharedEnv } from "#/shared/lib/env";
 import { pageMetadata } from "#/shared/lib/metadata";
-import { paletteLink } from "#/shared/lib/palette/palette-link";
+import { harmonizedColorsHref, paletteLink } from "#/shared/lib/palette/palette-link";
 import { getPreferences } from "#/shared/lib/preferences";
 import { queryWithBackgroundRefresh } from "#/shared/lib/query";
 import { showSnackbar } from "#/shared/lib/snackbar";
@@ -748,7 +748,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
   const savedPalette = seedColor
     ? paletteLink({ primary: seedColor, accent: accentColor, preservePrimaryChroma })
     : undefined;
-  const savedHarmonizedHref = seedColor && `/harmonized-colors/v2/${seedColor.slice(1)}.css`;
+  const savedHarmonizedHref = seedColor && harmonizedColorsHref({ primary: seedColor });
   const preview = usePreviewPalette(previewColor);
   const palette = preview?.palette ?? savedPalette?.selector;
   return (

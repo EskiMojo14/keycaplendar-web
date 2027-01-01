@@ -79,10 +79,10 @@ export function Avatar({
   ...props
 }: AvatarProps) {
   // Avatar colours are decorative, so they follow the surrounding palette's hue.
-  const foreground = `--md-extended-color-${color}-harmonized-tonal-on-color-container`;
+  const foreground = `--md-extended-color-${color}-harmonized-styled-on-color-container`;
   const colorStyle = color
     ? {
-        "--md-comp-avatar-container-color": `var(--md-extended-color-${color}-harmonized-tonal-color-container)`,
+        "--md-comp-avatar-container-color": `var(--md-extended-color-${color}-harmonized-styled-color-container)`,
         "--md-comp-avatar-label-text-color": `var(${foreground})`,
         "--md-comp-avatar-label-text-color-is-light": schemeLightnessValue(foreground),
       }
