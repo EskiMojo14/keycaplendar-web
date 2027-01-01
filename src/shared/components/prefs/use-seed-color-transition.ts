@@ -13,6 +13,7 @@ import { promiseAllKeyed } from "#/utils";
 
 import { useColorStyle, useSeedColor, type SeedColorOptions } from "./context";
 import * as copy from "./copy";
+import { handleRevealPress } from "./reveal-press";
 
 let latestRequest = 0;
 let activeTransition: ViewTransition | undefined;
@@ -104,9 +105,11 @@ export async function revealPaletteChange(origin: HTMLElement, update: () => voi
   root.style.setProperty("--seed-colour-radius", `${radius}px`);
   root.setAttribute("data-seed-colour-transition", "");
   let transition: ViewTransition | undefined;
+  let stopHandlingPress: (() => void) | undefined;
   try {
     transition = document.startViewTransition(() => flushSync(update));
     activeTransition = transition;
+    stopHandlingPress = handleRevealPress(transition);
     void transition.ready.catch((error: unknown) => {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
         console.error("Palette view transition could not start.", error);
@@ -114,6 +117,7 @@ export async function revealPaletteChange(origin: HTMLElement, update: () => voi
     });
     await transition.finished;
   } finally {
+    stopHandlingPress?.();
     if (!transition || activeTransition === transition) {
       activeTransition = undefined;
       root.removeAttribute("data-seed-colour-transition");

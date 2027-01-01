@@ -88,7 +88,8 @@ and the palettes on screen, then switches them all in one reveal. If the site's 
 palette can't load, the style stays as it was and a snackbar says so. Hovering or
 focusing a style for 100ms preloads the same stylesheets. Contrast
 uses the same reveal, without anything to load first. Theme switches at once,
-because sweeping between light and dark is disorientating.
+because sweeping between light and dark is disorientating. Pressing during a
+reveal ends it and clicks the control underneath, rather than closing the dialog.
 The General tab also has sound and haptic feedback [switches](switches.md). Sound is
 off by default and haptics are on. Sound's
 supporting text credits the Google sound resources under CC BY 4.0 and links to
