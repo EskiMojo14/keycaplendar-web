@@ -8,6 +8,7 @@ import { ColorField } from "#/shared/components/color-picker";
 import preview from "#storybook/preview";
 
 import { imageToSeedColor } from "./image-palette";
+import { paletteLink } from "./palette-link";
 import { isPaletteHex } from "./palette-stylesheet";
 
 import "./image-palette.stories.css";
@@ -185,10 +186,10 @@ function CustomTertiaryDemo({ variant }: ImagePaletteDemoProps) {
   return (
     <div {...bem()}>
       <header>
-        <h1>Custom tertiary palette</h1>
+        <h1>Seed palettes</h1>
         <p>
-          Compare a generated tertiary colour with a custom one. Use the theme and contrast controls
-          to explore both palettes.
+          Compare a generated tertiary colour with a custom one, and with a primary that keeps its
+          own chroma. Use the theme and contrast controls to explore the palettes.
         </p>
       </header>
       <ColorField
@@ -205,25 +206,29 @@ function CustomTertiaryDemo({ variant }: ImagePaletteDemoProps) {
       />
       {validPrimary && validTertiary ? (
         <div {...bem({ element: "comparison" })}>
-          <link rel="stylesheet" href={`/palettes/v1/${primaryHex}.css`} precedence="palette" />
-          <link
-            rel="stylesheet"
-            href={`/palettes/v1/${primaryHex}/${tertiaryHex}.css`}
-            precedence="palette"
-          />
           {[
             {
               name: "Generated tertiary",
-              palette: primaryHex,
+              palette: paletteLink({ primary: `#${primaryHex}` }),
               description: `Primary #${primaryHex}`,
             },
             {
               name: "Custom tertiary",
-              palette: `${primaryHex}.${tertiaryHex}`,
+              palette: paletteLink({ primary: `#${primaryHex}`, accent: `#${tertiaryHex}` }),
               description: `Primary #${primaryHex}, tertiary #${tertiaryHex}`,
             },
+            {
+              name: "Preserved primary",
+              palette: paletteLink({
+                primary: `#${primaryHex}`,
+                accent: `#${tertiaryHex}`,
+                preservePrimaryChroma: true,
+              }),
+              description: `Primary #${primaryHex} at its own chroma, tertiary #${tertiaryHex}`,
+            },
           ].map(({ name, palette, description }) => (
-            <Card key={name} variant={variant} data-palette={palette}>
+            <Card key={name} variant={variant} data-palette={palette.selector}>
+              <link rel="stylesheet" href={palette.href} precedence="palette" />
               <h2>{name}</h2>
               <p>{description}</p>
               <div {...bem({ element: "swatches" })}>
@@ -271,7 +276,7 @@ export const CustomTertiary = meta.story({
     docs: {
       description: {
         story:
-          "Compare palettes from the same primary seed with generated and custom tertiary colours.",
+          "Compare palettes from the same seeds with a generated tertiary, a custom tertiary, and a primary that keeps its own chroma.",
       },
     },
   },

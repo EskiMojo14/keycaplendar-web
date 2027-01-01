@@ -122,7 +122,8 @@ pnpm build
 
 ## Theme generation
 
-After editing `src/shared/styles/exports/`, regenerate the CSS palette:
+After changing the default seeds in `scripts/generate-palette.ts`, regenerate the CSS
+palette:
 
 ```bash
 vp run generate-palette

@@ -104,7 +104,7 @@ initial server render. Restoring the default clears the seed cookie and stores
 as a fallback without marking Teal selected, and the app uses the shipped
 palette without loading another stylesheet. Choosing Teal explicitly stores
 `#009688` and loads its generated palette, whose secondary and tertiary roles
-differ from the customized shipped defaults.
+differ from the shipped defaults, which use their own tertiary seed.
 
 Stories and isolated tests inject the contexts directly, without router, Redux,
 or server dependencies:

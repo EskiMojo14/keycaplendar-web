@@ -23,8 +23,8 @@ pnpm storybook
 
 ## Theme and Contrast
 
-The theme exports in `src/shared/styles/exports/` are the source of truth.
-After changing those six files, regenerate the palette:
+The default palette is generated from the two seeds in
+`scripts/generate-palette.ts`. After changing them, regenerate the palette:
 
 ```bash
 vp run generate-palette

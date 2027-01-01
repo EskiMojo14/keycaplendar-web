@@ -21,19 +21,8 @@ import { generatePalette } from "./generate-palette";
 import { writeFormatted } from "./write-formatted";
 
 const stylesDir = new URL("../src/shared/styles/", import.meta.url);
-const readExport = (name: string) => fs.readFileSync(new URL(`exports/${name}`, stylesDir), "utf8");
-
-const exports = {
-  "light.css": readExport("light.css"),
-  "dark.css": readExport("dark.css"),
-  "light-mc.css": readExport("light-mc.css"),
-  "dark-mc.css": readExport("dark-mc.css"),
-  "light-hc.css": readExport("light-hc.css"),
-  "dark-hc.css": readExport("dark-hc.css"),
-};
-
 test("generates system and extended colours for each scheme", async () => {
-  const generated = generatePalette(exports);
+  const generated = generatePalette();
   await using tempDir = await fsPromises.mkdtempDisposable(nodePath.join(os.tmpdir(), "palette-"));
   const output = nodeUrl.pathToFileURL(nodePath.join(tempDir.path, "palette.gen.css"));
   await writeFormatted(output, generated);
@@ -42,28 +31,16 @@ test("generates system and extended colours for each scheme", async () => {
   );
 
   const root = parse(generated);
-  for (const [name, lightFile, darkFile] of [
-    ["standard", "light.css", "dark.css"],
-    ["medium", "light-mc.css", "dark-mc.css"],
-    ["high", "light-hc.css", "dark-hc.css"],
-  ] as const) {
-    const light = parse(exports[lightFile]);
-    const dark = parse(exports[darkFile]);
-    const darkValues = new Map<string, string>();
-    dark.walkDecls((decl) => {
-      darkValues.set(decl.prop, decl.value);
-    });
+  for (const name of ["standard", "medium", "high"] as const) {
     const actual = new Map<string, string>();
     root.walkRules(`%${name}`, (rule) => {
       rule.walkDecls((decl) => {
         actual.set(decl.prop, decl.value);
       });
     });
-    let count = 0;
-    light.walkDecls((decl) => {
-      expect(actual.get(decl.prop)).toBe(`light-dark(${decl.value}, ${darkValues.get(decl.prop)})`);
-      count++;
-    });
+    const count = [...actual.keys()].filter((property) =>
+      /^--md-sys-color-(?!.*-is-light)/.test(property),
+    ).length;
     expect(count).toBeGreaterThan(0);
 
     let extendedCount = 0;
@@ -130,14 +107,14 @@ test("generates system and extended colours for each scheme", async () => {
     });
     return values;
   };
-  // Container roles swap lightness at higher contrast, so the flags must follow the export.
+  // Container roles swap lightness at higher contrast, so the flags must follow each contrast.
   expect(flags("standard").get("--md-sys-color-on-primary-container-is-light-in-light")).toBe("0");
   expect(flags("standard").get("--md-sys-color-on-primary-container-is-light-in-dark")).toBe("1");
   expect(flags("high").get("--md-sys-color-on-primary-container-is-light-in-light")).toBe("1");
   expect(flags("high").get("--md-sys-color-on-primary-container-is-light-in-dark")).toBe("0");
 });
 
-test("keeps tonal colours matching the original Figma exports while preserving grey's chroma", () => {
+test("keeps tonal colours at a fixed chroma while preserving grey's chroma", () => {
   const generated = fs.readFileSync(new URL("palette.gen.css", stylesDir), "utf8");
   const root = parse(generated);
   const values = new Map<string, string>();
@@ -152,48 +129,31 @@ test("keeps tonal colours matching the original Figma exports while preserving g
   expect(values.get("--md-extended-color-beige-color")).toBe("light-dark(#6b5d42, #d7c4a4)");
 });
 
-test("rejects mismatched and duplicate tokens", () => {
-  expect(() =>
-    generatePalette({
-      ...exports,
-      "dark.css": code.css`.dark { --different: red; }`,
-    }),
-  ).toThrow(/dark\.css has mismatched tokens/);
-
-  expect(() =>
-    generatePalette({
-      ...exports,
-      "light.css": code.css`.light { --color: red; --color: blue; }`,
-    }),
-  ).toThrow(/Duplicate token --color/);
-
-  expect(() =>
-    generatePalette({
-      ...exports,
-      "light.css": exports["light.css"].replace(
-        code.css`.light {`,
-        code.css`.light { --md-extended-color-red-color: rgb(0 0 0);`,
-      ),
-    }),
-  ).toThrow(/Extended colours are generated from seeds/);
+test("gives the default tertiary the same chroma as the primary", () => {
+  const values = new Map<string, string>();
+  parse(generatePalette()).walkRules("%standard", (rule) => {
+    rule.walkDecls((decl) => {
+      values.set(decl.prop, decl.value);
+    });
+  });
+  expect(values.get("--md-sys-color-primary")).toBe("light-dark(#006a60, #82d5c8)");
+  expect(values.get("--md-sys-color-tertiary")).toBe("light-dark(#8f4c36, #ffb59e)");
 });
 
 test("generated placeholders work with the configured PostCSS extend plugin", async () => {
   const result = await postcss.default(cssConfig.postcss.plugins).process(
     code.css`
-      ${generatePalette(exports)}
+      ${generatePalette()}
       .theme { @extend %standard; }
     `,
     { from: undefined },
   );
-  expect(result.css).toContain(
-    code.css`--md-sys-color-primary: light-dark(rgb(0 106 96), rgb(130 213 200))`,
-  );
+  expect(result.css).toContain(code.css`--md-sys-color-primary: light-dark(#006a60, #82d5c8)`);
   expect(result.css).not.toContain("%standard");
 });
 
 test("resolves harmonised lightness aliases in each palette scope", () => {
-  const root = parse(generatePalette(exports));
+  const root = parse(generatePalette());
   const aliases = new Map<string, string>();
   root.walkRules("[data-palette]", (rule) => {
     rule.walkDecls((decl) => {

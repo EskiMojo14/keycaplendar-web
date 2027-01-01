@@ -2,11 +2,12 @@ import { radEventListeners } from "rad-event-listeners";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 
+import { paletteLink } from "#/shared/lib/palette/palette-link";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
 
-import { useSeedColor } from "./context";
+import { useSeedColor, type SeedColorOptions } from "./context";
 import * as copy from "./copy";
 
 let latestRequest = 0;
@@ -38,16 +39,18 @@ async function loadStylesheet(path: string) {
  * colours are optional: without them, semantic colours keep their original hues until the
  * stylesheet the preferences render loads.
  */
-export async function loadSeedPalette(seedColor: string, accentColor?: string | null) {
-  const primary = seedColor.slice(1);
-  const accent = accentColor?.slice(1);
+export async function loadSeedPalette(
+  seedColor: string,
+  { accentColor, preservePrimaryChroma }: SeedColorOptions = {},
+) {
+  const { href } = paletteLink({ primary: seedColor, accent: accentColor, preservePrimaryChroma });
   await promiseAllKeyed({
-    palette: loadStylesheet(
-      accent ? `/palettes/v1/${primary}/${accent}.css` : `/palettes/v1/${primary}.css`,
+    palette: loadStylesheet(href),
+    harmonized: loadStylesheet(`/harmonized-colors/v1/${seedColor.slice(1)}.css`).catch(
+      (error: unknown) => {
+        console.error("Could not load the harmonised colours for the seed colour.", error);
+      },
     ),
-    harmonized: loadStylesheet(`/harmonized-colors/v1/${primary}.css`).catch((error: unknown) => {
-      console.error("Could not load the harmonised colours for the seed colour.", error);
-    }),
   });
 }
 
@@ -102,17 +105,17 @@ export function useSeedColorTransition() {
   const dispatch = useAppDispatch();
   const [loadingColour, setLoadingColour] = useState(false);
 
-  async function applyColour(colour: string, origin: HTMLElement, accent?: string | null) {
+  async function applyColour(colour: string, origin: HTMLElement, options?: SeedColorOptions) {
     const request = ++latestRequest;
     activeTransition?.skipTransition();
     setLoadingColour(true);
     try {
-      await loadSeedPalette(colour, accent);
+      await loadSeedPalette(colour, options);
       if (request !== latestRequest) return;
       // Neither snapshot should freeze a loading spinner into the reveal.
       flushSync(() => setLoadingColour(false));
       await revealSeedColor(origin, () => {
-        if (request === latestRequest) setSeedColor(colour, accent);
+        if (request === latestRequest) setSeedColor(colour, options);
       });
     } catch (error) {
       if (request !== latestRequest) return;

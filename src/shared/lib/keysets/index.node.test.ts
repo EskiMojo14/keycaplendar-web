@@ -9,8 +9,9 @@ describe("keyset palettes", () => {
     expect(keysetPalette(katLich)).toEqual({
       primary: "#dfcde7",
       accent: "#eec06e",
-      selector: "dfcde7.eec06e",
-      href: "/palettes/v1/dfcde7/eec06e.css",
+      preservePrimaryChroma: true,
+      selector: "dfcde7.eec06e.preserved",
+      href: "/palettes/v1/preserved/dfcde7/eec06e.css",
       harmonizedHref: "/harmonized-colors/v1/dfcde7.css",
     });
   });
@@ -25,6 +26,7 @@ describe("keyset palettes", () => {
     expect(keysetPalette(keyset)).toEqual({
       primary: "#493c59",
       accent: "#eec06e",
+      preservePrimaryChroma: false,
       selector: "493c59.eec06e",
       href: "/palettes/v1/493c59/eec06e.css",
       harmonizedHref: "/harmonized-colors/v1/493c59.css",
@@ -38,7 +40,7 @@ describe("keyset palettes", () => {
         color.is_accent ? { ...color, hex: null } : color,
       ),
     };
-    expect(keysetPalette(keyset)?.href).toBe("/palettes/v1/dfcde7.css");
+    expect(keysetPalette(keyset)?.href).toBe("/palettes/v1/preserved/dfcde7.css");
   });
 
   it.each(["#ffffff", "#808080", "#f5f5f0", "#2b2d30"])(
@@ -61,7 +63,7 @@ describe("keyset palettes", () => {
         color.is_primary ? { ...color, hex: "#808080" } : color,
       ),
     };
-    expect(keysetPalette(keyset)?.selector).toBe("808080.eec06e");
+    expect(keysetPalette(keyset)?.selector).toBe("808080.eec06e.preserved");
   });
 
   it("uses a neutral thumbnail seed when an accent is selected", () => {

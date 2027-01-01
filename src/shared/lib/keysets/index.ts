@@ -1,6 +1,7 @@
 import type { QueryData } from "@supabase/supabase-js";
 
 import { isNeutralColor } from "#/shared/lib/palette/neutral";
+import { paletteLink } from "#/shared/lib/palette/palette-link";
 import type { AppSupabaseClient } from "#types/supabase";
 
 const keysetBaseColumns = "*, ...designers(designers:username)";
@@ -56,7 +57,7 @@ type KeysetPaletteInput = Pick<Keyset, "seed_color" | "keyset_colors">;
 /**
  * The palette for a keyset's selected primary and accent colours, falling back to its thumbnail
  * seed. A near-neutral thumbnail seed leaves the default theme in place, because its hue is
- * noise; selected colours always apply.
+ * noise; selected colours always apply, and keep their own chroma.
  */
 export function keysetPalette(keyset: KeysetPaletteInput) {
   const selectedPrimary = keyset.keyset_colors.find((color) => color.is_primary)?.hex;
@@ -64,16 +65,13 @@ export function keysetPalette(keyset: KeysetPaletteInput) {
   const primary = selectedPrimary ?? keyset.seed_color;
   if (!primary) return undefined;
   if (!selectedPrimary && !accent && isNeutralColor(primary)) return undefined;
-  const primaryHex = primary.slice(1);
-  const accentHex = accent?.slice(1);
+  const preservePrimaryChroma = selectedPrimary != null;
   return {
     primary,
     accent: accent ?? null,
-    selector: accentHex ? `${primaryHex}.${accentHex}` : primaryHex,
-    href: accentHex
-      ? `/palettes/v1/${primaryHex}/${accentHex}.css`
-      : `/palettes/v1/${primaryHex}.css`,
+    preservePrimaryChroma,
+    ...paletteLink({ primary, accent, preservePrimaryChroma }),
     /** Named extended colours harmonised with the primary, for semantic colours such as statuses. */
-    harmonizedHref: `/harmonized-colors/v1/${primaryHex}.css`,
+    harmonizedHref: `/harmonized-colors/v1/${primary.slice(1)}.css`,
   };
 }

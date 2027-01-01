@@ -9,40 +9,32 @@ import { network } from "virtual:msw";
 
 import { hexToExtendedColorStylesheet } from "#/shared/lib/palette/extended-color-stylesheet";
 import { hexToHarmonizedColorStylesheet } from "#/shared/lib/palette/harmonized-color-stylesheet";
-import { hexToPaletteStylesheet, isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
+import { paletteStylesheetResponse } from "#/shared/lib/palette/palette-response";
+import { isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
 import { code } from "#/utils";
 
 type UnhandledFrameCallback = NonNullable<DefineNetworkOptions<[]>["onUnhandledFrame"]>;
 
-const paletteStylesheetHandler = http.get("/palettes/v1/:hex.css", ({ params }) => {
-  const { hex } = params;
-  if (typeof hex !== "string" || !isPaletteHex(hex)) return new HttpResponse(null, { status: 404 });
-
-  const stylesheet = hexToPaletteStylesheet(hex);
-  return new HttpResponse(stylesheet, {
-    headers: { "Content-Type": "text/css; charset=utf-8" },
-  });
-});
-
-const twoSeedPaletteStylesheetHandler = http.get(
-  "/palettes/v1/:seed/:tertiary.css",
-  ({ params }) => {
-    const { seed, tertiary } = params;
-    if (
-      typeof seed !== "string" ||
-      typeof tertiary !== "string" ||
-      !isPaletteHex(seed) ||
-      !isPaletteHex(tertiary)
-    ) {
-      return new HttpResponse(null, { status: 404 });
-    }
-
-    const stylesheet = hexToPaletteStylesheet(seed, tertiary);
-    return new HttpResponse(stylesheet, {
-      headers: { "Content-Type": "text/css; charset=utf-8" },
-    });
-  },
-);
+const paletteStylesheetHandlers = [
+  http.get<{ hex: string }>("/palettes/v1/:hex.css", ({ params }) =>
+    paletteStylesheetResponse({ hex: params.hex }),
+  ),
+  http.get<{ hex: string }>("/palettes/v1/preserved/:hex.css", ({ params }) =>
+    paletteStylesheetResponse({ hex: params.hex, preservePrimaryChroma: true }),
+  ),
+  http.get<{ seed: string; tertiary: string }>("/palettes/v1/:seed/:tertiary.css", ({ params }) =>
+    paletteStylesheetResponse({ hex: params.seed, tertiaryHex: params.tertiary }),
+  ),
+  http.get<{ seed: string; tertiary: string }>(
+    "/palettes/v1/preserved/:seed/:tertiary.css",
+    ({ params }) =>
+      paletteStylesheetResponse({
+        hex: params.seed,
+        tertiaryHex: params.tertiary,
+        preservePrimaryChroma: true,
+      }),
+  ),
+];
 
 const extendedColorStylesheetHandler = http.get("/extended-colors/v1/:hex.css", ({ params }) => {
   const { hex } = params;
@@ -135,8 +127,7 @@ export function enableMsw({ handlers = [] }: EnableMswOptions = {}) {
     network.configure({
       context: { quiet: true },
       handlers: [
-        paletteStylesheetHandler,
-        twoSeedPaletteStylesheetHandler,
+        ...paletteStylesheetHandlers,
         extendedColorStylesheetHandler,
         harmonizedColorStylesheetHandler,
         ...handlers,

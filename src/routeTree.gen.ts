@@ -45,6 +45,7 @@ import { Route as SignedInManageReviewIndexRouteImport } from './routes/_signed-
 import { Route as SignedInMySetsTabsTabRouteImport } from './routes/_signed-in/my-sets/_tabs/$tab'
 import { Route as SignedInMySetsCollectionsShortIdRouteImport } from './routes/_signed-in/my-sets/collections/$shortId'
 import { Route as cssPalettesV1SeedChar123tertiaryChar125DotcssRouteImport } from './routes/(css)/palettes/v1/$seed.{$tertiary}[.]css'
+import { Route as cssPalettesV1PreservedChar123hexChar125DotcssRouteImport } from './routes/(css)/palettes/v1/preserved.{$hex}[.]css'
 import { Route as SignedInManageAdminUsersIndexRouteImport } from './routes/_signed-in/manage/_admin/users/index'
 import { Route as SignedInManageDataColoursIndexRouteImport } from './routes/_signed-in/manage/data/colours/index'
 import { Route as SignedInManageDataDesignersIndexRouteImport } from './routes/_signed-in/manage/data/designers/index'
@@ -56,6 +57,7 @@ import { Route as SignedInManageDataVendorsIndexRouteImport } from './routes/_si
 import { Route as SignedInManageKeysetsEditIdRouteImport } from './routes/_signed-in/manage/keysets/edit.$id'
 import { Route as SignedInManageReviewTypeIdRouteImport } from './routes/_signed-in/manage/review/$type/$id'
 import { Route as SignedInMySetsTabsCollectionsIndexRouteImport } from './routes/_signed-in/my-sets/_tabs/collections/index'
+import { Route as cssPalettesV1PreservedSeedChar123tertiaryChar125DotcssRouteImport } from './routes/(css)/palettes/v1/preserved.$seed.{$tertiary}[.]css'
 
 const SignedInRouteRoute = SignedInRouteRouteImport.update({
   id: '/_signed-in',
@@ -249,6 +251,12 @@ const cssPalettesV1SeedChar123tertiaryChar125DotcssRoute =
     path: '/palettes/v1/$seed/{$tertiary}.css',
     getParentRoute: () => rootRouteImport,
   } as any)
+const cssPalettesV1PreservedChar123hexChar125DotcssRoute =
+  cssPalettesV1PreservedChar123hexChar125DotcssRouteImport.update({
+    id: '/(css)/palettes/v1/preserved/{$hex}.css',
+    path: '/palettes/v1/preserved/{$hex}.css',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SignedInManageAdminUsersIndexRoute =
   SignedInManageAdminUsersIndexRouteImport.update({
     id: '/users/',
@@ -315,6 +323,12 @@ const SignedInMySetsTabsCollectionsIndexRoute =
     path: '/collections/',
     getParentRoute: () => SignedInMySetsTabsRouteRoute,
   } as any)
+const cssPalettesV1PreservedSeedChar123tertiaryChar125DotcssRoute =
+  cssPalettesV1PreservedSeedChar123tertiaryChar125DotcssRouteImport.update({
+    id: '/(css)/palettes/v1/preserved/$seed/{$tertiary}.css',
+    path: '/palettes/v1/preserved/$seed/{$tertiary}.css',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SignedInRouteRouteWithChildren
@@ -352,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/manage/data/': typeof SignedInManageDataIndexRoute
   '/manage/review/': typeof SignedInManageReviewIndexRoute
   '/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
+  '/palettes/v1/preserved/{$hex}.css': typeof cssPalettesV1PreservedChar123hexChar125DotcssRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/review/$type/$id': typeof SignedInManageReviewTypeIdRoute
   '/manage/users/': typeof SignedInManageAdminUsersIndexRoute
@@ -363,6 +378,7 @@ export interface FileRoutesByFullPath {
   '/manage/data/regions/': typeof SignedInManageDataRegionsIndexRoute
   '/manage/data/vendors/': typeof SignedInManageDataVendorsIndexRoute
   '/my-sets/collections/': typeof SignedInMySetsTabsCollectionsIndexRoute
+  '/palettes/v1/preserved/$seed/{$tertiary}.css': typeof cssPalettesV1PreservedSeedChar123tertiaryChar125DotcssRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SignedInRouteRouteWithChildren
@@ -396,6 +412,7 @@ export interface FileRoutesByTo {
   '/manage/data': typeof SignedInManageDataIndexRoute
   '/manage/review': typeof SignedInManageReviewIndexRoute
   '/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
+  '/palettes/v1/preserved/{$hex}.css': typeof cssPalettesV1PreservedChar123hexChar125DotcssRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/review/$type/$id': typeof SignedInManageReviewTypeIdRoute
   '/manage/users': typeof SignedInManageAdminUsersIndexRoute
@@ -407,6 +424,7 @@ export interface FileRoutesByTo {
   '/manage/data/regions': typeof SignedInManageDataRegionsIndexRoute
   '/manage/data/vendors': typeof SignedInManageDataVendorsIndexRoute
   '/my-sets/collections': typeof SignedInMySetsTabsCollectionsIndexRoute
+  '/palettes/v1/preserved/$seed/{$tertiary}.css': typeof cssPalettesV1PreservedSeedChar123tertiaryChar125DotcssRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -446,6 +464,7 @@ export interface FileRoutesById {
   '/_signed-in/manage/data/': typeof SignedInManageDataIndexRoute
   '/_signed-in/manage/review/': typeof SignedInManageReviewIndexRoute
   '/(css)/palettes/v1/$seed/{$tertiary}.css': typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
+  '/(css)/palettes/v1/preserved/{$hex}.css': typeof cssPalettesV1PreservedChar123hexChar125DotcssRoute
   '/_signed-in/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/_signed-in/manage/review/$type/$id': typeof SignedInManageReviewTypeIdRoute
   '/_signed-in/manage/_admin/users/': typeof SignedInManageAdminUsersIndexRoute
@@ -457,6 +476,7 @@ export interface FileRoutesById {
   '/_signed-in/manage/data/regions/': typeof SignedInManageDataRegionsIndexRoute
   '/_signed-in/manage/data/vendors/': typeof SignedInManageDataVendorsIndexRoute
   '/_signed-in/my-sets/_tabs/collections/': typeof SignedInMySetsTabsCollectionsIndexRoute
+  '/(css)/palettes/v1/preserved/$seed/{$tertiary}.css': typeof cssPalettesV1PreservedSeedChar123tertiaryChar125DotcssRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -496,6 +516,7 @@ export interface FileRouteTypes {
     | '/manage/data/'
     | '/manage/review/'
     | '/palettes/v1/$seed/{$tertiary}.css'
+    | '/palettes/v1/preserved/{$hex}.css'
     | '/manage/keysets/edit/$id'
     | '/manage/review/$type/$id'
     | '/manage/users/'
@@ -507,6 +528,7 @@ export interface FileRouteTypes {
     | '/manage/data/regions/'
     | '/manage/data/vendors/'
     | '/my-sets/collections/'
+    | '/palettes/v1/preserved/$seed/{$tertiary}.css'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -540,6 +562,7 @@ export interface FileRouteTypes {
     | '/manage/data'
     | '/manage/review'
     | '/palettes/v1/$seed/{$tertiary}.css'
+    | '/palettes/v1/preserved/{$hex}.css'
     | '/manage/keysets/edit/$id'
     | '/manage/review/$type/$id'
     | '/manage/users'
@@ -551,6 +574,7 @@ export interface FileRouteTypes {
     | '/manage/data/regions'
     | '/manage/data/vendors'
     | '/my-sets/collections'
+    | '/palettes/v1/preserved/$seed/{$tertiary}.css'
   id:
     | '__root__'
     | '/_signed-in'
@@ -589,6 +613,7 @@ export interface FileRouteTypes {
     | '/_signed-in/manage/data/'
     | '/_signed-in/manage/review/'
     | '/(css)/palettes/v1/$seed/{$tertiary}.css'
+    | '/(css)/palettes/v1/preserved/{$hex}.css'
     | '/_signed-in/manage/keysets/edit/$id'
     | '/_signed-in/manage/review/$type/$id'
     | '/_signed-in/manage/_admin/users/'
@@ -600,6 +625,7 @@ export interface FileRouteTypes {
     | '/_signed-in/manage/data/regions/'
     | '/_signed-in/manage/data/vendors/'
     | '/_signed-in/my-sets/_tabs/collections/'
+    | '/(css)/palettes/v1/preserved/$seed/{$tertiary}.css'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -619,6 +645,8 @@ export interface RootRouteChildren {
   cssPalettesV1Char123hexChar125DotcssRoute: typeof cssPalettesV1Char123hexChar125DotcssRoute
   keysetsKeysetsIdChar123DisplayNameChar125Route: typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   cssPalettesV1SeedChar123tertiaryChar125DotcssRoute: typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRoute
+  cssPalettesV1PreservedChar123hexChar125DotcssRoute: typeof cssPalettesV1PreservedChar123hexChar125DotcssRoute
+  cssPalettesV1PreservedSeedChar123tertiaryChar125DotcssRoute: typeof cssPalettesV1PreservedSeedChar123tertiaryChar125DotcssRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -875,6 +903,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof cssPalettesV1SeedChar123tertiaryChar125DotcssRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(css)/palettes/v1/preserved/{$hex}.css': {
+      id: '/(css)/palettes/v1/preserved/{$hex}.css'
+      path: '/palettes/v1/preserved/{$hex}.css'
+      fullPath: '/palettes/v1/preserved/{$hex}.css'
+      preLoaderRoute: typeof cssPalettesV1PreservedChar123hexChar125DotcssRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_signed-in/manage/_admin/users/': {
       id: '/_signed-in/manage/_admin/users/'
       path: '/users'
@@ -951,6 +986,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/my-sets/collections/'
       preLoaderRoute: typeof SignedInMySetsTabsCollectionsIndexRouteImport
       parentRoute: typeof SignedInMySetsTabsRouteRoute
+    }
+    '/(css)/palettes/v1/preserved/$seed/{$tertiary}.css': {
+      id: '/(css)/palettes/v1/preserved/$seed/{$tertiary}.css'
+      path: '/palettes/v1/preserved/$seed/{$tertiary}.css'
+      fullPath: '/palettes/v1/preserved/$seed/{$tertiary}.css'
+      preLoaderRoute: typeof cssPalettesV1PreservedSeedChar123tertiaryChar125DotcssRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -1133,6 +1175,10 @@ const rootRouteChildren: RootRouteChildren = {
     keysetsKeysetsIdChar123DisplayNameChar125Route,
   cssPalettesV1SeedChar123tertiaryChar125DotcssRoute:
     cssPalettesV1SeedChar123tertiaryChar125DotcssRoute,
+  cssPalettesV1PreservedChar123hexChar125DotcssRoute:
+    cssPalettesV1PreservedChar123hexChar125DotcssRoute,
+  cssPalettesV1PreservedSeedChar123tertiaryChar125DotcssRoute:
+    cssPalettesV1PreservedSeedChar123tertiaryChar125DotcssRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

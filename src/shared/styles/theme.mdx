@@ -87,7 +87,7 @@ small-text use. Check light/dark and standard/medium/high contrast, not only the
 
 ## Project implementation
 
-`theme.css` selects the exported schemes with `color-scheme`, `light-dark()`, and
+`theme.css` selects the generated schemes with `color-scheme`, `light-dark()`, and
 `data-theme` / `data-contrast`. Storybook's Theme and Contrast menus exercise those
 same tokens. "System" follows OS preferences; this is **not** a wallpaper-based
 dynamic colour generator.
@@ -96,10 +96,12 @@ Text carets and selections use the primary colour of the nearest palette scope.
 The caret rule has no specificity, so components can still override it, such as
 the error caret of an invalid text field.
 
-The Figma exports contain system colours only. The generator produces both extended
-colour families from Material 500 seeds and the project-specific beige seed (`#d6c3a3`).
-Change source exports, shared seeds or the generator and run
-`vp run generate-palette`; do not edit `palette.gen.css` or add extended colours to the exports.
+The generator builds the system colours from a primary seed, `#009688` (Material teal 500),
+and a tertiary seed, `#ffab91` (Material deep orange 200), both at Tonal Spot's fixed chroma
+of 36. It also produces both extended colour families from Material 500 seeds and the
+project-specific beige seed (`#d6c3a3`).
+Change the seeds or the generator and run `vp run generate-palette`; do not edit
+`palette.gen.css`.
 The generator also emits per-scheme lightness flags used by the
 [foreground grade](../../../docs/foreground-grade.md).
 
