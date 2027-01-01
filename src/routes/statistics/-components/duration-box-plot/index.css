@@ -1,5 +1,6 @@
 .duration-box-plot {
-  --duration-box-plot-box: var(--md-sys-color-primary-container);
+  /* The pairing of MD3's slider tracks. Primary-container can match primary, hiding the median. */
+  --duration-box-plot-box: var(--md-sys-color-secondary-container);
   --duration-box-plot-line: var(--md-sys-color-primary);
   --duration-box-plot-overall-median: var(--md-sys-color-tertiary);
 

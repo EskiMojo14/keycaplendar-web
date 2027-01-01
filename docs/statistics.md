@@ -211,6 +211,8 @@ plot needs every value anyway.
   longer sets sit at its edge; the boxes still use every set. A dashed line marks
   the median of every measured set, including those outside the groups shown. It
   sits behind the boxes so it can't hide a group's own median.
+  Boxes pair `secondary-container` with `primary` lines, as MD3's sliders do,
+  because `primary-container` can match `primary` and hide the median.
 - Its table view lists every group's averages, sortable by any of them.
 - When no measured set has a known group, the breakdown shows an empty state.
 
