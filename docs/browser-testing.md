@@ -106,6 +106,11 @@ Story lookups such as `findByRole` and `waitFor` wait up to five seconds, set in
 - **Lazily loaded content:** in stories that open it, import the module the
   component loads on demand. Otherwise the first story to open it has to load it
   before its lookup times out.
+- **Content prepared while hidden:** wait for it to load before opening it in a
+  story, as Explore's filter stories do. Storybook wraps clicks in a synchronous
+  `act`, after which React may never retry content that was still suspended, so
+  it stays on its loading state however long the lookup waits. The application
+  isn't affected.
 - **Requests in sequence:** stories don't run route loaders, so nothing is
   preloaded. A story's first lookup has to outlast every request the component
   makes in turn, so several slow responses can exceed its timeout.
