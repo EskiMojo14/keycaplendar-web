@@ -208,6 +208,10 @@
   @media (forced-colors: active) {
     > :is(.split-button__leading, .split-button__trailing) {
       border: 1px solid ButtonText;
+
+      &:is(:disabled, [aria-disabled="true"]) {
+        border-color: GrayText;
+      }
     }
 
     .split-button__trailing[aria-expanded="true"] {
