@@ -56,22 +56,26 @@ const surfaces: Array<Swatch> = [
 ];
 const containers: Array<Swatch> = [
   {
-    label: "Surf. Container Lowest",
+    label: "Surface Container Lowest",
     background: "surface-container-lowest",
     foreground: "on-surface",
   },
-  { label: "Surf. Container Low", background: "surface-container-low", foreground: "on-surface" },
-  { label: "Surf. Container", background: "surface-container", foreground: "on-surface" },
-  { label: "Surf. Container High", background: "surface-container-high", foreground: "on-surface" },
+  { label: "Surface Container Low", background: "surface-container-low", foreground: "on-surface" },
+  { label: "Surface Container", background: "surface-container", foreground: "on-surface" },
   {
-    label: "Surf. Container Highest",
+    label: "Surface Container High",
+    background: "surface-container-high",
+    foreground: "on-surface",
+  },
+  {
+    label: "Surface Container Highest",
     background: "surface-container-highest",
     foreground: "on-surface",
   },
 ];
 const outlines: Array<Swatch> = [
   { label: "On Surface", background: "on-surface", foreground: "surface" },
-  { label: "On Surface Var.", background: "on-surface-variant", foreground: "surface-variant" },
+  { label: "On Surface Variant", background: "on-surface-variant", foreground: "surface-variant" },
   { label: "Outline", background: "outline", foreground: "surface" },
   { label: "Outline Variant", background: "outline-variant", foreground: "on-surface-variant" },
 ];
@@ -114,18 +118,50 @@ function AccentColumn({ accent }: { accent: Accent }) {
   );
 }
 
+function FixedColumn({ accent }: { accent: (typeof accents)[number] }) {
+  const label = accent.charAt(0).toUpperCase() + accent.slice(1);
+  return (
+    <section className="theme-fixed" aria-label={`${label} fixed colours`}>
+      <ColorSwatch
+        label={`${label} Fixed`}
+        background={`${accent}-fixed`}
+        foreground={`on-${accent}-fixed`}
+      />
+      <ColorSwatch
+        label={`${label} Fixed Dim`}
+        background={`${accent}-fixed-dim`}
+        foreground={`on-${accent}-fixed`}
+      />
+      <ColorSwatch
+        label={`On ${label} Fixed`}
+        background={`on-${accent}-fixed`}
+        foreground={`${accent}-fixed`}
+      />
+      <ColorSwatch
+        label={`On ${label} Fixed Variant`}
+        background={`on-${accent}-fixed-variant`}
+        foreground={`${accent}-fixed`}
+      />
+    </section>
+  );
+}
+
+/** Laid out like the diagram of all colour roles in Material's guidelines. */
 function ThemePalette() {
   return (
     <main className="theme-palette">
-      <div className="theme-accents">
+      <div className="theme-roles">
         <div className="theme-accent-group">
           {accents.map((accent) => (
             <AccentColumn accent={accent} key={accent} />
           ))}
         </div>
         <AccentColumn accent="error" />
-      </div>
-      <div className="theme-surfaces">
+        <div className="theme-accent-group theme-fixed-group">
+          {accents.map((accent) => (
+            <FixedColumn accent={accent} key={accent} />
+          ))}
+        </div>
         <section className="theme-surface-group" aria-label="Surface colours">
           <div className="theme-surface-row">
             {surfaces.map((swatch) => (
@@ -153,38 +189,6 @@ function ThemePalette() {
           </div>
         </section>
       </div>
-      <section className="theme-token-section" aria-labelledby="theme-fixed-heading">
-        <h2 id="theme-fixed-heading">Fixed colours</h2>
-        <div className="theme-fixed-grid">
-          {accents.map((accent) => {
-            const label = accent.charAt(0).toUpperCase() + accent.slice(1);
-            return (
-              <section className="theme-accent" aria-label={`${label} fixed colours`} key={accent}>
-                <ColorSwatch
-                  label={`${label} Fixed`}
-                  background={`${accent}-fixed`}
-                  foreground={`on-${accent}-fixed`}
-                />
-                <ColorSwatch
-                  label={`On ${label} Fixed`}
-                  background={`on-${accent}-fixed`}
-                  foreground={`${accent}-fixed`}
-                />
-                <ColorSwatch
-                  label={`${label} Fixed Dim`}
-                  background={`${accent}-fixed-dim`}
-                  foreground={`on-${accent}-fixed-variant`}
-                />
-                <ColorSwatch
-                  label={`On ${label} Fixed Variant`}
-                  background={`on-${accent}-fixed-variant`}
-                  foreground={`${accent}-fixed-dim`}
-                />
-              </section>
-            );
-          })}
-        </div>
-      </section>
       {extendedVariants.map(({ variant, heading, infix }) => (
         <section
           className="theme-token-section"
