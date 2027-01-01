@@ -24,7 +24,8 @@ export function setupRootRefresh({ router, queryClient }: RootRefreshOptions) {
   const accountKey = getCurrentAccount().queryKey;
   const accountHash = hashKey(accountKey);
   const preferencesPrefix = getPreferences().queryKey[0];
-  let refreshedWhileLoading = false;
+  // A refresh that arrives during a navigation waits for it to resolve.
+  let phase: "settled" | "refresh-waiting" = "settled";
 
   function applyRefreshes() {
     const root = router.state.matches.find((match) => match.routeId === rootRouteId);
@@ -56,15 +57,15 @@ export function setupRootRefresh({ router, queryClient }: RootRefreshOptions) {
     if (queryHash !== accountHash && queryKey[0] !== preferencesPrefix) return;
     // The loading navigation already read the stale copy, so check again once it resolves.
     if (router.state.isLoading) {
-      refreshedWhileLoading = true;
+      phase = "refresh-waiting";
       return;
     }
     applyRefreshes();
   });
 
   router.subscribe("onResolved", () => {
-    if (!refreshedWhileLoading) return;
-    refreshedWhileLoading = false;
+    if (phase === "settled") return;
+    phase = "settled";
     applyRefreshes();
   });
 }

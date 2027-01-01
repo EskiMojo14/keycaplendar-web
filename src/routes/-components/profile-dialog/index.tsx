@@ -40,6 +40,11 @@ function useObjectUrl(file: File | null) {
   return url;
 }
 
+/** Only a newly chosen file uploads, so discarding it returns to the previous source. */
+type PictureChoice =
+  | { kind: "source"; source: AvatarSource }
+  | { kind: "file"; file: File; previousSource: AvatarSource };
+
 interface ProfileFormProps {
   account: Account;
   formId: string;
@@ -61,11 +66,12 @@ function ProfileForm({
   const fileRef = useRef<HTMLInputElement>(null);
   const avatarMessageId = useId();
   const [displayName, setDisplayName] = useState(metadata.display_name ?? "");
-  const [source, setSource] = useState<AvatarSource>(metadata.avatar_source);
-  const [file, setFile] = useState<File | null>(null);
-  // The choice to return to when a chosen file is discarded, since only a selected file uploads.
-  const [sourceBeforeFile, setSourceBeforeFile] = useState<AvatarSource>(source);
-  const fileUrl = useObjectUrl(file);
+  const [picture, setPicture] = useState<PictureChoice>({
+    kind: "source",
+    source: metadata.avatar_source,
+  });
+  const source = picture.kind === "file" ? "custom" : picture.source;
+  const fileUrl = useObjectUrl(picture.kind === "file" ? picture.file : null);
   // Without a display name, an email-only account is named by its email address.
   const fallbackName = provider.name ?? account.email ?? account.name;
 
@@ -78,15 +84,13 @@ function ProfileForm({
 
   function chooseSource(next: Exclude<AvatarSource, "custom">) {
     if (fileRef.current) fileRef.current.value = "";
-    setFile(null);
     onImageErrorChange(undefined);
-    setSource(next);
+    setPicture({ kind: "source", source: next });
   }
 
   function discardFile() {
-    if (!file) return;
-    setFile(null);
-    setSource(sourceBeforeFile);
+    if (picture.kind !== "file") return;
+    setPicture({ kind: "source", source: picture.previousSource });
   }
 
   function chooseFile(input: HTMLInputElement) {
@@ -105,9 +109,8 @@ function ProfileForm({
       discardFile();
       return;
     }
-    if (!file) setSourceBeforeFile(source);
-    setFile(selected);
-    setSource("custom");
+    const previousSource = picture.kind === "file" ? picture.previousSource : picture.source;
+    setPicture({ kind: "file", file: selected, previousSource });
   }
 
   return (

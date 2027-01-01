@@ -519,10 +519,35 @@ function AccountAction({ account, accountLoading }: AccountActionProps) {
   );
 }
 
+/** The session as the browser client last reported it. */
+type BrowserSession =
+  | { status: "unknown" }
+  | { status: "signed-out" }
+  | { status: "signed-in"; user: AccountSource };
+
+interface SessionAccount {
+  account: Account | null;
+  /** Whether the browser has signed in to an account that the server has yet to return. */
+  loading: boolean;
+}
+
+/** Combines the browser's session with the account the server rendered, which has its profile. */
+function resolveSessionAccount(
+  session: BrowserSession,
+  serverAccount: Account | null,
+): SessionAccount {
+  if (session.status === "unknown") return { account: serverAccount, loading: false };
+  if (session.status === "signed-out") return { account: null, loading: false };
+  if (serverAccount?.id !== session.user.id) return { account: null, loading: true };
+  const { metadata, roles } = serverAccount;
+  const account = { ...getAccount({ ...session.user, metadata }), metadata, roles };
+  return { account, loading: false };
+}
+
 export function RootLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { supabase, queryClient } = router.options.context;
-  const [sessionAccount, setSessionAccount] = useState<AccountSource | null | undefined>(undefined);
+  const [session, setSession] = useState<BrowserSession>({ status: "unknown" });
   const { colorStyle } = useColorStyle();
   const { appBar, fab, routePalette, initialAccount, hideMobileNavigation, contentWidth, pane } =
     useMatches({
@@ -574,17 +599,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
       },
     });
   const palette = routePalette && paletteLink({ ...routePalette, style: colorStyle }).selector;
-  const account =
-    sessionAccount === undefined
-      ? initialAccount
-      : sessionAccount && initialAccount?.id === sessionAccount.id
-        ? {
-            ...getAccount({ ...sessionAccount, metadata: initialAccount.metadata }),
-            metadata: initialAccount.metadata,
-            roles: initialAccount.roles,
-          }
-        : null;
-  const accountLoading = Boolean(sessionAccount && sessionAccount.id !== initialAccount?.id);
+  const { account, loading: accountLoading } = resolveSessionAccount(session, initialAccount);
   // Returning to Statistics keeps the current view, as the other tabbed destinations do.
   const statisticsTab =
     useLocation({
@@ -598,12 +613,17 @@ export function RootLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     let currentUserId = initialAccount?.id;
     let refreshTimer: number | undefined;
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      const user = session?.user;
+    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      const user = nextSession?.user;
       const sessionChanged = user?.id !== currentUserId;
       currentUserId = user?.id;
-      setSessionAccount(
-        user ? { id: user.id, email: user.email, userMetadata: user.user_metadata } : null,
+      setSession(
+        user
+          ? {
+              status: "signed-in",
+              user: { id: user.id, email: user.email, userMetadata: user.user_metadata },
+            }
+          : { status: "signed-out" },
       );
       if (
         !sessionChanged &&
