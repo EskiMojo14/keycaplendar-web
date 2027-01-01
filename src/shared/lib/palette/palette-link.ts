@@ -7,6 +7,12 @@ export interface SeedPalette {
   preservePrimaryChroma?: boolean;
 }
 
+/**
+ * The versioned path of every palette stylesheet. Increment the version here, in the route paths
+ * and in the cache ID whenever the generated output changes.
+ */
+export const palettesPath = "/palettes/v2";
+
 /** The path segment and selector suffix of palettes that keep their primary seed's chroma. */
 const preserved = "preserved";
 
@@ -36,6 +42,6 @@ export function paletteLink({ primary, accent, preservePrimaryChroma }: SeedPale
     .join("/");
   return {
     selector: paletteSelector({ hex, tertiaryHex, preservePrimaryChroma }),
-    href: `/palettes/v1/${path}.css`,
+    href: `${palettesPath}/${path}.css`,
   };
 }

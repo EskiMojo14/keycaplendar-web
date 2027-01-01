@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { paletteStylesheetResponse } from "#/shared/lib/palette/palette-response";
 
-export const Route = createFileRoute("/(css)/palettes/v1/preserved/$seed/{$tertiary}.css")({
+export const Route = createFileRoute("/(css)/palettes/v2/preserved/$seed/{$tertiary}.css")({
   server: {
     handlers: {
       GET: ({ params }) =>

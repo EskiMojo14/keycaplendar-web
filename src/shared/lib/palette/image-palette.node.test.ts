@@ -196,6 +196,12 @@ test("keeps a primary seed's chroma only when asked", () => {
   expect(lightPrimary("#808080", true)).toBe("#5e5e5e");
 });
 
+test("gives a generated tertiary the same chroma as the primary", () => {
+  expect(seedToMaterialPalette("#3f51b5")["--md-sys-color-tertiary"]).toMatch(
+    /^light-dark\(#824c76, /,
+  );
+});
+
 test("returns no seed or palette for a grayscale image", () => {
   const image = { width: 1, height: 1, data: new Uint8Array([128, 128, 128, 255]) };
   expect(imageToSeedColor(image)).toBeNull();

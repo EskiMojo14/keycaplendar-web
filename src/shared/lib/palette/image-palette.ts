@@ -104,9 +104,14 @@ export function materialPaletteRoles() {
 
 /** The chroma Tonal Spot gives every primary palette, whatever its seed's own chroma. */
 const tonalSpotChroma = 36;
+/** How far Tonal Spot turns the primary seed's hue to generate a tertiary one, in degrees. */
+const tertiaryHueRotation = 60;
 
 export interface SeedPaletteOptions {
-  /** Supplies the tertiary palette, which otherwise follows the primary seed. */
+  /**
+   * Supplies the tertiary palette. Otherwise it's generated from the primary seed's hue, with the
+   * primary's chroma rather than Tonal Spot's weaker tertiary, to match the default theme.
+   */
   tertiarySeed?: string;
   /** Keeps the primary seed's chroma rather than Tonal Spot's. Defaults to `false`. */
   preservePrimaryChroma?: boolean;
@@ -133,7 +138,10 @@ function createMaterialPalette(
   const primaryPalette = seedTonalPalette(sourceColorHct, preservePrimaryChroma);
   const tertiaryPalette =
     tertiarySeed === undefined
-      ? undefined
+      ? TonalPalette.fromHueAndChroma(
+          (sourceColorHct.hue + tertiaryHueRotation) % 360,
+          tonalSpotChroma,
+        )
       : seedTonalPalette(hctFromSeedColor(tertiarySeed), preserveTertiaryChroma);
   const scheme = (isDark: boolean) =>
     new DynamicScheme({

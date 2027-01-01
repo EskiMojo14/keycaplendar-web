@@ -62,6 +62,10 @@ own chroma: a vivid red stays vivid and a grey stays grey. The secondary and
 neutral palettes always use Tonal Spot's chroma, and so does the default theme's
 tertiary seed (`preserveTertiaryChroma: false`).
 
+Without a tertiary seed, the tertiary palette turns the primary seed's hue by 60°,
+as Tonal Spot does, but uses a chroma of 36 rather than Tonal Spot's 24, so that
+it's as strong as the default theme's tertiary.
+
 The tertiary seed's hue and chroma inform the generated roles; the displayed
 colours vary with theme and contrast and are not exact colour matches.
 
@@ -154,12 +158,12 @@ The seed colour always comes from the 16:9 thumbnail.
 ## Palette stylesheets
 
 To theme content without shipping the generator to the client,
-link `/palettes/v1/<hex>.css`, where `<hex>` is the stored seed without `#`.
+link `/palettes/v2/<hex>.css`, where `<hex>` is the stored seed without `#`.
 Then mark the themed container with a matching `data-palette` attribute:
 
 ```tsx
 head: (() => ({
-  links: [{ rel: "stylesheet", href: `/palettes/v1/${seedColor.slice(1)}.css` }],
+  links: [{ rel: "stylesheet", href: `/palettes/v2/${seedColor.slice(1)}.css` }],
 }),
   (<section data-palette={seedColor.slice(1)}>Keyset-themed content</section>));
 ```
@@ -181,20 +185,22 @@ browsers and are kept in Netlify's durable CDN cache, shared by every edge, so
 functions only generate a stylesheet the first time any visitor requests it.
 The extended-colour and harmonised-colour stylesheets use the same caching.
 Each response sets a `Netlify-Cache-ID` naming its family and URL version,
-such as `palettes-v1`, so deploys do not invalidate the CDN copy.
-Increment the `v1` path segment, and its cache ID, whenever the generated output
+such as `palettes-v2`, so deploys do not invalidate the CDN copy.
+Increment the version path segment, and its cache ID, whenever the generated output
 changes, such as after upgrading Material Color Utilities or changing the role
-list or lightness flags. Otherwise, browsers and the CDN will keep serving stale
-palettes; a deploy alone does not refresh them. To discard CDN copies without
-a version change, purge the cache ID as a Netlify cache tag. Don't link
+list or lightness flags. The palette path is `palettesPath` in
+`palette-link.ts`, which the route paths must match. Otherwise, browsers and the
+CDN will keep serving stale palettes; a deploy alone does not refresh them. To
+discard CDN copies without a version change, purge the cache ID as a Netlify
+cache tag. Don't link
 a stylesheet when the seed is `null`; the default theme applies.
 
 To supply a custom tertiary seed, link
-`/palettes/v1/<primary-hex>/<tertiary-hex>.css` and use both hex values,
+`/palettes/v2/<primary-hex>/<tertiary-hex>.css` and use both hex values,
 separated by a dot, in `data-palette`:
 
 ```tsx
-<link rel="stylesheet" href="/palettes/v1/514064/eec06e.css" />
+<link rel="stylesheet" href="/palettes/v2/514064/eec06e.css" />
 <section data-palette="514064.eec06e">Keyset-themed content</section>
 ```
 
@@ -203,8 +209,8 @@ stylesheet uses the same theme, contrast and cache behaviour as the single-seed
 stylesheet and can coexist with it.
 
 To keep the primary seed's chroma, add a `preserved` segment before it, as in
-`/palettes/v1/preserved/<primary-hex>.css` or
-`/palettes/v1/preserved/<primary-hex>/<tertiary-hex>.css`, and end the
+`/palettes/v2/preserved/<primary-hex>.css` or
+`/palettes/v2/preserved/<primary-hex>/<tertiary-hex>.css`, and end the
 `data-palette` value with `.preserved`. `paletteLink` in
 `src/shared/lib/palette/palette-link.ts` returns the matching URL and
 `data-palette` value for any combination.
