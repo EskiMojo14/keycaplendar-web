@@ -4,7 +4,7 @@ import { extendedColorSeeds } from "#/shared/constants/colors";
 
 import { extendedColorTokens } from "./extended-color";
 import type { ExtendedColorTokens } from "./extended-color";
-import { seedToMaterialPalette } from "./image-palette";
+import { seedToMaterialRoles } from "./image-palette";
 import type { MaterialPalettes } from "./image-palette";
 import { schemeLightnessTokens } from "./lightness-tokens";
 
@@ -31,6 +31,8 @@ const roles = [
   ["on-color-container", "onColorContainer", "--md-sys-color-on-primary-container"],
 ] as const satisfies ReadonlyArray<readonly [string, keyof ExtendedColorTokens, string]>;
 
+const tonalProperties = new Set<string>(roles.map(([, , property]) => property));
+
 const hexColorPattern = /#[0-9a-f]{6}/g;
 
 function harmonize(seed: string, source: string): string {
@@ -50,7 +52,10 @@ export function namedExtendedColorTokens({
   for (const [color, colorSeed] of extendedColorSeeds()) {
     const seed = harmonizeWith === undefined ? colorSeed : harmonize(colorSeed, harmonizeWith);
     const original = extendedColorTokens(seed, contrast);
-    const tonal = harmonizeWith === undefined ? undefined : seedToMaterialPalette(seed, contrast);
+    const tonal =
+      harmonizeWith === undefined
+        ? undefined
+        : seedToMaterialRoles(seed, { contrast, properties: tonalProperties });
     for (const [role, originalRole, tonalRole] of roles) {
       for (const [variant, value] of [
         ["", original[originalRole]],

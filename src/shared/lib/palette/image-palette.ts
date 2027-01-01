@@ -174,12 +174,13 @@ function createMaterialPalette(
   seedColor: string,
   contrast: keyof MaterialPalettes,
   options: SeedPaletteOptions = {},
+  roles = materialPaletteRoles(),
 ): MaterialPaletteStyles {
   const primary = hctFromSeedColor(seedColor);
   const light = createScheme(primary, contrastLevels[contrast], false, options);
   const dark = createScheme(primary, contrastLevels[contrast], true, options);
   const styles: MaterialPaletteStyles = {};
-  for (const { role, property } of materialPaletteRoles()) {
+  for (const { role, property } of roles) {
     const lightArgb = role.getArgb(light);
     const darkArgb = role.getArgb(dark);
     const lightColor = hexFromArgb(lightArgb);
@@ -197,6 +198,19 @@ export function seedToMaterialPalette(
   options?: SeedPaletteOptions,
 ): MaterialPaletteStyles {
   return createMaterialPalette(seedColor, contrast, options);
+}
+
+/** Generates only some of a palette's roles, which is far quicker when many seeds need a few each. */
+export function seedToMaterialRoles(
+  seedColor: string,
+  {
+    contrast,
+    properties,
+    ...options
+  }: SeedPaletteOptions & { contrast: keyof MaterialPalettes; properties: ReadonlySet<string> },
+): MaterialPaletteStyles {
+  const roles = materialPaletteRoles().filter(({ property }) => properties.has(property));
+  return createMaterialPalette(seedColor, contrast, options, roles);
 }
 
 export function seedToMaterialPalettes(
