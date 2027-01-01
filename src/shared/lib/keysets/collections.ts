@@ -145,22 +145,16 @@ interface NewCollection extends CollectionDetails {
 export function createCollection({ supabase, accountId }: CollectionAccount, keysetId?: string) {
   return mutationOptions({
     mutationFn: async ({ name, icon, shared }: NewCollection) => {
-      const { data } = await supabase
-        .from("collections")
-        .insert({ name, icon, share_token: shared ? createShareToken() : null })
-        .select("id, share_token")
-        .single()
+      const shareToken = shared ? createShareToken() : null;
+      const { data: id } = await supabase
+        .rpc("create_collection", {
+          p_name: name,
+          p_icon: icon,
+          p_share_token: shareToken ?? undefined,
+          p_keyset_id: keysetId,
+        })
         .throwOnError();
-      if (keysetId !== undefined) {
-        try {
-          await addToCollection(supabase, { collection_id: data.id, keyset_id: keysetId });
-        } catch (error) {
-          // Trying again creates another collection, so don't leave this one behind.
-          await supabase.from("collections").delete().eq("id", data.id);
-          throw error;
-        }
-      }
-      return { id: data.id, shareToken: data.share_token };
+      return { id, shareToken };
     },
     onSettled: (_data, _error, _collection, _result, { client }) =>
       invalidateCollections(client, accountId),

@@ -792,9 +792,10 @@ Authenticated users can manage only their own collections and items. A
 collection's nullable, unique `share_token` is unset by default, and neither
 anonymous nor other authenticated users can read a collection directly, even
 when it has a token.
-Create a collection and its items in separate statements (which may share a
-transaction): the item policy cannot see a collection created in the same
-statement.
+The `create_collection` RPC creates a collection, with its first keyset if one is
+given, in one transaction, so a failure leaves nothing behind. It inserts the
+collection and its item in separate statements, because the item policy cannot
+see a collection created in the same statement.
 
 Each collection has a unique `short_id`, generated in the same way as a keyset's,
 which identifies it in its owner's URLs (`/my-sets/collections/<short ID>`). It
@@ -812,8 +813,8 @@ keyset from its detail page. There, **Save to collection** looks
 selected when any of them contains the keyset, and opens a list of the
 collections, saving each choice as it is made; **New collection** closes the list
 and opens the form in its place, and the new collection contains the keyset. A
-collection is private unless its owner chooses otherwise. The browser reads and writes the tables directly
-under RLS, through [`collections.ts`](../src/shared/lib/keysets/collections.ts).
+collection is private unless its owner chooses otherwise. Apart from creation, the
+browser reads and writes the tables directly under RLS, through [`collections.ts`](../src/shared/lib/keysets/collections.ts).
 
 A collection is shared at `/collections/<share token>`. Sharing stores a new
 random token of 16 URL-safe characters (96 bits) and **Stop sharing** clears it, so an old link never
