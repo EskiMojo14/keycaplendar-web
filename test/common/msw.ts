@@ -49,7 +49,7 @@ const extendedColorStylesheetHandler = http.get("/extended-colors/v1/:hex.css", 
 });
 
 const harmonizedColorStylesheetHandler = http.get(
-  "/harmonized-colors/v1/:hex.css",
+  "/harmonized-colors/v2/:hex.css",
   ({ params }) => {
     const { hex } = params;
     if (typeof hex !== "string" || !isPaletteHex(hex)) {

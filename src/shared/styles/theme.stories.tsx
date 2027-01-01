@@ -77,7 +77,7 @@ const outlines: Array<Swatch> = [
   { label: "On Surface", background: "on-surface", foreground: "surface" },
   { label: "On Surface Variant", background: "on-surface-variant", foreground: "surface-variant" },
   { label: "Outline", background: "outline", foreground: "surface" },
-  { label: "Outline Variant", background: "outline-variant", foreground: "on-surface-variant" },
+  { label: "Outline Variant", background: "outline-variant", foreground: "on-surface" },
 ];
 const inverse: Array<Swatch> = [
   { label: "Inverse Surface", background: "inverse-surface", foreground: "inverse-on-surface" },
@@ -146,7 +146,10 @@ function FixedColumn({ accent }: { accent: (typeof accents)[number] }) {
   );
 }
 
-/** Laid out like the diagram of all colour roles in Material's guidelines. */
+/**
+ * Laid out like the diagram of all colour roles in Material's guidelines, plus the dim accents,
+ * which the diagram leaves out.
+ */
 function ThemePalette() {
   return (
     <main className="theme-palette">
@@ -162,6 +165,16 @@ function ThemePalette() {
             <FixedColumn accent={accent} key={accent} />
           ))}
         </div>
+        <section className="theme-dim-row" aria-label="Dim accent colours">
+          {([...accents, "error"] as const).map((accent) => (
+            <ColorSwatch
+              key={accent}
+              label={`${accent.charAt(0).toUpperCase() + accent.slice(1)} Dim`}
+              background={`${accent}-dim`}
+              foreground={`on-${accent}`}
+            />
+          ))}
+        </section>
         <section className="theme-surface-group" aria-label="Surface colours">
           <div className="theme-surface-row">
             {surfaces.map((swatch) => (

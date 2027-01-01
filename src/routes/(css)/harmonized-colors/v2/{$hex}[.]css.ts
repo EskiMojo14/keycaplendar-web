@@ -4,7 +4,7 @@ import { hexToHarmonizedColorStylesheet } from "#/shared/lib/palette/harmonized-
 import { isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
 import { immutableStylesheetResponse } from "#/shared/lib/palette/stylesheet-response";
 
-export const Route = createFileRoute("/(css)/harmonized-colors/v1/{$hex}.css")({
+export const Route = createFileRoute("/(css)/harmonized-colors/v2/{$hex}.css")({
   server: {
     handlers: {
       GET: ({ params }) => {
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/(css)/harmonized-colors/v1/{$hex}.css")({
           });
         }
         const stylesheet = hexToHarmonizedColorStylesheet(params.hex);
-        return immutableStylesheetResponse(stylesheet, { cacheId: "harmonized-colors-v1" });
+        return immutableStylesheetResponse(stylesheet, { cacheId: "harmonized-colors-v2" });
       },
     },
   },

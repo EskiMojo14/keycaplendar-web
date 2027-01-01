@@ -11,7 +11,7 @@ export interface SeedPalette {
  * The versioned path of every palette stylesheet. Increment the version here, in the route paths
  * and in the cache ID whenever the generated output changes.
  */
-export const palettesPath = "/palettes/v3";
+export const palettesPath = "/palettes/v4";
 
 /** The path segment and selector suffix of palettes that keep their primary seed's chroma. */
 const preserved = "preserved";

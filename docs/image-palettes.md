@@ -22,7 +22,7 @@ const pixels = {
 const seedColor = imageToSeedColor(pixels); // "#ff0000"
 const styles = seedColor === null ? undefined : seedToMaterialPalette(seedColor);
 
-// styles?.["--md-sys-color-primary"] === "light-dark(#904b40, #ffb4a8)"
+// styles?.["--md-sys-color-primary"] === "light-dark(#914b41, #ffb4a8)"
 const preview = <section style={styles}>Image-themed content</section>;
 ```
 
@@ -40,7 +40,7 @@ opaque pixels throw `RangeError`. If no colors qualify for a theme (as with a
 grayscale image), extraction returns `null`. Leave palette styles unset so the
 app's default theme applies.
 Palette generation takes a seed in the same format (others throw `RangeError`)
-and builds a Tonal Spot scheme without quantizing or scoring again.
+and builds a scheme without quantizing or scoring again.
 An optional tertiary seed in the same format supplies the tertiary tonal
 palette without changing the primary seed, and `preservePrimaryChroma` keeps the
 primary seed's own chroma:
@@ -55,24 +55,32 @@ const accented = seedToMaterialPalette("#514064", "standard", {
 const accentedContrasts = seedToMaterialPalettes("#514064", { tertiarySeed: "#eec06e" });
 ```
 
-Tonal Spot gives every primary palette a chroma of 36, whatever its seed's. That
-suits thumbnail seeds and custom seed colours, which only suggest a hue. Colours
-someone assigned to a keyset represent it, so its primary and accent keep their
-own chroma: a vivid red stays vivid and a grey stays grey. The secondary and
-neutral palettes always use Tonal Spot's chroma, and so does the default theme's
-tertiary seed (`preserveTertiaryChroma: false`).
+### Chroma of assigned and suggested colours
 
-Without a tertiary seed, the tertiary palette turns the primary seed's hue by 60°,
-as Tonal Spot does, but uses a chroma of 36 rather than Tonal Spot's 24, so that
-it's as strong as the default theme's tertiary.
+Every palette uses Material's Tonal Spot variant under the library's 2025 colour
+rules (`specVersion: "2025"`). How much of a seed's chroma it keeps depends on what
+the seed represents:
 
-The tertiary seed's hue and chroma inform the generated roles; the displayed
-colours vary with theme and contrast and are not exact colour matches.
+| Seeds                                                                       | Primary chroma | Tertiary without an accent                    |
+| --------------------------------------------------------------------------- | -------------- | --------------------------------------------- |
+| The default theme, custom seed colours, avatars, and keyset thumbnails      | Always 36      | The primary's hue turned by 60°, at chroma 36 |
+| Keysets with an assigned primary, and preferences saved from their palettes | The seed's own | The primary's hue, at half the seed's chroma  |
+
+Thumbnail and custom seeds only suggest a hue, so they take a fixed chroma. Their
+tertiary is stronger than Tonal Spot's standard 24, to match the default theme's.
+The default theme's own tertiary seed also takes a chroma of 36
+(`preserveTertiaryChroma: false`).
+
+Colours someone assigned to a keyset represent it, so `preservePrimaryChroma`
+keeps their strength. It also stops the secondary and neutral colours from being more
+colourful than the seed, so a grey keyset stays grey. One without an accent doesn't
+gain a hue that nobody chose.
+
+The other roles vary with theme and contrast and are not exact colour matches.
 
 The palette is a plain, serializable object of `--md-sys-color-*` properties,
-including every system role in the existing palette. It leaves out the library's
-`primary-dim`, `secondary-dim`, `tertiary-dim` and `error-dim`, which belong to
-Material's 2025 colour spec; our schemes use the 2021 spec. Each colour value is `light-dark(#rrggbb, #rrggbb)`, so it follows
+including every system role in the existing palette. Each colour value is
+`light-dark(#rrggbb, #rrggbb)`, so it follows
 the inherited `color-scheme`, including the project's theme preference. Each role also has
 `-is-light-in-light` and `-is-light-in-dark` flags (`"0"` or `"1"`) for the
 [foreground grade](foreground-grade.md), plus a `-is-light` alias that resolves
@@ -120,8 +128,8 @@ animated images. A selected primary palette colour still takes precedence.
 Keyset reads include their assigned colours, roles and hex values in the same
 request, including paginated catalogue results. Use the assigned primary's
 hex when present, otherwise the thumbnail seed. Use the assigned accent's
-hex as the tertiary seed when present. Assigned colours keep their own chroma,
-but a thumbnail seed does not. If neither primary nor thumbnail seed
+hex as the tertiary seed when present. An assigned primary
+[keeps its own chroma](#chroma-of-assigned-and-suggested-colours), but a thumbnail seed doesn't. If neither primary nor thumbnail seed
 is available, use the default theme even when an accent is assigned. When the
 keyset has no assigned primary or accent and its thumbnail seed is
 near-neutral (OKLCH chroma below 0.02, about HCT chroma 6), also use the
@@ -159,12 +167,12 @@ The seed colour always comes from the 16:9 thumbnail.
 ## Palette stylesheets
 
 To theme content without shipping the generator to the client,
-link `/palettes/v3/<hex>.css`, where `<hex>` is the stored seed without `#`.
+link `/palettes/v4/<hex>.css`, where `<hex>` is the stored seed without `#`.
 Then mark the themed container with a matching `data-palette` attribute:
 
 ```tsx
 head: (() => ({
-  links: [{ rel: "stylesheet", href: `/palettes/v3/${seedColor.slice(1)}.css` }],
+  links: [{ rel: "stylesheet", href: `/palettes/v4/${seedColor.slice(1)}.css` }],
 }),
   (<section data-palette={seedColor.slice(1)}>Keyset-themed content</section>));
 ```
@@ -186,7 +194,7 @@ browsers and are kept in Netlify's durable CDN cache, shared by every edge, so
 functions only generate a stylesheet the first time any visitor requests it.
 The extended-colour and harmonised-colour stylesheets use the same caching.
 Each response sets a `Netlify-Cache-ID` naming its family and URL version,
-such as `palettes-v3`, so deploys do not invalidate the CDN copy.
+such as `palettes-v4`, so deploys do not invalidate the CDN copy.
 Increment the version path segment, and its cache ID, whenever the generated output
 changes, such as after upgrading Material Color Utilities or changing the role
 list or lightness flags. The palette path is `palettesPath` in
@@ -197,11 +205,11 @@ cache tag. Don't link
 a stylesheet when the seed is `null`; the default theme applies.
 
 To supply a custom tertiary seed, link
-`/palettes/v3/<primary-hex>/<tertiary-hex>.css` and use both hex values,
+`/palettes/v4/<primary-hex>/<tertiary-hex>.css` and use both hex values,
 separated by a dot, in `data-palette`:
 
 ```tsx
-<link rel="stylesheet" href="/palettes/v3/514064/eec06e.css" />
+<link rel="stylesheet" href="/palettes/v4/514064/eec06e.css" />
 <section data-palette="514064.eec06e">Keyset-themed content</section>
 ```
 
@@ -210,8 +218,8 @@ stylesheet uses the same theme, contrast and cache behaviour as the single-seed
 stylesheet and can coexist with it.
 
 To keep the primary seed's chroma, add a `preserved` segment before it, as in
-`/palettes/v3/preserved/<primary-hex>.css` or
-`/palettes/v3/preserved/<primary-hex>/<tertiary-hex>.css`, and end the
+`/palettes/v4/preserved/<primary-hex>.css` or
+`/palettes/v4/preserved/<primary-hex>/<tertiary-hex>.css`, and end the
 `data-palette` value with `.preserved`. `paletteLink` in
 `src/shared/lib/palette/palette-link.ts` returns the matching URL and
 `data-palette` value for any combination.
@@ -420,13 +428,13 @@ contrast:
 | ---------------- | --------- | --------- |
 | Original         | `#bb1614` | `#5e5e5f` |
 | Harmonised       | `#a53c00` | `#5e5e5f` |
-| Harmonised tonal | `#8e4d30` | `#006874` |
+| Harmonised tonal | `#8f4d31` | `#006975` |
 
 Lightness always comes from the role, theme and contrast setting, so even an
 original colour doesn't match its seed exactly: Material's red 500 is `#f44336`.
 Never rely on colour alone to convey meaning.
 
-Inside a `[data-palette]` scope, link `/harmonized-colors/v1/<primary-hex>.css`
+Inside a `[data-palette]` scope, link `/harmonized-colors/v2/<primary-hex>.css`
 alongside the palette stylesheet. It redeclares every harmonised role for
 palettes with that primary, with or without a custom tertiary seed, so link one
 stylesheet per primary. Without it, the scope inherits its ancestor's
@@ -454,9 +462,16 @@ stylesheet fails.
 ## Storybook demo
 
 Open **Foundations / Image Palette / Custom Tertiary** to compare the
-generated tertiary palette with one from a custom tertiary seed, and with a
-primary that keeps its own chroma. Edit either
-seed and use the theme and contrast controls to explore the generated roles.
+generated tertiary palette with one from a custom tertiary seed, and with one that
+keeps the primary seed's chroma.
+Edit either seed and use the theme and contrast controls to explore the
+generated roles.
+
+Open **Foundations / Image Palette / Keyset Colours** to see how typical keyset
+colours look as thumbnail seeds and as assigned colours.
+
+Open **Foundations / Image Palette / Colour Styles** to compare the default theme
+in the four Material styles that have 2025 colour rules. The app uses Tonal Spot.
 
 Open **Foundations / Image Palette / Uploadable Image** to upload a local image
 and preview its palette on a card and buttons. Extraction uses a thumbnail with

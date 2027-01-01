@@ -72,6 +72,6 @@ export function keysetPalette(keyset: KeysetPaletteInput) {
     preservePrimaryChroma,
     ...paletteLink({ primary, accent, preservePrimaryChroma }),
     /** Named extended colours harmonised with the primary, for semantic colours such as statuses. */
-    harmonizedHref: `/harmonized-colors/v1/${primary.slice(1)}.css`,
+    harmonizedHref: `/harmonized-colors/v2/${primary.slice(1)}.css`,
   };
 }

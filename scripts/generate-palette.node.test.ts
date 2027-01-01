@@ -56,7 +56,7 @@ test("generates system and harmonised colours for each scheme", async () => {
     // Outside a palette scope, the harmonised family follows the default theme's primary.
     for (const { property, value, flags } of namedExtendedColorTokens({
       contrast: name,
-      harmonizeWith: "#006a60",
+      harmonizeWith: "#006b61",
     })) {
       expect(property).toContain("-harmonized-");
       expect(actual.get(property)).toBe(value);
@@ -144,10 +144,10 @@ test("harmonised tonal colours use a fixed chroma while presets keep grey's chro
   expect(values.get("--md-extended-color-grey-color")).toBe("light-dark(#5e5e5f, #c7c6c6)");
   expect(values.get("--md-extended-color-beige-color")).toBe("light-dark(#6b5d42, #d7c4a4)");
   expect(values.get("--md-extended-color-grey-harmonized-tonal-color")).toBe(
-    "light-dark(#006874, #82d3e0)",
+    "light-dark(#006975, #82d3e0)",
   );
   expect(values.get("--md-extended-color-red-harmonized-tonal-color")).toBe(
-    "light-dark(#8e4d30, #ffb597)",
+    "light-dark(#8f4d31, #ffb597)",
   );
 });
 
@@ -158,8 +158,8 @@ test("gives the default tertiary the same chroma as the primary", () => {
       values.set(decl.prop, decl.value);
     });
   });
-  expect(values.get("--md-sys-color-primary")).toBe("light-dark(#006a60, #82d5c8)");
-  expect(values.get("--md-sys-color-tertiary")).toBe("light-dark(#8f4c36, #ffb59e)");
+  expect(values.get("--md-sys-color-primary")).toBe("light-dark(#006b61, #82d5c8)");
+  expect(values.get("--md-sys-color-tertiary")).toBe("light-dark(#904c37, #ffb9a3)");
 });
 
 test("generated placeholders work with the configured PostCSS extend plugin", async () => {
@@ -170,7 +170,7 @@ test("generated placeholders work with the configured PostCSS extend plugin", as
     `,
     { from: undefined },
   );
-  expect(result.css).toContain(code.css`--md-sys-color-primary: light-dark(#006a60, #82d5c8)`);
+  expect(result.css).toContain(code.css`--md-sys-color-primary: light-dark(#006b61, #82d5c8)`);
   expect(result.css).not.toContain("%standard");
 });
 

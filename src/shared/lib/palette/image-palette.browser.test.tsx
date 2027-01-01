@@ -18,5 +18,5 @@ test("accepts real canvas ImageData", () => {
     data: new Uint8Array([255, 0, 0, 255]),
   });
   expect(styles).toEqual(expected);
-  expect(styles?.["--md-sys-color-primary"]).toBe("light-dark(#904b40, #ffb4a8)");
+  expect(styles?.["--md-sys-color-primary"]).toBe("light-dark(#914b41, #ffb4a8)");
 });

@@ -68,6 +68,9 @@ small-text use. Check light/dark and standard/medium/high contrast, not only the
   Do not use fixed fills as text/icons on surfaces: their surface contrast is not
   guaranteed. This project's exported contrast schemes can change fixed values;
   "fixed" does not mean immutable across contrast settings.
+- **Dim accents:** `primary-dim`, `secondary-dim`, `tertiary-dim`, and `error-dim` are
+  alternative shades from Material's 2025 colour rules. No component uses them. Don't put
+  text on them in dark themes, where the matching `on-*` role can fall below 4.5:1.
 - **Older exported roles:** `background`, `on-background`, and `surface-variant` remain
   available for compatibility. Prefer `surface`, `on-surface`, and tone-based
   surface containers for new UI. `on-surface-variant` is still a current text role.

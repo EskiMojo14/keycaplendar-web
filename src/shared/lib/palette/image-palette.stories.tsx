@@ -1,14 +1,27 @@
+import {
+  DynamicScheme,
+  Hct,
+  argbFromHex,
+  hexFromArgb,
+  TonalPalette,
+  Variant,
+} from "@material/material-color-utilities";
 import { startTransition, useEffect, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { Button } from "#/shared/components/buttons/button";
 import { Card } from "#/shared/components/card";
 import type { CardVariant } from "#/shared/components/card";
 import { ColorField } from "#/shared/components/color-picker";
+import { code } from "#/utils";
 import preview from "#storybook/preview";
 
-import { imageToSeedColor } from "./image-palette";
+import { contrastStylesheet } from "./contrast-stylesheet";
+import { imageToSeedColor, materialPaletteRoles } from "./image-palette";
+import { schemeLightnessTokens } from "./lightness-tokens";
 import { paletteLink } from "./palette-link";
+import type { SeedPalette } from "./palette-link";
 import { isPaletteHex } from "./palette-stylesheet";
 
 import "./image-palette.stories.css";
@@ -192,8 +205,8 @@ function CustomTertiaryDemo({ variant }: ImagePaletteDemoProps) {
       <header>
         <h1>Seed palettes</h1>
         <p>
-          Compare a generated tertiary colour with a custom one, and with a primary that keeps its
-          own chroma. Use the theme and contrast controls to explore the palettes.
+          Compare a generated tertiary colour with a custom one, and with assigned colours, which
+          keep their own chroma. Use the theme and contrast controls to explore the palettes.
         </p>
       </header>
       <ColorField
@@ -222,13 +235,13 @@ function CustomTertiaryDemo({ variant }: ImagePaletteDemoProps) {
               description: `Primary #${primaryHex}, tertiary #${tertiaryHex}`,
             },
             {
-              name: "Preserved primary",
+              name: "Assigned colours",
               palette: paletteLink({
                 primary: `#${primaryHex}`,
                 accent: `#${tertiaryHex}`,
                 preservePrimaryChroma: true,
               }),
-              description: `Primary #${primaryHex} at its own chroma, tertiary #${tertiaryHex}`,
+              description: `Primary #${primaryHex}, tertiary #${tertiaryHex}`,
             },
           ].map(({ name, palette, description }) => (
             <Card key={name} variant={variant} data-palette={palette.selector}>
@@ -251,6 +264,217 @@ function CustomTertiaryDemo({ variant }: ImagePaletteDemoProps) {
       ) : (
         <output>Enter both seed colours to preview the palettes.</output>
       )}
+    </div>
+  );
+}
+
+interface KeysetSeeds {
+  name: string;
+  primary: string;
+  accent?: string;
+}
+
+const keysetSeeds: Array<KeysetSeeds> = [
+  { name: "Lilac and gold", primary: "#dfcde7", accent: "#eec06e" },
+  { name: "Purple and gold", primary: "#514064", accent: "#eec06e" },
+  { name: "Red and navy", primary: "#c62828", accent: "#1e3a5f" },
+  { name: "Yellow and black", primary: "#f2c500", accent: "#2b2b2b" },
+  { name: "Black and red", primary: "#1a1a1a", accent: "#e53935" },
+  { name: "Teal only", primary: "#00695c" },
+  { name: "Red only", primary: "#c62828" },
+  { name: "Grey only", primary: "#808080" },
+];
+
+const swatches = [
+  { role: "primary", label: "Primary" },
+  { role: "secondary", label: "Secondary" },
+  { role: "tertiary", label: "Tertiary" },
+  { role: "error", label: "Error" },
+  { role: "primary-container", label: "Primary container" },
+  { role: "secondary-container", label: "Secondary container" },
+  { role: "tertiary-container", label: "Tertiary container" },
+  { role: "error-container", label: "Error container" },
+  { role: "primary-dim", label: "Primary dim" },
+  { role: "secondary-dim", label: "Secondary dim" },
+  { role: "tertiary-dim", label: "Tertiary dim" },
+  { role: "error-dim", label: "Error dim" },
+] as const;
+
+interface PaletteSampleProps {
+  name: string;
+  /** The `data-palette` value its stylesheet targets. */
+  selector: string;
+  stylesheet: ReactNode;
+  /** Names the keyset a sample belongs to, when several share a page. */
+  keyset?: string;
+}
+
+function PaletteSample({ name, selector, stylesheet, keyset }: PaletteSampleProps) {
+  const Heading = keyset ? "h3" : "h2";
+  return (
+    <section
+      aria-label={keyset ? `${keyset}: ${name}` : name}
+      data-palette={selector}
+      {...bem({ element: "sample" })}
+    >
+      {stylesheet}
+      <Heading>{name}</Heading>
+      <div {...bem({ element: "swatches" })}>
+        {swatches.map(({ role, label }) => (
+          <div key={role} {...bem({ element: "swatch", modifiers: [role] })}>
+            {label}
+          </div>
+        ))}
+      </div>
+      <Card>
+        <p>Text on a card in this palette.</p>
+        <footer>
+          <Button>Open page</Button>
+          <Button color="tonal">Share</Button>
+        </footer>
+      </Card>
+    </section>
+  );
+}
+
+interface LinkedPaletteSampleProps {
+  name: string;
+  keyset: string;
+  seeds: SeedPalette;
+}
+
+function LinkedPaletteSample({ name, keyset, seeds }: LinkedPaletteSampleProps) {
+  const { selector, href } = paletteLink(seeds);
+  return (
+    <PaletteSample
+      name={name}
+      keyset={keyset}
+      selector={selector}
+      stylesheet={<link rel="stylesheet" href={href} precedence="palette" />}
+    />
+  );
+}
+
+function KeysetColoursDemo() {
+  return (
+    <div {...bem({ modifiers: ["wide"] })}>
+      <header>
+        <h1>Keyset colours</h1>
+        <p>
+          The same colours as thumbnail seeds, which only suggest a hue, and as colours assigned to
+          a keyset, which represent it.
+        </p>
+      </header>
+      {keysetSeeds.map(({ name, primary, accent }) => (
+        <section key={name} aria-label={name} {...bem({ element: "keyset" })}>
+          <h2>
+            {[primary, accent].map(
+              (color) =>
+                color && (
+                  <span
+                    key={color}
+                    {...bem({ element: "source" })}
+                    style={{ backgroundColor: color }}
+                  />
+                ),
+            )}
+            {name}
+          </h2>
+          <div {...bem({ element: "pair" })}>
+            <LinkedPaletteSample keyset={name} name="Thumbnail seed" seeds={{ primary, accent }} />
+            <LinkedPaletteSample
+              keyset={name}
+              name="Assigned colours"
+              seeds={{ primary, accent, preservePrimaryChroma: true }}
+            />
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+interface ColourStyle {
+  name: string;
+  selector: string;
+  variant: Variant;
+  /** Uses the default theme's own palettes, rather than the ones the variant would choose. */
+  defaultPalettes?: boolean;
+}
+
+/** The variants that Material's 2025 rules cover. The library uses its 2021 rules for the others. */
+const colourStyles: Array<ColourStyle> = [
+  {
+    name: "Tonal Spot (used by the app)",
+    selector: "style-tonal-spot",
+    variant: Variant.TONAL_SPOT,
+    defaultPalettes: true,
+  },
+  { name: "Neutral", selector: "style-neutral", variant: Variant.NEUTRAL },
+  { name: "Vibrant", selector: "style-vibrant", variant: Variant.VIBRANT },
+  { name: "Expressive", selector: "style-expressive", variant: Variant.EXPRESSIVE },
+];
+
+const hctFromHex = (hex: string) => Hct.fromInt(argbFromHex(hex));
+
+/** The default theme's seeds in another style, which the app's own generator doesn't offer. */
+function colourStyleStylesheet({ selector, variant, defaultPalettes }: ColourStyle) {
+  const primary = hctFromHex("#009688");
+  const palettes = defaultPalettes && {
+    primaryPalette: TonalPalette.fromHueAndChroma(primary.hue, 36),
+    tertiaryPalette: TonalPalette.fromHueAndChroma(hctFromHex("#ffab91").hue, 36),
+  };
+  const declarations = (contrastLevel: number) => {
+    const options = {
+      sourceColorHct: primary,
+      variant,
+      specVersion: "2025",
+      contrastLevel,
+      ...palettes,
+    } as const;
+    const light = new DynamicScheme({ ...options, isDark: false });
+    const dark = new DynamicScheme({ ...options, isDark: true });
+    return materialPaletteRoles()
+      .flatMap(({ role, property }) => {
+        const lightArgb = role.getArgb(light);
+        const darkArgb = role.getArgb(dark);
+        return [
+          code.css`${property}:light-dark(${hexFromArgb(lightArgb)}, ${hexFromArgb(darkArgb)})`,
+          ...Object.entries(schemeLightnessTokens(property, lightArgb, darkArgb)).map(
+            ([flag, value]) => code.css`${flag}:${value}`,
+          ),
+        ];
+      })
+      .join(";");
+  };
+  return contrastStylesheet(`[data-palette="${selector}"]`, {
+    standard: declarations(0),
+    medium: declarations(0.5),
+    high: declarations(1),
+  });
+}
+
+function ColourStylesDemo() {
+  return (
+    <div {...bem({ modifiers: ["wide"] })}>
+      <header>
+        <h1>Colour styles</h1>
+        <p>The default theme’s seeds in each style that Material’s 2025 rules cover.</p>
+      </header>
+      <div {...bem({ element: "pair" })}>
+        {colourStyles.map((style) => (
+          <PaletteSample
+            key={style.selector}
+            name={style.name}
+            selector={style.selector}
+            stylesheet={
+              <style href={style.selector} precedence="palette">
+                {colourStyleStylesheet(style)}
+              </style>
+            }
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -280,7 +504,35 @@ export const CustomTertiary = meta.story({
     docs: {
       description: {
         story:
-          "Compare palettes from the same seeds with a generated tertiary, a custom tertiary, and a primary that keeps its own chroma.",
+          "Compare palettes from the same seeds with a generated tertiary, a custom tertiary, and assigned keyset colours, which keep their own chroma.",
+      },
+    },
+  },
+});
+
+export const KeysetColours = meta.story({
+  render: () => <KeysetColoursDemo />,
+  parameters: {
+    layout: "fullscreen",
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "Typical keyset colours as thumbnail seeds, which take a fixed chroma, beside the same colours assigned to a keyset, which keep their own. Use the theme and contrast toolbars to compare them in every setting.",
+      },
+    },
+  },
+});
+
+export const ColourStyles = meta.story({
+  render: () => <ColourStylesDemo />,
+  parameters: {
+    layout: "fullscreen",
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "The default theme in the four Material styles that have 2025 colour rules. The app uses Tonal Spot.",
       },
     },
   },

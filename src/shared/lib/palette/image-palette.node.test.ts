@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 
-import { argbFromHex, Contrast, lstarFromArgb } from "@material/material-color-utilities";
+import { argbFromHex, Contrast, Hct, lstarFromArgb } from "@material/material-color-utilities";
 import { every } from "mix-n-matchers/utilities";
 import { assert, expect, test } from "vite-plus/test";
 
@@ -83,8 +83,8 @@ test("generates complete standard, medium, and high contrast palettes from one i
   const palettes = imageToMaterialPalettes(image);
   assert.ok(palettes);
   expect(palettes.standard).toEqual(imageToMaterialPalette(image));
-  expect(palettes.medium["--md-sys-color-primary"]).toBe("light-dark(#5e241c, #ffd2cb)");
-  expect(palettes.high["--md-sys-color-primary"]).toBe("light-dark(#511a13, #ffece9)");
+  expect(palettes.medium["--md-sys-color-primary"]).toBe("light-dark(#6e3027, #ffb4a8)");
+  expect(palettes.high["--md-sys-color-primary"]).toBe("light-dark(#46120b, #ffded9)");
 
   for (const palette of [palettes.medium, palettes.high]) {
     expect(Object.keys(palette).toSorted()).toEqual(Object.keys(palettes.standard).toSorted());
@@ -190,15 +190,56 @@ const lightPrimary = (seed: string, preservePrimaryChroma: boolean) =>
   ]?.match(/#[\da-f]{6}/)?.[0];
 
 test("keeps a primary seed's chroma only when asked", () => {
-  expect(lightPrimary("#ff0000", false)).toBe("#904b40");
-  expect(lightPrimary("#ff0000", true)).toBe("#c00100");
-  expect(lightPrimary("#808080", false)).toBe("#006874");
-  expect(lightPrimary("#808080", true)).toBe("#5e5e5e");
+  expect(lightPrimary("#ff0000", false)).toBe("#914b41");
+  expect(lightPrimary("#ff0000", true)).toBe("#c20100");
+  expect(lightPrimary("#808080", false)).toBe("#006975");
+  expect(lightPrimary("#808080", true)).toBe("#5f5f5f");
 });
+
+test("keeps a palette from an assigned grey free of other hues", () => {
+  const palettes = seedToMaterialPalettes("#1a1a1a", { preservePrimaryChroma: true });
+  for (const palette of [palettes.standard, palettes.medium, palettes.high]) {
+    for (const role of ["primary", "secondary-container", "tertiary-container", "surface"]) {
+      const colors = palette[`--md-sys-color-${role}`]?.match(/#[\da-f]{6}/g) ?? [];
+      expect(colors).toHaveLength(2);
+      for (const color of colors) expect(Hct.fromInt(argbFromHex(color)).chroma).toBeLessThan(4);
+    }
+  }
+});
+
+test("doesn't invent another hue for an assigned primary without an accent", () => {
+  const palette = seedToMaterialPalette("#00695c", "standard", { preservePrimaryChroma: true });
+  const hues = ["primary", "tertiary"].map((role) => {
+    const [light] = palette[`--md-sys-color-${role}`]?.match(/#[\da-f]{6}/) ?? [];
+    return Hct.fromInt(argbFromHex(light ?? "")).hue;
+  });
+  expect(Math.abs((hues[0] ?? 0) - (hues[1] ?? 180))).toBeLessThan(5);
+});
+
+test.each(["#dfcde7", "#c62828", "#f2c500", "#1a1a1a", "#808080", "#ffffff"])(
+  "keeps text readable in a palette from the assigned primary %s",
+  (seed) => {
+    const palettes = seedToMaterialPalettes(seed, { preservePrimaryChroma: true });
+    for (const palette of [palettes.standard, palettes.medium, palettes.high]) {
+      for (const background of ["primary", "primary-container", "tertiary-container", "surface"]) {
+        const backgrounds = palette[`--md-sys-color-${background}`]?.match(/#[\da-f]{6}/g) ?? [];
+        const foregrounds = palette[`--md-sys-color-on-${background}`]?.match(/#[\da-f]{6}/g) ?? [];
+        expect(backgrounds).toHaveLength(2);
+        for (const [index, color] of backgrounds.entries()) {
+          const contrast = Contrast.ratioOfTones(
+            lstarFromArgb(argbFromHex(color)),
+            lstarFromArgb(argbFromHex(foregrounds[index] ?? "")),
+          );
+          expect(contrast).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  },
+);
 
 test("gives a generated tertiary the same chroma as the primary", () => {
   expect(seedToMaterialPalette("#3f51b5")["--md-sys-color-tertiary"]).toMatch(
-    /^light-dark\(#824c76, /,
+    /^light-dark\(#834d77, /,
   );
 });
 
@@ -234,7 +275,7 @@ test("keeps Google Blue when it really is the best color in the image", () => {
 
 test("can still generate a palette from an explicitly stored gray seed", () => {
   const grayPalette = seedToMaterialPalette("#808080");
-  expect(grayPalette["--md-sys-color-primary"]).toBe("light-dark(#006874, #82d3e0)");
+  expect(grayPalette["--md-sys-color-primary"]).toBe("light-dark(#006975, #82d3e0)");
 });
 
 test.each(["#fff", "#ff000080", "#FF0000", "#xx0000", "#ff0000\n"])(
