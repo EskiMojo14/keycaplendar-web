@@ -951,7 +951,7 @@ The public `search_keysets` RPC returns a chainable Supabase query. It matches
 case-insensitive literal substrings in IDs,
 profile, colourway, manufacturer, designer names and colour codes. A combined
 name can match portions of the profile followed by portions of the colourway.
-Blank searches return no rows.
+Blank searches, and those over 100 characters, return no rows.
 
 Results rank exact names first, then name prefixes, name substrings, and other
 literal matches. Next come profiles, colourways and full names within one
@@ -959,8 +959,8 @@ Levenshtein edit of the query. For queries of at least four characters, trigram
 similarity also finds misspelled colourways, single-word profiles and
 profile-plus-colourway names; these matches follow one-edit matches and are
 ordered by similarity. Queries containing punctuation other than hyphens or a
-UUID are matched literally only. Levenshtein matching is limited to strings of
-at most 255 characters; longer searches still support literal and trigram
+UUID are matched literally only. Levenshtein matching is limited to names of
+at most 255 characters; longer names still support literal and trigram
 matching. Ties are ordered by full name and ID. Ranking happens before a
 caller's limit. The RPC runs as the caller, respecting catalogue grants and RLS.
 The search page can instead order matches by name, designer, vendor, group-buy
