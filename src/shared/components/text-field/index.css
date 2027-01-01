@@ -155,26 +155,21 @@
     --md-comp-text-field-trailing-icon-color: var(--md-sys-color-error);
     --md-comp-text-field-supporting-text-color: var(--md-sys-color-error);
     --md-comp-text-field-caret-color: var(--md-sys-color-error);
-
-    @media (hover: hover) {
-      &:where(
-        :hover:not(:has(.text-field__input:focus)):has(
-            .text-field__input:not(:disabled, [aria-disabled="true"])
-          )
-      ) {
-        --md-comp-text-field-outline-color: var(--md-sys-color-on-error-container);
-        --md-comp-text-field-label-text-color: var(--md-sys-color-on-error-container);
-        --md-comp-text-field-trailing-icon-color: var(--md-sys-color-on-error-container);
-      }
-    }
   }
 
+  /*
+   * At higher contrast, error is only readable on the page and on-error-container only on
+   * error-container, so everything inside the filled container uses on-error-container.
+   */
   &--filled:where(
     :has(.text-field__input:is(:user-invalid, [aria-invalid]:not([aria-invalid="false"])))
   ) {
     --md-comp-text-field-container-color: var(--md-sys-color-error-container);
+    --md-comp-text-field-label-text-color: var(--md-sys-color-on-error-container);
     --md-comp-text-field-input-text-color: var(--md-sys-color-on-error-container);
     --md-comp-text-field-leading-icon-color: var(--md-sys-color-on-error-container);
+    --md-comp-text-field-trailing-icon-color: var(--md-sys-color-on-error-container);
+    --md-comp-text-field-caret-color: var(--md-sys-color-on-error-container);
   }
 
   &--filled:where(:has(.text-field__input:is(:disabled, [aria-disabled="true"]))) {
