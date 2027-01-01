@@ -208,6 +208,9 @@ When a skill recommends `npx` or `pnpx`, use `vpx` instead.
   when building or revising shared components.
 - Take component values from Jetpack Compose's component code, and usage and
   accessibility guidance from the official MD3 guidelines. Use Kyra Labs for web implementation details while preserving project conventions.
+- Use Material Web as a second opinion on Compose's values, especially for hover
+  and timing, not as a source of truth: it's in maintenance mode, and its finished
+  components mostly predate M3 Expressive.
 
 ## Server data
 

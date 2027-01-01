@@ -18,6 +18,10 @@ can lag behind it.
 
 Don't copy placeholder values, or experimental options that are off by default.
 
+Compose is designed mainly for touch, so hover is rarely seen there. Follow it for
+which values change on hover, but check how hover feels with a mouse, and compare
+[Material Web](#material-web) for timing.
+
 ## Official MD3 guidance
 
 - [Material Design 3](https://m3.material.io/): Component specifications,
@@ -30,6 +34,25 @@ Don't copy placeholder values, or experimental options that are off by default.
 Official MD3 guidance is the source of truth for usage and accessibility. Where
 its values differ from Compose, follow Compose. Document deliberate project
 adaptations in the affected component's documentation.
+
+## Material Web
+
+[Material Web](https://github.com/material-components/material-web) is Google's web
+component library. Use it as a second opinion on Compose's values, especially for
+hover and other mouse behaviour, not as a source of truth. It's in
+[maintenance mode](https://github.com/material-components/material-web/discussions/5642),
+so its parts differ in age:
+
+- [Design tokens](https://github.com/material-components/material-web/tree/main/tokens/versions/latest/sass):
+  Include M3 Expressive values. Compare these first.
+- [Expressive components](https://github.com/material-components/material-web/tree/main/labs/gb):
+  Experimental and incomplete, so a missing state isn't evidence against Compose.
+- Finished components, such as `button` and `progress`: Mostly predate M3 Expressive,
+  but show how Google handles hover and shadows on the web.
+
+Where Material Web and Compose disagree, check both sources and how the result
+looks in the browser. Document any choice that departs from Compose with the
+affected component.
 
 ## Web implementation reference
 
