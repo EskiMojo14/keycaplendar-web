@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(15);
+SELECT plan(16);
 
 INSERT INTO public.profiles (name) VALUES ('QNN'), ('QNNX'), ('QMN');
 INSERT INTO public.keysets (id, profile, colorway, ic_date, thumbnail, square_thumbnail, details)
@@ -53,12 +53,16 @@ SELECT is_empty(
   'blank searches return no results'
 );
 SELECT lives_ok(
-  $$SELECT id FROM public.search_keysets(repeat('x', 256))$$,
-  'search terms longer than the Levenshtein limit do not fail'
-);
-SELECT lives_ok(
-  $$SELECT id FROM public.search_keysets(repeat('x', 254) || 'y')$$,
+  $$SELECT id FROM public.search_keysets(repeat('x', 99) || 'y')$$,
   'names longer than the Levenshtein limit do not fail'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM public.search_keysets(repeat('x', 100)) WHERE id = 'search-long'),
+  'searches of up to 100 characters match'
+);
+SELECT is_empty(
+  $$SELECT id FROM public.search_keysets(repeat('x', 101))$$,
+  'longer searches return no results'
 );
 
 SELECT is(
