@@ -306,11 +306,17 @@ The dependency is pinned to 0.4.0 with an ESM import patch; see the
 
 ## Extended colours
 
-The global palette includes named extended colours generated from Material 500
-seeds and the project-specific beige seed (`#d6c3a3`). The original names, such as `--md-extended-color-red-color-container`,
-preserve the seed's hue and chroma for colour-representing swatches. Each has
-matching `on-*` roles and lightness flags for all supported contrast levels. Run
+Named extended colours are generated from Material 500 seeds and the
+project-specific beige seed (`#d6c3a3`), each with matching `on-*` roles and
+lightness flags for all supported contrast levels. Run
 `vp run generate-palette` after changing the seeds or the generator.
+
+The global palette includes only the [harmonised](#harmonised-extended-colours)
+ones. The original names, such as `--md-extended-color-red-color-container`,
+preserve the seed's hue and chroma. Only the colour picker's presets need them,
+so they're in `preset-colors.gen.css` beside the picker, which links it so that
+other pages don't load it. They apply inside elements with a
+`data-preset-colors` attribute.
 
 When JavaScript needs the generated values, use `extendedColorTokens` for a
 stored colour code's optional hex value. It

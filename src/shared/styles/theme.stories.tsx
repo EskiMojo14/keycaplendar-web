@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 
 import preview from "#storybook/preview";
 
+import "#/shared/components/color-picker/preset-colors.gen.css";
 import "./theme.stories.css";
 
 type Swatch = {
@@ -189,6 +190,7 @@ function ThemePalette() {
           className="theme-token-section"
           aria-labelledby={`theme-extended-${variant.replaceAll(" ", "-")}`}
           key={variant}
+          data-preset-colors={infix === "" ? "" : undefined}
         >
           <h2 id={`theme-extended-${variant.replaceAll(" ", "-")}`}>{heading}</h2>
           <div className="theme-extended-grid">

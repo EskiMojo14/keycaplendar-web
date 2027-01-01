@@ -33,6 +33,8 @@ vp run generate-palette
 The generated `src/shared/styles/palette.gen.css` file pairs light and dark
 tokens with `light-dark()` and is used by the PostCSS `@extend` pipeline.
 Generation rejects duplicate or mismatched tokens.
+It also writes the colour picker's preset colours to
+`src/shared/components/color-picker/preset-colors.gen.css`.
 
 ## Contributor Documentation
 

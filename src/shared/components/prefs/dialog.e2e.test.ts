@@ -284,6 +284,11 @@ test("the default preset reveals its palette before it is saved", async ({
   await preferences.open();
   await preferences.seedTab.click();
   await preferences.presetColours.click();
+  // The presets' colours load with the picker, not with the page.
+  await expect(preferences.getPreset("teal")).toHaveCSS(
+    "--md-comp-icon-button-container-color",
+    /^light-dark\(/,
+  );
   // Hold the debounced save, so only the preview can apply the colour.
   await page.clock.pauseAt(Date.now() + 60_000);
   await preferences.getPreset("teal").click();
