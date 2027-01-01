@@ -101,8 +101,8 @@
         var(--md-sys-motion-spring-fast-effects),
       border-color var(--md-sys-motion-spring-fast-effects-duration)
         var(--md-sys-motion-spring-fast-effects),
-      box-shadow var(--md-sys-motion-spring-fast-effects-duration)
-        var(--md-sys-motion-spring-fast-effects),
+      box-shadow var(--md-sys-elevation-transition-duration)
+        var(--md-sys-elevation-transition-easing),
       color var(--md-sys-motion-spring-fast-effects-duration)
         var(--md-sys-motion-spring-fast-effects);
 
@@ -197,7 +197,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    > :is(.split-button__leading, .split-button__trailing),
+    > :is(.split-button__leading, .split-button__trailing) {
+      transition: box-shadow var(--md-sys-elevation-transition-duration)
+        var(--md-sys-elevation-transition-easing);
+    }
+
     .split-button__indicator {
       transition: none;
     }

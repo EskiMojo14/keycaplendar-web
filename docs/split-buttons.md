@@ -70,7 +70,7 @@ content at 38%. Disabled outlines keep their enabled color, as in Material Web,
 because Compose's 10% is too faint to see. The open dropdown retains its color and
 adds the shared pressed-state layer rather than adopting toggle-button colors.
 
-Reduced motion removes the introduced transitions; forced colors retain separate
+Reduced motion removes the introduced transitions except the shadow's; forced colors retain separate
 control borders and a highlighted open state. Labels can wrap in narrow layouts,
 with both segments keeping the same height. Existing project fonts and squircle
 corner rendering are retained as deliberate design-system adaptations.

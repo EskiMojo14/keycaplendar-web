@@ -58,8 +58,8 @@
           var(--md-sys-motion-spring-fast-effects),
         color var(--md-sys-motion-spring-fast-effects-duration)
           var(--md-sys-motion-spring-fast-effects),
-        box-shadow var(--md-sys-motion-spring-fast-effects-duration)
-          var(--md-sys-motion-spring-fast-effects);
+        box-shadow var(--md-sys-elevation-transition-duration)
+          var(--md-sys-elevation-transition-easing);
 
       & .icon-button__icon {
         display: grid;
@@ -102,7 +102,9 @@
       > .fab {
         transition:
           background-color var(--md-sys-motion-duration-short2),
-          color var(--md-sys-motion-duration-short2);
+          color var(--md-sys-motion-duration-short2),
+          box-shadow var(--md-sys-elevation-transition-duration)
+            var(--md-sys-elevation-transition-easing);
       }
     }
 

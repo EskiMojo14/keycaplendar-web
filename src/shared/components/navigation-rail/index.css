@@ -139,8 +139,7 @@
   transition:
     background-color var(--md-sys-motion-spring-fast-effects-duration)
       var(--md-sys-motion-spring-fast-effects),
-    box-shadow var(--md-sys-motion-spring-fast-effects-duration)
-      var(--md-sys-motion-spring-fast-effects);
+    box-shadow var(--md-sys-elevation-transition-duration) var(--md-sys-elevation-transition-easing);
 
   &__fab {
     display: grid;
@@ -585,8 +584,8 @@
       transition:
         background-color var(--md-sys-motion-spring-fast-effects-duration)
           var(--md-sys-motion-spring-fast-effects),
-        box-shadow var(--md-sys-motion-spring-fast-effects-duration)
-          var(--md-sys-motion-spring-fast-effects),
+        box-shadow var(--md-sys-elevation-transition-duration)
+          var(--md-sys-elevation-transition-easing),
         translate var(--md-sys-motion-spring-fast-spatial-duration)
           var(--md-sys-motion-spring-fast-spatial),
         visibility 0s;
@@ -602,8 +601,8 @@
         transition:
           background-color var(--md-sys-motion-spring-fast-effects-duration)
             var(--md-sys-motion-spring-fast-effects),
-          box-shadow var(--md-sys-motion-spring-fast-effects-duration)
-            var(--md-sys-motion-spring-fast-effects),
+          box-shadow var(--md-sys-elevation-transition-duration)
+            var(--md-sys-elevation-transition-easing),
           translate var(--md-sys-motion-spring-fast-spatial-duration)
             var(--md-sys-motion-spring-fast-spatial),
           visibility 0s var(--md-sys-motion-spring-fast-spatial-duration);

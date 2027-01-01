@@ -43,8 +43,8 @@ unclipped hit target.
 ```css
 .raised-surface {
   box-shadow: var(--md-sys-elevation-shadow-level1);
-  transition: box-shadow var(--md-sys-motion-spring-fast-effects-duration)
-    var(--md-sys-motion-spring-fast-effects);
+  transition: box-shadow var(--md-sys-elevation-transition-duration)
+    var(--md-sys-elevation-transition-easing);
 }
 
 .raised-surface[aria-disabled="true"] {
@@ -58,7 +58,14 @@ selected flat filter chip hover, and filled/outlined card hover use level 1.
 Disabled buttons and chips use level 0. Elevated cards retain level 1 when
 their primary action is disabled, following the MD3 card tokens.
 Keep the transition on the component's base rule so disabling and re-enabling
-both animate, using the existing effects spring tokens.
+both animate.
+
+Always transition elevation changes with `--md-sys-elevation-transition-duration`
+and `--md-sys-elevation-transition-easing`, for both `box-shadow` and `filter`.
+They use Compose's easing, which starts gently. Spring tokens start at full speed,
+so a shadow seems to appear at once. The 250ms duration is a deliberate adaptation:
+Compose uses 120–150ms. Keep the transition under reduced motion, because a fading
+shadow doesn't move anything.
 
 Choose the component's surface color separately from its shadow.
 Elevation tokens do not set `z-index`, create positioning rules, or replace

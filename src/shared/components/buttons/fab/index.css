@@ -20,8 +20,7 @@
     color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
     border-radius var(--md-sys-motion-spring-fast-spatial-duration)
       var(--md-sys-motion-spring-fast-spatial),
-    box-shadow var(--md-sys-motion-spring-fast-effects-duration)
-      var(--md-sys-motion-spring-fast-effects);
+    box-shadow var(--md-sys-elevation-transition-duration) var(--md-sys-elevation-transition-easing);
 
   &--size-medium {
     --md-comp-icon-button-container-height: 80px;
@@ -146,7 +145,7 @@
 
   &--custom-shape .icon-button__surface {
     filter: var(--md-comp-fab-container-elevation-filter);
-    transition: filter var(--md-sys-motion-spring-fast-effects-duration)
-      var(--md-sys-motion-spring-fast-effects);
+    transition: filter var(--md-sys-elevation-transition-duration)
+      var(--md-sys-elevation-transition-easing);
   }
 }

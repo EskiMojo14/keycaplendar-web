@@ -48,11 +48,17 @@ Follow the component's specification rather than increasing elevation for
 emphasis. Elevated buttons and chips rest at level 1; rich tooltips and
 elevated chip hover use level 2. Disabled controls return to level 0.
 
+Always transition elevation changes with `--md-sys-elevation-transition-duration`
+and `--md-sys-elevation-transition-easing`, for both `box-shadow` and `filter`.
+They use Compose's easing, which starts gently. Spring tokens start at full speed,
+so a shadow seems to appear at once. The 250ms duration is a deliberate adaptation:
+Compose uses 120–150ms.
+
 ```css
 .raised-surface {
   box-shadow: var(--md-sys-elevation-shadow-level1);
-  transition: box-shadow var(--md-sys-motion-spring-fast-effects-duration)
-    var(--md-sys-motion-spring-fast-effects);
+  transition: box-shadow var(--md-sys-elevation-transition-duration)
+    var(--md-sys-elevation-transition-easing);
 }
 
 .raised-surface[aria-disabled="true"] {
@@ -61,8 +67,8 @@ elevated chip hover use level 2. Disabled controls return to level 0.
 ```
 
 Keep the transition on the base component so both disabling and re-enabling
-animate. Shadow fades use effects springs, which remain active under the
-project's reduced-motion policy.
+animate, and keep it under reduced motion, because a fading shadow doesn't move
+anything.
 
 The shared stylesheet loads these tokens automatically. Do not side-effect
 import the elevation stylesheet from application JavaScript.
