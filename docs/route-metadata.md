@@ -32,7 +32,7 @@ Sign-in, all My Sets tabs, own and shared collections, Manage, Users, and the ed
 placeholders. Layouts without page heads inherit metadata from their children.
 The authentication callback is a server-only redirect endpoint, not an HTML
 page, so it does not generate a document head. Likewise, palette stylesheets
-under `/palettes/v2/`, `/extended-colors/v1/`, and `/harmonized-colors/v1/` are
+under `/palettes/v3/`, `/extended-colors/v1/`, and `/harmonized-colors/v1/` are
 server-only CSS responses.
 
 Canonical links, Open Graph page URLs, and the shared 512px PNG social image

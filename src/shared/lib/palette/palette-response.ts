@@ -12,6 +12,6 @@ export function paletteStylesheetResponse({ hex, ...options }: PaletteSelectorOp
     });
   }
   return immutableStylesheetResponse(hexToPaletteStylesheet(hex, options), {
-    cacheId: "palettes-v2",
+    cacheId: "palettes-v3",
   });
 }
