@@ -3,12 +3,12 @@ import {
   useEffect,
   useId,
   useRef,
-  useState,
   useSyncExternalStore,
   type PointerEvent,
   type ReactNode,
 } from "react";
 import BEMHelper from "react-bem-helper";
+import { useLocalSlice } from "use-local-slice";
 
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -122,6 +122,27 @@ function canAnimateLayout(scope: HTMLElement | null): scope is TransitionScope {
  */
 type SideSheetPhase = "unmounted" | "open" | "closing" | "closed";
 
+interface SideSheetState {
+  phase: SideSheetPhase;
+}
+
+const initialSideSheetState: SideSheetState = { phase: "unmounted" };
+
+const sideSheetReducers = {
+  opened(state: SideSheetState) {
+    state.phase = "open";
+  },
+  preloaded(state: SideSheetState) {
+    if (state.phase === "unmounted") state.phase = "closed";
+  },
+  closeStarted(state: SideSheetState) {
+    if (state.phase === "open") state.phase = "closing";
+  },
+  closeFinished(state: SideSheetState) {
+    if (state.phase === "closing") state.phase = "closed";
+  },
+};
+
 export interface SideSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -163,11 +184,13 @@ export function SideSheet({
   const requested = useRef({ open, standard });
   const layoutTransition = useRef<ViewTransition | null>(null);
 
-  const closedPhase = preload ? "closed" : "unmounted";
-  const [phase, setPhase] = useState<SideSheetPhase>(open ? "open" : closedPhase);
-  if (open && phase !== "open") setPhase("open");
-  else if (!open && phase === "open") setPhase("closing");
-  else if (!open && preload && phase === "unmounted") setPhase("closed");
+  const [{ phase }, phaseActions] = useLocalSlice({
+    initialState: initialSideSheetState,
+    reducers: sideSheetReducers,
+  });
+  if (open && phase !== "open") phaseActions.opened();
+  else if (!open && phase === "open") phaseActions.closeStarted();
+  else if (!open && preload && phase === "unmounted") phaseActions.preloaded();
 
   useEffect(
     () => () => {
@@ -202,8 +225,7 @@ export function SideSheet({
 
     // Keeps the content visible until the sheet has finished leaving.
     const settleClosed = () => {
-      if (requested.current.open) return;
-      setPhase((current) => (current === "closing" ? "closed" : current));
+      if (!requested.current.open) phaseActions.closeFinished();
     };
 
     const scope = dialog.parentElement;
@@ -236,7 +258,7 @@ export function SideSheet({
         console.error("Side sheet layout transition could not start.", error);
       }
     });
-  }, [open, standard, animateLayout]);
+  }, [open, standard, animateLayout, phaseActions]);
 
   return (
     <dialog
