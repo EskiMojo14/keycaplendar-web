@@ -57,9 +57,9 @@ const accentedContrasts = seedToMaterialPalettes("#514064", { tertiarySeed: "#ee
 
 ### Chroma of assigned and suggested colours
 
-Every palette uses Material's Tonal Spot variant under the library's 2025 colour
-rules (`specVersion: "2025"`). How much of a seed's chroma it keeps depends on what
-the seed represents:
+Palettes use the library's 2025 colour rules (`specVersion: "2025"`), and Material's
+Tonal Spot variant unless they have another [colour style](#colour-styles). How much
+of a seed's chroma a tonal palette keeps depends on what the seed represents:
 
 | Seeds                                                                       | Primary chroma | Tertiary without an accent                    |
 | --------------------------------------------------------------------------- | -------------- | --------------------------------------------- |
@@ -77,6 +77,31 @@ colourful than the seed, so a grey keyset stays grey. One without an accent does
 gain a hue that nobody chose.
 
 The other roles vary with theme and contrast and are not exact colour matches.
+
+### Colour styles
+
+A palette's `style` is one of the `paletteStyles` in
+`src/shared/lib/palette/palette-link.ts`, which are the variants that the 2025
+rules cover:
+
+| Style        | Material variant | Character                                                  |
+| ------------ | ---------------- | ---------------------------------------------------------- |
+| `tonal`      | Tonal Spot       | The default: moderate colours, with the rules above        |
+| `neutral`    | Neutral          | Almost grey                                                |
+| `vibrant`    | Vibrant          | Very strong colours and tinted surfaces, with similar hues |
+| `expressive` | Expressive       | Strong colours and tinted surfaces, with contrasting hues  |
+
+Outside `tonal`, seeds only supply hues:
+
+- The style sets the chroma of both the primary and a chosen accent, even for
+  colours assigned to a keyset.
+- Without an accent, the style chooses the tertiary hue.
+- Assigned greys stay grey, whether they're the primary or the accent, because the
+  hue of a grey is meaningless. `isNeutralColor` decides what counts as grey.
+
+Extended colours, including harmonised ones, are the same in every style. Neutral
+would make the [status colours](keyset-status-colours.md) nearly identical, and
+charts rely on them to tell statuses apart.
 
 The palette is a plain, serializable object of `--md-sys-color-*` properties,
 including every system role in the existing palette. Each colour value is
@@ -167,12 +192,12 @@ The seed colour always comes from the 16:9 thumbnail.
 ## Palette stylesheets
 
 To theme content without shipping the generator to the client,
-link `/palettes/v4/<hex>.css`, where `<hex>` is the stored seed without `#`.
+link `/palettes/v4/<style>/<hex>.css`, where `<hex>` is the stored seed without `#`.
 Then mark the themed container with a matching `data-palette` attribute:
 
 ```tsx
 head: (() => ({
-  links: [{ rel: "stylesheet", href: `/palettes/v4/${seedColor.slice(1)}.css` }],
+  links: [{ rel: "stylesheet", href: `/palettes/v4/tonal/${seedColor.slice(1)}.css` }],
 }),
   (<section data-palette={seedColor.slice(1)}>Keyset-themed content</section>));
 ```
@@ -188,7 +213,7 @@ attributes on nested elements take precedence over the system preference.
 `hexToPaletteStylesheet` in `src/shared/lib/palette/palette-stylesheet.ts` builds the
 same CSS for other server-side uses.
 
-Only lowercase six-digit hex values are served; anything else returns 404, so
+Only known styles and lowercase six-digit hex values are served; anything else returns 404, so
 each palette has a single cacheable URL. Responses are `immutable` for a year in
 browsers and are kept in Netlify's durable CDN cache, shared by every edge, so
 functions only generate a stylesheet the first time any visitor requests it.
@@ -205,11 +230,11 @@ cache tag. Don't link
 a stylesheet when the seed is `null`; the default theme applies.
 
 To supply a custom tertiary seed, link
-`/palettes/v4/<primary-hex>/<tertiary-hex>.css` and use both hex values,
+`/palettes/v4/tonal/<primary-hex>/<tertiary-hex>.css` and use both hex values,
 separated by a dot, in `data-palette`:
 
 ```tsx
-<link rel="stylesheet" href="/palettes/v4/514064/eec06e.css" />
+<link rel="stylesheet" href="/palettes/v4/tonal/514064/eec06e.css" />
 <section data-palette="514064.eec06e">Keyset-themed content</section>
 ```
 
@@ -218,9 +243,10 @@ stylesheet uses the same theme, contrast and cache behaviour as the single-seed
 stylesheet and can coexist with it.
 
 To keep the primary seed's chroma, add a `preserved` segment before it, as in
-`/palettes/v4/preserved/<primary-hex>.css` or
-`/palettes/v4/preserved/<primary-hex>/<tertiary-hex>.css`, and end the
-`data-palette` value with `.preserved`. `paletteLink` in
+`/palettes/v4/tonal/preserved/<primary-hex>.css` or
+`/palettes/v4/tonal/preserved/<primary-hex>/<tertiary-hex>.css`, and end the
+`data-palette` value with `.preserved`. Styles other than `tonal` add their own name
+to the end too, as in `514064.eec06e.preserved.vibrant`. `paletteLink` in
 `src/shared/lib/palette/palette-link.ts` returns the matching URL and
 `data-palette` value for any combination.
 
@@ -471,7 +497,7 @@ Open **Foundations / Image Palette / Keyset Colours** to see how typical keyset
 colours look as thumbnail seeds and as assigned colours.
 
 Open **Foundations / Image Palette / Colour Styles** to compare the default theme
-in the four Material styles that have 2025 colour rules. The app uses Tonal Spot.
+and assigned keyset colours in each [colour style](#colour-styles).
 
 Open **Foundations / Image Palette / Uploadable Image** to upload a local image
 and preview its palette on a card and buttons. Extraction uses a thumbnail with

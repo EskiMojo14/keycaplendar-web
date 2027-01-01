@@ -304,3 +304,85 @@ test.each([
   expect(() => imageToMaterialPalette(image)).toThrow(RangeError);
   expect(() => imageToMaterialPalettes(image)).toThrow(RangeError);
 });
+
+const styles = ["neutral", "vibrant", "expressive"] as const;
+
+const lightAndDark = (value: string | undefined) => {
+  const [light, dark] = value?.match(/#[0-9a-f]{6}/g) ?? [];
+  assert.ok(light && dark);
+  return [light, dark] as const;
+};
+
+const hct = (hex: string) => Hct.fromInt(argbFromHex(hex));
+
+test("each style sets how strong a chosen accent is, but keeps its hue", () => {
+  const gold = hct("#eec06e");
+  const chromas = (["neutral", "tonal", "vibrant"] as const).map((style) => {
+    const palette = seedToMaterialPalette("#dfcde7", "standard", {
+      tertiarySeed: "#eec06e",
+      preservePrimaryChroma: true,
+      style,
+    });
+    const container = hct(lightAndDark(palette["--md-sys-color-tertiary-container"])[0]);
+    const hueShift = Math.abs(container.hue - gold.hue);
+    expect(hueShift).toBeLessThan(8);
+    return container.chroma;
+  });
+  expect(chromas).toEqual(chromas.toSorted((a, b) => a - b));
+});
+
+test.each(styles)("keeps assigned greys grey in the %s style", (style) => {
+  for (const seed of ["#1a1a1a", "#808080", "#ffffff"]) {
+    const palette = seedToMaterialPalette(seed, "standard", {
+      preservePrimaryChroma: true,
+      style,
+    });
+    for (const role of ["primary", "secondary-container", "tertiary-container", "surface"]) {
+      for (const color of lightAndDark(palette[`--md-sys-color-${role}`])) {
+        expect(hct(color).chroma, `${seed} ${role}`).toBeLessThan(6);
+      }
+    }
+  }
+  const accented = seedToMaterialPalette("#c62828", "standard", {
+    tertiarySeed: "#2b2b2b",
+    preservePrimaryChroma: true,
+    style,
+  });
+  for (const color of lightAndDark(accented["--md-sys-color-tertiary-container"])) {
+    expect(hct(color).chroma).toBeLessThan(6);
+  }
+});
+
+test.each(styles)("keeps text readable in the %s style", (style) => {
+  for (const seed of ["#009688", "#dfcde7", "#c62828", "#f2c500", "#1a1a1a"]) {
+    for (const tertiarySeed of [undefined, "#eec06e", "#1e3a5f", "#2b2b2b"]) {
+      for (const contrast of ["standard", "medium", "high"] as const) {
+        const palette = seedToMaterialPalette(seed, contrast, {
+          tertiarySeed,
+          preservePrimaryChroma: true,
+          style,
+        });
+        for (const [foreground, background] of [
+          ["on-primary", "primary"],
+          ["on-primary-container", "primary-container"],
+          ["on-secondary-container", "secondary-container"],
+          ["on-tertiary", "tertiary"],
+          ["on-tertiary-container", "tertiary-container"],
+          ["on-surface-variant", "surface-container-highest"],
+        ]) {
+          const text = lightAndDark(palette[`--md-sys-color-${foreground}`]);
+          const fill = lightAndDark(palette[`--md-sys-color-${background}`]);
+          for (const index of [0, 1] as const) {
+            expect(
+              Contrast.ratioOfTones(
+                lstarFromArgb(argbFromHex(text[index])),
+                lstarFromArgb(argbFromHex(fill[index])),
+              ),
+              `${seed} ${tertiarySeed} ${contrast} ${foreground}`,
+            ).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }
+    }
+  }
+});

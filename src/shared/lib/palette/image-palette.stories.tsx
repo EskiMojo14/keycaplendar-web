@@ -1,11 +1,3 @@
-import {
-  DynamicScheme,
-  Hct,
-  argbFromHex,
-  hexFromArgb,
-  TonalPalette,
-  Variant,
-} from "@material/material-color-utilities";
 import { startTransition, useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
@@ -14,14 +6,11 @@ import { Button } from "#/shared/components/buttons/button";
 import { Card } from "#/shared/components/card";
 import type { CardVariant } from "#/shared/components/card";
 import { ColorField } from "#/shared/components/color-picker";
-import { code } from "#/utils";
 import preview from "#storybook/preview";
 
-import { contrastStylesheet } from "./contrast-stylesheet";
-import { imageToSeedColor, materialPaletteRoles } from "./image-palette";
-import { schemeLightnessTokens } from "./lightness-tokens";
+import { imageToSeedColor } from "./image-palette";
 import { paletteLink } from "./palette-link";
-import type { SeedPalette } from "./palette-link";
+import type { PaletteStyle, SeedPalette } from "./palette-link";
 import { isPaletteHex } from "./palette-stylesheet";
 
 import "./image-palette.stories.css";
@@ -302,9 +291,9 @@ const swatches = [
 
 interface PaletteSampleProps {
   name: string;
-  /** The `data-palette` value its stylesheet targets. */
-  selector: string;
-  stylesheet: ReactNode;
+  /** The `data-palette` value its stylesheet targets. Omit both to show the theme's own palette. */
+  selector?: string;
+  stylesheet?: ReactNode;
   /** Names the keyset a sample belongs to, when several share a page. */
   keyset?: string;
 }
@@ -394,87 +383,54 @@ function KeysetColoursDemo() {
   );
 }
 
-interface ColourStyle {
-  name: string;
-  selector: string;
-  variant: Variant;
-  /** Uses the default theme's own palettes, rather than the ones the variant would choose. */
-  defaultPalettes?: boolean;
-}
+const colourStyles = [
+  { style: "tonal", name: "Tonal (default)" },
+  { style: "neutral", name: "Neutral" },
+  { style: "vibrant", name: "Vibrant" },
+  { style: "expressive", name: "Expressive" },
+] satisfies Array<{ style: PaletteStyle; name: string }>;
 
-/** The variants that Material's 2025 rules cover. The library uses its 2021 rules for the others. */
-const colourStyles: Array<ColourStyle> = [
-  {
-    name: "Tonal Spot (used by the app)",
-    selector: "style-tonal-spot",
-    variant: Variant.TONAL_SPOT,
-    defaultPalettes: true,
-  },
-  { name: "Neutral", selector: "style-neutral", variant: Variant.NEUTRAL },
-  { name: "Vibrant", selector: "style-vibrant", variant: Variant.VIBRANT },
-  { name: "Expressive", selector: "style-expressive", variant: Variant.EXPRESSIVE },
+const styledSeeds: Array<KeysetSeeds> = [
+  { name: "Default theme", primary: "#009688" },
+  ...keysetSeeds.filter(({ name }) =>
+    ["Lilac and gold", "Red only", "Black and red", "Grey only"].includes(name),
+  ),
 ];
-
-const hctFromHex = (hex: string) => Hct.fromInt(argbFromHex(hex));
-
-/** The default theme's seeds in another style, which the app's own generator doesn't offer. */
-function colourStyleStylesheet({ selector, variant, defaultPalettes }: ColourStyle) {
-  const primary = hctFromHex("#009688");
-  const palettes = defaultPalettes && {
-    primaryPalette: TonalPalette.fromHueAndChroma(primary.hue, 36),
-    tertiaryPalette: TonalPalette.fromHueAndChroma(hctFromHex("#ffab91").hue, 36),
-  };
-  const declarations = (contrastLevel: number) => {
-    const options = {
-      sourceColorHct: primary,
-      variant,
-      specVersion: "2025",
-      contrastLevel,
-      ...palettes,
-    } as const;
-    const light = new DynamicScheme({ ...options, isDark: false });
-    const dark = new DynamicScheme({ ...options, isDark: true });
-    return materialPaletteRoles()
-      .flatMap(({ role, property }) => {
-        const lightArgb = role.getArgb(light);
-        const darkArgb = role.getArgb(dark);
-        return [
-          code.css`${property}:light-dark(${hexFromArgb(lightArgb)}, ${hexFromArgb(darkArgb)})`,
-          ...Object.entries(schemeLightnessTokens(property, lightArgb, darkArgb)).map(
-            ([flag, value]) => code.css`${flag}:${value}`,
-          ),
-        ];
-      })
-      .join(";");
-  };
-  return contrastStylesheet(`[data-palette="${selector}"]`, {
-    standard: declarations(0),
-    medium: declarations(0.5),
-    high: declarations(1),
-  });
-}
 
 function ColourStylesDemo() {
   return (
     <div {...bem({ modifiers: ["wide"] })}>
       <header>
         <h1>Colour styles</h1>
-        <p>The default theme’s seeds in each style that Material’s 2025 rules cover.</p>
+        <p>
+          The default theme and colours assigned to keysets, in each style. A style sets how strong
+          the colours are, but greys stay grey.
+        </p>
       </header>
-      <div {...bem({ element: "pair" })}>
-        {colourStyles.map((style) => (
-          <PaletteSample
-            key={style.selector}
-            name={style.name}
-            selector={style.selector}
-            stylesheet={
-              <style href={style.selector} precedence="palette">
-                {colourStyleStylesheet(style)}
-              </style>
-            }
-          />
-        ))}
-      </div>
+      {styledSeeds.map(({ name, primary, accent }) => (
+        <section key={name} aria-label={name} {...bem({ element: "keyset" })}>
+          <h2>{name}</h2>
+          <div {...bem({ element: "pair" })}>
+            {colourStyles.map(({ style, name: styleName }) =>
+              name === "Default theme" && style === "tonal" ? (
+                <PaletteSample key={style} keyset={name} name={styleName} />
+              ) : (
+                <LinkedPaletteSample
+                  key={style}
+                  keyset={name}
+                  name={styleName}
+                  seeds={{
+                    primary,
+                    accent,
+                    preservePrimaryChroma: name !== "Default theme",
+                    style,
+                  }}
+                />
+              ),
+            )}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
@@ -532,7 +488,7 @@ export const ColourStyles = meta.story({
     docs: {
       description: {
         story:
-          "The default theme in the four Material styles that have 2025 colour rules. The app uses Tonal Spot.",
+          "The default theme and assigned keyset colours in each colour style. Tonal is Material’s Tonal Spot.",
       },
     },
   },

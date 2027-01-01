@@ -17,20 +17,27 @@ import { code } from "#/utils";
 type UnhandledFrameCallback = NonNullable<DefineNetworkOptions<[]>["onUnhandledFrame"]>;
 
 const paletteStylesheetHandlers = [
-  http.get<{ hex: string }>(`${palettesPath}/:hex.css`, ({ params }) =>
-    paletteStylesheetResponse({ hex: params.hex }),
+  http.get<{ style: string; hex: string }>(`${palettesPath}/:style/:hex.css`, ({ params }) =>
+    paletteStylesheetResponse(params),
   ),
-  http.get<{ hex: string }>(`${palettesPath}/preserved/:hex.css`, ({ params }) =>
-    paletteStylesheetResponse({ hex: params.hex, preservePrimaryChroma: true }),
+  http.get<{ style: string; hex: string }>(
+    `${palettesPath}/:style/preserved/:hex.css`,
+    ({ params }) => paletteStylesheetResponse({ ...params, preservePrimaryChroma: true }),
   ),
-  http.get<{ seed: string; tertiary: string }>(
-    `${palettesPath}/:seed/:tertiary.css`,
-    ({ params }) => paletteStylesheetResponse({ hex: params.seed, tertiaryHex: params.tertiary }),
-  ),
-  http.get<{ seed: string; tertiary: string }>(
-    `${palettesPath}/preserved/:seed/:tertiary.css`,
+  http.get<{ style: string; seed: string; tertiary: string }>(
+    `${palettesPath}/:style/:seed/:tertiary.css`,
     ({ params }) =>
       paletteStylesheetResponse({
+        style: params.style,
+        hex: params.seed,
+        tertiaryHex: params.tertiary,
+      }),
+  ),
+  http.get<{ style: string; seed: string; tertiary: string }>(
+    `${palettesPath}/:style/preserved/:seed/:tertiary.css`,
+    ({ params }) =>
+      paletteStylesheetResponse({
+        style: params.style,
         hex: params.seed,
         tertiaryHex: params.tertiary,
         preservePrimaryChroma: true,
