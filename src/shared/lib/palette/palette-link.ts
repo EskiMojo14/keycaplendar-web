@@ -79,7 +79,7 @@ export function paletteLink({
  * The versioned path of every harmonised-colour stylesheet. Increment it, as with `palettesPath`,
  * whenever the generated output changes.
  */
-export const harmonizedColorsPath = "/harmonized-colors/v2";
+export const harmonizedColorsPath = "/harmonized-colors/v3";
 
 /** The stylesheet of named extended colours harmonised with a palette's primary. */
 export const harmonizedColorsHref = ({

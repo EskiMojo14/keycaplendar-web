@@ -7,6 +7,6 @@ export function harmonizedColorStylesheetResponse(params: { style: string; hex: 
   const style = paletteStyles.find((candidate) => candidate === params.style);
   if (!style || !isPaletteHex(params.hex)) return missingStylesheetResponse();
   return immutableStylesheetResponse(hexToHarmonizedColorStylesheet(params.hex, { style }), {
-    cacheId: "harmonized-colors-v2",
+    cacheId: "harmonized-colors-v3",
   });
 }

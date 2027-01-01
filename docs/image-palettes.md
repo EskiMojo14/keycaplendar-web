@@ -469,11 +469,12 @@ Lightness always comes from the role, theme and contrast setting, so even an
 original colour doesn't match its seed exactly: Material's red 500 is `#f44336`.
 Never rely on colour alone to convey meaning.
 
-Inside a `[data-palette]` scope, link `/harmonized-colors/v2/<style>/<primary-hex>.css`
+Inside a `[data-palette]` scope, link `/harmonized-colors/v3/<style>/<primary-hex>.css`
 alongside the palette stylesheet. It redeclares every harmonised role for
 palettes with that primary and style, with or without a custom tertiary seed, so
 link one stylesheet for each pair. Without it, the scope inherits its ancestor's
-harmonised colours. The theme declares the `-is-light` aliases on
+harmonised colours. It also includes the
+[status chart colours](keyset-status-colours.md#chart-colours). The theme declares the `-is-light` aliases on
 `[data-palette]`. `hexToHarmonizedColorStylesheet` in
 `src/shared/lib/palette/harmonized-color-stylesheet.ts` builds the same CSS, and
 `namedExtendedColorTokens` returns either family's values in JavaScript.

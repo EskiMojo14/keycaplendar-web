@@ -51,6 +51,34 @@ export const EvenSplit = meta.story({
   },
 });
 
+/** Every contrast level in both themes, where neighbouring statuses must stay distinct. */
+export const ContrastLevels = meta.story({
+  args: EvenSplit.input.args,
+  parameters: { controls: { disable: true } },
+  render: (args) => (
+    <>
+      {(["light", "dark"] as const).map((theme) => (
+        <div key={theme} data-theme={theme}>
+          {(["standard", "medium", "high"] as const).map((contrast) => (
+            <div
+              key={contrast}
+              data-contrast={contrast}
+              style={{
+                padding: 16,
+                color: "var(--md-sys-color-on-surface)",
+                backgroundColor: "var(--md-sys-color-surface)",
+              }}
+            >
+              <p>{`${theme}, ${contrast}`}</p>
+              <StatusBar {...args} />
+            </div>
+          ))}
+        </div>
+      ))}
+    </>
+  ),
+});
+
 /** A status with no sets draws nothing, so one status fills the bar. */
 export const SingleStatus = meta.story({
   args: {

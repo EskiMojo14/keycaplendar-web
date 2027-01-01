@@ -18,8 +18,9 @@ test("generates every existing system color token and readable light/dark role p
   const styles = imageToMaterialPalette(image);
   assert.ok(styles);
   const css = fs.readFileSync(new URL("../../styles/palette.gen.css", import.meta.url), "utf8");
+  // Chart colours come from the harmonised colours instead.
   const existingTokens = new Set(
-    [...css.matchAll(/^\s*(--md-sys-color-[\w-]+):/gm)].flatMap((match) =>
+    [...css.matchAll(/^\s*(--md-sys-color-(?!chart-)[\w-]+):/gm)].flatMap((match) =>
       match[1] ? [match[1]] : [],
     ),
   );
