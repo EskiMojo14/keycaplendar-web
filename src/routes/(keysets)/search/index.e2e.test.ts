@@ -1455,10 +1455,6 @@ catalogueTest(
     await page.getByRole("option", { name: "None", exact: true }).click();
     await expect(page.getByRole("article").getByRole("heading", { level: 2 })).toHaveCount(4);
     await expect(page.getByRole("heading", { name: "July 2024" })).toHaveCount(0);
-    await page.goto(`/search?query=${query}&sortBy=name&grouped=false`);
-    await expect(page.getByRole("article").getByRole("heading", { level: 2 })).toHaveCount(4);
-    await page.getByRole("button", { name: "Sort", exact: true }).click();
-    await expect(grouping).toHaveValue("None");
   },
 );
 

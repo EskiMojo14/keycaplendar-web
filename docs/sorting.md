@@ -112,8 +112,6 @@ interest check. Its days and months are in UTC. Last updated follows
 
 All three routes persist grouping in `groupBy`, with values `none`, `profile`,
 `designer`, `vendor`, `gb_launch`, `ic_date`, `created_at` and `updated_at`. When absent, it uses the current sort's default.
-Search and My Sets' existing `grouped=false` links are read as `groupBy=none`, while `grouped=true`
-retains the default. An explicit `groupBy` takes precedence.
 
 Explore stores `sortBy`, `sortDir` and `groupBy` directly in the URL and
 preserves explicit values across its view tabs. Missing sort values use the
