@@ -42,11 +42,7 @@ const durations: Record<string, Array<number>> = {
 };
 
 function durationRows(measure: string) {
-  return (durations[measure] ?? []).map((duration, index) => ({
-    keyset_id: `${measure}-${index}`,
-    group_value: null,
-    duration,
-  }));
+  return [{ group_value: null, durations: durations[measure] ?? [], unmeasured: 0 }];
 }
 
 const handlers = [
@@ -145,11 +141,7 @@ export const MedianBetweenBars = meta.story({
         const { p_measure: measure } = await request.json();
         return HttpResponse.json(
           measure === "ship"
-            ? [0, 1, 2, 2, 3, 3, 4, 6].map((duration, index) => ({
-                keyset_id: `ship-${index}`,
-                group_value: null,
-                duration,
-              }))
+            ? [{ group_value: null, durations: [0, 1, 2, 2, 3, 3, 4, 6], unmeasured: 0 }]
             : durationRows(measure),
         );
       }),

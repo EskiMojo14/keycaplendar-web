@@ -1281,9 +1281,9 @@ export type Database = {
           p_vendors?: string[];
         };
         Returns: {
-          duration: number;
+          durations: number[];
           group_value: string;
-          keyset_id: string;
+          unmeasured: number;
         }[];
       };
       statistics_group_values: {

@@ -30,11 +30,11 @@ small typed row set, so generated types stay precise:
   the page says how many it leaves out. With `p_limit`, groups past the largest
   `p_limit` come back with a `NULL` group, shown as Other. Only sets with a month
   count towards a group's size here.
-- `statistics_durations`: each set's duration, anchored on `gb`, overall or
+- `statistics_durations`: the sets' durations, shortest first, anchored on `gb`, overall or
   for each group of a chosen dimension. `p_measure` picks `gb`, the GB's length
-  in days, or `ic`, the calendar months from its IC to its launch. A set that
-  can't be measured comes back with a `NULL` duration, so the page says how
-  many it leaves out:
+  in days, or `ic`, the calendar months from its IC to its launch. Each
+  group is one row, with a count of the sets that can't be measured, so the page
+  says how many it leaves out:
   - GB length needs a launch known to the day and an end on or after it.
     Cancelled sets are left out, since their planned end isn't how long they
     ran.
@@ -196,10 +196,9 @@ both a month and a group, the breakdown shows an empty state.
 ## Duration
 
 [Duration](../src/routes/statistics/duration) measures GB length or the time
-from IC to GB, chosen by the `duration` search param. The database returns each
-set's duration, and the page works out the statistics, because the box plot
-needs every value anyway. Duration fetches its rows in pages, since a row per
-set passes the Data API's row limit.
+from IC to GB, chosen by the `duration` search param. The database returns every
+duration in each group, and the page works out the statistics, because the box
+plot needs every value anyway.
 
 - A histogram shows how many sets took each length, with the mean, median, mode,
   range and sample standard deviation beside it. A tied mode shows the shorter
