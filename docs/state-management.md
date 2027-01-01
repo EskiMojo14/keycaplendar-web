@@ -85,7 +85,8 @@ closing the dialog does not apply or discard changes.
 The [colour style](image-palettes.md#colour-styles) changes every palette on the
 page, so `useColorStyleTransition` first loads the restyled stylesheets for the site
 and the palettes on screen, then switches them all in one reveal. If the site's own
-palette can't load, the style stays as it was and a snackbar says so. Contrast
+palette can't load, the style stays as it was and a snackbar says so. Hovering or
+focusing a style for 100ms preloads the same stylesheets. Contrast
 uses the same reveal, without anything to load first. Theme switches at once,
 because sweeping between light and dark is disorientating.
 The General tab also has sound and haptic feedback [switches](switches.md). Sound is

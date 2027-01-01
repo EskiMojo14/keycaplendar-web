@@ -326,6 +326,12 @@ catalogueTest(
     });
     await preferences.open();
     await expect(preferences.option("Colour style", "Tonal")).toBePressed();
+    // Hovering a style loads its palettes before it is chosen.
+    const sitePreload = page.waitForRequest("**/palettes/v4/vibrant/009688/ffab91.css");
+    const setPreload = page.waitForRequest("**/palettes/v4/vibrant/preserved/dfcde7/eec06e.css");
+    await preferences.option("Colour style", "Vibrant").hover();
+    await sitePreload;
+    await setPreload;
     await preferences.option("Colour style", "Vibrant").click();
     await expect(page.locator("html")).toHaveAttribute("data-revealed", "true");
     await expect(preferences.option("Colour style", "Vibrant")).toBePressed();
