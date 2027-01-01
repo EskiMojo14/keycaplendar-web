@@ -210,6 +210,14 @@ function HistoryButtons({ history, disabled, vertical = false }: HistoryButtonsP
   );
 }
 
+/** Why saving couldn't find a seed colour in the thumbnail. */
+type SeedFailure = { reason: "unavailable" } | { reason: "invalid-image"; message: string };
+
+/** The form's own dialogs. Those that add catalogue records open from the store instead. */
+type KeysetFormDialog =
+  | { name: "image" | "listing" | "kit-price"; index: "new" | number }
+  | { name: "add-colour" | "create-colour" | "create-colour-system" };
+
 export function KeysetForm({
   initialInput,
   keysetId,
@@ -221,8 +229,9 @@ export function KeysetForm({
   const { supabase } = routeApi.useRouteContext();
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
-  const [seedError, setSeedError] = useState(false);
-  const [thumbnailValidationError, setThumbnailValidationError] = useState<string>();
+  const [seedFailure, setSeedFailure] = useState<SeedFailure | null>(null);
+  const invalidImageMessage =
+    seedFailure?.reason === "invalid-image" ? seedFailure.message : undefined;
   const createAttempts = useRef<
     Array<{
       thumbnail: File | string;
@@ -240,12 +249,8 @@ export function KeysetForm({
   const addColourSystemRef = useRef<HTMLButtonElement>(null);
   const addImageRef = useRef<HTMLButtonElement>(null);
   const salesThirdPartyRef = useRef<HTMLInputElement>(null);
-  const [imageDialog, setImageDialog] = useState<"new" | number | null>(null);
-  const [listingDialog, setListingDialog] = useState<"new" | number | null>(null);
-  const [kitPriceDialog, setKitPriceDialog] = useState<"new" | number | null>(null);
-  const [colourDialog, setColourDialog] = useState(false);
-  const [createColourDialog, setCreateColourDialog] = useState(false);
-  const [colourSystemDialog, setColourSystemDialog] = useState(false);
+  const [dialog, setDialog] = useState<KeysetFormDialog | null>(null);
+  const closeDialog = () => setDialog(null);
   const [profiles, manufacturers, materials, designers, vendors, colours, colourSystems, regions] =
     useSuspenseQueries({
       queries: keysetFormQueries(supabase),
@@ -399,7 +404,8 @@ export function KeysetForm({
             }
           }}
           onSubmit={async (output) => {
-            setThumbnailValidationError(undefined);
+            // A failed lookup keeps offering its retry until this one succeeds.
+            if (invalidImageMessage) setSeedFailure(null);
             let resolvedSeed = output.seed_color;
             const previous = createAttempts.current.find(
               (attempt) =>
@@ -419,14 +425,14 @@ export function KeysetForm({
                   error instanceof ThumbnailCandidateSizeError ||
                   error instanceof ThumbnailCandidateImageError
                 ) {
-                  setThumbnailValidationError(error.message);
+                  setSeedFailure({ reason: "invalid-image", message: error.message });
                 } else {
-                  setSeedError(true);
+                  setSeedFailure({ reason: "unavailable" });
                 }
                 return;
               }
             }
-            setSeedError(false);
+            setSeedFailure(null);
             if (keysetId === undefined && !previous) {
               createAttempts.current.push({
                 thumbnail: output.thumbnail,
@@ -708,8 +714,7 @@ export function KeysetForm({
                   onThumbnailChange?.();
                   field.onChange(value ?? undefined);
                   seed.onChange(null);
-                  setSeedError(false);
-                  setThumbnailValidationError(undefined);
+                  setSeedFailure(null);
                 }}
                 required
                 disabled={form.isSubmitting && !form.isValidating}
@@ -718,12 +723,12 @@ export function KeysetForm({
                     ? copy.imageTooLarge(formatMegabytes(imageUploadLimits.thumbnail))
                     : undefined) ??
                   f.getDeepError(form, { path: ["thumbnail"] }) ??
-                  thumbnailValidationError ??
+                  invalidImageMessage ??
                   thumbnailError
                 }
               >
                 <ImagePreview value={field.input ?? null} label={copy.imagePreview} crop />
-                {!thumbnailValidationError && (candidateOptions || seedError) && (
+                {!invalidImageMessage && (candidateOptions || seedFailure) && (
                   <fieldset {...bem({ element: "seed-colours" })} disabled={form.isSubmitting}>
                     <legend>{copy.fields.seedColour}</legend>
                     <p {...bem({ element: "seed-help" })}>{copy.fields.seedColourHelp}</p>
@@ -917,19 +922,19 @@ export function KeysetForm({
           </div>
           <Listings
             form={form}
-            onEdit={setListingDialog}
+            onEdit={(index) => setDialog({ name: "listing", index })}
             onAddVendor={() => dispatch(modalOpened("vendor"))}
             addVendorRef={addVendorRef}
             onAddRegion={() => dispatch(modalOpened("region"))}
             addRegionRef={addRegionRef}
           />
-          <KitPrices form={form} onEdit={setKitPriceDialog} />
+          <KitPrices form={form} onEdit={(index) => setDialog({ name: "kit-price", index })} />
           <Colours
             form={form}
             catalogue={colours.data}
-            onAddColour={() => setColourDialog(true)}
-            onCreateColour={() => setCreateColourDialog(true)}
-            onAddSystem={() => setColourSystemDialog(true)}
+            onAddColour={() => setDialog({ name: "add-colour" })}
+            onCreateColour={() => setDialog({ name: "create-colour" })}
+            onAddSystem={() => setDialog({ name: "create-colour-system" })}
             createColourRef={createColourRef}
             addSystemRef={addColourSystemRef}
           />
@@ -950,7 +955,7 @@ export function KeysetForm({
             form={form}
             addRef={addImageRef}
             tooLarge={imagesTooLarge}
-            onEdit={setImageDialog}
+            onEdit={(index) => setDialog({ name: "image", index })}
           />
           <f.Field of={form} path={["sales_graph"]}>
             {(field) => (
@@ -1000,47 +1005,39 @@ export function KeysetForm({
           </f.Field>
         </f.Form>
       </FieldRequirements>
-      {imageDialog !== null && (
-        <SupplementalImageDialog
-          form={form}
-          index={imageDialog}
-          onClose={() => setImageDialog(null)}
-        />
+      {dialog?.name === "image" && (
+        <SupplementalImageDialog form={form} index={dialog.index} onClose={closeDialog} />
       )}
-      {listingDialog !== null && (
+      {dialog?.name === "listing" && (
         <ListingDialog
           form={form}
-          index={listingDialog}
+          index={dialog.index}
           vendors={vendors.data.map(({ name }) => ({ value: name, label: name }))}
           regions={regions.data.map(({ name }) => ({ value: name, label: name }))}
-          onClose={() => setListingDialog(null)}
+          onClose={closeDialog}
         />
       )}
-      {kitPriceDialog !== null && (
-        <KitPriceDialog
-          form={form}
-          index={kitPriceDialog}
-          onClose={() => setKitPriceDialog(null)}
-        />
+      {dialog?.name === "kit-price" && (
+        <KitPriceDialog form={form} index={dialog.index} onClose={closeDialog} />
       )}
-      {colourDialog && (
-        <ColourDialog form={form} colours={colours.data} onClose={() => setColourDialog(false)} />
+      {dialog?.name === "add-colour" && (
+        <ColourDialog form={form} colours={colours.data} onClose={closeDialog} />
       )}
-      {createColourDialog && (
+      {dialog?.name === "create-colour" && (
         <ColourForm
           supabase={supabase}
           systems={colourSystems.data}
           onClose={() => {
-            setCreateColourDialog(false);
+            closeDialog();
             queueMicrotask(() => createColourRef.current?.focus());
           }}
         />
       )}
-      {colourSystemDialog && (
+      {dialog?.name === "create-colour-system" && (
         <SystemForm
           supabase={supabase}
           onClose={() => {
-            setColourSystemDialog(false);
+            closeDialog();
             queueMicrotask(() => addColourSystemRef.current?.focus());
           }}
         />

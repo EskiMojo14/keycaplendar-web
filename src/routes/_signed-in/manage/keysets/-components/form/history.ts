@@ -148,21 +148,35 @@ interface PendingEdit {
   timer: ReturnType<typeof setTimeout>;
 }
 
+interface HistoryState {
+  /** Typing waits to be recorded as one edit. Travelling applies an undo or redo. */
+  phase: "idle" | "typing" | "travelling";
+  /** Whether recorded edits can be undone or redone, whatever the phase. */
+  canUndo: boolean;
+  canRedo: boolean;
+}
+
 export function useKeysetHistory(form: KeysetFormStore) {
   const dispatch = useAppDispatch();
-  const [availability, setAvailability] = useState({ canUndo: false, canRedo: false });
+  const [{ phase, canUndo, canRedo }, setState] = useState<HistoryState>({
+    phase: "idle",
+    canUndo: false,
+    canRedo: false,
+  });
   const [stack] = useState(() => new HistoryStack({ limit: 100 }));
   const snapshot = useSnapshot(form);
   const previous = useRef(snapshot);
   const pending = useRef<PendingEdit | null>(null);
   const queue = useRef(Promise.resolve());
-  const [busy, setBusy] = useState(false);
 
   function update() {
-    setAvailability({
-      canUndo: pending.current !== null || stack.canUndo(),
-      canRedo: pending.current === null && stack.canRedo(),
-    });
+    const settledPhase = pending.current ? "typing" : "idle";
+    const recorded = { canUndo: stack.canUndo(), canRedo: stack.canRedo() };
+    // Only finishing the travel itself ends it, so edits recorded meanwhile don't.
+    setState((state) => ({
+      ...recorded,
+      phase: state.phase === "travelling" ? state.phase : settledPhase,
+    }));
   }
 
   function reportFailure(error: unknown) {
@@ -246,19 +260,19 @@ export function useKeysetHistory(form: KeysetFormStore) {
 
   function travel(direction: "undo" | "redo") {
     flush();
-    setBusy(true);
+    setState((state) => ({ ...state, phase: "travelling" }));
     enqueue(async () => {
       try {
         await stack[direction]();
       } finally {
-        setBusy(false);
+        setState((state) => ({ ...state, phase: "idle" }));
       }
     });
   }
 
   return {
-    canUndo: !busy && availability.canUndo,
-    canRedo: !busy && availability.canRedo,
+    canUndo: phase === "typing" || (phase === "idle" && canUndo),
+    canRedo: phase === "idle" && canRedo,
     undo: () => travel("undo"),
     redo: () => travel("redo"),
   };
