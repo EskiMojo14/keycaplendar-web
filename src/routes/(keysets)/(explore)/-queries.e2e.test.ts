@@ -304,7 +304,7 @@ test("Explore filters statuses and pages in the requested order", async ({
       profile,
       colorway: String(index).padStart(3, "0"),
       ic_date: "2020-01-01",
-      gb_launch: index === 50 || index === 52 ? null : "2025-01-01",
+      gb_launch: [49, 50, 52].includes(index) ? null : "2025-01-01",
       thumbnail: "",
       details: "",
       designers: testDesigners,
@@ -342,7 +342,7 @@ test("Explore filters statuses and pages in the requested order", async ({
     ["live", [id(48)]],
     ["ic", [id(50)]],
     ["previous", [id(49), id(51), id(52)]],
-    ["timeline", [...ids.slice(0, 50), id(51), id(53)]],
+    ["timeline", [...ids.slice(0, 49), id(51), id(53)]],
     ["archive", ids],
   ] as const) {
     const options = exploreKeysetsOptions({
