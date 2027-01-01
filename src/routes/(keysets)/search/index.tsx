@@ -20,6 +20,7 @@ import {
 } from "#/routes/(keysets)/-components/keyset-group";
 import { Pane } from "#/shared/components/pane/pane";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
+import { useSearchDraft } from "#/shared/components/search/use-search-draft";
 import { MdSymbol } from "#/shared/components/symbol";
 import { preventSharedCaching } from "#/shared/lib/html-cache";
 import { keysetSeedPalettes } from "#/shared/lib/keysets";
@@ -304,8 +305,6 @@ function SearchAppBar() {
   const navigate = Route.useNavigate();
   const dispatch = useAppDispatch();
   const [history, setHistory] = useState<Array<string>>([]);
-  const [draft, setDraft] = useState(query);
-  const lastWrittenQuery = useRef<string | undefined>(undefined);
   const composing = useRef(false);
   const historySuggestions = history.map((value) => ({
     value,
@@ -343,21 +342,17 @@ function SearchAppBar() {
   }
 
   const save = useDebouncer(saveQuery, { wait: 2000 });
-  const updateQuery = useDebouncer(
-    (value: string) => {
-      lastWrittenQuery.current = value;
-      void navigate({
+  const { draft, changeDraft } = useSearchDraft({
+    query,
+    writeQuery: (value) =>
+      navigate({
         search: (previous) => ({ ...previous, query: value || undefined }),
         replace: true,
         resetScroll: false,
         viewTransition: false,
-      }).catch((error: unknown) => {
-        if (lastWrittenQuery.current === value) lastWrittenQuery.current = undefined;
-        console.error("Could not update the search query.", error);
-      });
-    },
-    { wait: 300 },
-  );
+      }),
+    onExternalChange: () => save.cancel(),
+  });
 
   useEffect(() => {
     try {
@@ -379,19 +374,8 @@ function SearchAppBar() {
     return () => window.removeEventListener("storage", handleStorage);
   }, [reportStorageError]);
 
-  useEffect(() => {
-    if (query === lastWrittenQuery.current) {
-      lastWrittenQuery.current = undefined;
-      return;
-    }
-    save.cancel();
-    updateQuery.cancel();
-    setDraft(query);
-  }, [query, save, updateQuery]);
-
   function changeQuery(value: string) {
-    setDraft(value);
-    updateQuery.maybeExecute(value);
+    changeDraft(value);
     if (composing.current || !value.trim()) save.cancel();
     else save.maybeExecute(value);
   }
