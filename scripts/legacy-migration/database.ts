@@ -508,16 +508,23 @@ export async function syncIssues(
 /**
  * Makes the held legacy saved sets match the legacy data. Rows already held,
  * including those an account has claimed, are kept, so each saved set reaches
- * an account once; see `private.legacy_user_keysets`.
+ * an account once; see `private.legacy_user_keysets`. Unclaimed rows whose
+ * address has an account are added again, which delivers them.
  */
 export async function replaceHeldSavedSets(db: DatabaseClient, rows: ReadonlyArray<HeldSavedSet>) {
   const emails = rows.map((row) => row.email);
   const keysetIds = rows.map((row) => row.keysetId);
   const categories = rows.map((row) => row.category);
   await inTransaction(db, async () => {
+    // Someone signing up claims the rows they can see, so make sign-ups wait. Otherwise one that
+    // overlaps the import misses its rows, and the import doesn't see the account either.
+    await db.sql`LOCK TABLE private.legacy_user_keysets IN SHARE ROW EXCLUSIVE MODE`;
     await db.sql`
       DELETE FROM private.legacy_user_keysets AS held
-      WHERE NOT EXISTS (
+      WHERE (
+        held.claimed_at IS NULL
+        AND EXISTS (SELECT 1 FROM auth.users AS account WHERE lower(account.email) = held.email)
+      ) OR NOT EXISTS (
         SELECT 1 FROM unnest(
           ${emails}::text[],
           ${keysetIds}::text[],
