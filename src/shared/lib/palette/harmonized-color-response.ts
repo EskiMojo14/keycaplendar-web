@@ -1,6 +1,5 @@
 import { hexToHarmonizedColorStylesheet } from "./harmonized-color-stylesheet";
-import { paletteStyles } from "./palette-link";
-import { isPaletteHex } from "./palette-stylesheet";
+import { isPaletteHex, paletteStyles } from "./palette-link";
 import { immutableStylesheetResponse, missingStylesheetResponse } from "./stylesheet-response";
 
 /** Serves a harmonised-colour stylesheet, or a 404 unless the style exists and the hex is canonical. */

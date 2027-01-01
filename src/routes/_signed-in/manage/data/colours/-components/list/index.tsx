@@ -10,6 +10,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { EmptyState } from "#/shared/components/empty-state";
 import { List, ListItem } from "#/shared/components/list";
+import { useColorStyle } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from "#/shared/components/tabs";
 import { paletteLink } from "#/shared/lib/palette/palette-link";
@@ -119,6 +120,7 @@ export function ColourList({ colours, onEdit, onDelete }: ColourListProps) {
 }
 
 function ColourGroupList({ colours, onEdit, onDelete }: ColourListProps) {
+  const { colorStyle: style } = useColorStyle();
   const paletteHexes = new Set<string>();
   for (const colour of colours) {
     if (colour.hex) paletteHexes.add(colour.hex.slice(1));
@@ -129,7 +131,7 @@ function ColourGroupList({ colours, onEdit, onDelete }: ColourListProps) {
         <link
           key={hex}
           rel="stylesheet"
-          href={paletteLink({ primary: `#${hex}` }).href}
+          href={paletteLink({ primary: `#${hex}`, style }).href}
           precedence="palette"
         />
       ))}
@@ -138,7 +140,9 @@ function ColourGroupList({ colours, onEdit, onDelete }: ColourListProps) {
           <ListItem
             key={colour.code}
             // Each colour themes its own item, so its actions preview the colour.
-            data-palette={colour.hex?.slice(1)}
+            data-palette={
+              colour.hex ? paletteLink({ primary: colour.hex, style }).selector : undefined
+            }
             supporting={colour.hex ?? undefined}
             leading={
               colour.hex ? (

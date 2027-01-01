@@ -14,8 +14,8 @@ import * as copy from "#/routes/(keysets)/keysets/-components/detail-actions/cop
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { SeedColorContext } from "#/shared/components/prefs/context";
 import { SnackbarHost } from "#/shared/components/snackbar";
-import { keysetPalette } from "#/shared/lib/keysets";
 import type { UserKeysetCategory } from "#/shared/lib/keysets/saved";
+import { useKeysetPalette } from "#/shared/lib/keysets/use-keyset-palette";
 import { makeStore } from "#/shared/store";
 import preview from "#storybook/preview";
 import katLichPortrait from "#test/common/fixtures/kat-lich-portrait.png?url";
@@ -49,7 +49,7 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story, { args }) => {
-      const palette = keysetPalette(args.keyset);
+      const palette = useKeysetPalette(args.keyset);
       return (
         <DetailStoryProvider>
           {palette && (

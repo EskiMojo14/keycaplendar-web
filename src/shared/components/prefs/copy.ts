@@ -1,4 +1,5 @@
 import type {
+  ColorStylePreference,
   ContrastPreference,
   DensityPreference,
   ThemePreference,
@@ -16,9 +17,11 @@ export const saveError = (name: string) => `Couldn't save ${name} preference.`;
 export const title = "Preferences";
 export const description = "Changes are saved automatically.";
 export const done = "Done";
+export const appearance = "Appearance";
 export const general = "General";
 export const seedColor = "Seed colour";
 export const restorePalette = "Use default palette";
+export const applyStyleError = "This colour style could not be applied. Please try again.";
 export const applyColourError = "This colour could not be applied. Please try again.";
 
 const themeOptions: Record<ThemePreference, PreferenceOptionCopy> = {
@@ -34,6 +37,13 @@ const contrastOptions: Record<ContrastPreference, PreferenceOptionCopy> = {
   high: { label: "High", icon: "contrast_square", canFill: false },
 };
 
+const colorStyleOptions: Record<ColorStylePreference, PreferenceOptionCopy> = {
+  tonal: { label: "Tonal", icon: "water_drop" },
+  neutral: { label: "Neutral", icon: "format_color_reset" },
+  vibrant: { label: "Vibrant", icon: "bolt" },
+  expressive: { label: "Expressive", icon: "colors" },
+};
+
 const densityOptions: Record<DensityPreference, PreferenceOptionCopy> = {
   small: { label: "Small", icon: "density_small", canFill: false },
   medium: { label: "Medium", icon: "density_medium", canFill: false },
@@ -47,6 +57,7 @@ const viewOptions: Record<ViewPreference, PreferenceOptionCopy> = {
 
 export const theme = { label: "Theme", options: themeOptions } as const;
 export const contrast = { label: "Contrast", options: contrastOptions } as const;
+export const colorStyle = { label: "Colour style", options: colorStyleOptions } as const;
 export const density = { label: "Density", options: densityOptions } as const;
 export const view = { label: "View", options: viewOptions } as const;
 

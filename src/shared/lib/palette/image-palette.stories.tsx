@@ -9,9 +9,8 @@ import { ColorField } from "#/shared/components/color-picker";
 import preview from "#storybook/preview";
 
 import { imageToSeedColor } from "./image-palette";
-import { paletteLink } from "./palette-link";
+import { isPaletteHex, paletteLink } from "./palette-link";
 import type { PaletteStyle, SeedPalette } from "./palette-link";
-import { isPaletteHex } from "./palette-stylesheet";
 
 import "./image-palette.stories.css";
 
@@ -391,7 +390,7 @@ const colourStyles = [
 ] satisfies Array<{ style: PaletteStyle; name: string }>;
 
 const styledSeeds: Array<KeysetSeeds> = [
-  { name: "Default theme", primary: "#009688" },
+  { name: "Default theme", primary: "#009688", accent: "#ffab91" },
   ...keysetSeeds.filter(({ name }) =>
     ["Lilac and gold", "Red only", "Black and red", "Grey only"].includes(name),
   ),

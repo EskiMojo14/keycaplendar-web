@@ -9,9 +9,12 @@ import { network } from "virtual:msw";
 
 import { hexToExtendedColorStylesheet } from "#/shared/lib/palette/extended-color-stylesheet";
 import { harmonizedColorStylesheetResponse } from "#/shared/lib/palette/harmonized-color-response";
-import { harmonizedColorsPath, palettesPath } from "#/shared/lib/palette/palette-link";
+import {
+  isPaletteHex,
+  harmonizedColorsPath,
+  palettesPath,
+} from "#/shared/lib/palette/palette-link";
 import { paletteStylesheetResponse } from "#/shared/lib/palette/palette-response";
-import { isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
 import { code } from "#/utils";
 
 type UnhandledFrameCallback = NonNullable<DefineNetworkOptions<[]>["onUnhandledFrame"]>;

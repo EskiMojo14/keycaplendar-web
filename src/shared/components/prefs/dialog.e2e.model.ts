@@ -13,6 +13,7 @@ export class PreferencesDialog extends ComponentObjectModel {
   menuItem = this.page.getByRole("menuitem", { name: copy.title, exact: true });
   dialog = this.page.getByRole("dialog", { name: copy.title });
   haptics = this.dialog.getByRole("switch", { name: "Haptic feedback" });
+  generalTab = this.dialog.getByRole("tab", { name: copy.general });
   seedTab = this.dialog.getByRole("tab", { name: "Seed colour" });
   hexColour = this.dialog.getByRole("textbox", { name: "Hex colour" });
   presetColours = this.dialog.getByRole("button", { name: "Preset colours" });
@@ -23,7 +24,7 @@ export class PreferencesDialog extends ComponentObjectModel {
     return this.page.getByRole("button", { name: colourLabels[colour], exact: true });
   }
 
-  option(group: "Theme" | "Contrast" | "Density" | "View", name: string) {
+  option(group: "Theme" | "Contrast" | "Colour style" | "Density" | "View", name: string) {
     return this.dialog.getByRole("group", { name: group }).getByRole("button", { name });
   }
 

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { hexToExtendedColorStylesheet } from "#/shared/lib/palette/extended-color-stylesheet";
-import { isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
+import { isPaletteHex } from "#/shared/lib/palette/palette-link";
 import { immutableStylesheetResponse } from "#/shared/lib/palette/stylesheet-response";
 
 export const Route = createFileRoute("/(css)/extended-colors/v1/{$hex}.css")({

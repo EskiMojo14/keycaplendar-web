@@ -8,6 +8,7 @@ import type { SeedPalettePreference } from "#/shared/constants/preferences";
 import {
   setThemePreference,
   setContrastPreference,
+  setColorStylePreference,
   setDensityPreference,
   setViewPreference,
   setSeedColorPreference,
@@ -20,6 +21,7 @@ import { useAppDispatch } from "#/shared/store/hooks";
 import {
   ThemeContext,
   ContrastContext,
+  ColorStyleContext,
   DensityContext,
   SeedColorContext,
   SeedColorPreviewContext,
@@ -88,6 +90,13 @@ export const ContrastProvider = createPrefProvider(
   ContrastContext,
   setContrastPreference,
   (contrast, setContrast) => ({ contrast, setContrast }),
+);
+
+export const ColorStyleProvider = createPrefProvider(
+  "colour style",
+  ColorStyleContext,
+  setColorStylePreference,
+  (colorStyle, setColorStyle) => ({ colorStyle, setColorStyle }),
 );
 
 export const DensityProvider = createPrefProvider(

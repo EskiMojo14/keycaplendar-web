@@ -11,8 +11,10 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { InternalLinkTab, TabNav } from "#/shared/components/tabs";
 import { Wordmark } from "#/shared/components/wordmark";
 import { preventSharedCaching } from "#/shared/lib/html-cache";
-import { keysetPalette } from "#/shared/lib/keysets";
+import { keysetSeedPalettes } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { paletteHeadLinks } from "#/shared/lib/palette/palette-link";
+import { savedColorStyle } from "#/shared/lib/palette/saved-color-style";
 import { getQueryDataForRender } from "#/shared/lib/query";
 import { sortDirSchema } from "#/shared/lib/sort";
 import { parseParams } from "#/utils/route";
@@ -139,17 +141,12 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
               preventSharedCaching();
               return undefined;
             });
-    const palettes = new Set(
-      keysets?.pages.flatMap((page) =>
-        page.entries.flatMap(({ keyset }) => {
-          const palette = keysetPalette(keyset);
-          return palette ? [palette.href] : [];
-        }),
-      ),
+    const palettes = keysetSeedPalettes(
+      keysets?.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset)) ?? [],
     );
-    return { palettes: [...palettes] };
+    return { palettes: palettes };
   },
-  head: ({ params: { tab = "calendar" }, loaderData }) => {
+  head: ({ params: { tab = "calendar" }, loaderData, matches }) => {
     const canonicalPath = tab === "calendar" ? "/" : `/${tab}`;
     const metadata = pageMetadata({ ...copy.metadata[tab], canonicalPath });
     return {
@@ -161,11 +158,7 @@ export const Route = createFileRoute("/(keysets)/(explore)/{-$tab}")({
         { rel: "stylesheet", href: catalogueFilterCss },
         { rel: "stylesheet", href: filterControlsCss },
         { rel: "stylesheet", href: resultsCss },
-        ...(loaderData?.palettes.map((palette) => ({
-          rel: "stylesheet",
-          href: palette,
-          precedence: "palette",
-        })) ?? []),
+        ...paletteHeadLinks(loaderData?.palettes, savedColorStyle(matches)),
       ],
     };
   },

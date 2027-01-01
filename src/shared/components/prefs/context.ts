@@ -3,6 +3,7 @@ import { createOptionalContext } from "required-react-context";
 import {
   themePreference,
   contrastPreference,
+  colorStylePreference,
   densityPreference,
   seedColorPreference,
   soundPreference,
@@ -10,6 +11,7 @@ import {
   viewPreference,
   type ThemePreference,
   type ContrastPreference,
+  type ColorStylePreference,
   type DensityPreference,
   type ViewPreference,
 } from "#/shared/constants/preferences";
@@ -34,6 +36,13 @@ export const { ContrastContext, useContrast } = createOptionalContext<
   contrast: contrastPreference.defaultValue,
   setContrast: missingProvider,
 }).with({ name: "contrast" });
+
+export const { ColorStyleContext, useColorStyle } = createOptionalContext<
+  PrefContextValue<"colorStyle", ColorStylePreference>
+>({
+  colorStyle: colorStylePreference.defaultValue,
+  setColorStyle: missingProvider,
+}).with({ name: "colorStyle" });
 
 export const { DensityContext, useDensity } = createOptionalContext<
   PrefContextValue<"density", DensityPreference>

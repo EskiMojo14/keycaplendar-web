@@ -5,13 +5,9 @@ import {
 import { code } from "#/utils";
 
 import { contrastStylesheet } from "./contrast-stylesheet";
-import { paletteSelector, type PaletteSelectorOptions } from "./palette-link";
+import { isPaletteHex, paletteSelector, type PaletteSelectorOptions } from "./palette-link";
 
 export const paletteAttribute = "data-palette";
-
-const paletteHexPattern = /^[0-9a-f]{6}$/;
-
-export const isPaletteHex = (hex: string) => paletteHexPattern.test(hex);
 
 const declarationBlock = (styles: MaterialPaletteStyles) =>
   Object.entries(styles)

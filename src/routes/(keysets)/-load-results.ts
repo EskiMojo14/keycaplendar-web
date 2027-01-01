@@ -1,7 +1,9 @@
 import { noop, type QueryClient } from "@tanstack/react-query";
 
 import type { keysetResultsOptions } from "#/routes/(keysets)/-result-queries";
-import { keysetPalette } from "#/shared/lib/keysets";
+import { keysetSeedPalettes } from "#/shared/lib/keysets";
+import { paletteHeadLinks, type SeedPalette } from "#/shared/lib/palette/palette-link";
+import { savedColorStyle } from "#/shared/lib/palette/saved-color-style";
 import { getQueryDataForRender } from "#/shared/lib/query";
 
 import resultsStyles from "#/routes/(keysets)/-components/keyset-results/index.css?url";
@@ -13,7 +15,7 @@ interface LoadKeysetResultsOptions {
 }
 
 /**
- * Loads a route's first page of results during server rendering, returning the palettes it uses.
+ * Loads a route's first page of results during server rendering, returning the seeds of the palettes it uses.
  * In the browser, only intent preloads start the query.
  */
 export async function loadKeysetResults({
@@ -30,21 +32,21 @@ export async function loadKeysetResults({
     typeof window !== "undefined"
       ? getQueryDataForRender(queryClient, options.queryKey)
       : await queryClient.infiniteQuery({ ...options, staleTime: "static" }).catch(noop);
-  const palettes = new Set(
-    keysets?.pages.flatMap((page) =>
-      page.entries.flatMap(({ keyset }) => {
-        const palette = keysetPalette(keyset);
-        return palette ? [palette.href] : [];
-      }),
-    ),
+  const palettes = keysetSeedPalettes(
+    keysets?.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset)) ?? [],
   );
-  return [...palettes];
+  return palettes;
+}
+
+interface KeysetResultsLinksOptions {
+  palettes: ReadonlyArray<SeedPalette> | undefined;
+  matches: Parameters<typeof savedColorStyle>[0];
 }
 
 /** Head links for the results' own styles and the palettes of the first page. */
-export function keysetResultsLinks(palettes: ReadonlyArray<string> = []) {
+export function keysetResultsLinks({ palettes, matches }: KeysetResultsLinksOptions) {
   return [
     { rel: "stylesheet", href: resultsStyles },
-    ...palettes.map((href) => ({ rel: "stylesheet", href, precedence: "palette" })),
+    ...paletteHeadLinks(palettes, savedColorStyle(matches)),
   ];
 }

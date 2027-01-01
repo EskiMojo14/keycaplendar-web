@@ -806,6 +806,7 @@ export type Database = {
       user_settings: {
         Row: {
           accent_color: string | null;
+          color_style: Database["public"]["Enums"]["color_style_preference"] | null;
           contrast: Database["public"]["Enums"]["contrast_preference"] | null;
           density: Database["public"]["Enums"]["density_preference"] | null;
           haptics: boolean | null;
@@ -819,6 +820,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           accent_color?: string | null;
+          color_style?: Database["public"]["Enums"]["color_style_preference"] | null;
           contrast?: Database["public"]["Enums"]["contrast_preference"] | null;
           density?: Database["public"]["Enums"]["density_preference"] | null;
           haptics?: boolean | null;
@@ -831,6 +833,7 @@ export type Database = {
         };
         Update: {
           accent_color?: string | null;
+          color_style?: Database["public"]["Enums"]["color_style_preference"] | null;
           contrast?: Database["public"]["Enums"]["contrast_preference"] | null;
           density?: Database["public"]["Enums"]["density_preference"] | null;
           haptics?: boolean | null;
@@ -1544,6 +1547,7 @@ export type Database = {
         | "keyboard"
         | "savings"
         | "palette";
+      color_style_preference: "tonal" | "neutral" | "vibrant" | "expressive";
       contrast_preference: "system" | "standard" | "medium" | "high";
       date_precision: "day" | "month" | "quarter" | "year";
       density_preference: "small" | "medium" | "large";
@@ -1703,6 +1707,7 @@ export const Constants = {
         "savings",
         "palette",
       ],
+      color_style_preference: ["tonal", "neutral", "vibrant", "expressive"],
       contrast_preference: ["system", "standard", "medium", "high"],
       date_precision: ["day", "month", "quarter", "year"],
       density_preference: ["small", "medium", "large"],

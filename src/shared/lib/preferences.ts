@@ -6,6 +6,7 @@ import * as v from "valibot";
 import {
   themePreference as theme,
   contrastPreference as contrast,
+  colorStylePreference as colorStyle,
   densityPreference as density,
   viewPreference as view,
   seedColorPreference as seedColor,
@@ -17,6 +18,7 @@ import {
 import type {
   ThemePreference,
   ContrastPreference,
+  ColorStylePreference,
   DensityPreference,
   ViewPreference,
 } from "#/shared/constants/preferences";
@@ -26,6 +28,7 @@ import type { AppSupabaseClient, Tables, TablesInsert } from "#types/supabase";
 export type {
   ThemePreference,
   ContrastPreference,
+  ColorStylePreference,
   DensityPreference,
   ViewPreference,
 } from "#/shared/constants/preferences";
@@ -33,6 +36,7 @@ export type {
 interface PreferenceValues {
   theme: ThemePreference;
   contrast: ContrastPreference;
+  color_style: ColorStylePreference;
   density: DensityPreference;
   view: ViewPreference;
   seed_color: string | null;
@@ -63,6 +67,7 @@ export const preferenceCookieNames = (
   [
     theme.name,
     contrast.name,
+    colorStyle.name,
     density.name,
     view.name,
     seedColor.name,
@@ -135,6 +140,7 @@ export const getPreferencesFn = createPreferenceServerFn({ method: "GET" }).hand
     return {
       theme: getPreference(settings, theme),
       contrast: getPreference(settings, contrast),
+      colorStyle: getPreference(settings, colorStyle),
       density: getPreference(settings, density),
       view: getPreference(settings, view),
       seedColor: getPreference(settings, seedColor),
@@ -170,6 +176,12 @@ export const setContrastPreferenceFn = createPreferenceServerFn({ method: "POST"
   .validator(contrast.schema)
   .handler(({ context, data }) =>
     setPreference(context.supabase, context.currentUser?.sub ?? null, contrast, data),
+  );
+
+export const setColorStylePreferenceFn = createPreferenceServerFn({ method: "POST" })
+  .validator(colorStyle.schema)
+  .handler(({ context, data }) =>
+    setPreference(context.supabase, context.currentUser?.sub ?? null, colorStyle, data),
   );
 
 export const setDensityPreferenceFn = createPreferenceServerFn({ method: "POST" })
@@ -232,6 +244,7 @@ function preferenceMutation<Value>(save: (options: { data: Value }) => Promise<v
 
 export const setThemePreference = () => preferenceMutation(setThemePreferenceFn);
 export const setContrastPreference = () => preferenceMutation(setContrastPreferenceFn);
+export const setColorStylePreference = () => preferenceMutation(setColorStylePreferenceFn);
 export const setDensityPreference = () => preferenceMutation(setDensityPreferenceFn);
 export const setViewPreference = () => preferenceMutation(setViewPreferenceFn);
 export const setSeedColorPreference = () => preferenceMutation(setSeedColorPreferenceFn);

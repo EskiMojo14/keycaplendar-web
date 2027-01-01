@@ -95,9 +95,17 @@ Outside `tonal`, seeds only supply hues:
 
 - The style sets the chroma of both the primary and a chosen accent, even for
   colours assigned to a keyset.
-- Without an accent, the style chooses the tertiary hue.
+- Without an accent, the style chooses the tertiary hue. The default theme passes its
+  own orange (`defaultAccentColor`) as the accent, so every style keeps it.
 - Assigned greys stay grey, whether they're the primary or the accent, because the
   hue of a grey is meaningless. `isNeutralColor` decides what counts as grey.
+
+Users choose a style in [Preferences](state-management.md#preference-injection), and it
+applies to every palette on the site. In components, `useKeysetPalette` returns a
+keyset's palette in the current style, and `useColorStyle` returns the style for other
+palettes. Loaders return seeds from `keysetSeedPalettes` without a style, and route
+heads add the saved one with `savedColorStyle(matches)`. `sitePalette` returns the
+document's own palette, or `undefined` when the shipped theme supplies it.
 
 Decorative [harmonised colours](#harmonised-extended-colours) follow the style too.
 The others are the same in every style, because Neutral would make the

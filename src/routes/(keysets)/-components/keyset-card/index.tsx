@@ -24,7 +24,8 @@ import {
 } from "#/shared/components/card";
 import { MdSymbol } from "#/shared/components/symbol";
 import { canEditKeysets } from "#/shared/lib/auth/account";
-import { keysetPalette, type Keyset } from "#/shared/lib/keysets";
+import { type Keyset } from "#/shared/lib/keysets";
+import { useKeysetPalette } from "#/shared/lib/keysets/use-keyset-palette";
 
 import * as copy from "./copy";
 import { formatKeysetRecordDate, formatKeysetSupportingDate } from "./period";
@@ -103,7 +104,7 @@ export function KeysetCard({
       setFailedThumbnail(keyset.thumbnail);
     }
   }
-  const palette = keysetPalette(keyset);
+  const palette = useKeysetPalette(keyset);
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
   const mediaTransition = transitionEnabled ? `${transitionName}-media` : "none";

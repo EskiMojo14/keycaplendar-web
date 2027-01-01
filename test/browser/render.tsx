@@ -11,6 +11,7 @@ import type { RenderOptions } from "vitest-browser-react";
 import { getRouter } from "#/router";
 import { ConfirmProvider } from "#/shared/components/confirm";
 import {
+  ColorStyleContext,
   ContrastContext,
   DensityContext,
   HapticsContext,
@@ -20,6 +21,7 @@ import {
   ThemeContext,
 } from "#/shared/components/prefs/context";
 import {
+  colorStylePreference,
   contrastPreference,
   densityPreference,
   hapticsPreference,
@@ -28,6 +30,7 @@ import {
   themePreference,
 } from "#/shared/constants/preferences";
 import type {
+  ColorStylePreference,
   ContrastPreference,
   DensityPreference,
   ThemePreference,
@@ -39,6 +42,7 @@ import type { AppStore, PreloadedState } from "#/shared/store";
 interface TestPreferences {
   theme: ThemePreference;
   contrast: ContrastPreference;
+  colorStyle: ColorStylePreference;
   density: DensityPreference;
   seedColor: string | null;
   sound: boolean;
@@ -71,6 +75,9 @@ function PreferenceProviders({
   const [contrast, setContrast] = useState(
     initialPreferences.contrast ?? contrastPreference.defaultValue,
   );
+  const [colorStyle, setColorStyle] = useState(
+    initialPreferences.colorStyle ?? colorStylePreference.defaultValue,
+  );
   const [density, setDensity] = useState(
     initialPreferences.density ?? densityPreference.defaultValue,
   );
@@ -99,15 +106,17 @@ function PreferenceProviders({
   return (
     <ThemeContext value={{ theme, setTheme }}>
       <ContrastContext value={{ contrast, setContrast }}>
-        <DensityContext value={{ density, setDensity }}>
-          <SeedColorContext value={{ seedColor, setSeedColor }}>
-            <SeedColorPreviewContext value={{ previewColor, setPreviewColor }}>
-              <SoundContext value={{ sound, setSound }}>
-                <HapticsContext value={{ haptics, setHaptics }}>{children}</HapticsContext>
-              </SoundContext>
-            </SeedColorPreviewContext>
-          </SeedColorContext>
-        </DensityContext>
+        <ColorStyleContext value={{ colorStyle, setColorStyle }}>
+          <DensityContext value={{ density, setDensity }}>
+            <SeedColorContext value={{ seedColor, setSeedColor }}>
+              <SeedColorPreviewContext value={{ previewColor, setPreviewColor }}>
+                <SoundContext value={{ sound, setSound }}>
+                  <HapticsContext value={{ haptics, setHaptics }}>{children}</HapticsContext>
+                </SoundContext>
+              </SeedColorPreviewContext>
+            </SeedColorContext>
+          </DensityContext>
+        </ColorStyleContext>
       </ContrastContext>
     </ThemeContext>
   );

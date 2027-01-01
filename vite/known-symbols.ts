@@ -12,7 +12,7 @@ import {
   vendors,
 } from "#/routes/statistics/-copy";
 import { headingLevels } from "#/shared/components/markdown/editor/formatting";
-import { contrast, density, theme, view } from "#/shared/components/prefs/copy";
+import { colorStyle, contrast, density, theme, view } from "#/shared/components/prefs/copy";
 import { currencySymbols } from "#/shared/constants/currencies";
 
 // This module loads outside the app, where the `content-collections` alias does not apply.
@@ -24,6 +24,7 @@ const knownSymbols = [
   statisticsTabs.tab,
   theme.options,
   contrast.options,
+  colorStyle.options,
   density.options,
   view.options,
   roleFilters.roles,

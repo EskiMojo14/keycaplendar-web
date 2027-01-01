@@ -2,27 +2,42 @@ import { radEventListeners } from "rad-event-listeners";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 
-import { harmonizedColorsHref, paletteLink } from "#/shared/lib/palette/palette-link";
+import {
+  harmonizedColorsHref,
+  paletteLink,
+  type PaletteStyle,
+} from "#/shared/lib/palette/palette-link";
 import { showSnackbar } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { promiseAllKeyed } from "#/utils";
 
-import { useSeedColor, type SeedColorOptions } from "./context";
+import { useColorStyle, useSeedColor, type SeedColorOptions } from "./context";
 import * as copy from "./copy";
 
 let latestRequest = 0;
 let activeTransition: ViewTransition | undefined;
 
-async function loadStylesheet(path: string) {
+/**
+ * Starts a change to the page's palettes, skipping any reveal under way. Returns whether the change
+ * is still the latest one.
+ */
+export function beginPaletteChange() {
+  const request = ++latestRequest;
+  activeTransition?.skipTransition();
+  return () => request === latestRequest;
+}
+
+export async function loadStylesheet(path: string) {
   const href = new URL(path, document.baseURI).href;
   if ([...document.styleSheets].some((sheet) => sheet.href === href)) return;
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = href;
+  // React only adopts a link whose attribute matches the path it renders.
+  link.href = path;
   const loaded = Promise.withResolvers<void>();
   const unsubscribe = radEventListeners(link, {
     load: () => loaded.resolve(),
-    error: () => loaded.reject(new Error("Could not load the seed colour stylesheet.")),
+    error: () => loaded.reject(new Error(`Could not load the stylesheet ${path}.`)),
   });
   try {
     document.head.append(link);
@@ -41,12 +56,17 @@ async function loadStylesheet(path: string) {
  */
 export async function loadSeedPalette(
   seedColor: string,
-  { accentColor, preservePrimaryChroma }: SeedColorOptions = {},
+  { accentColor, preservePrimaryChroma, style }: SeedColorOptions & { style: PaletteStyle },
 ) {
-  const { href } = paletteLink({ primary: seedColor, accent: accentColor, preservePrimaryChroma });
+  const { href } = paletteLink({
+    primary: seedColor,
+    accent: accentColor,
+    preservePrimaryChroma,
+    style,
+  });
   await promiseAllKeyed({
     palette: loadStylesheet(href),
-    harmonized: loadStylesheet(harmonizedColorsHref({ primary: seedColor })).catch(
+    harmonized: loadStylesheet(harmonizedColorsHref({ primary: seedColor, style })).catch(
       (error: unknown) => {
         console.error("Could not load the harmonised colours for the seed colour.", error);
       },
@@ -54,7 +74,11 @@ export async function loadSeedPalette(
   });
 }
 
-export async function revealSeedColor(origin: HTMLElement, update: () => void) {
+/**
+ * Applies a change to the page's colours, revealing it from the control that made it. Only suits
+ * subtle changes: sweeping between light and dark is disorientating.
+ */
+export async function revealPaletteChange(origin: HTMLElement, update: () => void) {
   if (
     // Remove this fallback when Chromium fixes iframe transition captures:
     // https://issues.chromium.org/issues/588009504
@@ -85,7 +109,7 @@ export async function revealSeedColor(origin: HTMLElement, update: () => void) {
     activeTransition = transition;
     void transition.ready.catch((error: unknown) => {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
-        console.error("Seed colour view transition could not start.", error);
+        console.error("Palette view transition could not start.", error);
       }
     });
     await transition.finished;
@@ -102,23 +126,23 @@ export async function revealSeedColor(origin: HTMLElement, update: () => void) {
 
 export function useSeedColorTransition() {
   const { setSeedColor } = useSeedColor();
+  const { colorStyle } = useColorStyle();
   const dispatch = useAppDispatch();
   const [loadingColour, setLoadingColour] = useState(false);
 
   async function applyColour(colour: string, origin: HTMLElement, options?: SeedColorOptions) {
-    const request = ++latestRequest;
-    activeTransition?.skipTransition();
+    const isLatest = beginPaletteChange();
     setLoadingColour(true);
     try {
-      await loadSeedPalette(colour, options);
-      if (request !== latestRequest) return;
+      await loadSeedPalette(colour, { ...options, style: colorStyle });
+      if (!isLatest()) return;
       // Neither snapshot should freeze a loading spinner into the reveal.
       flushSync(() => setLoadingColour(false));
-      await revealSeedColor(origin, () => {
-        if (request === latestRequest) setSeedColor(colour, options);
+      await revealPaletteChange(origin, () => {
+        if (isLatest()) setSeedColor(colour, options);
       });
     } catch (error) {
-      if (request !== latestRequest) return;
+      if (!isLatest()) return;
       console.error("Could not apply seed colour.", error);
       dispatch(showSnackbar({ message: copy.applyColourError, sound: "error" }));
     } finally {

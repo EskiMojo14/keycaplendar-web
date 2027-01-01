@@ -1,4 +1,5 @@
 import { act, useState } from "react";
+import { Provider } from "react-redux";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { WebHaptics } from "web-haptics";
@@ -9,6 +10,7 @@ import type {
   ThemePreference,
   ViewPreference,
 } from "#/shared/constants/preferences";
+import { makeStore } from "#/shared/store";
 import { PreferencesAction } from "#test/browser/preferences-action";
 import { useFakeTimers } from "#test/common/fake-timers";
 
@@ -24,6 +26,7 @@ import {
 import { SeedColorPreviewProvider } from "./provider";
 
 function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) => void }) {
+  const [store] = useState(makeStore);
   const [theme, setTheme] = useState<ThemePreference>("system");
   const [contrast, setContrast] = useState<ContrastPreference>("system");
   const [density, setDensity] = useState<DensityPreference>("medium");
@@ -37,23 +40,25 @@ function PreferencesHarness({ onSeedSave }: { onSeedSave?: (hex: string | null) 
   };
 
   return (
-    <SeedColorPreviewProvider>
-      <ThemeContext value={{ theme, setTheme }}>
-        <ContrastContext value={{ contrast, setContrast }}>
-          <DensityContext value={{ density, setDensity }}>
-            <ViewContext value={{ view, setView }}>
-              <SeedColorContext value={{ seedColor, setSeedColor }}>
-                <SoundContext value={{ sound, setSound }}>
-                  <HapticsContext value={{ haptics, setHaptics }}>
-                    <PreferencesAction />
-                  </HapticsContext>
-                </SoundContext>
-              </SeedColorContext>
-            </ViewContext>
-          </DensityContext>
-        </ContrastContext>
-      </ThemeContext>
-    </SeedColorPreviewProvider>
+    <Provider store={store}>
+      <SeedColorPreviewProvider>
+        <ThemeContext value={{ theme, setTheme }}>
+          <ContrastContext value={{ contrast, setContrast }}>
+            <DensityContext value={{ density, setDensity }}>
+              <ViewContext value={{ view, setView }}>
+                <SeedColorContext value={{ seedColor, setSeedColor }}>
+                  <SoundContext value={{ sound, setSound }}>
+                    <HapticsContext value={{ haptics, setHaptics }}>
+                      <PreferencesAction />
+                    </HapticsContext>
+                  </SoundContext>
+                </SeedColorContext>
+              </ViewContext>
+            </DensityContext>
+          </ContrastContext>
+        </ThemeContext>
+      </SeedColorPreviewProvider>
+    </Provider>
   );
 }
 
@@ -72,10 +77,10 @@ describe("Preferences dialog", () => {
     const dialog = page.getByRole("dialog", { name: "Preferences" });
     await expect.element(dialog.getByText("Changes are saved automatically.")).toBeVisible();
     await expect
-      .element(dialog.getByRole("tab", { name: "General" }))
+      .element(dialog.getByRole("tab", { name: "Appearance" }))
       .toHaveAttribute("aria-selected", "true");
     await expect.element(dialog.getByRole("combobox")).not.toBeInTheDocument();
-    await expect.element(dialog.getByRole("group")).toHaveLength(4);
+    await expect.element(dialog.getByRole("group")).toHaveLength(3);
 
     const dark = dialog.getByRole("group", { name: "Theme" }).getByRole("button", { name: "Dark" });
     const high = dialog
@@ -93,11 +98,13 @@ describe("Preferences dialog", () => {
     await dark.click();
     expect(triggerHaptic).toHaveBeenCalledExactlyOnceWith("selection");
     await high.click();
-    await small.click();
-    await list.click();
-    expect(triggerHaptic).toHaveBeenCalledTimes(4);
     await expect.element(dark).toBePressed();
     await expect.element(high).toBePressed();
+    await dialog.getByRole("tab", { name: "General" }).click();
+    await small.click();
+    await list.click();
+    // Four choices and the tab.
+    expect(triggerHaptic).toHaveBeenCalledTimes(5);
     await expect.element(small).toBePressed();
     await expect.element(list).toBePressed();
 
@@ -105,6 +112,7 @@ describe("Preferences dialog", () => {
     await expect.element(dialog).not.toBeVisible();
     await expect.element(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");
+    await dialog.getByRole("tab", { name: "Appearance" }).click();
     await expect.element(dark).toBePressed();
   });
 
@@ -114,6 +122,8 @@ describe("Preferences dialog", () => {
     await page.getByRole("button", { name: "Preferences" }).click();
 
     const dialog = page.getByRole("dialog", { name: "Preferences" });
+    await dialog.getByRole("tab", { name: "General" }).click();
+    start.mockClear();
     const sound = dialog.getByRole("switch", { name: "Sound" });
     await expect.element(sound).toBeChecked();
     await expect
@@ -140,6 +150,8 @@ describe("Preferences dialog", () => {
     await page.render(<PreferencesHarness />);
     await page.getByRole("button", { name: "Preferences" }).click();
     const dialog = page.getByRole("dialog", { name: "Preferences" });
+    await dialog.getByRole("tab", { name: "General" }).click();
+    trigger.mockClear();
     const haptics = dialog.getByRole("switch", { name: "Haptic feedback" });
     const sound = dialog.getByRole("switch", { name: "Sound" });
     await expect.element(haptics).toBeChecked();
@@ -148,8 +160,8 @@ describe("Preferences dialog", () => {
     await expect.element(haptics).not.toBeChecked();
     expect(trigger).not.toHaveBeenCalled();
     await dialog
-      .getByRole("group", { name: "Theme" })
-      .getByRole("button", { name: "Dark" })
+      .getByRole("group", { name: "Density" })
+      .getByRole("button", { name: "Large" })
       .click();
     expect(trigger).not.toHaveBeenCalled();
     await expect.element(sound).toBeChecked();
@@ -163,8 +175,8 @@ describe("Preferences dialog", () => {
     await expect.element(haptics).toBeChecked();
     expect(trigger).toHaveBeenCalledExactlyOnceWith("selection");
     await dialog
-      .getByRole("group", { name: "Theme" })
-      .getByRole("button", { name: "Light" })
+      .getByRole("group", { name: "Density" })
+      .getByRole("button", { name: "Small" })
       .click();
     expect(trigger).toHaveBeenCalledTimes(2);
   });
@@ -174,7 +186,7 @@ describe("Preferences dialog", () => {
     await page.render(<PreferencesHarness onSeedSave={saved} />);
     const trigger = page.getByRole("button", { name: "Preferences" });
     await trigger.click();
-    await page.getByRole("tab", { name: "General" }).click();
+    await page.getByRole("tab", { name: "Appearance" }).click();
     await userEvent.keyboard("{ArrowRight}{Enter}");
     const panel = page.getByRole("tabpanel", { name: "Seed colour" });
     const hex = panel.getByRole("textbox", { name: "Hex colour" });
@@ -222,7 +234,7 @@ describe("Preferences dialog", () => {
     const saved = vi.fn<(hex: string | null) => void>();
     await page.render(<PreferencesHarness onSeedSave={saved} />);
     await page.getByRole("button", { name: "Preferences" }).click();
-    await page.getByRole("tab", { name: "General" }).click();
+    await page.getByRole("tab", { name: "Appearance" }).click();
     await userEvent.keyboard("{ArrowRight}{Enter}");
 
     await page.getByRole("button", { name: "Preset colours" }).click();
@@ -250,8 +262,7 @@ describe("Preferences dialog", () => {
     await page.render(<PreferencesHarness />);
     const trigger = page.getByRole("button", { name: "Preferences" });
     await trigger.click();
-    const general = page.getByRole("tab", { name: "General" });
-    await general.click();
+    await page.getByRole("tab", { name: "Appearance" }).click();
     await userEvent.keyboard("{ArrowRight}{Enter}{ArrowLeft}{Enter}{ArrowRight}{Enter}");
     const seed = page.getByRole("tab", { name: "Seed colour" });
     await expect.element(seed).toHaveAttribute("aria-selected", "true");
@@ -268,7 +279,9 @@ describe("Preferences dialog", () => {
     const dialog = page.getByRole("dialog", { name: "Preferences" });
     await expect.element(dialog.getByRole("group")).not.toBeInTheDocument();
     await expect.element(dialog.getByRole("combobox", { name: "Theme" })).toHaveValue("System");
-    await expect.element(dialog.getByRole("combobox", { name: "Density" })).toHaveValue("Medium");
+    await expect
+      .element(dialog.getByRole("combobox", { name: "Colour style" }))
+      .toHaveValue("Tonal");
 
     const contrast = dialog.getByRole("combobox", { name: "Contrast" });
     await contrast.fill("hi");

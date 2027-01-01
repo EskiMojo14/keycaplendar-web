@@ -3,7 +3,7 @@ import BEMHelper from "react-bem-helper";
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { InternalLinkButton } from "#/shared/components/buttons/button";
 import { MdSymbol } from "#/shared/components/symbol";
-import { keysetPalette } from "#/shared/lib/keysets";
+import { useKeysetPalette } from "#/shared/lib/keysets/use-keyset-palette";
 
 import * as copy from "./copy";
 import { resultLinkOptions, type ResultLink } from "./link-options";
@@ -34,7 +34,7 @@ function NeighbourLink({ link }: NeighbourLinkProps) {
   const isNext = link.direction === "next";
   const { keyset } = link.entry;
   const name = keysetNameCopy.name(keyset);
-  const palette = keysetPalette(keyset);
+  const palette = useKeysetPalette(keyset);
   return (
     <>
       {palette && <link rel="stylesheet" href={palette.href} />}

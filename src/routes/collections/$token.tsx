@@ -48,7 +48,7 @@ export const Route = createFileRoute("/collections/$token")({
     if (!collection) throw notFound();
     return { ...collection, palettes };
   },
-  head: ({ loaderData, params: { token } }) => {
+  head: ({ loaderData, matches, params: { token } }) => {
     const metadata = pageMetadata({
       title: loaderData?.name,
       description: copy.description,
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/collections/$token")({
       links: [
         ...metadata.links,
         { rel: "stylesheet", href: creatorStyles },
-        ...keysetResultsLinks(loaderData?.palettes),
+        ...keysetResultsLinks({ palettes: loaderData?.palettes, matches }),
       ],
     };
   },

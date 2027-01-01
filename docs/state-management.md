@@ -60,7 +60,7 @@ timers and pending browser work in refs/effects rather than reducer state.
 
 ## Preference injection
 
-Theme, contrast, density, view, sound, haptics, and seed color have independent contexts and hooks in
+Theme, contrast, colour style, density, view, sound, haptics, and seed color have independent contexts and hooks in
 [`prefs/context.ts`](../src/shared/components/prefs/context.ts), using
 `required-react-context`. Each hook returns the preference and its named setter,
 such as `{ theme, setTheme }`. Reading outside a provider uses the shared default;
@@ -78,11 +78,17 @@ and density attributes on the initial server response and subsequent updates.
 Pending and failed root loads use the defaults while the router shows its fallback.
 The existing account-first, cookie-fallback persistence remains unchanged.
 
-The General tab in the Preferences dialog edits theme, contrast, and density
-through these hooks. Connected button groups are shown on larger screens; phone layouts
+In the Preferences dialog, the Appearance tab edits theme, contrast, and colour style,
+and the General tab edits density and view, through these hooks. Connected button groups are shown on larger screens; phone layouts
 use autocomplete fields bound to the same values. Selections save immediately;
 closing the dialog does not apply or discard changes.
-The same tab has sound and haptic feedback [switches](switches.md). Sound is
+The [colour style](image-palettes.md#colour-styles) changes every palette on the
+page, so `useColorStyleTransition` first loads the restyled stylesheets for the site
+and the palettes on screen, then switches them all in one reveal. If the site's own
+palette can't load, the style stays as it was and a snackbar says so. Contrast
+uses the same reveal, without anything to load first. Theme switches at once,
+because sweeping between light and dark is disorientating.
+The General tab also has sound and haptic feedback [switches](switches.md). Sound is
 off by default and haptics are on. Sound's
 supporting text credits the Google sound resources under CC BY 4.0 and links to
 the license; the switch uses that text as its accessible description.
@@ -102,7 +108,7 @@ palette request for each edit. A settled custom seed is saved and then uses a
 initial server render. Restoring the default clears the seed cookie and stores
 `null` for signed-in users. With no saved seed, the picker displays `#009688`
 as a fallback without marking Teal selected, and the app uses the shipped
-palette without loading another stylesheet. Choosing Teal explicitly stores
+palette without loading another stylesheet, unless the colour style isn't Tonal. Choosing Teal explicitly stores
 `#009688` and loads its generated palette, whose secondary and tertiary roles
 differ from the shipped defaults, which use their own tertiary seed.
 

@@ -15,6 +15,7 @@ import { mockServerFn } from "#e2e/fixtures/msw";
 import { serverFns } from "#e2e/fixtures/server-fns.gen";
 import type { AppSupabaseClient } from "#types/supabase";
 
+import * as copy from "./copy";
 import { PreferencesDialog } from "./dialog.e2e.model";
 
 const test = createTest({
@@ -203,11 +204,12 @@ test("guests retain their preferences and discard invalid cookies", async ({
   await page.goto("/");
   await preferences.open();
   await expect(preferences.option("Theme", "System")).toBePressed();
-  await expect(preferences.haptics).toBeChecked();
   await preferences.option("Theme", "Dark").click();
   await expect(context).toHaveCookie("keycaplendar-theme", "dark");
   await preferences.option("Contrast", "High").click();
   await expect(context).toHaveCookie("keycaplendar-contrast", "high");
+  await preferences.generalTab.click();
+  await expect(preferences.haptics).toBeChecked();
   await preferences.option("Density", "Small").click();
   await expect(context).toHaveCookie("keycaplendar-density", "small");
   await preferences.haptics.click();
@@ -219,6 +221,7 @@ test("guests retain their preferences and discard invalid cookies", async ({
   await preferences.open();
   await expect(preferences.option("Theme", "Dark")).toBePressed();
   await expect(preferences.option("Contrast", "High")).toBePressed();
+  await preferences.generalTab.click();
   await expect(preferences.option("Density", "Small")).toBePressed();
   await expect(preferences.haptics).not.toBeChecked();
   await preferences.seedTab.click();
@@ -234,6 +237,7 @@ test("guests retain their preferences and discard invalid cookies", async ({
   await page.reload();
   await preferences.open();
   await expect(preferences.option("Theme", "System")).toBePressed();
+  await preferences.generalTab.click();
   await expect(preferences.haptics).toBeChecked();
   await expect(context).not.toHaveCookie("keycaplendar-theme");
   await expect(context).not.toHaveCookie("keycaplendar-haptics");
@@ -299,6 +303,68 @@ test("the default preset reveals its palette before it is saved", async ({
 });
 
 catalogueTest(
+  "a colour style restyles the site and a set's palette together, and is kept on reload",
+  async ({ page, preferences, context, supabaseAdmin, testStack }) => {
+    const keyset = await seedPaletteKeyset({ admin: supabaseAdmin, testStack });
+    await page.goto(`/keysets/${keyset.id}`);
+    // Record whether the reveal captures both palettes with their stylesheets already applied.
+    await page.evaluate(() => {
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (update) =>
+        start(async () => {
+          if (typeof update === "function") await update();
+          const [site, set] = [
+            document.body,
+            document.querySelector('body [data-palette$=".vibrant"]'),
+          ].map(
+            (element) =>
+              element &&
+              getComputedStyle(element).getPropertyValue("--md-sys-color-primary").trim(),
+          );
+          document.documentElement.dataset.revealed = String(!!site && !!set && site !== set);
+        });
+    });
+    await preferences.open();
+    await expect(preferences.option("Colour style", "Tonal")).toBePressed();
+    await preferences.option("Colour style", "Vibrant").click();
+    await expect(page.locator("html")).toHaveAttribute("data-revealed", "true");
+    await expect(preferences.option("Colour style", "Vibrant")).toBePressed();
+    await expect(context).toHaveCookie("keycaplendar-color_style", "vibrant");
+    const setPalette = page.locator('[data-palette="dfcde7.eec06e.preserved.vibrant"]');
+    await expect(page.locator("body")).toHaveAttribute("data-palette", "009688.ffab91.vibrant");
+    await expect(setPalette.first()).toBeAttached();
+
+    const response = await page.reload();
+    const html = (await response?.text()) ?? "";
+    expect(html).toContain('href="/palettes/v4/vibrant/009688/ffab91.css"');
+    expect(html).toContain('href="/palettes/v4/vibrant/preserved/dfcde7/eec06e.css"');
+    expect(html).not.toContain("/palettes/v4/tonal/");
+    await expect(page.locator("body")).toHaveAttribute("data-palette", "009688.ffab91.vibrant");
+
+    await preferences.open();
+    await preferences.option("Colour style", "Tonal").click();
+    await expect(page.locator("body")).not.toHaveAttribute("data-palette");
+    await expect(context).toHaveCookie("keycaplendar-color_style", "tonal");
+  },
+);
+
+test("a colour style that cannot load leaves the current one in place", async ({
+  page,
+  preferences,
+  snackbar,
+  context,
+}) => {
+  await page.route("**/palettes/v4/neutral/**", (route) => route.abort());
+  await page.goto("/");
+  await preferences.open();
+  await preferences.option("Colour style", "Neutral").click();
+  await expect(preferences.option("Colour style", "Tonal")).toBePressed();
+  await preferences.done.click();
+  await expect(snackbar.getMessage(copy.applyStyleError)).toBeVisible();
+  await expect(context).not.toHaveCookie("keycaplendar-color_style");
+});
+
+catalogueTest(
   "applying a set palette saves both colours and a manual seed clears the accent",
   async ({ page, preferences, context, supabaseAdmin, testStack }) => {
     const keyset = await seedPaletteKeyset({ admin: supabaseAdmin, testStack });
@@ -361,6 +427,9 @@ signedInTest(
     await expect(context).toHaveCookie("keycaplendar-theme", "dark");
     await preferences.option("Contrast", "Standard").click();
     await expect(context).toHaveCookie("keycaplendar-contrast", "standard");
+    await preferences.option("Colour style", "Neutral").click();
+    await expect(context).toHaveCookie("keycaplendar-color_style", "neutral");
+    await preferences.generalTab.click();
     await preferences.option("Density", "Large").click();
     await expect(context).toHaveCookie("keycaplendar-density", "large");
     await preferences.option("View", "List").click();
@@ -372,13 +441,14 @@ signedInTest(
     await expect(context).toHaveCookie("keycaplendar-seed_color", "%23123456");
     const { data: settings, error } = await client
       .from("user_settings")
-      .select("theme, contrast, density, view, seed_color, haptics")
+      .select("theme, contrast, color_style, density, view, seed_color, haptics")
       .eq("user_id", testUser.id)
       .single();
     if (error) throw error;
     expect(settings).toEqual({
       theme: "dark",
       contrast: "standard",
+      color_style: "neutral",
       density: "large",
       view: "list",
       seed_color: "#123456",
@@ -394,6 +464,8 @@ signedInTest(
     await preferences.open();
     await expect(preferences.option("Theme", "Dark")).toBePressed();
     await expect(preferences.option("Contrast", "Standard")).toBePressed();
+    await expect(preferences.option("Colour style", "Neutral")).toBePressed();
+    await preferences.generalTab.click();
     await expect(preferences.option("Density", "Large")).toBePressed();
     await expect(preferences.haptics).not.toBeChecked();
     const { error: clearError } = await client

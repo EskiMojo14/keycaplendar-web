@@ -35,7 +35,7 @@ export const Route = createFileRoute("/_signed-in/my-sets/_tabs/$tab")({
     });
     return { palettes: await loadKeysetResults({ queryClient, options, preload }) };
   },
-  head: ({ params: { tab }, loaderData }) => {
+  head: ({ params: { tab }, loaderData, matches }) => {
     const metadata = pageMetadata({
       ...copy.metadata[tab],
       canonicalPath: `/my-sets/${tab}`,
@@ -43,7 +43,10 @@ export const Route = createFileRoute("/_signed-in/my-sets/_tabs/$tab")({
     });
     return {
       ...metadata,
-      links: [...metadata.links, ...keysetResultsLinks(loaderData?.palettes)],
+      links: [
+        ...metadata.links,
+        ...keysetResultsLinks({ palettes: loaderData?.palettes, matches }),
+      ],
     };
   },
   staticData: { appBar: { actions: <MySetsSort /> } },

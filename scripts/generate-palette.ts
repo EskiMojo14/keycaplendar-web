@@ -1,6 +1,7 @@
 import * as path from "node:path";
 import * as nodeUrl from "node:url";
 
+import { defaultAccentColor, seedColorPickerFallback } from "#/shared/constants/preferences";
 import { contrastStylesheet } from "#/shared/lib/palette/contrast-stylesheet";
 import { lightnessProperty, schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import {
@@ -14,8 +15,8 @@ import { code } from "#/utils";
 import { writeFormatted } from "./write-formatted";
 
 /** Teal 500 and deep orange 200, each at Tonal Spot's chroma. */
-const defaultPalettes = seedToMaterialPalettes("#009688", {
-  tertiarySeed: "#ffab91",
+const defaultPalettes = seedToMaterialPalettes(seedColorPickerFallback, {
+  tertiarySeed: defaultAccentColor,
   preserveTertiaryChroma: false,
 });
 

@@ -44,7 +44,7 @@ export const Route = createFileRoute("/_signed-in/my-sets/collections/$shortId")
     if (!collection) throw notFound();
     return { ...collection, palettes };
   },
-  head: ({ loaderData, params: { shortId } }) => {
+  head: ({ loaderData, matches, params: { shortId } }) => {
     const metadata = pageMetadata({
       title: loaderData?.name,
       description: copy.description,
@@ -53,7 +53,10 @@ export const Route = createFileRoute("/_signed-in/my-sets/collections/$shortId")
     });
     return {
       ...metadata,
-      links: [...metadata.links, ...keysetResultsLinks(loaderData?.palettes)],
+      links: [
+        ...metadata.links,
+        ...keysetResultsLinks({ palettes: loaderData?.palettes, matches }),
+      ],
     };
   },
   staticData: {

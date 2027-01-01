@@ -31,6 +31,7 @@ export const serverFns = {
   },
   "src/shared/lib/preferences.ts": {
     "getPreferencesFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["getPreferencesFn"]>("*/_serverFn/181cbb489a127035075ea587ee9864ab723fa033b8e115a255585de90fdfc7d3"),
+    "setColorStylePreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setColorStylePreferenceFn"]>("*/_serverFn/999b8061ca24a91683ed3ae6a7178df3566ea9297bfc2e627022192fbd660ae0"),
     "setContrastPreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setContrastPreferenceFn"]>("*/_serverFn/59c7ff0e10cb86ed91d9cc0996218c7d4907fa3a4c074a647091581390cdc227"),
     "setDensityPreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setDensityPreferenceFn"]>("*/_serverFn/93b636a0da064d4fdc4330888ba65fad2330a7ec7fbd62c82f26cf9f5b769508"),
     "setHapticsPreferenceFn": serverFnRef<typeof import("#/shared/lib/preferences.ts")["setHapticsPreferenceFn"]>("*/_serverFn/51300d5451567c0ab6c233f6a0449150fb51d9d8b7926e4bbf16881289773ca7"),

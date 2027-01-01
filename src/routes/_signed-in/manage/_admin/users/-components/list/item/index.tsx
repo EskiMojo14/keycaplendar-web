@@ -7,6 +7,7 @@ import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { useConfirm } from "#/shared/components/confirm/context";
 import { ExpandableListItem, List, ListItem } from "#/shared/components/list";
+import { useColorStyle } from "#/shared/components/prefs/context";
 import { MdSymbol } from "#/shared/components/symbol";
 import { AutocompleteField } from "#/shared/components/text-field/autocomplete-field";
 import type { AutocompleteFieldOption } from "#/shared/components/text-field/autocomplete-field";
@@ -263,9 +264,10 @@ export function AdminUserItem({
     { value: noDesignerValue, label: copy.userItem.designer.none },
     ...designers,
   ];
-  const palette = avatarPalette?.seed.slice(1);
+  const { colorStyle: style } = useColorStyle();
+  const palette = avatarPalette && paletteLink({ primary: avatarPalette.seed, style });
   const containerProps = {
-    "data-palette": palette,
+    "data-palette": palette?.selector,
     style: { "--user-transition-name": `user-${user.id}` },
   };
   return (
@@ -317,18 +319,12 @@ export function AdminUserItem({
         />
       }
     >
-      {palette && (
-        <link
-          rel="stylesheet"
-          href={paletteLink({ primary: `#${palette}` }).href}
-          precedence="palette"
-        />
-      )}
+      {palette && <link rel="stylesheet" href={palette.href} precedence="palette" />}
       {/* Only the coloured initial uses harmonised colours; an avatar image hides it. */}
       {avatarPalette && !avatarPalette.fromImage && (
         <link
           rel="stylesheet"
-          href={harmonizedColorsHref({ primary: avatarPalette.seed })}
+          href={harmonizedColorsHref({ primary: avatarPalette.seed, style })}
           precedence="palette"
         />
       )}

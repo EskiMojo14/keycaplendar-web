@@ -2,6 +2,7 @@ import { useDebouncedValue } from "@tanstack/react-pacer";
 import { useEffect, useState } from "react";
 
 import type { hexToHarmonizedColorStylesheet } from "#/shared/lib/palette/harmonized-color-stylesheet";
+import { paletteSelector, type PaletteStyle } from "#/shared/lib/palette/palette-link";
 import type { hexToPaletteStylesheet } from "#/shared/lib/palette/palette-stylesheet";
 import { promiseAllKeyed } from "#/utils";
 
@@ -64,7 +65,10 @@ export function loadPreviewPalette(): Promise<void> {
  * the first preview rather than with every page; until then the saved palette
  * stays applied.
  */
-export function usePreviewPalette(previewColor: string | undefined): PreviewPalette | undefined {
+export function usePreviewPalette(
+  previewColor: string | undefined,
+  style: PaletteStyle,
+): PreviewPalette | undefined {
   const [loadedGenerators, setLoadedGenerators] = useState<Generators>();
   const [settledColor] = useDebouncedValue(previewColor, { wait: harmonizedPreviewWait });
 
@@ -84,36 +88,46 @@ export function usePreviewPalette(previewColor: string | undefined): PreviewPale
   return previewColor === undefined
     ? undefined
     : previewPalette({
-        palette: previewColor.slice(1),
-        harmonizedPalette: settledColor?.slice(1),
+        hex: previewColor.slice(1),
+        harmonizedHex: settledColor?.slice(1),
+        style,
         loadedGenerators,
       });
 }
 
 /** Generates a preview once the generators have loaded, reusing the latest results. */
 function previewPalette({
-  palette,
-  harmonizedPalette,
+  hex,
+  harmonizedHex,
+  style,
   loadedGenerators,
 }: {
-  palette: string;
-  harmonizedPalette: string | undefined;
+  hex: string;
+  harmonizedHex: string | undefined;
+  style: PaletteStyle;
   loadedGenerators: Generators | undefined;
 }): PreviewPalette | undefined {
   const generate = loadedGenerators ?? generators;
   if (!generate) return undefined;
+  const palette = paletteSelector({ hex, style });
   if (lastPalette?.palette !== palette) {
-    lastPalette = { palette, stylesheet: generate.palette(palette) };
+    lastPalette = { palette, stylesheet: generate.palette(hex, { style }) };
   }
-  if (harmonizedPalette !== undefined && lastHarmonized?.palette !== harmonizedPalette) {
-    lastHarmonized = {
-      palette: harmonizedPalette,
-      stylesheet: generate.harmonized(harmonizedPalette, { selector: harmonizedPreviewSelector }),
-    };
+  if (harmonizedHex !== undefined) {
+    const harmonizedPalette = paletteSelector({ hex: harmonizedHex, style });
+    if (lastHarmonized?.palette !== harmonizedPalette) {
+      lastHarmonized = {
+        palette: harmonizedPalette,
+        stylesheet: generate.harmonized(harmonizedHex, {
+          selector: harmonizedPreviewSelector,
+          style,
+        }),
+      };
+    }
   }
   return {
     palette,
     stylesheet: lastPalette.stylesheet,
-    harmonizedStylesheet: harmonizedPalette === undefined ? undefined : lastHarmonized?.stylesheet,
+    harmonizedStylesheet: harmonizedHex === undefined ? undefined : lastHarmonized?.stylesheet,
   };
 }

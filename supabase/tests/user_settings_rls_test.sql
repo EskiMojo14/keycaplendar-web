@@ -33,15 +33,17 @@ SELECT results_eq(
   'a user can create their own settings'
 );
 SELECT results_eq(
-  $$SELECT theme::text, contrast::text, density::text, seed_color FROM public.user_settings$$,
-  $$VALUES (NULL::text, NULL::text, NULL::text, NULL::text)$$,
+  $$SELECT theme::text, contrast::text, color_style::text, density::text, seed_color
+    FROM public.user_settings$$,
+  $$VALUES (NULL::text, NULL::text, NULL::text, NULL::text, NULL::text)$$,
   'new preferences are unset, allowing guest preferences to be imported'
 );
 SELECT results_eq(
   $$UPDATE public.user_settings
-    SET theme = 'system', contrast = 'high', density = 'small', seed_color = '#cc8844'
-    RETURNING theme::text, contrast::text, density::text, seed_color$$,
-  $$VALUES ('system'::text, 'high'::text, 'small'::text, '#cc8844'::text)$$,
+    SET theme = 'system', contrast = 'high', color_style = 'vibrant', density = 'small',
+      seed_color = '#cc8844'
+    RETURNING theme::text, contrast::text, color_style::text, density::text, seed_color$$,
+  $$VALUES ('system'::text, 'high'::text, 'vibrant'::text, 'small'::text, '#cc8844'::text)$$,
   'a user can update and read their preferences'
 );
 SELECT results_eq(

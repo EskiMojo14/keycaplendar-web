@@ -1,14 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, redirect, rootRouteId } from "@tanstack/react-router";
 
 import * as keysetNameCopy from "#/routes/(keysets)/-keyset-name-copy";
 import { keysetShareUrl } from "#/routes/(keysets)/-keyset-share-url";
 import { Wordmark } from "#/shared/components/wordmark";
+import { colorStylePreference } from "#/shared/constants/preferences";
 import { canEditKeysets, publicProfile } from "#/shared/lib/auth/account";
-import { keysetPalette } from "#/shared/lib/keysets";
+import { keysetPalette, keysetSeedPalettes } from "#/shared/lib/keysets";
 import { collectionChoicesOptions } from "#/shared/lib/keysets/collections";
 import { savedSetMembershipOptions } from "#/shared/lib/keysets/saved-queries";
+import { useKeysetPalette } from "#/shared/lib/keysets/use-keyset-palette";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { savedColorStyle } from "#/shared/lib/palette/saved-color-style";
 import { preloadQuery } from "#/shared/lib/query";
 import { promiseAllKeyed } from "#/utils";
 
@@ -63,9 +66,9 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
         replace: true,
       });
     }
-    return { ...detail, routePalette: keysetPalette(detail)?.selector };
+    return { ...detail, routePalette: keysetSeedPalettes([detail])[0] };
   },
-  head: ({ loaderData, params }) => {
+  head: ({ loaderData, params, matches }) => {
     const title = loaderData ? keysetNameCopy.name(loaderData) : undefined;
     const metadata = pageMetadata({
       title,
@@ -74,7 +77,7 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
         ? `/keysets/${encodeURIComponent(params.id)}/${encodeURIComponent(title)}`
         : undefined,
     });
-    const palette = loaderData ? keysetPalette(loaderData) : undefined;
+    const palette = loaderData ? keysetPalette(loaderData, savedColorStyle(matches)) : undefined;
     const extendedColorHexes = loaderData
       ? [
           ...new Set(
@@ -112,6 +115,8 @@ export const Route = createFileRoute("/(keysets)/keysets/$id/{-$displayName}")({
   component: RouteComponent,
 });
 
+const rootApi = getRouteApi(rootRouteId);
+
 function useKeyset() {
   const { id } = Route.useParams();
   const { supabase } = Route.useRouteContext();
@@ -125,8 +130,12 @@ function RouteComponent() {
   const { previous, next, swipeHandlers } = useResultNavigation();
   const keyset = useKeyset();
   const loadedKeyset = Route.useLoaderData();
-  const palette = keysetPalette(keyset);
-  const loadedPalette = keysetPalette(loadedKeyset);
+  const palette = useKeysetPalette(keyset);
+  const savedStyle = rootApi.useLoaderData({
+    select: (data) => data?.preferences?.colorStyle ?? colorStylePreference.defaultValue,
+  });
+  // The head links this palette, until a refetch or a new colour style changes it.
+  const loadedPalette = keysetPalette(loadedKeyset, savedStyle);
   const refreshedPalette = palette?.href !== loadedPalette?.href ? palette : undefined;
   const { supabase, account } = Route.useRouteContext();
   const displayName = keysetNameCopy.name(keyset);

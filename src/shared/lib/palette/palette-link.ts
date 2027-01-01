@@ -5,6 +5,11 @@ export type PaletteStyle = (typeof paletteStyles)[number];
 
 export const defaultPaletteStyle = "tonal" satisfies PaletteStyle;
 
+const paletteHexPattern = /^[0-9a-f]{6}$/;
+
+/** Whether a value is a lowercase `rrggbb` colour, as palette addresses require. */
+export const isPaletteHex = (hex: string) => paletteHexPattern.test(hex);
+
 export interface SeedPalette {
   /** The primary seed, as `#rrggbb`. */
   primary: string;
@@ -82,3 +87,30 @@ export const harmonizedColorsHref = ({
   style = defaultPaletteStyle,
 }: Pick<SeedPalette, "primary" | "style">) =>
   `${harmonizedColorsPath}/${style}/${primary.slice(1)}.css`;
+
+/** The seeds a `data-palette` value names, or `undefined` if it isn't one. */
+export function parsePaletteSelector(selector: string): Omit<SeedPalette, "style"> | undefined {
+  const [hex, ...parts] = selector.split(".");
+  if (!hex || !isPaletteHex(hex)) return undefined;
+  const accent = parts.find(isPaletteHex);
+  return {
+    primary: `#${hex}`,
+    accent: accent && `#${accent}`,
+    preservePrimaryChroma: parts.includes(preserved),
+  };
+}
+
+/** Whether a value read from untyped loader data is a palette's seeds. */
+export const isSeedPalette = (value: unknown): value is SeedPalette =>
+  typeof value === "object" && value !== null && "primary" in value;
+
+/** Head links for the palettes a route's first render uses. */
+export const paletteHeadLinks = (
+  palettes: ReadonlyArray<SeedPalette> = [],
+  style: PaletteStyle = defaultPaletteStyle,
+) =>
+  palettes.map((palette) => ({
+    rel: "stylesheet",
+    href: paletteLink({ ...palette, style }).href,
+    precedence: "palette",
+  }));

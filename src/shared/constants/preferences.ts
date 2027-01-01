@@ -4,6 +4,7 @@ import { Constants, type Enums } from "#types/supabase";
 
 export type ThemePreference = Enums<"theme_preference">;
 export type ContrastPreference = Enums<"contrast_preference">;
+export type ColorStylePreference = Enums<"color_style_preference">;
 export type DensityPreference = Enums<"density_preference">;
 export type ViewPreference = Enums<"view_preference">;
 
@@ -19,6 +20,12 @@ export const contrastPreference = {
   defaultValue: "system",
 } as const;
 
+export const colorStylePreference = {
+  name: "color_style",
+  schema: v.picklist(Constants.public.Enums.color_style_preference),
+  defaultValue: "tonal",
+} as const;
+
 export const densityPreference = {
   name: "density",
   schema: v.picklist(Constants.public.Enums.density_preference),
@@ -31,8 +38,14 @@ export const viewPreference = {
   defaultValue: "card",
 } as const;
 
-/** The picker display value when no seed is saved; the app uses its shipped palette. */
+/**
+ * The default theme's primary seed. Without a saved seed, the picker displays it, and every colour
+ * style but the default one generates the site's palette from it.
+ */
 export const seedColorPickerFallback = "#009688";
+
+/** The default theme's tertiary seed. */
+export const defaultAccentColor = "#ffab91";
 
 export const seedColorPreference = {
   name: "seed_color",

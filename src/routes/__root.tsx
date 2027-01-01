@@ -42,6 +42,7 @@ import {
 import { PaneFallback } from "#/shared/components/pane/pane";
 import {
   useTheme,
+  useColorStyle,
   useContrast,
   useDensity,
   useView,
@@ -51,6 +52,7 @@ import {
 import {
   ThemeProvider,
   ContrastProvider,
+  ColorStyleProvider,
   DensityProvider,
   SeedColorProvider,
   SeedColorPreviewProvider,
@@ -58,6 +60,7 @@ import {
   HapticsProvider,
   ViewProvider,
 } from "#/shared/components/prefs/provider";
+import { sitePalette } from "#/shared/components/prefs/site-palette";
 import { usePreviewPalette } from "#/shared/components/prefs/use-preview-palette";
 import { PressableStyle } from "#/shared/components/pressable-style";
 import { SnackbarHost } from "#/shared/components/snackbar";
@@ -66,6 +69,7 @@ import { TopAppBar } from "#/shared/components/top-app-bar";
 import {
   themePreference,
   contrastPreference,
+  colorStylePreference,
   densityPreference,
   viewPreference,
   seedColorPreference,
@@ -78,7 +82,7 @@ import type { Account, AccountSource } from "#/shared/lib/auth/account";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
 import { sharedEnv } from "#/shared/lib/env";
 import { pageMetadata } from "#/shared/lib/metadata";
-import { harmonizedColorsHref, paletteLink } from "#/shared/lib/palette/palette-link";
+import { isSeedPalette, paletteLink, type SeedPalette } from "#/shared/lib/palette/palette-link";
 import { getPreferences } from "#/shared/lib/preferences";
 import { queryWithBackgroundRefresh } from "#/shared/lib/query";
 import { showSnackbar } from "#/shared/lib/snackbar";
@@ -519,7 +523,8 @@ export function RootLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { supabase, queryClient } = router.options.context;
   const [sessionAccount, setSessionAccount] = useState<AccountSource | null | undefined>(undefined);
-  const { appBar, fab, palette, initialAccount, hideMobileNavigation, contentWidth, pane } =
+  const { colorStyle } = useColorStyle();
+  const { appBar, fab, routePalette, initialAccount, hideMobileNavigation, contentWidth, pane } =
     useMatches({
       select: (matches) => {
         // Fuzzy not-found matches can retain successful status while rendering the root fallback.
@@ -537,7 +542,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
           return {
             appBar: undefined,
             fab: null,
-            palette: undefined,
+            routePalette: undefined,
             initialAccount: accountFromServer,
             hideMobileNavigation: false,
             contentWidth: undefined,
@@ -549,15 +554,15 @@ export function RootLayout({ children }: { children: ReactNode }) {
           if (!next) return previous;
           return { ...previous, ...next };
         }, undefined);
-        const routePalette = matches.reduce<string | undefined>((previous, match) => {
+        const matchedPalette = matches.reduce<SeedPalette | undefined>((previous, match) => {
           const data = match.loaderData;
           if (!data || typeof data !== "object" || !("routePalette" in data)) return previous;
-          return typeof data.routePalette === "string" ? data.routePalette : undefined;
+          return isSeedPalette(data.routePalette) ? data.routePalette : undefined;
         }, undefined);
         return {
           appBar: mergedAppBar,
           fab: matches.findLast((match) => match.staticData.fab !== undefined)?.staticData.fab,
-          palette: routePalette,
+          routePalette: matchedPalette,
           initialAccount: accountFromServer,
           hideMobileNavigation: matches.some(
             (match) => match.status === "success" && match.staticData.hideMobileNavigation,
@@ -568,6 +573,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
         };
       },
     });
+  const palette = routePalette && paletteLink({ ...routePalette, style: colorStyle }).selector;
   const account =
     sessionAccount === undefined
       ? initialAccount
@@ -714,21 +720,27 @@ function RootDocument({ children }: { children: ReactNode }) {
         <ThemeProvider value={preferences?.theme ?? themePreference.defaultValue}>
           <ContrastProvider value={preferences?.contrast ?? contrastPreference.defaultValue}>
             <DensityProvider value={preferences?.density ?? densityPreference.defaultValue}>
-              <ViewProvider value={preferences?.view ?? viewPreference.defaultValue}>
-                <SeedColorProvider
-                  value={{
-                    seedColor: preferences?.seedColor ?? seedColorPreference.defaultValue,
-                    accentColor: preferences?.accentColor ?? null,
-                    preservePrimaryChroma: preferences?.preservePrimaryChroma ?? false,
-                  }}
-                >
-                  <SoundProvider value={preferences?.sound ?? soundPreference.defaultValue}>
-                    <HapticsProvider value={preferences?.haptics ?? hapticsPreference.defaultValue}>
-                      <PreferenceDocument>{children}</PreferenceDocument>
-                    </HapticsProvider>
-                  </SoundProvider>
-                </SeedColorProvider>
-              </ViewProvider>
+              <ColorStyleProvider
+                value={preferences?.colorStyle ?? colorStylePreference.defaultValue}
+              >
+                <ViewProvider value={preferences?.view ?? viewPreference.defaultValue}>
+                  <SeedColorProvider
+                    value={{
+                      seedColor: preferences?.seedColor ?? seedColorPreference.defaultValue,
+                      accentColor: preferences?.accentColor ?? null,
+                      preservePrimaryChroma: preferences?.preservePrimaryChroma ?? false,
+                    }}
+                  >
+                    <SoundProvider value={preferences?.sound ?? soundPreference.defaultValue}>
+                      <HapticsProvider
+                        value={preferences?.haptics ?? hapticsPreference.defaultValue}
+                      >
+                        <PreferenceDocument>{children}</PreferenceDocument>
+                      </HapticsProvider>
+                    </SoundProvider>
+                  </SeedColorProvider>
+                </ViewProvider>
+              </ColorStyleProvider>
             </DensityProvider>
           </ContrastProvider>
         </ThemeProvider>
@@ -743,13 +755,11 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
   const { density } = useDensity();
   const { view } = useView();
   const { seedColor, accentColor, preservePrimaryChroma } = useSeedColor();
+  const { colorStyle } = useColorStyle();
   const { previewColor } = useSeedColorPreview();
   const hydrated = useHydrated();
-  const savedPalette = seedColor
-    ? paletteLink({ primary: seedColor, accent: accentColor, preservePrimaryChroma })
-    : undefined;
-  const savedHarmonizedHref = seedColor && harmonizedColorsHref({ primary: seedColor });
-  const preview = usePreviewPalette(previewColor);
+  const savedPalette = sitePalette({ seedColor, accentColor, preservePrimaryChroma, colorStyle });
+  const preview = usePreviewPalette(previewColor, colorStyle);
   const palette = preview?.palette ?? savedPalette?.selector;
   return (
     <html
@@ -765,7 +775,7 @@ function PreferenceDocument({ children }: { children: ReactNode }) {
         <PressableStyle />
         <HeadContent />
         {savedPalette && <link rel="stylesheet" href={savedPalette.href} />}
-        {savedHarmonizedHref && <link rel="stylesheet" href={savedHarmonizedHref} />}
+        {savedPalette && <link rel="stylesheet" href={savedPalette.harmonizedHref} />}
         {preview && <style>{preview.stylesheet}</style>}
         {preview?.harmonizedStylesheet && <style>{preview.harmonizedStylesheet}</style>}
       </head>

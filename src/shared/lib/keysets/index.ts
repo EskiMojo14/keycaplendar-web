@@ -2,6 +2,7 @@ import type { QueryData } from "@supabase/supabase-js";
 
 import { isNeutralColor } from "#/shared/lib/palette/neutral";
 import { harmonizedColorsHref, paletteLink } from "#/shared/lib/palette/palette-link";
+import type { PaletteStyle, SeedPalette } from "#/shared/lib/palette/palette-link";
 import type { AppSupabaseClient } from "#types/supabase";
 
 const keysetBaseColumns = "*, ...designers(designers:username)";
@@ -52,26 +53,40 @@ export type Keyset = Omit<KeysetQueryData, "sales_graph_third_party"> & {
   vendors?: Array<string> | null;
 };
 
-type KeysetPaletteInput = Pick<Keyset, "seed_color" | "keyset_colors">;
+export type KeysetPaletteInput = Pick<Keyset, "seed_color" | "keyset_colors">;
 
 /**
- * The palette for a keyset's selected primary and accent colours, falling back to its thumbnail
- * seed. A near-neutral thumbnail seed leaves the default theme in place, because its hue is
- * noise; selected colours always apply, and keep their own chroma.
+ * The seeds of a keyset's palette: its selected primary and accent colours, falling back to its
+ * thumbnail seed. A near-neutral thumbnail seed leaves the default theme in place, because its hue
+ * is noise; selected colours always apply, and represent the keyset.
  */
-export function keysetPalette(keyset: KeysetPaletteInput) {
+function keysetSeedPalette(keyset: KeysetPaletteInput) {
   const selectedPrimary = keyset.keyset_colors.find((color) => color.is_primary)?.hex;
   const accent = keyset.keyset_colors.find((color) => color.is_accent)?.hex;
   const primary = selectedPrimary ?? keyset.seed_color;
   if (!primary) return undefined;
   if (!selectedPrimary && !accent && isNeutralColor(primary)) return undefined;
-  const preservePrimaryChroma = selectedPrimary != null;
+  return { primary, accent: accent ?? null, preservePrimaryChroma: selectedPrimary != null };
+}
+
+/** The distinct seeds of several keysets' palettes, for a loader to pass to its route's head. */
+export function keysetSeedPalettes(keysets: Iterable<KeysetPaletteInput>): Array<SeedPalette> {
+  const palettes = new Map<string, SeedPalette>();
+  for (const keyset of keysets) {
+    const palette = keysetSeedPalette(keyset);
+    if (palette) palettes.set(paletteLink(palette).selector, palette);
+  }
+  return [...palettes.values()];
+}
+
+/** The palette for a keyset in a colour style. Components can use `useKeysetPalette` instead. */
+export function keysetPalette(keyset: KeysetPaletteInput, style: PaletteStyle) {
+  const seeds = keysetSeedPalette(keyset);
+  if (!seeds) return undefined;
   return {
-    primary,
-    accent: accent ?? null,
-    preservePrimaryChroma,
-    ...paletteLink({ primary, accent, preservePrimaryChroma }),
+    ...seeds,
+    ...paletteLink({ ...seeds, style }),
     /** Named extended colours harmonised with the primary, for semantic colours such as statuses. */
-    harmonizedHref: harmonizedColorsHref({ primary }),
+    harmonizedHref: harmonizedColorsHref({ primary: seeds.primary, style }),
   };
 }
