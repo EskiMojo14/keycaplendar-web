@@ -25,14 +25,12 @@ const meta = preview.meta({
     hex: "#f44336",
     copyable: false,
     suspendPalette: true,
-    tonal: false,
   },
   argTypes: {
     children: { control: "text" },
     hex: { control: "color" },
     copyable: { control: "boolean" },
     suspendPalette: { control: false },
-    tonal: { control: "boolean" },
   },
   decorators: [
     (Story) => (
@@ -46,17 +44,13 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "A colour label with an exact-colour swatch and a dynamic extended-colour container, with an optional Tonal Spot variant and button for copying the hex.",
+          "A colour label with an exact-colour swatch and a dynamic extended-colour container, with an optional button for copying the hex.",
       },
     },
   },
 });
 
 export const Red = meta.story({});
-
-export const Tonal = meta.story({
-  args: { children: "Tonal Spot", tonal: true },
-});
 
 export const Copyable = meta.story({
   args: { copyable: true },
