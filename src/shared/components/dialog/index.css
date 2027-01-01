@@ -126,7 +126,7 @@
     justify-content: center;
     inline-size: 24px;
     block-size: 24px;
-    color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-secondary);
 
     > :where(svg, img) {
       display: block;
