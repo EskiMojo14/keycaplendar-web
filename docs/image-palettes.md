@@ -308,10 +308,8 @@ The dependency is pinned to 0.4.0 with an ESM import patch; see the
 
 The global palette includes named extended colours generated from Material 500
 seeds and the project-specific beige seed (`#d6c3a3`). The original names, such as `--md-extended-color-red-color-container`,
-preserve the seed's hue and chroma for colour-representing swatches. Names with
-`-tonal` before the role, such as `--md-extended-color-red-tonal-color-container`,
-use Tonal Spot for decorative uses such as avatars. Each has matching `on-*`
-roles and lightness flags for all supported contrast levels. Run
+preserve the seed's hue and chroma for colour-representing swatches. Each has
+matching `on-*` roles and lightness flags for all supported contrast levels. Run
 `vp run generate-palette` after changing the seeds or the generator.
 
 When JavaScript needs the generated values, use `extendedColorTokens` for a
@@ -379,7 +377,8 @@ Semantic and decorative colours follow the surrounding palette's hue instead of
 keeping their seed's. For each named colour, the global palette also includes
 `--md-extended-color-<name>-harmonized-<role>` and
 `--md-extended-color-<name>-harmonized-tonal-<role>`, with the same roles and
-lightness flags as the original families. Material Color Utilities'
+lightness flags as the original colours. The tonal variant uses Tonal Spot, for
+decorative uses such as avatars. Material Color Utilities'
 `Blend.harmonize` rotates each seed's hue towards the source colour by at most
 15° before generating the roles. Globally, the source is the default theme's
 primary.
@@ -401,7 +400,7 @@ needs to be recognisably red, green or blue:
 - **Use system roles** such as `--md-sys-color-error` when one fits. Reach for
   an extended colour only when the system roles don't cover the meaning.
 
-Choose between the plain and tonal variants independently: tonal suits large,
+For a harmonised colour, also choose between the plain and tonal variants: tonal suits large,
 quiet surfaces such as avatars, while the plain roles keep more of the seed's
 chroma for small, emphatic elements such as status chips. Never rely on colour
 alone to convey meaning.

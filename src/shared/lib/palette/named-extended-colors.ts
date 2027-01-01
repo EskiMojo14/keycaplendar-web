@@ -38,8 +38,8 @@ function harmonize(seed: string, source: string): string {
 }
 
 /**
- * The roles of every named extended colour, in its original and Tonal Spot variants.
- * Without `harmonizeWith`, each seed keeps its own hue.
+ * The roles of every named extended colour. Without `harmonizeWith`, each seed keeps its own hue
+ * and chroma, to represent a real colour. Harmonised colours also have Tonal Spot variants.
  */
 export function namedExtendedColorTokens({
   contrast,
@@ -50,11 +50,11 @@ export function namedExtendedColorTokens({
   for (const [color, colorSeed] of extendedColorSeeds()) {
     const seed = harmonizeWith === undefined ? colorSeed : harmonize(colorSeed, harmonizeWith);
     const original = extendedColorTokens(seed, contrast);
-    const tonal = seedToMaterialPalette(seed, contrast);
+    const tonal = harmonizeWith === undefined ? undefined : seedToMaterialPalette(seed, contrast);
     for (const [role, originalRole, tonalRole] of roles) {
       for (const [variant, value] of [
         ["", original[originalRole]],
-        ["-tonal", tonal[tonalRole]],
+        ...(tonal ? [["-tonal", tonal[tonalRole]] as const] : []),
       ] as const) {
         const property = `--md-extended-color-${color}${family}${variant}-${role}`;
         if (!value) throw new Error(`Missing value for ${property}`);
