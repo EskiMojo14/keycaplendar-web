@@ -1,6 +1,6 @@
 import { paletteStyles, type PaletteSelectorOptions } from "./palette-link";
 import { hexToPaletteStylesheet, isPaletteHex } from "./palette-stylesheet";
-import { immutableStylesheetResponse } from "./stylesheet-response";
+import { immutableStylesheetResponse, missingStylesheetResponse } from "./stylesheet-response";
 
 export interface PaletteStylesheetRequest extends Omit<PaletteSelectorOptions, "style"> {
   /** The style as it appears in the URL, which may not name one. */
@@ -16,10 +16,7 @@ export function paletteStylesheetResponse({
 }: PaletteStylesheetRequest) {
   const style = paletteStyles.find((candidate) => candidate === requestedStyle);
   if (!style || !isPaletteHex(hex) || (tertiaryHex !== undefined && !isPaletteHex(tertiaryHex))) {
-    return new Response(null, {
-      status: 404,
-      headers: { "Cache-Control": "public, max-age=3600" },
-    });
+    return missingStylesheetResponse();
   }
   return immutableStylesheetResponse(
     hexToPaletteStylesheet(hex, { tertiaryHex, preservePrimaryChroma, style }),

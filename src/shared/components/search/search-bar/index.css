@@ -33,10 +33,10 @@
   /* Browsers force their own background on autofilled inputs, so tint the whole bar. */
   &:has(.search-bar__input:autofill:not(:disabled)) {
     --md-comp-search-bar-container-color: var(
-      --md-extended-color-light-blue-harmonized-tonal-color-container
+      --md-extended-color-light-blue-harmonized-styled-color-container
     );
     --md-comp-search-bar-input-text-color: var(
-      --md-extended-color-light-blue-harmonized-tonal-on-color-container
+      --md-extended-color-light-blue-harmonized-styled-on-color-container
     );
     --md-comp-search-bar-icon-color: var(--md-comp-search-bar-input-text-color);
   }

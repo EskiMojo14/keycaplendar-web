@@ -132,7 +132,7 @@ test("generates the colour picker's preset colours at every contrast", async () 
   }
 });
 
-test("harmonised tonal colours use a fixed chroma while presets keep grey's chroma", () => {
+test("harmonised styled colours use a fixed chroma, except for grey", () => {
   const values = new Map<string, string>();
   for (const css of [generatePresetColors(), generatePalette()]) {
     parse(css).walkRules(/%standard|="standard"/, (rule) => {
@@ -143,10 +143,10 @@ test("harmonised tonal colours use a fixed chroma while presets keep grey's chro
   }
   expect(values.get("--md-extended-color-grey-color")).toBe("light-dark(#5e5e5f, #c7c6c6)");
   expect(values.get("--md-extended-color-beige-color")).toBe("light-dark(#6b5d42, #d7c4a4)");
-  expect(values.get("--md-extended-color-grey-harmonized-tonal-color")).toBe(
-    "light-dark(#006975, #82d3e0)",
+  expect(values.get("--md-extended-color-grey-harmonized-styled-color")).toBe(
+    "light-dark(#5e5f5f, #c7c6c6)",
   );
-  expect(values.get("--md-extended-color-red-harmonized-tonal-color")).toBe(
+  expect(values.get("--md-extended-color-red-harmonized-styled-color")).toBe(
     "light-dark(#8f4d31, #ffb597)",
   );
 });
@@ -182,7 +182,7 @@ test("resolves harmonised lightness aliases in each palette scope", () => {
       aliases.set(decl.prop, decl.value);
     });
   });
-  const property = "--md-extended-color-red-harmonized-tonal-on-color-container";
+  const property = "--md-extended-color-red-harmonized-styled-on-color-container";
   expect(aliases.get(`${property}-is-light`)).toBe(schemeLightnessValue(property));
   expect(aliases.has("--md-extended-color-red-on-color-container-is-light")).toBe(false);
 });

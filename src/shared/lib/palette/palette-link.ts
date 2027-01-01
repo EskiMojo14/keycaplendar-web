@@ -69,3 +69,16 @@ export function paletteLink({
     href: `${palettesPath}/${path}.css`,
   };
 }
+
+/**
+ * The versioned path of every harmonised-colour stylesheet. Increment it, as with `palettesPath`,
+ * whenever the generated output changes.
+ */
+export const harmonizedColorsPath = "/harmonized-colors/v2";
+
+/** The stylesheet of named extended colours harmonised with a palette's primary. */
+export const harmonizedColorsHref = ({
+  primary,
+  style = defaultPaletteStyle,
+}: Pick<SeedPalette, "primary" | "style">) =>
+  `${harmonizedColorsPath}/${style}/${primary.slice(1)}.css`;

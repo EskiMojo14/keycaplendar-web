@@ -26,10 +26,10 @@ export function DisplayChip({
   style,
   ...props
 }: DisplayChipProps) {
-  // Status colours are semantic, so they follow the surrounding palette's hue.
-  const foreground = `--md-extended-color-${color}-harmonized-on-color-container`;
+  // The label carries the meaning, so the colour can follow the surrounding palette and its style.
+  const foreground = `--md-extended-color-${color}-harmonized-styled-on-color-container`;
   const colorStyle = {
-    "--_chip-display-background": `var(--md-extended-color-${color}-harmonized-color-container)`,
+    "--_chip-display-background": `var(--md-extended-color-${color}-harmonized-styled-color-container)`,
     "--_chip-display-foreground": `var(${foreground})`,
     "--_chip-display-foreground-is-light": schemeLightnessValue(foreground),
   };

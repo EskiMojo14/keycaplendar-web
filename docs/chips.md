@@ -58,10 +58,10 @@ It renders a plain `span`, accepts a string label, an optional decorative
 leading `icon` and a named `ExtendedColor` (blue-grey by default).
 It has no extra tab stop, ripple,
 selection or automatic live-region announcement. Long labels wrap instead
-of hiding status information. Its colours are semantic, so it uses the
-[harmonised](image-palettes.md#harmonised-extended-colours) extended-colour
-container and on-container roles, which follow the surrounding palette, theme
-and contrast; forced colours preserve a
+of hiding status information. Its label carries the meaning, so it uses the
+[harmonised styled](image-palettes.md#harmonised-extended-colours) extended-colour
+container and on-container roles, which follow the surrounding palette, colour
+style, theme and contrast; forced colours preserve a
 visible boundary. Always convey meaning through the text, not colour alone.
 Pass a trailing control, such as a copy button, as `action`. Keep other
 interactive content out of display chips, and use an action-chip family when

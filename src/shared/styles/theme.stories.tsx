@@ -44,9 +44,9 @@ const extendedVariants = [
     infix: "-harmonized",
   },
   {
-    variant: "harmonised tonal",
-    heading: "Harmonised tonal extended colours",
-    infix: "-harmonized-tonal",
+    variant: "harmonised styled",
+    heading: "Harmonised styled extended colours",
+    infix: "-harmonized-styled",
   },
 ] as const;
 const surfaces: Array<Swatch> = [

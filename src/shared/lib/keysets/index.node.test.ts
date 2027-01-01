@@ -12,7 +12,7 @@ describe("keyset palettes", () => {
       preservePrimaryChroma: true,
       selector: "dfcde7.eec06e.preserved",
       href: "/palettes/v4/tonal/preserved/dfcde7/eec06e.css",
-      harmonizedHref: "/harmonized-colors/v2/dfcde7.css",
+      harmonizedHref: "/harmonized-colors/v2/tonal/dfcde7.css",
     });
   });
 
@@ -29,7 +29,7 @@ describe("keyset palettes", () => {
       preservePrimaryChroma: false,
       selector: "493c59.eec06e",
       href: "/palettes/v4/tonal/493c59/eec06e.css",
-      harmonizedHref: "/harmonized-colors/v2/493c59.css",
+      harmonizedHref: "/harmonized-colors/v2/tonal/493c59.css",
     });
   });
 

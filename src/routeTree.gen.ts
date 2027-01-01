@@ -35,7 +35,6 @@ import { Route as StatisticsSummaryIndexRouteImport } from './routes/statistics/
 import { Route as StatisticsTimelinesIndexRouteImport } from './routes/statistics/timelines/index'
 import { Route as StatisticsVendorsIndexRouteImport } from './routes/statistics/vendors/index'
 import { Route as cssExtendedColorsV1Char123hexChar125DotcssRouteImport } from './routes/(css)/extended-colors/v1/{$hex}[.]css'
-import { Route as cssHarmonizedColorsV2Char123hexChar125DotcssRouteImport } from './routes/(css)/harmonized-colors/v2/{$hex}[.]css'
 import { Route as keysetsKeysetsIdChar123DisplayNameChar125RouteImport } from './routes/(keysets)/keysets/$id.{-$displayName}'
 import { Route as SignedInManageDataIndexRouteImport } from './routes/_signed-in/manage/data/index'
 import { Route as SignedInManageKeysetsCreateRouteImport } from './routes/_signed-in/manage/keysets/create'
@@ -43,6 +42,7 @@ import { Route as SignedInManageKeysetsThumbnailCandidatesRouteImport } from './
 import { Route as SignedInManageReviewIndexRouteImport } from './routes/_signed-in/manage/review/index'
 import { Route as SignedInMySetsTabsTabRouteImport } from './routes/_signed-in/my-sets/_tabs/$tab'
 import { Route as SignedInMySetsCollectionsShortIdRouteImport } from './routes/_signed-in/my-sets/collections/$shortId'
+import { Route as cssHarmonizedColorsV2StyleChar123hexChar125DotcssRouteImport } from './routes/(css)/harmonized-colors/v2/$style/{$hex}[.]css'
 import { Route as cssPalettesV4StyleChar123hexChar125DotcssRouteImport } from './routes/(css)/palettes/v4/$style/{$hex}[.]css'
 import { Route as SignedInManageAdminUsersIndexRouteImport } from './routes/_signed-in/manage/_admin/users/index'
 import { Route as SignedInManageDataColoursIndexRouteImport } from './routes/_signed-in/manage/data/colours/index'
@@ -193,12 +193,6 @@ const cssExtendedColorsV1Char123hexChar125DotcssRoute =
     path: '/extended-colors/v1/{$hex}.css',
     getParentRoute: () => rootRouteImport,
   } as any)
-const cssHarmonizedColorsV2Char123hexChar125DotcssRoute =
-  cssHarmonizedColorsV2Char123hexChar125DotcssRouteImport.update({
-    id: '/(css)/harmonized-colors/v2/{$hex}.css',
-    path: '/harmonized-colors/v2/{$hex}.css',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const keysetsKeysetsIdChar123DisplayNameChar125Route =
   keysetsKeysetsIdChar123DisplayNameChar125RouteImport.update({
     id: '/(keysets)/keysets/$id/{-$displayName}',
@@ -238,6 +232,12 @@ const SignedInMySetsCollectionsShortIdRoute =
     id: '/my-sets/collections/$shortId',
     path: '/my-sets/collections/$shortId',
     getParentRoute: () => SignedInRouteRoute,
+  } as any)
+const cssHarmonizedColorsV2StyleChar123hexChar125DotcssRoute =
+  cssHarmonizedColorsV2StyleChar123hexChar125DotcssRouteImport.update({
+    id: '/(css)/harmonized-colors/v2/$style/{$hex}.css',
+    path: '/harmonized-colors/v2/$style/{$hex}.css',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const cssPalettesV4StyleChar123hexChar125DotcssRoute =
   cssPalettesV4StyleChar123hexChar125DotcssRouteImport.update({
@@ -358,7 +358,6 @@ export interface FileRoutesByFullPath {
   '/statistics/timelines/': typeof StatisticsTimelinesIndexRoute
   '/statistics/vendors/': typeof StatisticsVendorsIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
-  '/harmonized-colors/v2/{$hex}.css': typeof cssHarmonizedColorsV2Char123hexChar125DotcssRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
@@ -366,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/my-sets/collections/$shortId': typeof SignedInMySetsCollectionsShortIdRoute
   '/manage/data/': typeof SignedInManageDataIndexRoute
   '/manage/review/': typeof SignedInManageReviewIndexRoute
+  '/harmonized-colors/v2/$style/{$hex}.css': typeof cssHarmonizedColorsV2StyleChar123hexChar125DotcssRoute
   '/palettes/v4/$style/{$hex}.css': typeof cssPalettesV4StyleChar123hexChar125DotcssRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/review/$type/$id': typeof SignedInManageReviewTypeIdRoute
@@ -404,7 +404,6 @@ export interface FileRoutesByTo {
   '/statistics/timelines': typeof StatisticsTimelinesIndexRoute
   '/statistics/vendors': typeof StatisticsVendorsIndexRoute
   '/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
-  '/harmonized-colors/v2/{$hex}.css': typeof cssHarmonizedColorsV2Char123hexChar125DotcssRoute
   '/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
@@ -412,6 +411,7 @@ export interface FileRoutesByTo {
   '/my-sets/collections/$shortId': typeof SignedInMySetsCollectionsShortIdRoute
   '/manage/data': typeof SignedInManageDataIndexRoute
   '/manage/review': typeof SignedInManageReviewIndexRoute
+  '/harmonized-colors/v2/$style/{$hex}.css': typeof cssHarmonizedColorsV2StyleChar123hexChar125DotcssRoute
   '/palettes/v4/$style/{$hex}.css': typeof cssPalettesV4StyleChar123hexChar125DotcssRoute
   '/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/manage/review/$type/$id': typeof SignedInManageReviewTypeIdRoute
@@ -456,7 +456,6 @@ export interface FileRoutesById {
   '/statistics/timelines/': typeof StatisticsTimelinesIndexRoute
   '/statistics/vendors/': typeof StatisticsVendorsIndexRoute
   '/(css)/extended-colors/v1/{$hex}.css': typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
-  '/(css)/harmonized-colors/v2/{$hex}.css': typeof cssHarmonizedColorsV2Char123hexChar125DotcssRoute
   '/(keysets)/keysets/$id/{-$displayName}': typeof keysetsKeysetsIdChar123DisplayNameChar125Route
   '/_signed-in/manage/keysets/create': typeof SignedInManageKeysetsCreateRoute
   '/_signed-in/manage/keysets/thumbnail-candidates': typeof SignedInManageKeysetsThumbnailCandidatesRoute
@@ -464,6 +463,7 @@ export interface FileRoutesById {
   '/_signed-in/my-sets/collections/$shortId': typeof SignedInMySetsCollectionsShortIdRoute
   '/_signed-in/manage/data/': typeof SignedInManageDataIndexRoute
   '/_signed-in/manage/review/': typeof SignedInManageReviewIndexRoute
+  '/(css)/harmonized-colors/v2/$style/{$hex}.css': typeof cssHarmonizedColorsV2StyleChar123hexChar125DotcssRoute
   '/(css)/palettes/v4/$style/{$hex}.css': typeof cssPalettesV4StyleChar123hexChar125DotcssRoute
   '/_signed-in/manage/keysets/edit/$id': typeof SignedInManageKeysetsEditIdRoute
   '/_signed-in/manage/review/$type/$id': typeof SignedInManageReviewTypeIdRoute
@@ -508,7 +508,6 @@ export interface FileRouteTypes {
     | '/statistics/timelines/'
     | '/statistics/vendors/'
     | '/extended-colors/v1/{$hex}.css'
-    | '/harmonized-colors/v2/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
     | '/manage/keysets/thumbnail-candidates'
@@ -516,6 +515,7 @@ export interface FileRouteTypes {
     | '/my-sets/collections/$shortId'
     | '/manage/data/'
     | '/manage/review/'
+    | '/harmonized-colors/v2/$style/{$hex}.css'
     | '/palettes/v4/$style/{$hex}.css'
     | '/manage/keysets/edit/$id'
     | '/manage/review/$type/$id'
@@ -554,7 +554,6 @@ export interface FileRouteTypes {
     | '/statistics/timelines'
     | '/statistics/vendors'
     | '/extended-colors/v1/{$hex}.css'
-    | '/harmonized-colors/v2/{$hex}.css'
     | '/keysets/$id/{-$displayName}'
     | '/manage/keysets/create'
     | '/manage/keysets/thumbnail-candidates'
@@ -562,6 +561,7 @@ export interface FileRouteTypes {
     | '/my-sets/collections/$shortId'
     | '/manage/data'
     | '/manage/review'
+    | '/harmonized-colors/v2/$style/{$hex}.css'
     | '/palettes/v4/$style/{$hex}.css'
     | '/manage/keysets/edit/$id'
     | '/manage/review/$type/$id'
@@ -605,7 +605,6 @@ export interface FileRouteTypes {
     | '/statistics/timelines/'
     | '/statistics/vendors/'
     | '/(css)/extended-colors/v1/{$hex}.css'
-    | '/(css)/harmonized-colors/v2/{$hex}.css'
     | '/(keysets)/keysets/$id/{-$displayName}'
     | '/_signed-in/manage/keysets/create'
     | '/_signed-in/manage/keysets/thumbnail-candidates'
@@ -613,6 +612,7 @@ export interface FileRouteTypes {
     | '/_signed-in/my-sets/collections/$shortId'
     | '/_signed-in/manage/data/'
     | '/_signed-in/manage/review/'
+    | '/(css)/harmonized-colors/v2/$style/{$hex}.css'
     | '/(css)/palettes/v4/$style/{$hex}.css'
     | '/_signed-in/manage/keysets/edit/$id'
     | '/_signed-in/manage/review/$type/$id'
@@ -643,8 +643,8 @@ export interface RootRouteChildren {
   keysetsexploreChar123TabChar125Route: typeof keysetsexploreChar123TabChar125Route
   keysetsSearchIndexRoute: typeof keysetsSearchIndexRoute
   cssExtendedColorsV1Char123hexChar125DotcssRoute: typeof cssExtendedColorsV1Char123hexChar125DotcssRoute
-  cssHarmonizedColorsV2Char123hexChar125DotcssRoute: typeof cssHarmonizedColorsV2Char123hexChar125DotcssRoute
   keysetsKeysetsIdChar123DisplayNameChar125Route: typeof keysetsKeysetsIdChar123DisplayNameChar125Route
+  cssHarmonizedColorsV2StyleChar123hexChar125DotcssRoute: typeof cssHarmonizedColorsV2StyleChar123hexChar125DotcssRoute
   cssPalettesV4StyleChar123hexChar125DotcssRoute: typeof cssPalettesV4StyleChar123hexChar125DotcssRoute
   cssPalettesV4StyleSeedChar123tertiaryChar125DotcssRoute: typeof cssPalettesV4StyleSeedChar123tertiaryChar125DotcssRoute
   cssPalettesV4StylePreservedChar123hexChar125DotcssRoute: typeof cssPalettesV4StylePreservedChar123hexChar125DotcssRoute
@@ -835,13 +835,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof cssExtendedColorsV1Char123hexChar125DotcssRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(css)/harmonized-colors/v2/{$hex}.css': {
-      id: '/(css)/harmonized-colors/v2/{$hex}.css'
-      path: '/harmonized-colors/v2/{$hex}.css'
-      fullPath: '/harmonized-colors/v2/{$hex}.css'
-      preLoaderRoute: typeof cssHarmonizedColorsV2Char123hexChar125DotcssRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/(keysets)/keysets/$id/{-$displayName}': {
       id: '/(keysets)/keysets/$id/{-$displayName}'
       path: '/keysets/$id/{-$displayName}'
@@ -890,6 +883,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/my-sets/collections/$shortId'
       preLoaderRoute: typeof SignedInMySetsCollectionsShortIdRouteImport
       parentRoute: typeof SignedInRouteRoute
+    }
+    '/(css)/harmonized-colors/v2/$style/{$hex}.css': {
+      id: '/(css)/harmonized-colors/v2/$style/{$hex}.css'
+      path: '/harmonized-colors/v2/$style/{$hex}.css'
+      fullPath: '/harmonized-colors/v2/$style/{$hex}.css'
+      preLoaderRoute: typeof cssHarmonizedColorsV2StyleChar123hexChar125DotcssRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/(css)/palettes/v4/$style/{$hex}.css': {
       id: '/(css)/palettes/v4/$style/{$hex}.css'
@@ -1169,10 +1169,10 @@ const rootRouteChildren: RootRouteChildren = {
   keysetsSearchIndexRoute: keysetsSearchIndexRoute,
   cssExtendedColorsV1Char123hexChar125DotcssRoute:
     cssExtendedColorsV1Char123hexChar125DotcssRoute,
-  cssHarmonizedColorsV2Char123hexChar125DotcssRoute:
-    cssHarmonizedColorsV2Char123hexChar125DotcssRoute,
   keysetsKeysetsIdChar123DisplayNameChar125Route:
     keysetsKeysetsIdChar123DisplayNameChar125Route,
+  cssHarmonizedColorsV2StyleChar123hexChar125DotcssRoute:
+    cssHarmonizedColorsV2StyleChar123hexChar125DotcssRoute,
   cssPalettesV4StyleChar123hexChar125DotcssRoute:
     cssPalettesV4StyleChar123hexChar125DotcssRoute,
   cssPalettesV4StyleSeedChar123tertiaryChar125DotcssRoute:

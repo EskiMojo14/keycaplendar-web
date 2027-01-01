@@ -1,7 +1,7 @@
 import type { QueryData } from "@supabase/supabase-js";
 
 import { isNeutralColor } from "#/shared/lib/palette/neutral";
-import { paletteLink } from "#/shared/lib/palette/palette-link";
+import { harmonizedColorsHref, paletteLink } from "#/shared/lib/palette/palette-link";
 import type { AppSupabaseClient } from "#types/supabase";
 
 const keysetBaseColumns = "*, ...designers(designers:username)";
@@ -72,6 +72,6 @@ export function keysetPalette(keyset: KeysetPaletteInput) {
     preservePrimaryChroma,
     ...paletteLink({ primary, accent, preservePrimaryChroma }),
     /** Named extended colours harmonised with the primary, for semantic colours such as statuses. */
-    harmonizedHref: `/harmonized-colors/v2/${primary.slice(1)}.css`,
+    harmonizedHref: harmonizedColorsHref({ primary }),
   };
 }

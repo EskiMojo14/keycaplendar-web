@@ -1311,7 +1311,7 @@ catalogueTest(
     const html = await response.text();
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head).toContain("/palettes/v4/tonal/6750a4.css");
-    expect(head).toContain("/harmonized-colors/v2/6750a4.css");
+    expect(head).toContain("/harmonized-colors/v2/tonal/6750a4.css");
     await expect(page.getByRole("heading", { name: `${profile} Colour`, level: 1 })).toBeVisible();
 
     await page.goto(`/keysets/${plainId}`);

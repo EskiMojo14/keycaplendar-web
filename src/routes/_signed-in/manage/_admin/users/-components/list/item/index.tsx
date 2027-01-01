@@ -13,7 +13,7 @@ import type { AutocompleteFieldOption } from "#/shared/components/text-field/aut
 import type { ExtendedColor } from "#/shared/constants/colors";
 import { usePrepareSoundEffect } from "#/shared/lib/feedback/sounds";
 import { dateTime } from "#/shared/lib/intl/dates";
-import { paletteLink } from "#/shared/lib/palette/palette-link";
+import { harmonizedColorsHref, paletteLink } from "#/shared/lib/palette/palette-link";
 
 import { useAvatarPaletteSeed } from "./avatar-palette";
 
@@ -326,7 +326,11 @@ export function AdminUserItem({
       )}
       {/* Only the coloured initial uses harmonised colours; an avatar image hides it. */}
       {avatarPalette && !avatarPalette.fromImage && (
-        <link rel="stylesheet" href={`/harmonized-colors/v2/${palette}.css`} precedence="palette" />
+        <link
+          rel="stylesheet"
+          href={harmonizedColorsHref({ primary: avatarPalette.seed })}
+          precedence="palette"
+        />
       )}
       {(detailsMounted || open) && (
         <List aria-label={copy.userItem.detailsLabel(displayName)}>
