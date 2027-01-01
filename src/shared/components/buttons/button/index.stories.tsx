@@ -121,6 +121,27 @@ export const WithTooltip = meta.story({
   args: { children: "Save locally", tooltip: "Preferences stay in this browser" },
 });
 
+export const Disabled = meta.story({
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "Disabled containers use on-surface at 10%, outlines use outline-variant at 10%, and labels use on-surface at 38%.",
+      },
+    },
+  },
+  render: () => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
+      {colors.map((color) => (
+        <Button key={color} color={color} disabled>
+          {color}
+        </Button>
+      ))}
+    </div>
+  ),
+});
+
 export const Loading = meta.story({
   args: { children: "Save changes", loading: true },
   parameters: {

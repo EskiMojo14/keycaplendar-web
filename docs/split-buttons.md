@@ -64,8 +64,9 @@ using the standard motion scheme, even under an expressive ancestor.
 
 Colors follow the shared button system: primary/on-primary, secondary-container/
 on-secondary-container, surface-container-low/primary with level-1 elevation, or
-outline-variant/on-surface-variant. Disabled containers/outlines use on-surface
-at 12%, with content at 38%. The open dropdown retains its color and adds the
+outline-variant/on-surface-variant. Hovering either segment raises it by one
+level, except when outlined. Disabled containers use on-surface at 10%, and
+disabled outlines use outline-variant at 10%, with content at 38%. The open dropdown retains its color and adds the
 shared pressed-state layer rather than adopting toggle-button colors.
 
 Reduced motion removes the introduced transitions; forced colors retain separate

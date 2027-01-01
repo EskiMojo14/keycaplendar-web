@@ -8,6 +8,8 @@
   --md-comp-button-container-height: calc(40px + var(--md-density-px));
   --md-comp-button-icon-size: 20;
   --md-comp-button-outline-width: 1px;
+  --md-comp-button-container-elevation: var(--md-sys-elevation-shadow-level0);
+  --md-comp-button-hover-container-elevation: var(--md-sys-elevation-shadow-level0);
   --md-comp-button-selected-container-shape: var(--md-sys-shape-medium);
   --md-comp-button-pressed-container-shape: var(--md-sys-shape-small);
   --md-comp-symbol-fill: 0;
@@ -25,6 +27,7 @@
   /* A finite radius lets the shape interpolate immediately instead of from 99999px. */
   border-radius: calc(var(--md-comp-button-container-height) / 2);
   background: var(--md-comp-button-container-color);
+  box-shadow: var(--md-comp-button-container-elevation);
   color: var(--md-comp-button-label-text-color);
   font: var(--unselected-font);
   letter-spacing: var(--unselected-font-letter-spacing);
@@ -88,8 +91,8 @@
   &--color-elevated {
     --md-comp-button-container-color: var(--md-sys-color-surface-container-low);
     --md-comp-button-label-text-color: var(--md-sys-color-primary);
-
-    box-shadow: var(--md-sys-elevation-shadow-level1);
+    --md-comp-button-container-elevation: var(--md-sys-elevation-shadow-level1);
+    --md-comp-button-hover-container-elevation: var(--md-sys-elevation-shadow-level2);
 
     &:is([aria-pressed="true"], [aria-current="page"]):is(
         :not(:disabled, [aria-disabled="true"]),
@@ -103,6 +106,7 @@
   &--color-filled {
     --md-comp-button-container-color: var(--md-sys-color-primary);
     --md-comp-button-label-text-color: var(--md-sys-color-on-primary);
+    --md-comp-button-hover-container-elevation: var(--md-sys-elevation-shadow-level1);
 
     &[aria-pressed="false"]:is(:not(:disabled, [aria-disabled="true"]), .button--loading) {
       --md-comp-button-container-color: var(--md-sys-color-surface-container);
@@ -113,6 +117,7 @@
   &--color-tonal {
     --md-comp-button-container-color: var(--md-sys-color-secondary-container);
     --md-comp-button-label-text-color: var(--md-sys-color-on-secondary-container);
+    --md-comp-button-hover-container-elevation: var(--md-sys-elevation-shadow-level1);
 
     &:is([aria-pressed="true"], [aria-current="page"]):is(
         :not(:disabled, [aria-disabled="true"]),
@@ -219,6 +224,10 @@
   @media (hover: hover) {
     &:not(:disabled, [aria-disabled="true"]):hover {
       --md-comp-button-state-layer-opacity: var(--md-sys-state-hover-state-layer-opacity);
+
+      &:not(:active) {
+        box-shadow: var(--md-comp-button-hover-container-elevation);
+      }
     }
   }
 
@@ -241,9 +250,9 @@
       var(--md-comp-button-disabled-color, var(--md-sys-color-on-surface)) 38%,
       transparent
     );
+    --md-comp-button-container-elevation: var(--md-sys-elevation-shadow-level0);
 
     cursor: not-allowed;
-    box-shadow: var(--md-sys-elevation-shadow-level0);
   }
 
   &:is(:disabled, [aria-disabled="true"])::before {
@@ -255,7 +264,7 @@
   &--color-tonal:is(:disabled, [aria-disabled="true"]):not(.button--loading) {
     --md-comp-button-container-color: color-mix(
       in srgb,
-      var(--md-comp-button-disabled-color, var(--md-sys-color-on-surface)) 12%,
+      var(--md-comp-button-disabled-color, var(--md-sys-color-on-surface)) 10%,
       transparent
     );
   }
@@ -263,7 +272,7 @@
   &--color-outlined:is(:disabled, [aria-disabled="true"]):not(.button--loading) {
     --md-comp-button-outline-color: color-mix(
       in srgb,
-      var(--md-comp-button-disabled-color, var(--md-sys-color-on-surface)) 12%,
+      var(--md-comp-button-disabled-color, var(--md-sys-color-outline-variant)) 10%,
       transparent
     );
   }

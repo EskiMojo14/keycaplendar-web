@@ -14,6 +14,8 @@
   --md-comp-split-button-trailing-icon-size: 22;
   --md-comp-split-button-outline-width: 1px;
   --_split-button-open-rotation: 180deg;
+  --_split-button-trailing-elevation: var(--md-sys-elevation-shadow-level0);
+  --_split-button-trailing-hover-elevation: var(--md-sys-elevation-shadow-level1);
 
   display: inline-flex;
   align-items: stretch;
@@ -62,15 +64,18 @@
     --md-comp-split-button-outline-width: 3px;
   }
 
-  &--color-elevated > .split-button__trailing {
-    --md-comp-icon-button-container-color: var(--md-sys-color-surface-container-low);
-    --md-comp-icon-button-icon-color: var(--md-sys-color-primary);
+  &--color-elevated {
+    --_split-button-trailing-elevation: var(--md-sys-elevation-shadow-level1);
+    --_split-button-trailing-hover-elevation: var(--md-sys-elevation-shadow-level2);
 
-    box-shadow: var(--md-sys-elevation-shadow-level1);
-
-    &:not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) {
-      box-shadow: var(--md-sys-elevation-shadow-level2);
+    > .split-button__trailing {
+      --md-comp-icon-button-container-color: var(--md-sys-color-surface-container-low);
+      --md-comp-icon-button-icon-color: var(--md-sys-color-primary);
     }
+  }
+
+  &--color-outlined {
+    --_split-button-trailing-hover-elevation: var(--md-sys-elevation-shadow-level0);
   }
 
   &--color-outlined > :is(.split-button__leading, .split-button__trailing) {
@@ -151,6 +156,13 @@
     border-end-start-radius: var(--_split-button-inner-corner);
     border-start-end-radius: var(--_split-button-outer-corner);
     border-end-end-radius: var(--_split-button-outer-corner);
+    box-shadow: var(--_split-button-trailing-elevation);
+
+    @media (hover: hover) {
+      &:not(:disabled, [aria-disabled="true"]):hover:not(:active) {
+        box-shadow: var(--_split-button-trailing-hover-elevation);
+      }
+    }
 
     &[aria-expanded="true"]:not(:disabled, [aria-disabled="true"]) {
       --_split-button-inner-corner: var(--_split-button-outer-corner);
@@ -170,7 +182,7 @@
     > .split-button__trailing:is(:disabled, [aria-disabled="true"]) {
     --md-comp-icon-button-container-color: color-mix(
       in srgb,
-      var(--md-sys-color-on-surface) 12%,
+      var(--md-sys-color-on-surface) 10%,
       transparent
     );
 
@@ -181,12 +193,12 @@
     > :is(.split-button__leading, .split-button__trailing):is(:disabled, [aria-disabled="true"]) {
     --md-comp-button-outline-color: color-mix(
       in srgb,
-      var(--md-sys-color-on-surface) 12%,
+      var(--md-sys-color-outline-variant) 10%,
       transparent
     );
     --md-comp-icon-button-outline-color: color-mix(
       in srgb,
-      var(--md-sys-color-on-surface) 12%,
+      var(--md-sys-color-outline-variant) 10%,
       transparent
     );
   }

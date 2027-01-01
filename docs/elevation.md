@@ -52,9 +52,9 @@ unclipped hit target.
 }
 ```
 
-Elevated buttons, chips, and cards rest at level 1. Rich tooltips, elevated chip
-hover, and elevated card hover use level 2; selected flat filter chip hover
-and filled/outlined card hover use level 1.
+Elevated buttons, chips, and cards rest at level 1. Rich tooltips and elevated
+button, chip, and card hover use level 2; filled and tonal button hover,
+selected flat filter chip hover, and filled/outlined card hover use level 1.
 Disabled buttons and chips use level 0. Elevated cards retain level 1 when
 their primary action is disabled, following the MD3 card tokens.
 Keep the transition on the component's base rule so disabling and re-enabling

@@ -86,8 +86,8 @@ import { MdSymbol } from "#/shared/components/symbol";
 ```
 
 `color` selects the primary, secondary or tertiary FAB and expressive menu colours;
-`size` controls the closed FAB. The close button remains 56px and aligns to
-the FAB's top trailing corner. `menuColor` and `menuAlign` control the standard
+`size` controls the closed FAB. The close button remains 56px with a 20px icon, and
+aligns to the FAB's top trailing corner. `menuColor` and `menuAlign` control the standard
 menu. Supply an accessible name describing the actions. Both presentations
 share `Menu`'s keyboard navigation, dismissal, disabled actions and browser
 fallbacks. The wider menu also accepts link items. The open menu closes if the viewport crosses the
