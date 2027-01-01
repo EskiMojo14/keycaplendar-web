@@ -44,7 +44,7 @@ verified project decisions.
   messages, actions, timing, and MD3 styling.
 - [Banners](banners.md): When to use a banner, the queue and callbacks, and its
   MD3 adaptation of the MD2 banner.
-- [Design references](design-references.md): Official MD3 guidelines and Kyra
+- [Design references](design-references.md): Jetpack Compose, official MD3 guidelines, and Kyra
   Labs M3 Expressive Web implementation references.
 - [Component tokens](component-tokens.md): Which values components expose as
   `--md-comp-*` tokens, naming them, and overriding them from other components
