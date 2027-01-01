@@ -1,10 +1,13 @@
 import { useDebouncer } from "@tanstack/react-pacer";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 
 interface SearchDraftOptions {
   /** The query in the URL. */
   query: string;
-  /** Writes a settled draft to the URL, resolving once the navigation finishes. */
+  /**
+   * Writes a settled draft to the URL, resolving once the navigation, or one that replaced it, has
+   * rendered.
+   */
   writeQuery: (query: string) => Promise<void>;
   /** Runs when something else changes the query, such as browser Back, discarding the draft. */
   onExternalChange?: () => void;
@@ -16,26 +19,26 @@ interface SearchDraftOptions {
  */
 export function useSearchDraft({ query, writeQuery, onExternalChange }: SearchDraftOptions) {
   const [draft, setDraft] = useState(query);
-  // The query written from here but not yet seen in the URL.
-  const awaitedQuery = useRef<string | null>(null);
+  // Queries being written from here. Several can be in flight if typing outpaces navigation.
+  const pendingWrites = useRef(new Set<string>());
   const write = useDebouncer(
-    (value: string) => {
-      awaitedQuery.current = value;
-      writeQuery(value).catch((error: unknown) => {
-        if (awaitedQuery.current === value) awaitedQuery.current = null;
+    async (value: string) => {
+      pendingWrites.current.add(value);
+      try {
+        await writeQuery(value);
+      } catch (error) {
         console.error("Could not update the search query.", error);
-      });
+      } finally {
+        pendingWrites.current.delete(value);
+      }
     },
     { wait: 300 },
   );
   const handleExternalChange = useEffectEvent(() => onExternalChange?.());
 
-  useEffect(() => {
-    const expected = awaitedQuery.current === query;
-    // Writing the query already in the URL changes nothing, so the awaited query can outlive its
-    // write. Forget it on any change, or returning to that query later would keep the wrong draft.
-    awaitedQuery.current = null;
-    if (expected) return;
+  // A write settles straight after the router's layout effects, before passive effects would run.
+  useLayoutEffect(() => {
+    if (pendingWrites.current.has(query)) return;
     write.cancel();
     handleExternalChange();
     setDraft(query);
