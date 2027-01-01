@@ -352,6 +352,9 @@ The pages crossfade with matched timings, so the pane around them stays steady.
 Search and My Sets result updates use a scoped view transition to move cards by
 keyset ID when their order changes. Controls remain interactive, and unsupported
 browsers or reduced-motion preferences update the results immediately.
+The animations hold their end state until the transition is ended from
+JavaScript, because Chrome can briefly redraw a finished animation at its start
+when the page is busy.
 In card view, cards added by an update fade in while growing from 95% of their
 size, and removed cards reverse this. Cards that appear without a view
 transition, such as newly loaded or filtered results and further pages, enter
