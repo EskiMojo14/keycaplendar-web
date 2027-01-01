@@ -62,10 +62,10 @@ both animate.
 
 Always transition elevation changes with `--md-sys-elevation-transition-duration`
 and `--md-sys-elevation-transition-easing`, for both `box-shadow` and `filter`.
-They use Compose's easing, which starts gently. Spring tokens start at full speed,
-so a shadow seems to appear at once. The 250ms duration is a deliberate adaptation:
-Compose uses 120–150ms. Keep the transition under reduced motion, because a fading
-shadow doesn't move anything.
+They use Material Web's timing, 280ms with the emphasized easing, because Compose's
+120ms is designed mainly for touch. Spring tokens start at full speed, so a shadow
+seems to appear at once. Keep the transition under reduced motion, because
+a fading shadow doesn't move anything.
 
 Choose the component's surface color separately from its shadow.
 Elevation tokens do not set `z-index`, create positioning rules, or replace

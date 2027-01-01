@@ -11,8 +11,8 @@
     transparent
   );
   /* Springs start at full speed, which makes a shadow seem to appear at once, so ease in instead. */
-  --md-sys-elevation-transition-duration: var(--md-sys-motion-duration-medium1);
-  --md-sys-elevation-transition-easing: var(--md-sys-motion-easing-legacy);
+  --md-sys-elevation-transition-duration: 280ms;
+  --md-sys-elevation-transition-easing: var(--md-sys-motion-easing-emphasized);
   --md-sys-elevation-shadow-level0: none;
   --md-sys-elevation-shadow-level1:
     0 1px 2px var(--md-sys-elevation-key-shadow-color),

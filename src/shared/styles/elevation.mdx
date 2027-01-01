@@ -50,9 +50,9 @@ elevated chip hover use level 2. Disabled controls return to level 0.
 
 Always transition elevation changes with `--md-sys-elevation-transition-duration`
 and `--md-sys-elevation-transition-easing`, for both `box-shadow` and `filter`.
-They use Compose's easing, which starts gently. Spring tokens start at full speed,
-so a shadow seems to appear at once. The 250ms duration is a deliberate adaptation:
-Compose uses 120–150ms.
+They use Material Web's timing, 280ms with the emphasized easing, because Compose's
+120ms is designed mainly for touch. Spring tokens start at full speed, so a shadow
+seems to appear at once.
 
 ```css
 .raised-surface {
@@ -77,4 +77,5 @@ import the elevation stylesheet from application JavaScript.
 
 - [Material 3 elevation tokens](https://m3.material.io/styles/elevation/tokens)
 - [Material Web shadow geometry](https://github.com/material-components/material-web/blob/main/elevation/internal/_elevation.scss)
+- [Material Web button elevation timing](https://github.com/material-components/material-web/blob/main/button/internal/_elevation.scss)
 - [Material Web shadow colour token](https://github.com/material-components/material-web/blob/main/tokens/_md-comp-elevation.scss)
