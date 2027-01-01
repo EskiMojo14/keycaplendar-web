@@ -18,7 +18,6 @@
   --md-sys-color-inverse-surface: light-dark(#2b3230, #dde4e1);
   --md-sys-color-inverse-on-surface: light-dark(#ecf2ef, #2b3230);
   --md-sys-color-primary: light-dark(#006a60, #82d5c8);
-  --md-sys-color-primary-dim: light-dark(#005d54, #9ef2e4);
   --md-sys-color-on-primary: light-dark(#ffffff, #003731);
   --md-sys-color-primary-container: light-dark(#9ef2e4, #005048);
   --md-sys-color-on-primary-container: light-dark(#005048, #9ef2e4);
@@ -28,7 +27,6 @@
   --md-sys-color-on-primary-fixed-variant: light-dark(#005048, #005048);
   --md-sys-color-inverse-primary: light-dark(#82d5c8, #006a60);
   --md-sys-color-secondary: light-dark(#4a635f, #b1ccc6);
-  --md-sys-color-secondary-dim: light-dark(#3e5753, #cce8e2);
   --md-sys-color-on-secondary: light-dark(#ffffff, #1c3531);
   --md-sys-color-secondary-container: light-dark(#cce8e2, #334b47);
   --md-sys-color-on-secondary-container: light-dark(#334b47, #cce8e2);
@@ -37,7 +35,6 @@
   --md-sys-color-on-secondary-fixed: light-dark(#05201c, #05201c);
   --md-sys-color-on-secondary-fixed-variant: light-dark(#334b47, #334b47);
   --md-sys-color-tertiary: light-dark(#8f4c36, #ffb59e);
-  --md-sys-color-tertiary-dim: light-dark(#80402c, #fda68b);
   --md-sys-color-on-tertiary: light-dark(#ffffff, #561f0d);
   --md-sys-color-tertiary-container: light-dark(#ffdbd0, #723521);
   --md-sys-color-on-tertiary-container: light-dark(#723521, #ffdbd0);
@@ -46,7 +43,6 @@
   --md-sys-color-on-tertiary-fixed: light-dark(#3a0b00, #3a0b00);
   --md-sys-color-on-tertiary-fixed-variant: light-dark(#723521, #723521);
   --md-sys-color-error: light-dark(#ba1a1a, #ffb4ab);
-  --md-sys-color-error-dim: light-dark(#a80710, #ff554a);
   --md-sys-color-on-error: light-dark(#ffffff, #690005);
   --md-sys-color-error-container: light-dark(#ffdad6, #93000a);
   --md-sys-color-on-error-container: light-dark(#93000a, #ffdad6);
@@ -249,8 +245,6 @@
   --md-sys-color-inverse-on-surface-is-light-in-dark: 0;
   --md-sys-color-primary-is-light-in-light: 0;
   --md-sys-color-primary-is-light-in-dark: 1;
-  --md-sys-color-primary-dim-is-light-in-light: 0;
-  --md-sys-color-primary-dim-is-light-in-dark: 1;
   --md-sys-color-on-primary-is-light-in-light: 1;
   --md-sys-color-on-primary-is-light-in-dark: 0;
   --md-sys-color-primary-container-is-light-in-light: 1;
@@ -269,8 +263,6 @@
   --md-sys-color-inverse-primary-is-light-in-dark: 0;
   --md-sys-color-secondary-is-light-in-light: 0;
   --md-sys-color-secondary-is-light-in-dark: 1;
-  --md-sys-color-secondary-dim-is-light-in-light: 0;
-  --md-sys-color-secondary-dim-is-light-in-dark: 1;
   --md-sys-color-on-secondary-is-light-in-light: 1;
   --md-sys-color-on-secondary-is-light-in-dark: 0;
   --md-sys-color-secondary-container-is-light-in-light: 1;
@@ -287,8 +279,6 @@
   --md-sys-color-on-secondary-fixed-variant-is-light-in-dark: 0;
   --md-sys-color-tertiary-is-light-in-light: 0;
   --md-sys-color-tertiary-is-light-in-dark: 1;
-  --md-sys-color-tertiary-dim-is-light-in-light: 0;
-  --md-sys-color-tertiary-dim-is-light-in-dark: 1;
   --md-sys-color-on-tertiary-is-light-in-light: 1;
   --md-sys-color-on-tertiary-is-light-in-dark: 0;
   --md-sys-color-tertiary-container-is-light-in-light: 1;
@@ -305,8 +295,6 @@
   --md-sys-color-on-tertiary-fixed-variant-is-light-in-dark: 0;
   --md-sys-color-error-is-light-in-light: 0;
   --md-sys-color-error-is-light-in-dark: 1;
-  --md-sys-color-error-dim-is-light-in-light: 0;
-  --md-sys-color-error-dim-is-light-in-dark: 1;
   --md-sys-color-on-error-is-light-in-light: 1;
   --md-sys-color-on-error-is-light-in-dark: 0;
   --md-sys-color-error-container-is-light-in-light: 1;
@@ -661,7 +649,6 @@
   --md-sys-color-inverse-surface: light-dark(#2b3230, #dde4e1);
   --md-sys-color-inverse-on-surface: light-dark(#ecf2ef, #252b2a);
   --md-sys-color-primary: light-dark(#003e37, #98ecde);
-  --md-sys-color-primary-dim: light-dark(#00413a, #9ef2e4);
   --md-sys-color-on-primary: light-dark(#ffffff, #002b26);
   --md-sys-color-primary-container: light-dark(#1d7a6f, #4a9e93);
   --md-sys-color-on-primary-container: light-dark(#ffffff, #000000);
@@ -671,7 +658,6 @@
   --md-sys-color-on-primary-fixed-variant: light-dark(#ffffff, #003e37);
   --md-sys-color-inverse-primary: light-dark(#82d5c8, #005249);
   --md-sys-color-secondary: light-dark(#223b37, #c6e2dc);
-  --md-sys-color-secondary-dim: light-dark(#253e3a, #cce8e2);
   --md-sys-color-on-secondary: light-dark(#ffffff, #112a26);
   --md-sys-color-secondary-container: light-dark(#58726d, #7c9691);
   --md-sys-color-on-secondary-container: light-dark(#ffffff, #000000);
@@ -680,7 +666,6 @@
   --md-sys-color-on-secondary-fixed: light-dark(#ffffff, #001512);
   --md-sys-color-on-secondary-fixed-variant: light-dark(#ffffff, #223b37);
   --md-sys-color-tertiary: light-dark(#5d2512, #ffd3c6);
-  --md-sys-color-tertiary-dim: light-dark(#612815, #ffad94);
   --md-sys-color-on-tertiary: light-dark(#ffffff, #471505);
   --md-sys-color-tertiary-container: light-dark(#a15a43, #cb7c64);
   --md-sys-color-on-tertiary-container: light-dark(#ffffff, #000000);
@@ -689,7 +674,6 @@
   --md-sys-color-on-tertiary-fixed: light-dark(#ffffff, #280500);
   --md-sys-color-on-tertiary-fixed-variant: light-dark(#ffffff, #5d2512);
   --md-sys-color-error: light-dark(#740006, #ffd2cc);
-  --md-sys-color-error-dim: light-dark(#790006, #ffaca2);
   --md-sys-color-on-error: light-dark(#ffffff, #540003);
   --md-sys-color-error-container: light-dark(#cf2c27, #ff5449);
   --md-sys-color-on-error-container: light-dark(#ffffff, #000000);
@@ -892,8 +876,6 @@
   --md-sys-color-inverse-on-surface-is-light-in-dark: 0;
   --md-sys-color-primary-is-light-in-light: 0;
   --md-sys-color-primary-is-light-in-dark: 1;
-  --md-sys-color-primary-dim-is-light-in-light: 0;
-  --md-sys-color-primary-dim-is-light-in-dark: 1;
   --md-sys-color-on-primary-is-light-in-light: 1;
   --md-sys-color-on-primary-is-light-in-dark: 0;
   --md-sys-color-primary-container-is-light-in-light: 0;
@@ -912,8 +894,6 @@
   --md-sys-color-inverse-primary-is-light-in-dark: 0;
   --md-sys-color-secondary-is-light-in-light: 0;
   --md-sys-color-secondary-is-light-in-dark: 1;
-  --md-sys-color-secondary-dim-is-light-in-light: 0;
-  --md-sys-color-secondary-dim-is-light-in-dark: 1;
   --md-sys-color-on-secondary-is-light-in-light: 1;
   --md-sys-color-on-secondary-is-light-in-dark: 0;
   --md-sys-color-secondary-container-is-light-in-light: 0;
@@ -930,8 +910,6 @@
   --md-sys-color-on-secondary-fixed-variant-is-light-in-dark: 0;
   --md-sys-color-tertiary-is-light-in-light: 0;
   --md-sys-color-tertiary-is-light-in-dark: 1;
-  --md-sys-color-tertiary-dim-is-light-in-light: 0;
-  --md-sys-color-tertiary-dim-is-light-in-dark: 1;
   --md-sys-color-on-tertiary-is-light-in-light: 1;
   --md-sys-color-on-tertiary-is-light-in-dark: 0;
   --md-sys-color-tertiary-container-is-light-in-light: 0;
@@ -948,8 +926,6 @@
   --md-sys-color-on-tertiary-fixed-variant-is-light-in-dark: 0;
   --md-sys-color-error-is-light-in-light: 0;
   --md-sys-color-error-is-light-in-dark: 1;
-  --md-sys-color-error-dim-is-light-in-light: 0;
-  --md-sys-color-error-dim-is-light-in-dark: 1;
   --md-sys-color-on-error-is-light-in-light: 1;
   --md-sys-color-on-error-is-light-in-dark: 0;
   --md-sys-color-error-container-is-light-in-light: 0;
@@ -1304,7 +1280,6 @@
   --md-sys-color-inverse-surface: light-dark(#2b3230, #dde4e1);
   --md-sys-color-inverse-on-surface: light-dark(#ffffff, #000000);
   --md-sys-color-primary: light-dark(#00332d, #affff2);
-  --md-sys-color-primary-dim: light-dark(#002420, #b4fff2);
   --md-sys-color-on-primary: light-dark(#ffffff, #000000);
   --md-sys-color-primary-container: light-dark(#00534b, #7ed1c4);
   --md-sys-color-on-primary-container: light-dark(#ffffff, #000e0c);
@@ -1314,7 +1289,6 @@
   --md-sys-color-on-primary-fixed-variant: light-dark(#ffffff, #001512);
   --md-sys-color-inverse-primary: light-dark(#82d5c8, #005249);
   --md-sys-color-secondary: light-dark(#17302d, #daf6f0);
-  --md-sys-color-secondary-dim: light-dark(#092320, #daf7f0);
   --md-sys-color-on-secondary: light-dark(#ffffff, #000000);
   --md-sys-color-secondary-container: light-dark(#354e4a, #adc8c2);
   --md-sys-color-on-secondary-container: light-dark(#ffffff, #000e0c);
@@ -1323,7 +1297,6 @@
   --md-sys-color-on-secondary-fixed: light-dark(#ffffff, #000000);
   --md-sys-color-on-secondary-fixed-variant: light-dark(#ffffff, #001512);
   --md-sys-color-tertiary: light-dark(#501b09, #ffece7);
-  --md-sys-color-tertiary-dim: light-dark(#3f0f01, #ffede8);
   --md-sys-color-on-tertiary: light-dark(#ffffff, #000000);
   --md-sys-color-tertiary-container: light-dark(#753723, #ffaf97);
   --md-sys-color-on-tertiary-container: light-dark(#ffffff, #1e0300);
@@ -1332,7 +1305,6 @@
   --md-sys-color-on-tertiary-fixed: light-dark(#ffffff, #000000);
   --md-sys-color-on-tertiary-fixed-variant: light-dark(#ffffff, #280500);
   --md-sys-color-error: light-dark(#600004, #ffece9);
-  --md-sys-color-error-dim: light-dark(#480002, #ffedea);
   --md-sys-color-on-error: light-dark(#ffffff, #000000);
   --md-sys-color-error-container: light-dark(#98000a, #ffaea4);
   --md-sys-color-on-error-container: light-dark(#ffffff, #220001);
@@ -1535,8 +1507,6 @@
   --md-sys-color-inverse-on-surface-is-light-in-dark: 0;
   --md-sys-color-primary-is-light-in-light: 0;
   --md-sys-color-primary-is-light-in-dark: 1;
-  --md-sys-color-primary-dim-is-light-in-light: 0;
-  --md-sys-color-primary-dim-is-light-in-dark: 1;
   --md-sys-color-on-primary-is-light-in-light: 1;
   --md-sys-color-on-primary-is-light-in-dark: 0;
   --md-sys-color-primary-container-is-light-in-light: 0;
@@ -1555,8 +1525,6 @@
   --md-sys-color-inverse-primary-is-light-in-dark: 0;
   --md-sys-color-secondary-is-light-in-light: 0;
   --md-sys-color-secondary-is-light-in-dark: 1;
-  --md-sys-color-secondary-dim-is-light-in-light: 0;
-  --md-sys-color-secondary-dim-is-light-in-dark: 1;
   --md-sys-color-on-secondary-is-light-in-light: 1;
   --md-sys-color-on-secondary-is-light-in-dark: 0;
   --md-sys-color-secondary-container-is-light-in-light: 0;
@@ -1573,8 +1541,6 @@
   --md-sys-color-on-secondary-fixed-variant-is-light-in-dark: 0;
   --md-sys-color-tertiary-is-light-in-light: 0;
   --md-sys-color-tertiary-is-light-in-dark: 1;
-  --md-sys-color-tertiary-dim-is-light-in-light: 0;
-  --md-sys-color-tertiary-dim-is-light-in-dark: 1;
   --md-sys-color-on-tertiary-is-light-in-light: 1;
   --md-sys-color-on-tertiary-is-light-in-dark: 0;
   --md-sys-color-tertiary-container-is-light-in-light: 0;
@@ -1591,8 +1557,6 @@
   --md-sys-color-on-tertiary-fixed-variant-is-light-in-dark: 0;
   --md-sys-color-error-is-light-in-light: 0;
   --md-sys-color-error-is-light-in-dark: 1;
-  --md-sys-color-error-dim-is-light-in-light: 0;
-  --md-sys-color-error-dim-is-light-in-dark: 1;
   --md-sys-color-on-error-is-light-in-light: 1;
   --md-sys-color-on-error-is-light-in-dark: 0;
   --md-sys-color-error-container-is-light-in-light: 0;
@@ -2063,14 +2027,6 @@
       ) *
       var(--md-sys-color-scheme-is-dark, 0)
   );
-  --md-sys-color-primary-dim-is-light: calc(
-    var(--md-sys-color-primary-dim-is-light-in-light) +
-      (
-        var(--md-sys-color-primary-dim-is-light-in-dark) -
-          var(--md-sys-color-primary-dim-is-light-in-light)
-      ) *
-      var(--md-sys-color-scheme-is-dark, 0)
-  );
   --md-sys-color-on-primary-is-light: calc(
     var(--md-sys-color-on-primary-is-light-in-light) +
       (
@@ -2143,14 +2099,6 @@
       ) *
       var(--md-sys-color-scheme-is-dark, 0)
   );
-  --md-sys-color-secondary-dim-is-light: calc(
-    var(--md-sys-color-secondary-dim-is-light-in-light) +
-      (
-        var(--md-sys-color-secondary-dim-is-light-in-dark) -
-          var(--md-sys-color-secondary-dim-is-light-in-light)
-      ) *
-      var(--md-sys-color-scheme-is-dark, 0)
-  );
   --md-sys-color-on-secondary-is-light: calc(
     var(--md-sys-color-on-secondary-is-light-in-light) +
       (
@@ -2215,14 +2163,6 @@
       ) *
       var(--md-sys-color-scheme-is-dark, 0)
   );
-  --md-sys-color-tertiary-dim-is-light: calc(
-    var(--md-sys-color-tertiary-dim-is-light-in-light) +
-      (
-        var(--md-sys-color-tertiary-dim-is-light-in-dark) -
-          var(--md-sys-color-tertiary-dim-is-light-in-light)
-      ) *
-      var(--md-sys-color-scheme-is-dark, 0)
-  );
   --md-sys-color-on-tertiary-is-light: calc(
     var(--md-sys-color-on-tertiary-is-light-in-light) +
       (
@@ -2282,14 +2222,6 @@
   --md-sys-color-error-is-light: calc(
     var(--md-sys-color-error-is-light-in-light) +
       (var(--md-sys-color-error-is-light-in-dark) - var(--md-sys-color-error-is-light-in-light)) *
-      var(--md-sys-color-scheme-is-dark, 0)
-  );
-  --md-sys-color-error-dim-is-light: calc(
-    var(--md-sys-color-error-dim-is-light-in-light) +
-      (
-        var(--md-sys-color-error-dim-is-light-in-dark) -
-          var(--md-sys-color-error-dim-is-light-in-light)
-      ) *
       var(--md-sys-color-scheme-is-dark, 0)
   );
   --md-sys-color-on-error-is-light: calc(

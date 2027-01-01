@@ -70,8 +70,9 @@ The tertiary seed's hue and chroma inform the generated roles; the displayed
 colours vary with theme and contrast and are not exact colour matches.
 
 The palette is a plain, serializable object of `--md-sys-color-*` properties,
-including every system role in the existing palette and the library's additional
-dim roles. Each colour value is `light-dark(#rrggbb, #rrggbb)`, so it follows
+including every system role in the existing palette. It leaves out the library's
+`primary-dim`, `secondary-dim`, `tertiary-dim` and `error-dim`, which belong to
+Material's 2025 colour spec; our schemes use the 2021 spec. Each colour value is `light-dark(#rrggbb, #rrggbb)`, so it follows
 the inherited `color-scheme`, including the project's theme preference. Each role also has
 `-is-light-in-light` and `-is-light-in-dark` flags (`"0"` or `"1"`) for the
 [foreground grade](foreground-grade.md), plus a `-is-light` alias that resolves
@@ -158,12 +159,12 @@ The seed colour always comes from the 16:9 thumbnail.
 ## Palette stylesheets
 
 To theme content without shipping the generator to the client,
-link `/palettes/v2/<hex>.css`, where `<hex>` is the stored seed without `#`.
+link `/palettes/v3/<hex>.css`, where `<hex>` is the stored seed without `#`.
 Then mark the themed container with a matching `data-palette` attribute:
 
 ```tsx
 head: (() => ({
-  links: [{ rel: "stylesheet", href: `/palettes/v2/${seedColor.slice(1)}.css` }],
+  links: [{ rel: "stylesheet", href: `/palettes/v3/${seedColor.slice(1)}.css` }],
 }),
   (<section data-palette={seedColor.slice(1)}>Keyset-themed content</section>));
 ```
@@ -185,7 +186,7 @@ browsers and are kept in Netlify's durable CDN cache, shared by every edge, so
 functions only generate a stylesheet the first time any visitor requests it.
 The extended-colour and harmonised-colour stylesheets use the same caching.
 Each response sets a `Netlify-Cache-ID` naming its family and URL version,
-such as `palettes-v2`, so deploys do not invalidate the CDN copy.
+such as `palettes-v3`, so deploys do not invalidate the CDN copy.
 Increment the version path segment, and its cache ID, whenever the generated output
 changes, such as after upgrading Material Color Utilities or changing the role
 list or lightness flags. The palette path is `palettesPath` in
@@ -196,11 +197,11 @@ cache tag. Don't link
 a stylesheet when the seed is `null`; the default theme applies.
 
 To supply a custom tertiary seed, link
-`/palettes/v2/<primary-hex>/<tertiary-hex>.css` and use both hex values,
+`/palettes/v3/<primary-hex>/<tertiary-hex>.css` and use both hex values,
 separated by a dot, in `data-palette`:
 
 ```tsx
-<link rel="stylesheet" href="/palettes/v2/514064/eec06e.css" />
+<link rel="stylesheet" href="/palettes/v3/514064/eec06e.css" />
 <section data-palette="514064.eec06e">Keyset-themed content</section>
 ```
 
@@ -209,8 +210,8 @@ stylesheet uses the same theme, contrast and cache behaviour as the single-seed
 stylesheet and can coexist with it.
 
 To keep the primary seed's chroma, add a `preserved` segment before it, as in
-`/palettes/v2/preserved/<primary-hex>.css` or
-`/palettes/v2/preserved/<primary-hex>/<tertiary-hex>.css`, and end the
+`/palettes/v3/preserved/<primary-hex>.css` or
+`/palettes/v3/preserved/<primary-hex>/<tertiary-hex>.css`, and end the
 `data-palette` value with `.preserved`. `paletteLink` in
 `src/shared/lib/palette/palette-link.ts` returns the matching URL and
 `data-palette` value for any combination.

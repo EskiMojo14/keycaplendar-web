@@ -87,11 +87,17 @@ function hctFromSeedColor(seedColor: string): Hct {
   return Hct.fromInt(argb);
 }
 
+/**
+ * Roles that only Material's 2025 colour spec defines. Our schemes use the 2021 spec, where they
+ * don't fit the other accents: in dark themes, primary dim would be brighter than primary.
+ */
+const accentDimRoles = new Set(["primary_dim", "secondary_dim", "tertiary_dim", "error_dim"]);
+
 export function materialPaletteRoles() {
   const colors = new MaterialDynamicColors();
   // allColors omits these roles, which are used by the project's existing tokens.
   return [
-    ...colors.allColors,
+    ...colors.allColors.filter((role) => !accentDimRoles.has(role.name)),
     colors.surfaceVariant(),
     colors.surfaceTint(),
     colors.shadow(),
