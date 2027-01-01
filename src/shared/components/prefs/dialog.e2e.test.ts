@@ -325,6 +325,36 @@ test("a press during a reveal reaches the control under it and keeps the dialog 
   await expect(preferences.option("Contrast", "Medium")).toBePressed();
 });
 
+for (const control of ["hexColour", "hueSlider"] as const) {
+  test(`a press during a reveal focuses the control under it: ${control}`, async ({
+    page,
+    preferences,
+  }) => {
+    await page.goto("/");
+    await preferences.open();
+    await preferences.seedTab.click();
+    await expect(preferences.hueSlider).not.toHaveValue("180");
+    // Hold the reveal open, without slowing the dialog's other transitions.
+    await page.addStyleTag({
+      content: code.css`
+        :root[data-seed-colour-transition] {
+          --md-sys-motion-spring-default-spatial-duration: 1000s !important;
+        }
+      `,
+    });
+    await preferences.presetColours.click();
+    await preferences.getPreset("teal").click();
+    await expect(page.locator("html")).toHaveAttribute("data-seed-colour-transition");
+    // Close the presets, which cover the other controls.
+    await page.keyboard.press("Escape");
+    const bounds = await preferences[control].boundingBox();
+    if (!bounds) throw new Error("The control is not visible.");
+    await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await expect(preferences[control]).toBeFocused();
+    if (control === "hueSlider") await expect(preferences.hueSlider).toHaveValue("180");
+  });
+}
+
 catalogueTest(
   "a colour style restyles the site and a set's palette together, and is kept on reload",
   async ({ page, preferences, context, supabaseAdmin, testStack }) => {

@@ -16,6 +16,7 @@ export class PreferencesDialog extends ComponentObjectModel {
   generalTab = this.dialog.getByRole("tab", { name: copy.general });
   seedTab = this.dialog.getByRole("tab", { name: "Seed colour" });
   hexColour = this.dialog.getByRole("textbox", { name: "Hex colour" });
+  hueSlider = this.dialog.getByRole("slider", { name: "Hue" });
   presetColours = this.dialog.getByRole("button", { name: "Preset colours" });
   restorePalette = this.dialog.getByRole("button", { name: "Use default palette" });
   done = this.dialog.getByRole("button", { name: "Done" });
