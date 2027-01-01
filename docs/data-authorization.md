@@ -774,6 +774,9 @@ the address, and only someone who can receive mail there can sign in to it.
 - A row is delivered at most once. Inserting a row that is already held,
   claimed or not, delivers nothing, so the import uses `ON CONFLICT DO NOTHING`
   and a repeated import cannot restore a saved set its owner removed.
+- The import locks the table, so an account created meanwhile waits for it and
+  then claims its rows. It also adds unclaimed rows again when their address has
+  an account, which delivers them.
 - Rows are kept indefinitely. Renaming a keyset keeps its rows, and deleting
   one removes them.
 
