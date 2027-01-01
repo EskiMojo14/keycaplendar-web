@@ -3,26 +3,20 @@ import * as v from "valibot";
 import {
   defaultKeysetGrouping,
   keysetGroupingSchema,
-  migrateKeysetGrouping,
 } from "#/routes/(keysets)/-components/keyset-group";
 import { keysetSortBySchema } from "#/routes/(keysets)/-components/keyset-sort";
 import { sortParamsEntries } from "#/shared/lib/sort";
 
-const searchSchema = v.looseObject({
+/** The sort and grouping search params of a page listing a chosen group of keysets. */
+export const keysetResultsSearchSchema = v.looseObject({
   ...sortParamsEntries(v.optional(v.fallback(keysetSortBySchema, "name"), "name")),
   groupBy: v.fallback(v.optional(keysetGroupingSchema), undefined),
 });
 
-/** The sort and grouping search params of a page listing a chosen group of keysets. */
-export const keysetResultsSearchSchema = v.pipe(
-  v.looseObject({}),
-  v.transform(migrateKeysetGrouping),
-  searchSchema,
-);
-export const keysetResultsSearchDefaults = v.getDefaults(searchSchema);
+export const keysetResultsSearchDefaults = v.getDefaults(keysetResultsSearchSchema);
 
 export type KeysetResultsSearch = Pick<
-  v.InferOutput<typeof searchSchema>,
+  v.InferOutput<typeof keysetResultsSearchSchema>,
   "sortBy" | "sortDir" | "groupBy"
 >;
 

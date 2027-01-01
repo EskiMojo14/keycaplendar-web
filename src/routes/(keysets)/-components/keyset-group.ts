@@ -48,14 +48,6 @@ export const keysetGroupingOptions: ReadonlyArray<AutocompleteFieldOption<Keyset
   { value: "updated_at", label: copy.grouping.updated },
 ];
 
-export function migrateKeysetGrouping(search: Record<string, unknown>) {
-  const { grouped, ...rest } = search;
-  return {
-    ...rest,
-    groupBy: search.groupBy === undefined && grouped === false ? "none" : search.groupBy,
-  };
-}
-
 export function defaultKeysetGrouping(sortBy: KeysetSortBy | "relevance"): KeysetGrouping {
   if (sortBy === "relevance") return "none";
   if (sortBy === "gb_end") return "gb_launch";

@@ -16,7 +16,6 @@ import * as v from "valibot";
 import {
   defaultKeysetGrouping,
   keysetGroupingSchema,
-  migrateKeysetGrouping,
   type KeysetGrouping,
 } from "#/routes/(keysets)/-components/keyset-group";
 import { Pane } from "#/shared/components/pane/pane";
@@ -71,7 +70,7 @@ function readHistory() {
 }
 
 export const Route = createFileRoute("/(keysets)/search/")({
-  validateSearch: v.pipe(v.looseObject({}), v.transform(migrateKeysetGrouping), searchSchema),
+  validateSearch: searchSchema,
   search: { middlewares: [stripSearchParams(v.getDefaults(searchSchema))] },
   loaderDeps: ({ search }) => ({
     query: search.query?.trim() ?? "",
