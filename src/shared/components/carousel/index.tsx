@@ -104,12 +104,22 @@ interface ScrollPosition {
   scrollTop: number;
 }
 
-interface DragState extends ScrollPosition {
+interface PointerPress extends ScrollPosition {
   pointerId: number;
   startX: number;
   startY: number;
   index: number;
-  dragging: boolean;
+}
+
+/** A press becomes a drag once it moves far enough, and a finished drag suppresses its click. */
+type PointerGesture =
+  | { phase: "idle" }
+  | { phase: "pressed" | "dragging"; press: PointerPress }
+  | { phase: "released"; resetTimer: number };
+
+/** Where the viewport was when a mouse press began. */
+interface FocusPress extends ScrollPosition {
+  resetTimer: number;
 }
 
 interface CarouselSlideProps {
@@ -301,12 +311,9 @@ export function Carousel({
   const layoutRef = useRef<CarouselLayout | null>(null);
   const measureRef = useRef<(() => void) | null>(null);
   const settleAfterAnimationRef = useRef<(() => void) | null>(null);
-  const dragRef = useRef<DragState | null>(null);
-  const suppressClickRef = useRef(false);
-  const clickResetRef = useRef<number | undefined>(undefined);
-  /** Where the viewport was when a press began, until the press has moved focus. */
-  const pressRef = useRef<ScrollPosition | null>(null);
-  const pressResetRef = useRef<number | undefined>(undefined);
+  const gestureRef = useRef<PointerGesture>({ phase: "idle" });
+  /** Set from a press beginning until it has moved focus. */
+  const focusPressRef = useRef<FocusPress | null>(null);
   const targetIndexRef = useRef<number | null>(null);
   const interactedRef = useRef(false);
   const lastAnnouncedRef = useRef(0);
@@ -428,8 +435,12 @@ export function Carousel({
       cancelAnimationFrame(measureFrame);
       cancelAnimationFrame(settleFrame);
       window.clearTimeout(settleTimer);
-      window.clearTimeout(clickResetRef.current);
-      window.clearTimeout(pressResetRef.current);
+      if (gestureRef.current.phase === "released") {
+        window.clearTimeout(gestureRef.current.resetTimer);
+      }
+      gestureRef.current = { phase: "idle" };
+      window.clearTimeout(focusPressRef.current?.resetTimer);
+      focusPressRef.current = null;
       layout.destroy();
       layoutRef.current = null;
       measureRef.current = null;
@@ -463,10 +474,10 @@ export function Carousel({
     if (!layout) return;
     const index = layout.items.findIndex((item) => item.contains(event.target));
     if (index < 0) return;
-    if (pressRef.current) {
+    if (focusPressRef.current) {
       // The layout has just scrolled to the item, which would move it from under the pointer
       // before the click. Clicking it scrolls to it instead.
-      holdScroll(layout, event.currentTarget, pressRef.current);
+      holdScroll(layout, event.currentTarget, focusPressRef.current);
       return;
     }
     interactedRef.current = true;
@@ -477,19 +488,20 @@ export function Carousel({
 
   function handleMouseDown(event: MouseEvent<HTMLDivElement>) {
     const { scrollLeft, scrollTop } = event.currentTarget;
-    pressRef.current = { scrollLeft, scrollTop };
     // Focus moves as soon as this event has been dispatched, so any later focus isn't the press's.
-    window.clearTimeout(pressResetRef.current);
-    pressResetRef.current = window.setTimeout(() => {
-      pressRef.current = null;
+    window.clearTimeout(focusPressRef.current?.resetTimer);
+    const resetTimer = window.setTimeout(() => {
+      focusPressRef.current = null;
     }, 0);
+    focusPressRef.current = { scrollLeft, scrollTop, resetTimer };
   }
 
   function handleClickCapture(event: MouseEvent<HTMLDivElement>) {
-    if (suppressClickRef.current) {
+    if (gestureRef.current.phase === "released") {
       event.preventDefault();
       event.stopPropagation();
-      suppressClickRef.current = false;
+      window.clearTimeout(gestureRef.current.resetTimer);
+      gestureRef.current = { phase: "idle" };
       return;
     }
     // Not left to focus: an earlier press may have focused the item without clicking it.
@@ -513,31 +525,36 @@ export function Carousel({
     ) {
       return;
     }
-    dragRef.current = {
+    if (gestureRef.current.phase === "released") {
+      window.clearTimeout(gestureRef.current.resetTimer);
+    }
+    const press: PointerPress = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       scrollLeft: event.currentTarget.scrollLeft,
       scrollTop: event.currentTarget.scrollTop,
       index: layoutRef.current?.currentItem ?? 0,
-      dragging: false,
     };
+    gestureRef.current = { phase: "pressed", press };
   }
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
+    const gesture = gestureRef.current;
+    if (gesture.phase !== "pressed" && gesture.phase !== "dragging") return;
+    const { press } = gesture;
+    if (press.pointerId !== event.pointerId) return;
     if ((event.buttons & 1) === 0) {
       finishPointerDrag(event, true);
       return;
     }
     const vertical = variant === "full-screen";
-    const delta = vertical ? event.clientY - drag.startY : event.clientX - drag.startX;
-    if (!drag.dragging && Math.abs(delta) < 6) return;
+    const delta = vertical ? event.clientY - press.startY : event.clientX - press.startX;
+    if (gesture.phase === "pressed" && Math.abs(delta) < 6) return;
 
     const viewport = event.currentTarget;
-    if (!drag.dragging) {
-      drag.dragging = true;
+    if (gesture.phase === "pressed") {
+      gestureRef.current = { phase: "dragging", press };
       targetIndexRef.current = null;
       rootRef.current?.setAttribute("data-dragging", "");
       viewport.setPointerCapture(event.pointerId);
@@ -547,21 +564,24 @@ export function Carousel({
       }
     }
     event.preventDefault();
-    if (vertical) viewport.scrollTop = drag.scrollTop - delta;
-    else viewport.scrollLeft = drag.scrollLeft - delta;
+    if (vertical) viewport.scrollTop = press.scrollTop - delta;
+    else viewport.scrollLeft = press.scrollLeft - delta;
   }
 
   function finishPointerDrag(event: PointerEvent<HTMLDivElement>, cancelled = false) {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    dragRef.current = null;
-    if (!drag.dragging) return;
+    const gesture = gestureRef.current;
+    if (gesture.phase !== "pressed" && gesture.phase !== "dragging") return;
+    const { press } = gesture;
+    if (press.pointerId !== event.pointerId) return;
+    if (gesture.phase === "pressed") {
+      gestureRef.current = { phase: "idle" };
+      return;
+    }
 
-    suppressClickRef.current = true;
-    window.clearTimeout(clickResetRef.current);
-    clickResetRef.current = window.setTimeout(() => {
-      suppressClickRef.current = false;
+    const resetTimer = window.setTimeout(() => {
+      gestureRef.current = { phase: "idle" };
     }, 0);
+    gestureRef.current = { phase: "released", resetTimer };
     if (
       !cancelled &&
       (variant === "hero" || variant === "centered-hero" || variant === "full-screen")
@@ -569,11 +589,11 @@ export function Carousel({
       const viewport = event.currentTarget;
       const vertical = variant === "full-screen";
       const difference = vertical
-        ? viewport.scrollTop - drag.scrollTop
-        : viewport.scrollLeft - drag.scrollLeft;
+        ? viewport.scrollTop - press.scrollTop
+        : viewport.scrollLeft - press.scrollLeft;
       const rtl = !vertical && getComputedStyle(viewport).direction === "rtl";
       const direction = Math.sign(rtl ? -difference : difference);
-      if (direction !== 0) moveTo(drag.index + direction);
+      if (direction !== 0) moveTo(press.index + direction);
     }
     rootRef.current?.removeAttribute("data-dragging");
     settleAfterAnimationRef.current?.();
