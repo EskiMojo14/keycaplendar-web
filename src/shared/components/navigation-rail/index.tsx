@@ -1,3 +1,4 @@
+import type { PayloadAction } from "@reduxjs/toolkit";
 import { createLink } from "@tanstack/react-router";
 import type { AnyRouter, LinkComponentProps, RegisteredRouter } from "@tanstack/react-router";
 import {
@@ -7,7 +8,6 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
   type ComponentPropsWithRef,
   type MouseEvent,
@@ -16,6 +16,7 @@ import {
   type ReactNode,
 } from "react";
 import BEMHelper from "react-bem-helper";
+import { usePlainLocalSlice } from "use-local-slice";
 
 import { PaneExpectedContext } from "#/shared/components/pane/context";
 import { useRipple } from "#/shared/components/ripple";
@@ -62,23 +63,47 @@ type NavigationFabState = {
   | { phase: "swapping"; rendered: NavigationFab; outgoing: NavigationFab }
 );
 
-function changeFab(state: NavigationFabState, fab: NavigationFab): NavigationFabState {
-  const { source, version, rendered } = state;
-  if (fab == null) {
-    const phase = source == null ? state.phase : "exiting";
-    if (phase === "swapping") return { ...state, source: fab };
-    return { source: fab, version, phase, rendered };
-  }
-  // A FAB that returns while the last one exits takes over its element.
-  if (source == null) return { source: fab, version, phase: "present", rendered: fab };
-  return {
-    source: fab,
-    version: version + 1,
-    phase: "swapping",
-    rendered: fab,
-    outgoing: rendered,
-  };
+interface FinishedFabAnimation {
+  phase: "swapping" | "exiting";
+  version: number;
 }
+
+function getInitialFabState(fab: NavigationFab): NavigationFabState {
+  return { source: fab, rendered: fab, phase: fab == null ? "absent" : "present", version: 0 };
+}
+
+// These use a plain slice: Immer would freeze the elements, including any refs in their props.
+const navigationFabReducers = {
+  changed(
+    state: NavigationFabState,
+    { payload: fab }: PayloadAction<NavigationFab>,
+  ): NavigationFabState {
+    const { source, version, rendered } = state;
+    if (fab == null) {
+      if (source == null) return { ...state, source: fab };
+      return { source: fab, version, phase: "exiting", rendered };
+    }
+    // A FAB that returns while the last one exits takes over its element.
+    if (source == null) return { source: fab, version, phase: "present", rendered: fab };
+    return {
+      source: fab,
+      version: version + 1,
+      phase: "swapping",
+      rendered: fab,
+      outgoing: rendered,
+    };
+  },
+  animationFinished(
+    state: NavigationFabState,
+    { payload }: PayloadAction<FinishedFabAnimation>,
+  ): NavigationFabState {
+    const { source, version, phase, rendered } = state;
+    // Another change can start before this one's animations finish.
+    if (phase !== payload.phase || version !== payload.version) return state;
+    if (phase === "exiting") return { source, version, phase: "absent", rendered: null };
+    return { source, version, phase: "present", rendered };
+  },
+};
 
 function updateFabSize(incoming: HTMLDivElement) {
   const stage = incoming.parentElement;
@@ -116,11 +141,9 @@ export function NavigationRail({
       incomingRef.current = null;
     };
   }, []);
-  const [fabState, setFabState] = useState<NavigationFabState>({
-    source: fab,
-    rendered: fab,
-    phase: fab == null ? "absent" : "present",
-    version: 0,
+  const [fabState, fabActions] = usePlainLocalSlice({
+    initialState: getInitialFabState(fab),
+    reducers: navigationFabReducers,
   });
   const hasFab = fab != null;
 
@@ -157,7 +180,7 @@ export function NavigationRail({
 
   // Keep the outgoing node until its visual exit finishes.
   if (fabState.source !== fab) {
-    setFabState(changeFab(fabState, fab));
+    fabActions.changed(fab);
   }
 
   const { phase, version } = fabState;
@@ -168,19 +191,12 @@ export function NavigationRail({
     animations.push(...(outgoingRef.current?.getAnimations() ?? []));
     let cancelled = false;
     void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-      if (!cancelled) {
-        setFabState((state) => {
-          if (state.phase !== phase || state.version !== version) return state;
-          const { source } = state;
-          if (phase === "exiting") return { source, version, phase: "absent", rendered: null };
-          return { source, version, phase: "present", rendered: state.rendered };
-        });
-      }
+      if (!cancelled) fabActions.animationFinished({ phase, version });
     });
     return () => {
       cancelled = true;
     };
-  }, [phase, version]);
+  }, [phase, version, fabActions]);
 
   return (
     <nav

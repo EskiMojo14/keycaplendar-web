@@ -1,6 +1,8 @@
 import * as f from "@formisch/react";
+import type { PayloadAction } from "@reduxjs/toolkit";
 import { HistoryStack } from "async-history-stack";
 import { useLayoutEffect, useRef, useState } from "react";
+import { useLocalSlice } from "use-local-slice";
 import type * as v from "valibot";
 
 import type { keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
@@ -156,12 +158,34 @@ interface HistoryState {
   canRedo: boolean;
 }
 
+interface HistoryProgress {
+  typing: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+}
+
+const initialHistoryState: HistoryState = { phase: "idle", canUndo: false, canRedo: false };
+
+const historyReducers = {
+  progressed(state: HistoryState, { payload }: PayloadAction<HistoryProgress>) {
+    state.canUndo = payload.canUndo;
+    state.canRedo = payload.canRedo;
+    // Only finishing the travel itself ends it, so edits recorded meanwhile don't.
+    if (state.phase !== "travelling") state.phase = payload.typing ? "typing" : "idle";
+  },
+  travelStarted(state: HistoryState) {
+    state.phase = "travelling";
+  },
+  travelFinished(state: HistoryState) {
+    state.phase = "idle";
+  },
+};
+
 export function useKeysetHistory(form: KeysetFormStore) {
   const dispatch = useAppDispatch();
-  const [{ phase, canUndo, canRedo }, setState] = useState<HistoryState>({
-    phase: "idle",
-    canUndo: false,
-    canRedo: false,
+  const [{ phase, canUndo, canRedo }, actions] = useLocalSlice({
+    initialState: initialHistoryState,
+    reducers: historyReducers,
   });
   const [stack] = useState(() => new HistoryStack({ limit: 100 }));
   const snapshot = useSnapshot(form);
@@ -170,13 +194,11 @@ export function useKeysetHistory(form: KeysetFormStore) {
   const queue = useRef(Promise.resolve());
 
   function update() {
-    const settledPhase = pending.current ? "typing" : "idle";
-    const recorded = { canUndo: stack.canUndo(), canRedo: stack.canRedo() };
-    // Only finishing the travel itself ends it, so edits recorded meanwhile don't.
-    setState((state) => ({
-      ...recorded,
-      phase: state.phase === "travelling" ? state.phase : settledPhase,
-    }));
+    actions.progressed({
+      typing: pending.current !== null,
+      canUndo: stack.canUndo(),
+      canRedo: stack.canRedo(),
+    });
   }
 
   function reportFailure(error: unknown) {
@@ -260,12 +282,12 @@ export function useKeysetHistory(form: KeysetFormStore) {
 
   function travel(direction: "undo" | "redo") {
     flush();
-    setState((state) => ({ ...state, phase: "travelling" }));
+    actions.travelStarted();
     enqueue(async () => {
       try {
         await stack[direction]();
       } finally {
-        setState((state) => ({ ...state, phase: "idle" }));
+        actions.travelFinished();
       }
     });
   }

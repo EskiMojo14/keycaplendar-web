@@ -49,6 +49,11 @@ Use `useLocalSlice` from `use-local-slice` for local reducer state. It uses
 Immer, as Redux Toolkit does, so reducers follow the same draft rules as store
 slices. Type payload actions with Redux Toolkit's `PayloadAction`.
 
+Immer freezes the state a reducer returns, so use `usePlainLocalSlice` from the
+same package for state holding React elements or other objects that must stay
+mutable, as the navigation rail does for its FAB. Its reducers return new state
+instead of changing a draft.
+
 Use slices for values that change together through named events. The Markdown
 editor groups its Edit and Preview phases with formatting feedback; the colour
 picker groups its requested colour and field draft, so replacing the colour
