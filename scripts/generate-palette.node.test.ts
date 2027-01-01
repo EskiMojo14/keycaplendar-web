@@ -11,7 +11,6 @@ import { expect, test } from "vite-plus/test";
 
 import { extendedColorTokens } from "#/shared/lib/palette/extended-color";
 import { schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
-import { seedToMaterialPalette } from "#/shared/lib/palette/image-palette";
 import { schemeLightnessTokens } from "#/shared/lib/palette/lightness-tokens";
 import { namedExtendedColorTokens } from "#/shared/lib/palette/named-extended-colors";
 import { code } from "#/utils";
@@ -51,35 +50,21 @@ test("generates system and extended colours for each scheme", async () => {
       if (typeof shades !== "object" || !("500" in shades)) continue;
       const seed = shades[500].toLowerCase();
       const tokens = extendedColorTokens(seed, name);
-      const tonal = seedToMaterialPalette(seed, name);
-      for (const [role, value, tonalValue] of [
-        ["color", tokens.color, tonal["--md-sys-color-primary"]],
-        ["on-color", tokens.onColor, tonal["--md-sys-color-on-primary"]],
-        ["color-container", tokens.colorContainer, tonal["--md-sys-color-primary-container"]],
-        [
-          "on-color-container",
-          tokens.onColorContainer,
-          tonal["--md-sys-color-on-primary-container"],
-        ],
+      for (const [role, expectedValue] of [
+        ["color", tokens.color],
+        ["on-color", tokens.onColor],
+        ["color-container", tokens.colorContainer],
+        ["on-color-container", tokens.onColorContainer],
       ] as const) {
-        for (const [variant, expectedValue] of [
-          ["", value],
-          ["-tonal", tonalValue],
-        ] as const) {
-          const property = `--md-extended-color-${color}${variant}-${role}`;
-          expect(actual.get(property)).toBe(expectedValue);
-          const [lightHex, darkHex] = expectedValue?.match(/#[0-9a-f]{6}/g) ?? [];
-          if (!lightHex || !darkHex) throw new Error(`Missing colours for ${property}`);
-          const flags = schemeLightnessTokens(
-            property,
-            argbFromHex(lightHex),
-            argbFromHex(darkHex),
-          );
-          for (const [flag, expected] of Object.entries(flags)) {
-            expect(actual.get(flag)).toBe(expected);
-          }
-          extendedCount++;
+        const property = `--md-extended-color-${color}-${role}`;
+        expect(actual.get(property)).toBe(expectedValue);
+        const [lightHex, darkHex] = expectedValue.match(/#[0-9a-f]{6}/g) ?? [];
+        if (!lightHex || !darkHex) throw new Error(`Missing colours for ${property}`);
+        const flags = schemeLightnessTokens(property, argbFromHex(lightHex), argbFromHex(darkHex));
+        for (const [flag, expected] of Object.entries(flags)) {
+          expect(actual.get(flag)).toBe(expected);
         }
+        extendedCount++;
       }
     }
     // Outside a palette scope, the harmonised family follows the default theme's primary.
@@ -124,8 +109,12 @@ test("keeps tonal colours at a fixed chroma while preserving grey's chroma", () 
     });
   });
   expect(values.get("--md-extended-color-grey-color")).toBe("light-dark(#5e5e5f, #c7c6c6)");
-  expect(values.get("--md-extended-color-grey-tonal-color")).toBe("light-dark(#006874, #82d3e0)");
-  expect(values.get("--md-extended-color-red-tonal-color")).toBe("light-dark(#904a42, #ffb4a9)");
+  expect(values.get("--md-extended-color-grey-harmonized-tonal-color")).toBe(
+    "light-dark(#006874, #82d3e0)",
+  );
+  expect(values.get("--md-extended-color-red-harmonized-tonal-color")).toBe(
+    "light-dark(#8e4d30, #ffb597)",
+  );
   expect(values.get("--md-extended-color-beige-color")).toBe("light-dark(#6b5d42, #d7c4a4)");
 });
 

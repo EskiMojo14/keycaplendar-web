@@ -37,7 +37,6 @@ const extendedColors = [
 ] as const;
 const extendedVariants = [
   { variant: "chroma-preserving", heading: "Chroma-preserving extended colours", infix: "" },
-  { variant: "tonal", heading: "Tonal extended colours", infix: "-tonal" },
   {
     variant: "harmonised chroma-preserving",
     heading: "Harmonised chroma-preserving extended colours",
