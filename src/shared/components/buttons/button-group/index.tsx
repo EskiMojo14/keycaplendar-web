@@ -29,12 +29,14 @@ interface ItemMeasurement {
   paddingEnd: number;
 }
 
+type PressSource = { type: "pointer"; pointerId: number } | { type: "key"; key: string };
+
 interface GroupPress {
   items: Array<ItemMeasurement>;
   control: HTMLElement;
-  pointerId?: number;
-  key?: string;
-  releasing: boolean;
+  source: PressSource;
+  /** A releasing group is animating back to its resting widths. */
+  phase: "pressed" | "releasing";
 }
 
 function controls(group: HTMLElement) {
@@ -106,7 +108,7 @@ export function ButtonGroup({
       );
       animation.onfinish = () => {
         if (
-          pressRef.current?.releasing &&
+          pressRef.current?.phase === "releasing" &&
           animationsRef.current.every((current) => current.playState === "finished")
         ) {
           for (const current of animationsRef.current) current.cancel();
@@ -120,9 +122,9 @@ export function ButtonGroup({
 
   const release = useCallback(() => {
     const press = pressRef.current;
-    if (!press || press.releasing) return;
+    if (!press || press.phase === "releasing") return;
     setPressedId(undefined);
-    press.releasing = true;
+    press.phase = "releasing";
     if (!animationsRef.current.length) {
       pressRef.current = null;
       return;
@@ -133,10 +135,12 @@ export function ButtonGroup({
 
   useEffect(() => {
     const endPointer = (event: globalThis.PointerEvent) => {
-      if (pressRef.current?.pointerId === event.pointerId) release();
+      const source = pressRef.current?.source;
+      if (source?.type === "pointer" && source.pointerId === event.pointerId) release();
     };
     const endKey = (event: globalThis.KeyboardEvent) => {
-      if (pressRef.current?.key === event.key) release();
+      const source = pressRef.current?.source;
+      if (source?.type === "key" && source.key === event.key) release();
     };
     const reset = () => {
       cancelMotion();
@@ -170,11 +174,11 @@ export function ButtonGroup({
     };
   }, [cancelMotion, release]);
 
-  function startPress(control: HTMLElement, pointerId?: number, key?: string) {
+  function startPress(control: HTMLElement, source: PressSource) {
     const group = groupRef.current;
     if (!group || control.matches(":disabled, [aria-disabled='true']")) return;
     if (variant === "connected") {
-      pressRef.current = { items: [], control, pointerId, key, releasing: false };
+      pressRef.current = { items: [], control, source, phase: "pressed" };
       setPressedId(control.id);
       return;
     }
@@ -205,7 +209,7 @@ export function ButtonGroup({
             paddingEnd,
           };
         });
-    const press: GroupPress = { items, control, pointerId, key, releasing: false };
+    const press: GroupPress = { items, control, source, phase: "pressed" };
     pressRef.current = press;
     setPressedId(control.id);
     const index = items.findIndex((item) => item.control === control);
@@ -233,7 +237,7 @@ export function ButtonGroup({
     onPointerDown?.(event);
     if (event.defaultPrevented || !event.isPrimary || event.button !== 0) return;
     const control = eventControl(event.currentTarget, event.target);
-    if (control) startPress(control, event.pointerId);
+    if (control) startPress(control, { type: "pointer", pointerId: event.pointerId });
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLFieldSetElement>) {
@@ -266,7 +270,7 @@ export function ButtonGroup({
         !event.repeat &&
         (event.key === "Enter" || (event.key === " " && control.tagName === "BUTTON"))
       ) {
-        startPress(control, undefined, event.key);
+        startPress(control, { type: "key", key: event.key });
       }
       return;
     }

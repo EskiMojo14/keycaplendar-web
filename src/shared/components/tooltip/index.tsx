@@ -37,12 +37,12 @@ export type TooltipProps = {
 type TriggerProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
 type TriggerStyle = CSSProperties & { "--_tooltip-delay"?: string };
 
-interface TouchPress {
-  pointerId: number;
-  started: number;
-  ended?: number;
-  showedHint: boolean;
-}
+type TouchPress = { showedHint: boolean } & (
+  | { phase: "held"; pointerId: number; started: number }
+  | { phase: "released"; duration: number }
+);
+
+const longPressDuration = 500;
 
 function isOpen(hint: HTMLElement) {
   return (
@@ -180,6 +180,7 @@ export function withTooltip<P extends TriggerProps>(
         touchPress.current =
           event.pointerType === "touch"
             ? {
+                phase: "held",
                 pointerId: event.pointerId,
                 started: performance.now(),
                 showedHint: isOpen(hint),
@@ -187,9 +188,13 @@ export function withTooltip<P extends TriggerProps>(
             : null;
       };
       const endPress = (event: PointerEvent) => {
-        if (touchPress.current?.pointerId === event.pointerId) {
-          touchPress.current.ended = performance.now();
-        }
+        const press = touchPress.current;
+        if (press?.phase !== "held" || press.pointerId !== event.pointerId) return;
+        touchPress.current = {
+          phase: "released",
+          duration: performance.now() - press.started,
+          showedHint: press.showedHint,
+        };
       };
       const clearPress = () => {
         touchPress.current = null;
@@ -197,7 +202,11 @@ export function withTooltip<P extends TriggerProps>(
       const preventLongPressActivation = (event: MouseEvent) => {
         const press = touchPress.current;
         touchPress.current = null;
-        if (!press?.showedHint || (press.ended ?? performance.now()) - press.started < 500) return;
+        if (!press?.showedHint) return;
+        // A click can arrive before the release, as when a browser activates the trigger itself.
+        const duration =
+          press.phase === "released" ? press.duration : performance.now() - press.started;
+        if (duration < longPressDuration) return;
         // Revealing a hint by holding must not also perform the button's action.
         event.preventDefault();
         event.stopImmediatePropagation();

@@ -22,15 +22,20 @@ interface PointerPoint {
   y: number;
 }
 
+type PressSource = { type: "pointer"; pointerId: number } | { type: "key"; key: string };
+
 interface ActiveRipple {
   wave: HTMLSpanElement;
   animations: Array<Animation>;
   listeners: AbortController;
   started: number;
-  released: boolean;
+  phase: "pressed" | "fading";
   reducedMotion: boolean;
-  pointerId?: number;
-  key?: string;
+  source: PressSource;
+}
+
+function isPointer(source: PressSource | undefined, pointerId: number) {
+  return source?.type === "pointer" && source.pointerId === pointerId;
 }
 
 /** Render `ripple` inside a positioned, isolated host and spread `handlers` onto it. */
@@ -63,8 +68,8 @@ export function useRipple<T extends HTMLElement>(props: RippleHandlers<T> = {}, 
     const active = activeRef.current;
     const layer = layerRef.current;
 
-    if (!active || !layer || active.released) return;
-    active.released = true;
+    if (!active || !layer || active.phase === "fading") return;
+    active.phase = "fading";
     active.listeners.abort();
 
     if (active.reducedMotion) {
@@ -95,7 +100,7 @@ export function useRipple<T extends HTMLElement>(props: RippleHandlers<T> = {}, 
     };
   }
 
-  function start(host: T, point?: PointerPoint, pointerId?: number, key?: string) {
+  function start(host: T, source: PressSource, point?: PointerPoint) {
     const layer = layerRef.current;
 
     if (
@@ -146,10 +151,9 @@ export function useRipple<T extends HTMLElement>(props: RippleHandlers<T> = {}, 
       animations: [],
       listeners: new AbortController(),
       started: performance.now(),
-      released: false,
+      phase: "pressed",
       reducedMotion,
-      pointerId,
-      key,
+      source,
     };
 
     activeRef.current = active;
@@ -185,10 +189,10 @@ export function useRipple<T extends HTMLElement>(props: RippleHandlers<T> = {}, 
       host.ownerDocument,
       {
         pointerup(event) {
-          if (event.pointerId === active.pointerId) release();
+          if (isPointer(source, event.pointerId)) release();
         },
         pointercancel(event) {
-          if (event.pointerId === active.pointerId) clear();
+          if (isPointer(source, event.pointerId)) clear();
         },
       },
       { capture: true, signal },
@@ -207,13 +211,14 @@ export function useRipple<T extends HTMLElement>(props: RippleHandlers<T> = {}, 
         event.currentTarget.matches("a[href]");
 
       if (!event.defaultPrevented && event.isPrimary && (event.button === 0 || middleClickLink)) {
-        start(event.currentTarget, { x: event.clientX, y: event.clientY }, event.pointerId);
+        const point = { x: event.clientX, y: event.clientY };
+        start(event.currentTarget, { type: "pointer", pointerId: event.pointerId }, point);
       }
     },
     onPointerLeave(event) {
       props.onPointerLeave?.(event);
 
-      if (activeRef.current?.pointerId === event.pointerId) release();
+      if (isPointer(activeRef.current?.source, event.pointerId)) release();
     },
     onKeyDown(event) {
       props.onKeyDown?.(event);
@@ -233,13 +238,14 @@ export function useRipple<T extends HTMLElement>(props: RippleHandlers<T> = {}, 
               !event.nativeEvent.isComposing)));
 
       if (!event.defaultPrevented && !event.repeat && activates) {
-        start(event.currentTarget, undefined, undefined, event.key);
+        start(event.currentTarget, { type: "key", key: event.key });
       }
     },
     onKeyUp(event) {
       props.onKeyUp?.(event);
 
-      if (event.key === activeRef.current?.key) release();
+      const source = activeRef.current?.source;
+      if (source?.type === "key" && source.key === event.key) release();
     },
     onBlur(event) {
       props.onBlur?.(event);

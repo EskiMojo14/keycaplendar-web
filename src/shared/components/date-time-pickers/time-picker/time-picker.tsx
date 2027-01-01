@@ -117,12 +117,15 @@ interface DialLabel {
   onStep: (direction: 1 | -1) => void;
 }
 
-interface DialDrag {
-  pointerId: number;
-  startedOnLabel: boolean;
-  moved: boolean;
-  label: HTMLButtonElement | null;
-}
+/**
+ * A press on a label chooses it on release unless it moves first. One elsewhere on the face drags
+ * straight away. A drag from a label suppresses the click that follows it.
+ */
+type DialGesture =
+  | { phase: "idle" }
+  | { phase: "pressed"; pointerId: number; label: HTMLButtonElement }
+  | { phase: "dragging"; pointerId: number; fromLabel: boolean }
+  | { phase: "released" };
 
 interface DialProps {
   hour: number;
@@ -149,8 +152,7 @@ function TimeDial({
   onSelectionChange,
 }: DialProps) {
   const dialRef = useRef<HTMLFieldSetElement>(null);
-  const dragRef = useRef<DialDrag | null>(null);
-  const suppressClickRef = useRef(false);
+  const gestureRef = useRef<DialGesture>({ phase: "idle" });
   const hourLabelRefs = useRef(new Map<number, HTMLButtonElement>());
   const minuteLabelRefs = useRef(new Map<number, HTMLButtonElement>());
   const is24Hour = hourCycle === "h24";
@@ -187,36 +189,49 @@ function TimeDial({
 
     const target = event.target instanceof Element ? event.target : null;
     const label = target?.closest<HTMLButtonElement>(".time-picker__dial-label") ?? null;
-    const startedOnLabel = Boolean(label);
-    if (target?.closest("button") && !startedOnLabel) return;
-    if (!startedOnLabel) event.preventDefault();
-    dragRef.current = { pointerId: event.pointerId, startedOnLabel, moved: false, label };
-    event.currentTarget.setPointerCapture(event.pointerId);
-    if (!startedOnLabel) setFromPointer(event);
+    if (target?.closest("button") && !label) return;
+    const { pointerId } = event;
+    event.currentTarget.setPointerCapture(pointerId);
+    if (label) {
+      gestureRef.current = { phase: "pressed", pointerId, label };
+      return;
+    }
+    event.preventDefault();
+    gestureRef.current = { phase: "dragging", pointerId, fromLabel: false };
+    setFromPointer(event);
+  };
+  const activeGesture = (pointerId: number) => {
+    const gesture = gestureRef.current;
+    if (gesture.phase !== "pressed" && gesture.phase !== "dragging") return undefined;
+    return gesture.pointerId === pointerId ? gesture : undefined;
   };
   const handlePointerMove = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
-    const drag = dragRef.current;
-    if (drag?.pointerId !== event.pointerId) return;
-    drag.moved = true;
+    const { pointerId } = event;
+    const gesture = activeGesture(pointerId);
+    if (!gesture) return;
+    if (gesture.phase === "pressed") {
+      gestureRef.current = { phase: "dragging", pointerId, fromLabel: true };
+    }
     setFromPointer(event);
   };
   const handlePointerUp = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
-    const drag = dragRef.current;
-    if (drag?.pointerId !== event.pointerId) return;
-    dragRef.current = null;
-    if (!drag.startedOnLabel || drag.moved) {
-      if (selection === "hour") onSelectionChange("minute");
+    const gesture = activeGesture(event.pointerId);
+    if (!gesture) return;
+    gestureRef.current = { phase: "idle" };
+    if (gesture.phase === "pressed") {
+      gesture.label.click();
+      return;
     }
-    if (drag.startedOnLabel && !drag.moved) drag.label?.click();
-    if (drag.startedOnLabel && drag.moved) {
-      suppressClickRef.current = true;
-      requestAnimationFrame(() => {
-        suppressClickRef.current = false;
-      });
-    }
+    if (selection === "hour") onSelectionChange("minute");
+    if (!gesture.fromLabel) return;
+    const released: DialGesture = { phase: "released" };
+    gestureRef.current = released;
+    requestAnimationFrame(() => {
+      if (gestureRef.current === released) gestureRef.current = { phase: "idle" };
+    });
   };
   const handlePointerCancel = (event: ReactPointerEvent<HTMLFieldSetElement>) => {
-    if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null;
+    if (activeGesture(event.pointerId)) gestureRef.current = { phase: "idle" };
   };
 
   const hourLabels: Array<DialLabel> = Array.from(
@@ -311,8 +326,8 @@ function TimeDial({
               aria-label={label.accessibleLabel}
               aria-pressed={label.selected}
               onClick={(event) => {
-                if (suppressClickRef.current) {
-                  suppressClickRef.current = false;
+                if (gestureRef.current.phase === "released") {
+                  gestureRef.current = { phase: "idle" };
                   event.preventDefault();
                   return;
                 }
