@@ -21,7 +21,7 @@ const declarationBlock = (styles: MaterialPaletteStyles) =>
 
 export function hexToPaletteStylesheet(
   hex: string,
-  { tertiaryHex, preservePrimaryChroma }: Omit<PaletteSelectorOptions, "hex"> = {},
+  { tertiaryHex, preservePrimaryChroma, style }: Omit<PaletteSelectorOptions, "hex"> = {},
 ): string {
   if (!isPaletteHex(hex) || (tertiaryHex !== undefined && !isPaletteHex(tertiaryHex))) {
     throw new RangeError("Palette hex must be a lowercase six-digit rrggbb value");
@@ -29,8 +29,9 @@ export function hexToPaletteStylesheet(
   const { standard, medium, high } = seedToMaterialPalettes(`#${hex}`, {
     tertiarySeed: tertiaryHex === undefined ? undefined : `#${tertiaryHex}`,
     preservePrimaryChroma,
+    style,
   });
-  const selector = paletteSelector({ hex, tertiaryHex, preservePrimaryChroma });
+  const selector = paletteSelector({ hex, tertiaryHex, preservePrimaryChroma, style });
   return contrastStylesheet(`[${paletteAttribute}="${selector}"]`, {
     standard: declarationBlock(standard),
     medium: declarationBlock(medium),

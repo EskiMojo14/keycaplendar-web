@@ -300,7 +300,7 @@ The shared surface owns colours, focus, ripple and reduced-motion behaviour.
 An optional `keyset.seed_color` applies the stored thumbnail palette without
 decoding the image again. Otherwise, once the thumbnail has loaded,
 the shared `useImagePaletteSeed` helper extracts a seed from a 128px copy.
-The card links the cacheable `/palettes/v4/<hex>.css` stylesheet and scopes it
+The card links the cacheable `/palettes/v4/<style>/<hex>.css` stylesheet and scopes it
 with `data-palette`, following theme and contrast without client-side palette
 generation.
 Without a stored seed, missing, undecodable, CORS-blocked or neutral images

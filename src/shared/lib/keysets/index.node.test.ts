@@ -11,7 +11,7 @@ describe("keyset palettes", () => {
       accent: "#eec06e",
       preservePrimaryChroma: true,
       selector: "dfcde7.eec06e.preserved",
-      href: "/palettes/v4/preserved/dfcde7/eec06e.css",
+      href: "/palettes/v4/tonal/preserved/dfcde7/eec06e.css",
       harmonizedHref: "/harmonized-colors/v2/dfcde7.css",
     });
   });
@@ -28,7 +28,7 @@ describe("keyset palettes", () => {
       accent: "#eec06e",
       preservePrimaryChroma: false,
       selector: "493c59.eec06e",
-      href: "/palettes/v4/493c59/eec06e.css",
+      href: "/palettes/v4/tonal/493c59/eec06e.css",
       harmonizedHref: "/harmonized-colors/v2/493c59.css",
     });
   });
@@ -40,7 +40,7 @@ describe("keyset palettes", () => {
         color.is_accent ? { ...color, hex: null } : color,
       ),
     };
-    expect(keysetPalette(keyset)?.href).toBe("/palettes/v4/preserved/dfcde7.css");
+    expect(keysetPalette(keyset)?.href).toBe("/palettes/v4/tonal/preserved/dfcde7.css");
   });
 
   it.each(["#ffffff", "#808080", "#f5f5f0", "#2b2d30"])(

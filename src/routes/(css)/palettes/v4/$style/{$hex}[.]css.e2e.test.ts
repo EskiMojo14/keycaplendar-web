@@ -7,7 +7,7 @@ const palettes = seedToMaterialPalettes(`#${hex}`);
 test("serves an immutable palette stylesheet for canonical hex values only", async ({
   request,
 }) => {
-  const response = await request.get(`/palettes/v4/${hex}.css`);
+  const response = await request.get(`/palettes/v4/tonal/${hex}.css`);
   expect(response.status()).toBe(200);
   expect(response.headers()).toMatchObject({
     "content-type": "text/css; charset=utf-8",
@@ -21,7 +21,7 @@ test("serves an immutable palette stylesheet for canonical hex values only", asy
   expect(css).not.toContain("-is-light:");
 
   for (const invalid of ["7A3FD1", "7a3fd", "7a3fd1a", "zzzzzz"]) {
-    const missing = await request.get(`/palettes/v4/${invalid}.css`);
+    const missing = await request.get(`/palettes/v4/tonal/${invalid}.css`);
     expect(missing.status(), invalid).toBe(404);
   }
 });
@@ -31,7 +31,7 @@ test("serves a scoped, immutable stylesheet with a custom tertiary seed", async 
   page,
 }) => {
   const tertiary = "eec06e";
-  const response = await request.get(`/palettes/v4/${hex}/${tertiary}.css`);
+  const response = await request.get(`/palettes/v4/tonal/${hex}/${tertiary}.css`);
   expect(response.status()).toBe(200);
   expect(response.headers()).toMatchObject({
     "content-type": "text/css; charset=utf-8",
@@ -49,7 +49,7 @@ test("serves a scoped, immutable stylesheet with a custom tertiary seed", async 
     [hex, "1234567"],
     [hex, "zzzzzz"],
   ]) {
-    const missing = await request.get(`/palettes/v4/${seed}/${accent}.css`);
+    const missing = await request.get(`/palettes/v4/tonal/${seed}/${accent}.css`);
     expect(missing.status(), `${seed}/${accent}`).toBe(404);
   }
 
@@ -58,7 +58,7 @@ test("serves a scoped, immutable stylesheet with a custom tertiary seed", async 
     async ({ seed, accent }) => {
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = `/palettes/v4/${seed}/${accent}.css`;
+      link.href = `/palettes/v4/tonal/${seed}/${accent}.css`;
       const loaded = Promise.withResolvers();
       link.addEventListener("load", loaded.resolve, { once: true });
       link.addEventListener("error", loaded.reject, { once: true });
@@ -102,15 +102,37 @@ test("serves palettes that keep the primary seed's chroma", async ({ request }) 
     [seed, `${seed}.preserved`],
     [`${seed}/${tertiary}`, `${seed}.${tertiary}.preserved`],
   ]) {
-    const response = await request.get(`/palettes/v4/preserved/${path}.css`);
+    const response = await request.get(`/palettes/v4/tonal/preserved/${path}.css`);
     expect(response.status(), path).toBe(200);
     const css = await response.text();
     expect(css).toContain(`[data-palette="${selector}"]`);
     expect(css).toContain(`--md-sys-color-primary:${standard["--md-sys-color-primary"]}`);
   }
   for (const invalid of ["FF0000", `${seed}/EEC06E`, `12345/${tertiary}`]) {
-    const missing = await request.get(`/palettes/v4/preserved/${invalid}.css`);
+    const missing = await request.get(`/palettes/v4/tonal/preserved/${invalid}.css`);
     expect(missing.status(), invalid).toBe(404);
+  }
+});
+
+test("serves each style at its own address, and only known styles", async ({ request }) => {
+  const tertiary = "eec06e";
+  const bodies = new Set<string>();
+  for (const style of ["neutral", "vibrant", "expressive"]) {
+    for (const [path, selector] of [
+      [hex, `${hex}.${style}`],
+      [`preserved/${hex}/${tertiary}`, `${hex}.${tertiary}.preserved.${style}`],
+    ]) {
+      const response = await request.get(`/palettes/v4/${style}/${path}.css`);
+      expect(response.status(), `${style}/${path}`).toBe(200);
+      const css = await response.text();
+      expect(css).toContain(`[data-palette="${selector}"]`);
+      bodies.add(css.replaceAll(`.${style}"`, '"'));
+    }
+  }
+  expect(bodies.size).toBe(6);
+  for (const unknown of ["monochrome", "Vibrant", "tonal-spot"]) {
+    const missing = await request.get(`/palettes/v4/${unknown}/${hex}.css`);
+    expect(missing.status(), unknown).toBe(404);
   }
 });
 
@@ -119,7 +141,7 @@ test("applies the palette for each theme and contrast", async ({ page }) => {
   await page.evaluate(async (paletteHex) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = `/palettes/v4/${paletteHex}.css`;
+    link.href = `/palettes/v4/tonal/${paletteHex}.css`;
     const loaded = Promise.withResolvers();
     link.addEventListener("load", loaded.resolve, { once: true });
     link.addEventListener("error", loaded.reject, { once: true });

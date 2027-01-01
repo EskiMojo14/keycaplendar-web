@@ -14,6 +14,8 @@ import type { CSSProperties } from "react";
 
 import { lightnessProperty, schemeLightnessValue } from "#/shared/lib/palette/foreground-lightness";
 import { schemeLightnessTokens } from "#/shared/lib/palette/lightness-tokens";
+import { isNeutralColor } from "#/shared/lib/palette/neutral";
+import { defaultPaletteStyle, type PaletteStyle } from "#/shared/lib/palette/palette-link";
 
 export interface RgbaImage {
   readonly width: number;
@@ -107,20 +109,33 @@ const tonalSpotChroma = 36;
 /** How far Tonal Spot turns the primary seed's hue to generate a tertiary one, in degrees. */
 const tertiaryHueRotation = 60;
 
+/** Styles whose own rules set how colourful every palette is, and which hues go with the primary. */
+const styleVariants = {
+  neutral: Variant.NEUTRAL,
+  vibrant: Variant.VIBRANT,
+  expressive: Variant.EXPRESSIVE,
+} satisfies Record<Exclude<PaletteStyle, "tonal">, Variant>;
+
 export interface SeedPaletteOptions {
   /**
-   * Supplies the tertiary palette. Otherwise it's generated from the primary seed: at another hue
-   * with a fixed chroma of 36, rather than Tonal Spot's weaker 24, or as a softer version of the
-   * primary when that keeps its seed's chroma.
+   * Supplies the tertiary palette. Otherwise it's generated from the primary seed. In the tonal
+   * style, that's at another hue with a fixed chroma of 36, rather than Tonal Spot's weaker 24, or
+   * as a softer version of the primary when that keeps its seed's chroma. Other styles choose it.
    */
   tertiarySeed?: string;
   /**
-   * Keeps the primary seed's chroma rather than Tonal Spot's, and keeps the secondary and neutral
-   * colours from being more colourful than the seed, so grey seeds stay grey. Defaults to `false`.
+   * Marks the primary seed as a colour that represents something, so a grey seed stays grey. The
+   * tonal style also keeps the seed's chroma rather than Tonal Spot's, and keeps the secondary and
+   * neutral colours from being more colourful than the seed. Defaults to `false`.
    */
   preservePrimaryChroma?: boolean;
-  /** Keeps the tertiary seed's chroma rather than Tonal Spot's. Defaults to `true`. */
+  /**
+   * Keeps the tertiary seed's chroma rather than Tonal Spot's. Defaults to `true`. Other styles
+   * always set the chroma, except that a grey seed stays grey.
+   */
   preserveTertiaryChroma?: boolean;
+  /** Defaults to `tonal`. */
+  style?: PaletteStyle;
 }
 
 function seedTonalPalette(seed: Hct, preserveChroma: boolean) {
@@ -138,7 +153,7 @@ function generatedTertiaryPalette(primary: Hct, preservePrimaryChroma: boolean) 
 const limitChroma = ({ hue, chroma }: TonalPalette, limit: number) =>
   TonalPalette.fromHueAndChroma(hue, Math.min(chroma, limit));
 
-function createScheme(
+function createTonalScheme(
   primary: Hct,
   contrastLevel: number,
   isDark: boolean,
@@ -146,7 +161,7 @@ function createScheme(
     tertiarySeed,
     preservePrimaryChroma = false,
     preserveTertiaryChroma = true,
-  }: SeedPaletteOptions,
+  }: Omit<SeedPaletteOptions, "style">,
 ): DynamicScheme {
   const options = {
     sourceColorHct: primary,
@@ -162,12 +177,66 @@ function createScheme(
   } as const;
   const scheme = new DynamicScheme(options);
   if (!preservePrimaryChroma) return scheme;
+  return new DynamicScheme({ ...options, ...limitedPalettes(scheme, primary.chroma) });
+}
+
+/** Keeps the palettes that follow the primary from being more colourful than its seed. */
+const limitedPalettes = (scheme: DynamicScheme, limit: number) => ({
+  secondaryPalette: limitChroma(scheme.secondaryPalette, limit),
+  neutralPalette: limitChroma(scheme.neutralPalette, limit),
+  neutralVariantPalette: limitChroma(scheme.neutralVariantPalette, limit),
+});
+
+/**
+ * Seeds only supply hues, and the style sets their chroma. Greys have no meaningful hue, so those
+ * that represent something stay grey instead.
+ */
+function createStyledScheme(
+  primary: Hct,
+  contrastLevel: number,
+  isDark: boolean,
+  {
+    tertiarySeed,
+    preservePrimaryChroma = false,
+    style,
+  }: SeedPaletteOptions & { style: keyof typeof styleVariants },
+): DynamicScheme {
+  const options = {
+    sourceColorHct: primary,
+    isDark,
+    contrastLevel,
+    variant: styleVariants[style],
+    specVersion: "2025",
+  } as const;
+  const scheme = new DynamicScheme(options);
+  const staysGrey = preservePrimaryChroma && isNeutralColor(hexFromArgb(primary.toInt()));
+  const greys = staysGrey && {
+    primaryPalette: limitChroma(scheme.primaryPalette, primary.chroma),
+    tertiaryPalette: limitChroma(scheme.tertiaryPalette, primary.chroma),
+    ...limitedPalettes(scheme, primary.chroma),
+  };
+  if (tertiarySeed === undefined) {
+    return greys ? new DynamicScheme({ ...options, ...greys }) : scheme;
+  }
+  const tertiary = hctFromSeedColor(tertiarySeed);
   return new DynamicScheme({
     ...options,
-    secondaryPalette: limitChroma(scheme.secondaryPalette, primary.chroma),
-    neutralPalette: limitChroma(scheme.neutralPalette, primary.chroma),
-    neutralVariantPalette: limitChroma(scheme.neutralVariantPalette, primary.chroma),
+    ...greys,
+    tertiaryPalette: isNeutralColor(tertiarySeed)
+      ? TonalPalette.fromHct(tertiary)
+      : TonalPalette.fromHueAndChroma(tertiary.hue, scheme.tertiaryPalette.chroma),
   });
+}
+
+function createScheme(
+  primary: Hct,
+  contrastLevel: number,
+  isDark: boolean,
+  { style = defaultPaletteStyle, ...options }: SeedPaletteOptions,
+): DynamicScheme {
+  return style === "tonal"
+    ? createTonalScheme(primary, contrastLevel, isDark, options)
+    : createStyledScheme(primary, contrastLevel, isDark, { ...options, style });
 }
 
 function createMaterialPalette(
