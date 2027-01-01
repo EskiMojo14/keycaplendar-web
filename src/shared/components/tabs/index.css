@@ -5,6 +5,7 @@
 }
 
 .tabs {
+  --md-comp-tabs-active-indicator-color: var(--md-sys-color-primary);
   --md-comp-tabs-active-indicator-height: 3px;
   --md-comp-tabs-active-indicator-shape: var(--md-sys-shape-full) var(--md-sys-shape-full) 0 0;
 
@@ -20,6 +21,10 @@
 
       > .tabs__content {
         anchor-name: none;
+      }
+
+      &:not(:disabled, [aria-disabled="true"]) {
+        --md-comp-tabs-label-text-color: var(--md-sys-color-on-surface);
       }
     }
   }
@@ -107,7 +112,8 @@
           inset-block: 0;
           inset-inline: auto 0;
           border-block-end: 0;
-          border-inline-end: var(--md-comp-tabs-active-indicator-height) solid currentColor;
+          border-inline-end: var(--md-comp-tabs-active-indicator-height) solid
+            var(--md-comp-tabs-active-indicator-color);
           border-radius: 0;
         }
       }
@@ -124,7 +130,7 @@
         inset-inline-start: anchor(self-start);
         inset-inline-end: anchor(self-end);
         border-block-end: var(--md-comp-tabs-active-indicator-height) solid
-          var(--md-sys-color-primary);
+          var(--md-comp-tabs-active-indicator-color);
         border-radius: var(--md-comp-tabs-active-indicator-shape);
         content: "";
         pointer-events: none;
@@ -193,7 +199,8 @@
       position: absolute;
       inset-block-end: 0;
       inset-inline: 16px;
-      border-block-end: var(--md-comp-tabs-active-indicator-height) solid currentColor;
+      border-block-end: var(--md-comp-tabs-active-indicator-height) solid
+        var(--md-comp-tabs-active-indicator-color);
       border-radius: var(--md-comp-tabs-active-indicator-shape);
       content: none;
       pointer-events: none;
@@ -269,6 +276,7 @@
     }
 
     &:is(:disabled, [aria-disabled="true"]) {
+      --md-comp-tabs-active-indicator-color: currentColor;
       --md-comp-tabs-label-text-color: color-mix(
         in srgb,
         var(--md-sys-color-on-surface) 38%,
