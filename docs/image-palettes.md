@@ -354,16 +354,13 @@ using the colours:
 
 The stylesheet supplies `--md-extended-color-color`, `--md-extended-color-on-color`,
 `--md-extended-color-color-container`, and `--md-extended-color-on-color-container`.
-It also supplies the matching Tonal Spot roles with `tonal-` before the role,
-such as `--md-extended-color-tonal-color-container`, and each role's lightness
-flags and alias for foreground grade.
+It also supplies each role's lightness flags and alias for foreground grade.
 Like palette stylesheets, it follows the inherited `color-scheme` and the
 project's contrast selectors, rejects non-canonical hex values, and is cached
 immutably for one year. Increment its `v1` URL when its generated output
 changes. Link each needed colour stylesheet once; different colours can be used
 on the same page without changing the global theme.
-`ColourChip` uses the colour's original hue and chroma by default; set its
-`tonal` prop to use the matching Tonal Spot container and foreground roles.
+`ColourChip` uses the colour's original hue and chroma.
 
 Open **Foundations / Extended Colour / Colour Tokens** in Storybook to choose
 a source colour and compare the four roles with the theme and contrast
