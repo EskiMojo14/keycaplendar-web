@@ -113,7 +113,7 @@ The others are the same in every style, because Neutral would make the
 to tell statuses apart.
 
 The palette is a plain, serializable object of `--md-sys-color-*` properties,
-including every system role in the existing palette. Each colour value is
+including every system role except the [omitted ones](#omitted-roles). Each colour value is
 `light-dark(#rrggbb, #rrggbb)`, so it follows
 the inherited `color-scheme`, including the project's theme preference. Each role also has
 `-is-light-in-light` and `-is-light-in-dark` flags (`"0"` or `"1"`) for the
@@ -147,6 +147,18 @@ below it there too.
 These roles are separate from `surface-dim`, a dimmer variant of `surface`, and from
 the `-fixed-dim` roles, which are stronger versions of `-fixed` that stay the same
 in both themes.
+
+### Omitted roles
+
+Palettes leave out four of Material's older roles, which the 2025 rules make identical
+to others. When Compose uses one, use its equivalent:
+
+| Omitted role      | Use instead                 |
+| ----------------- | --------------------------- |
+| `background`      | `surface`                   |
+| `on-background`   | `on-surface`                |
+| `surface-variant` | `surface-container-highest` |
+| `surface-tint`    | `primary`                   |
 
 ## Store the seed on the keyset
 
@@ -256,8 +268,9 @@ The extended-colour and harmonised-colour stylesheets use the same caching.
 Each response sets a `Netlify-Cache-ID` naming its family and URL version,
 such as `palettes-v4`, so deploys do not invalidate the CDN copy.
 Increment the version path segment, and its cache ID, whenever the generated output
-changes, such as after upgrading Material Color Utilities or changing the role
-list or lightness flags. The palette path is `palettesPath` in
+changes, such as after upgrading Material Color Utilities, adding roles or changing
+the lightness flags. Removing roles that nothing uses is an exception, because stale
+copies only hold extra declarations. The palette path is `palettesPath` in
 `palette-link.ts`, which the route paths must match. Otherwise, browsers and the
 CDN will keep serving stale palettes; a deploy alone does not refresh them. To
 discard CDN copies without a version change, purge the cache ID as a Netlify

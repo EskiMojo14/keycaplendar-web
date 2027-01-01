@@ -89,13 +89,14 @@ function hctFromSeedColor(seedColor: string): Hct {
   return Hct.fromInt(argb);
 }
 
+/** Older roles that the 2025 rules make identical to `surface` and `on-surface`. */
+const duplicateRoles = new Set(["background", "on_background"]);
+
 export function materialPaletteRoles() {
   const colors = new MaterialDynamicColors();
   // allColors omits these roles, which are used by the project's existing tokens.
   return [
-    ...colors.allColors,
-    colors.surfaceVariant(),
-    colors.surfaceTint(),
+    ...colors.allColors.filter(({ name }) => !duplicateRoles.has(name)),
     colors.shadow(),
     colors.scrim(),
   ].map((role) => ({
