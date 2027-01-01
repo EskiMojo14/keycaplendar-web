@@ -632,7 +632,8 @@ also deletes the settings. Signed-out visitors cannot access the table.
 
 PostgreSQL enums constrain the preset settings and expose their values in generated
 TypeScript types. Theme accepts `system`, `light`, or `dark`; contrast accepts `system`,
-`standard`, `medium`, or `high`; density accepts `small`, `medium`, or `large`.
+`standard`, `medium`, or `high`; colour style accepts `tonal`, `neutral`, `vibrant`, or
+`expressive`; density accepts `small`, `medium`, or `large`.
 The optional `seed_color` column accepts opaque lowercase `#rrggbb` values.
 `preserve_primary_chroma` records that the seed keeps its own chroma, and only
 applies while `seed_color` is set.

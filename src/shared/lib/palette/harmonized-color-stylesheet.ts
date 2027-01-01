@@ -3,8 +3,8 @@ import { code } from "#/utils";
 import { contrastStylesheet } from "./contrast-stylesheet";
 import type { MaterialPalettes } from "./image-palette";
 import { namedExtendedColorTokens } from "./named-extended-colors";
-import { defaultPaletteStyle, type PaletteStyle } from "./palette-link";
-import { isPaletteHex, paletteAttribute } from "./palette-stylesheet";
+import { isPaletteHex, defaultPaletteStyle, type PaletteStyle } from "./palette-link";
+import { paletteAttribute } from "./palette-stylesheet";
 
 function declarationBlock(
   contrast: keyof MaterialPalettes,

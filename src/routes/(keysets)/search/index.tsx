@@ -23,8 +23,10 @@ import { Pane } from "#/shared/components/pane/pane";
 import { SearchSuggestions } from "#/shared/components/search/search-suggestions";
 import { MdSymbol } from "#/shared/components/symbol";
 import { preventSharedCaching } from "#/shared/lib/html-cache";
-import { keysetPalette } from "#/shared/lib/keysets";
+import { keysetSeedPalettes } from "#/shared/lib/keysets";
 import { pageMetadata } from "#/shared/lib/metadata";
+import { paletteHeadLinks } from "#/shared/lib/palette/palette-link";
+import { savedColorStyle } from "#/shared/lib/palette/saved-color-style";
 import { preloadQuery } from "#/shared/lib/query";
 import { normalizeSearchText } from "#/shared/lib/search-text";
 import { showSnackbar } from "#/shared/lib/snackbar";
@@ -97,12 +99,11 @@ export const Route = createFileRoute("/(keysets)/search/")({
                 preventSharedCaching();
                 return undefined;
               });
-      const recentPalettes = new Set(
-        [...(recent?.added ?? []), ...(recent?.updated ?? [])].flatMap(
-          (keyset) => keysetPalette(keyset)?.href ?? [],
-        ),
-      );
-      return { palettes: [...recentPalettes] };
+      const recentPalettes = keysetSeedPalettes([
+        ...(recent?.added ?? []),
+        ...(recent?.updated ?? []),
+      ]);
+      return { palettes: recentPalettes };
     }
     const options = keysetSearchOptions({
       supabase,
@@ -123,17 +124,12 @@ export const Route = createFileRoute("/(keysets)/search/")({
               preventSharedCaching();
               return undefined;
             });
-    const palettes = new Set(
-      keysets?.pages.flatMap((page) =>
-        page.entries.flatMap(({ keyset }) => {
-          const palette = keysetPalette(keyset);
-          return palette ? [palette.href] : [];
-        }),
-      ),
+    const palettes = keysetSeedPalettes(
+      keysets?.pages.flatMap((page) => page.entries.map(({ keyset }) => keyset)) ?? [],
     );
-    return { palettes: [...palettes] };
+    return { palettes: palettes };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, matches }) => {
     const metadata = pageMetadata({ ...copy.metadata, canonicalPath: "/search" });
     return {
       ...metadata,
@@ -141,11 +137,7 @@ export const Route = createFileRoute("/(keysets)/search/")({
         ...metadata.links,
         { rel: "stylesheet", href: resultsStyles },
         { rel: "stylesheet", href: recentStyles },
-        ...(loaderData?.palettes.map((palette) => ({
-          rel: "stylesheet",
-          href: palette,
-          precedence: "palette",
-        })) ?? []),
+        ...paletteHeadLinks(loaderData?.palettes, savedColorStyle(matches)),
       ],
     };
   },

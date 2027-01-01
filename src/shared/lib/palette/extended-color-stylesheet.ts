@@ -7,7 +7,7 @@ import { extendedColorTokens } from "./extended-color";
 import type { ExtendedColorTokens } from "./extended-color";
 import { lightnessProperty, schemeLightnessValue } from "./foreground-lightness";
 import { schemeLightnessTokens } from "./lightness-tokens";
-import { isPaletteHex } from "./palette-stylesheet";
+import { isPaletteHex } from "./palette-link";
 
 export const extendedColorAttribute = "data-extended-color";
 

@@ -18,7 +18,8 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { ShippingOffSymbol } from "#/shared/components/symbol/shipping-off";
 import { TextPulse } from "#/shared/components/text-pulse";
 import { keysetStatusColors } from "#/shared/constants/keyset-status";
-import { keysetPalette, type Keyset, type KeysetDetailData } from "#/shared/lib/keysets";
+import { type Keyset, type KeysetDetailData } from "#/shared/lib/keysets";
+import { useKeysetPalette } from "#/shared/lib/keysets/use-keyset-palette";
 
 import { KeysetColours } from "./colours";
 import * as copy from "./copy";
@@ -86,7 +87,7 @@ export function KeysetDetail({
 }: KeysetDetailProps) {
   const clipId = useId();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
-  const palette = keysetPalette(keyset);
+  const palette = useKeysetPalette(keyset);
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);
   const name = keysetNameCopy.name(keyset);

@@ -1,5 +1,5 @@
-import { paletteStyles, type PaletteSelectorOptions } from "./palette-link";
-import { hexToPaletteStylesheet, isPaletteHex } from "./palette-stylesheet";
+import { isPaletteHex, paletteStyles, type PaletteSelectorOptions } from "./palette-link";
+import { hexToPaletteStylesheet } from "./palette-stylesheet";
 import { immutableStylesheetResponse, missingStylesheetResponse } from "./stylesheet-response";
 
 export interface PaletteStylesheetRequest extends Omit<PaletteSelectorOptions, "style"> {

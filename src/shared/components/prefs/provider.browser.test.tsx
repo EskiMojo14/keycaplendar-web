@@ -105,6 +105,7 @@ describe("persisted preferences", () => {
         return {
           theme: snapshot,
           contrast: "system",
+          colorStyle: "tonal",
           density: "medium",
           view: "card",
           seedColor: null,

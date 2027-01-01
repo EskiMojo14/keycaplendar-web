@@ -26,7 +26,7 @@ import {
 import { InternalLinkListItemAction, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 import { canEditKeysets } from "#/shared/lib/auth/account";
-import { keysetPalette } from "#/shared/lib/keysets";
+import { useKeysetPalette } from "#/shared/lib/keysets/use-keyset-palette";
 
 import * as copy from "./copy";
 
@@ -63,7 +63,7 @@ export function KeysetListItem({
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const displayName = keysetNameCopy.heading(keyset);
   const name = keysetNameCopy.name(keyset);
-  const palette = keysetPalette(keyset);
+  const palette = useKeysetPalette(keyset);
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
   const designers = formatKeysetDesigners(keyset.designers);
   const transitionName = keysetTransitionName(keyset.id);

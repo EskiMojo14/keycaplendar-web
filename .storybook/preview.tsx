@@ -14,6 +14,7 @@ import { colourLabels } from "#/shared/components/color-picker/copy";
 import {
   ThemeContext,
   ContrastContext,
+  ColorStyleContext,
   DensityContext,
   SeedColorContext,
   SoundContext,
@@ -21,15 +22,20 @@ import {
   ViewContext,
   useTheme,
   useContrast,
+  useColorStyle,
   useDensity,
   useSeedColor,
 } from "#/shared/components/prefs/context";
+import * as preferenceCopy from "#/shared/components/prefs/copy";
+import { sitePalette } from "#/shared/components/prefs/site-palette";
 import { extendedColorSeed } from "#/shared/constants/colors";
 import {
   themePreference,
   contrastPreference,
+  colorStylePreference,
   densityPreference,
   seedColorPreference,
+  type ColorStylePreference,
   type ViewPreference,
 } from "#/shared/constants/preferences";
 import { loadBrowserPolyfills } from "#/shared/lib/browser-polyfills";
@@ -48,23 +54,24 @@ type PreviewGlobalsProps = {
   children: ReactNode;
 };
 
-function useSeedPalette(seedColor: string | null) {
+function useSitePalette(seedColor: string | null, style: ColorStylePreference) {
   useLayoutEffect(() => {
-    if (seedColor === null) return undefined;
-    const hex = seedColor.slice(1);
+    const palette = sitePalette({ seedColor, colorStyle: style });
+    if (!palette) return undefined;
+    const hex = palette.primary.slice(1);
     const { body } = document;
     const previousPalette = body.getAttribute(paletteAttribute);
-    const style = document.createElement("style");
-    style.textContent = `${hexToPaletteStylesheet(hex)}\n${hexToHarmonizedColorStylesheet(hex)}`;
-    document.head.append(style);
-    body.setAttribute(paletteAttribute, hex);
+    const element = document.createElement("style");
+    element.textContent = `${hexToPaletteStylesheet(hex, { tertiaryHex: palette.accent?.slice(1), style })}\n${hexToHarmonizedColorStylesheet(hex, { style })}`;
+    document.head.append(element);
+    body.setAttribute(paletteAttribute, palette.selector);
 
     return () => {
-      style.remove();
+      element.remove();
       if (previousPalette === null) body.removeAttribute(paletteAttribute);
       else body.setAttribute(paletteAttribute, previousPalette);
     };
-  }, [seedColor]);
+  }, [seedColor, style]);
 }
 
 function PreviewGlobals({ direction, children }: PreviewGlobalsProps) {
@@ -72,7 +79,8 @@ function PreviewGlobals({ direction, children }: PreviewGlobalsProps) {
   const { contrast } = useContrast();
   const { density } = useDensity();
   const { seedColor } = useSeedColor();
-  useSeedPalette(seedColor);
+  const { colorStyle } = useColorStyle();
+  useSitePalette(seedColor, colorStyle);
   useLayoutEffect(() => {
     const root = document.documentElement;
     const previousTheme = root.getAttribute("data-theme");
@@ -150,6 +158,18 @@ export default definePreview({
         dynamicTitle: true,
       },
     },
+    colourStyle: {
+      description: "Material colour style",
+      toolbar: {
+        title: "Colour style",
+        icon: "paintbrush",
+        items: unsafeKeys(preferenceCopy.colorStyle.options).map((value) => ({
+          value,
+          title: preferenceCopy.colorStyle.options[value].label,
+        })),
+        dynamicTitle: true,
+      },
+    },
     density: {
       description: "Component density",
       toolbar: {
@@ -218,6 +238,7 @@ export default definePreview({
   initialGlobals: {
     theme: "system",
     contrast: "system",
+    colourStyle: "tonal",
     density: "medium",
     sound: "on",
     haptics: "on",
@@ -229,6 +250,7 @@ export default definePreview({
       const [view, setView] = useState<ViewPreference>("card");
       const theme = v.parse(themePreference.schema, globals.theme);
       const contrast = v.parse(contrastPreference.schema, globals.contrast);
+      const colorStyle = v.parse(colorStylePreference.schema, globals.colourStyle);
       const density = v.parse(densityPreference.schema, globals.density);
       const seedColorResult = v.safeParse(seedColorPreference.schema, globals.seedColour ?? null);
       const seedColor = seedColorResult.success ? seedColorResult.output : null;
@@ -239,36 +261,43 @@ export default definePreview({
           <ContrastContext
             value={{ contrast, setContrast: (value) => updateGlobals({ contrast: value }) }}
           >
-            <DensityContext
-              value={{ density, setDensity: (value) => updateGlobals({ density: value }) }}
+            <ColorStyleContext
+              value={{
+                colorStyle,
+                setColorStyle: (value) => updateGlobals({ colourStyle: value }),
+              }}
             >
-              <SeedColorContext
-                value={{
-                  seedColor,
-                  setSeedColor: (value) => updateGlobals({ seedColour: value ?? undefined }),
-                }}
+              <DensityContext
+                value={{ density, setDensity: (value) => updateGlobals({ density: value }) }}
               >
-                <SoundContext
+                <SeedColorContext
                   value={{
-                    sound,
-                    setSound: (value) => updateGlobals({ sound: value ? "on" : "off" }),
+                    seedColor,
+                    setSeedColor: (value) => updateGlobals({ seedColour: value ?? undefined }),
                   }}
                 >
-                  <HapticsContext
+                  <SoundContext
                     value={{
-                      haptics,
-                      setHaptics: (value) => updateGlobals({ haptics: value ? "on" : "off" }),
+                      sound,
+                      setSound: (value) => updateGlobals({ sound: value ? "on" : "off" }),
                     }}
                   >
-                    <ViewContext value={{ view, setView }}>
-                      <PreviewGlobals direction={globals.direction}>
-                        <Story />
-                      </PreviewGlobals>
-                    </ViewContext>
-                  </HapticsContext>
-                </SoundContext>
-              </SeedColorContext>
-            </DensityContext>
+                    <HapticsContext
+                      value={{
+                        haptics,
+                        setHaptics: (value) => updateGlobals({ haptics: value ? "on" : "off" }),
+                      }}
+                    >
+                      <ViewContext value={{ view, setView }}>
+                        <PreviewGlobals direction={globals.direction}>
+                          <Story />
+                        </PreviewGlobals>
+                      </ViewContext>
+                    </HapticsContext>
+                  </SoundContext>
+                </SeedColorContext>
+              </DensityContext>
+            </ColorStyleContext>
           </ContrastContext>
         </ThemeContext>
       );

@@ -22,7 +22,7 @@ import { Carousel } from "#/shared/components/carousel";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import { TextPulse } from "#/shared/components/text-pulse";
-import { keysetPalette } from "#/shared/lib/keysets";
+import { useKeysetPalette } from "#/shared/lib/keysets/use-keyset-palette";
 import { useAppSelector } from "#/shared/store/hooks";
 import { selectKeysetDetailTransitionSource } from "#/shared/store/ui";
 import type { AppSupabaseClient } from "#types/supabase";
@@ -187,7 +187,7 @@ interface RecentCardProps {
 }
 
 function RecentCard({ keyset, name, recordDate, clipId }: RecentCardProps) {
-  const palette = keysetPalette(keyset);
+  const palette = useKeysetPalette(keyset);
   const transitionName = keysetTransitionName(keyset.id);
   const [failedImages, setFailedImages] = useState<ReadonlyArray<string>>([]);
   const image = [keyset.square_thumbnail, keyset.thumbnail].find(

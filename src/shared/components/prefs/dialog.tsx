@@ -10,7 +10,7 @@ import { Dialog, DialogContent } from "#/shared/components/dialog";
 import { loadPreviewPalette } from "#/shared/components/prefs/use-preview-palette";
 import {
   loadSeedPalette,
-  revealSeedColor,
+  revealPaletteChange,
 } from "#/shared/components/prefs/use-seed-color-transition";
 import { Switch } from "#/shared/components/switch";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -18,6 +18,7 @@ import { TuneSymbol } from "#/shared/components/symbol/tune";
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from "#/shared/components/tabs";
 import { AutocompleteField, type AutocompleteFieldOption } from "#/shared/components/text-field";
 import {
+  colorStylePreference,
   contrastPreference,
   densityPreference,
   seedColorPickerFallback,
@@ -29,6 +30,7 @@ import { playSound } from "#/shared/lib/feedback/sounds";
 import { durationInMilliseconds } from "#/shared/styles/motion/time";
 
 import {
+  useColorStyle,
   useContrast,
   useDensity,
   useSeedColor,
@@ -39,6 +41,7 @@ import {
   useView,
 } from "./context";
 import * as copy from "./copy";
+import { useColorStyleTransition } from "./use-color-style-transition";
 
 const preferencesBem = BEMHelper("preferences-dialog");
 
@@ -69,6 +72,10 @@ function createOptions<Value extends string>(
 
 const themeOptions = createOptions(themePreference.schema.options, copy.theme.options);
 const contrastOptions = createOptions(contrastPreference.schema.options, copy.contrast.options);
+const colorStyleOptions = createOptions(
+  colorStylePreference.schema.options,
+  copy.colorStyle.options,
+);
 const densityOptions = createOptions(densityPreference.schema.options, copy.density.options);
 const viewOptions = createOptions(viewPreference.schema.options, copy.view.options);
 
@@ -78,7 +85,8 @@ interface PreferencePickerProps<Value extends string> {
   label: string;
   options: ReadonlyArray<AutocompleteFieldOption<Value>>;
   value: NoInfer<Value>;
-  onChange: (value: NoInfer<Value>) => void;
+  /** Receives the control that chose the value, for changes that are revealed from it. */
+  onChange: (value: NoInfer<Value>, origin: HTMLElement) => void;
 }
 
 function PreferencePicker<Value extends string>({
@@ -88,10 +96,11 @@ function PreferencePicker<Value extends string>({
   onChange,
 }: PreferencePickerProps<Value>) {
   const labelId = useId();
+  const fieldRef = useRef<HTMLInputElement>(null);
   const selectedOption = options.find((option) => option.value === value);
 
-  function select(next: Value | "") {
-    if (next !== "" && next !== value) onChange(next);
+  function select(next: Value | "", origin: HTMLElement | null) {
+    if (next !== "" && next !== value) onChange(next, origin ?? document.body);
   }
 
   return (
@@ -112,7 +121,7 @@ function PreferencePicker<Value extends string>({
                   event.preventDefault();
                   return;
                 }
-                select(option.value);
+                select(option.value, event.currentTarget);
               }}
             >
               {option.label}
@@ -127,9 +136,22 @@ function PreferencePicker<Value extends string>({
         leadingIcon={selectedOption?.icon}
         options={options}
         value={value}
-        onValueChange={select}
+        ref={fieldRef}
+        onValueChange={(next) => select(next, fieldRef.current)}
       />
     </>
+  );
+}
+
+function ColorStyleSetting() {
+  const { selectedStyle, applyStyle } = useColorStyleTransition();
+  return (
+    <PreferencePicker
+      label={copy.colorStyle.label}
+      options={colorStyleOptions}
+      value={selectedStyle}
+      onChange={(style, origin) => void applyStyle(style, origin)}
+    />
   );
 }
 
@@ -200,6 +222,7 @@ function HapticsSetting() {
 function SeedColorEditor() {
   const { seedColor, setSeedColor } = useSeedColor();
   const { setPreviewColor } = useSeedColorPreview();
+  const { colorStyle } = useColorStyle();
   const pendingFrame = useRef<number | undefined>(undefined);
   const save = useDebouncer<(hex: string) => void, { pendingColor?: string }>(
     (hex) => {
@@ -234,8 +257,8 @@ function SeedColorEditor() {
   async function handlePresetSelect(hex: string, origin: HTMLElement) {
     if (hex !== selected || seedColor !== null || save.state.pendingColor !== undefined) return;
     // The preview must render inside the reveal's update, so load its generator first.
-    await Promise.all([loadSeedPalette(hex), loadPreviewPalette()]);
-    await revealSeedColor(origin, () => {
+    await Promise.all([loadSeedPalette(hex, { style: colorStyle }), loadPreviewPalette()]);
+    await revealPaletteChange(origin, () => {
       setPreviewColor(hex);
       save.maybeExecute(hex);
     });
@@ -398,7 +421,7 @@ function PreferencesDialogContent({ open, onClose }: PreferencesDialogProps) {
     <Dialog open={open} onClose={onClose}>
       {({ close }) => (
         <Tabs
-          defaultValue="general"
+          defaultValue="appearance"
           onValueChange={prepareResize}
           ref={tabsRef}
           {...preferencesBem({ element: "tabs" })}
@@ -408,11 +431,14 @@ function PreferencesDialogContent({ open, onClose }: PreferencesDialogProps) {
             description={copy.description}
             headerContent={
               <TabList aria-label={copy.title}>
-                <Tab value="general" icon={<TuneSymbol />} data-icon-motion="tune">
-                  {copy.general}
+                <Tab value="appearance" icon={<MdSymbol>style</MdSymbol>}>
+                  {copy.appearance}
                 </Tab>
                 <Tab value="seed" icon={<MdSymbol>palette</MdSymbol>}>
                   {copy.seedColor}
+                </Tab>
+                <Tab value="general" icon={<TuneSymbol />} data-icon-motion="tune">
+                  {copy.general}
                 </Tab>
               </TabList>
             }
@@ -423,7 +449,7 @@ function PreferencesDialogContent({ open, onClose }: PreferencesDialogProps) {
             }
           >
             <TabPanels>
-              <TabPanel value="general" tabIndex={-1}>
+              <TabPanel value="appearance" tabIndex={-1}>
                 <div {...preferencesBem({ element: "pickers" })}>
                   <PreferencePicker
                     label={copy.theme.label}
@@ -435,8 +461,18 @@ function PreferencesDialogContent({ open, onClose }: PreferencesDialogProps) {
                     label={copy.contrast.label}
                     options={contrastOptions}
                     value={contrast}
-                    onChange={setContrast}
+                    onChange={(next, origin) =>
+                      void revealPaletteChange(origin, () => setContrast(next))
+                    }
                   />
+                  <ColorStyleSetting />
+                </div>
+              </TabPanel>
+              <TabPanel value="seed" tabIndex={-1}>
+                {open && <SeedColorEditor />}
+              </TabPanel>
+              <TabPanel value="general" tabIndex={-1}>
+                <div {...preferencesBem({ element: "pickers" })}>
                   <PreferencePicker
                     label={copy.density.label}
                     options={densityOptions}
@@ -452,9 +488,6 @@ function PreferencesDialogContent({ open, onClose }: PreferencesDialogProps) {
                   <SoundSetting />
                   <HapticsSetting />
                 </div>
-              </TabPanel>
-              <TabPanel value="seed" tabIndex={-1}>
-                {open && <SeedColorEditor />}
               </TabPanel>
             </TabPanels>
           </DialogContent>
