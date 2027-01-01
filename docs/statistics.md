@@ -109,8 +109,9 @@ its static data. See [State management](state-management.md).
 
 A view's route preloads its queries in its loader, which waits for them only on
 the server. In the browser, waiting would hold back a filter change until its
-statistics load, so the view's Suspense boundary shows the loading indicator
-instead. The route also links its stylesheets, including the filter sheet's, in
+statistics load, so the view's
+[`StatisticsBoundary`](../src/routes/statistics/-components/statistics-boundary/index.tsx)
+shows the loading indicator instead. It also offers a retry when loading fails. The route also links its stylesheets, including the filter sheet's, in
 its `head`. Components and stylesheets used by one view live in its `-components` folder, such as
 [`status/-components`](../src/routes/statistics/status/-components).
 

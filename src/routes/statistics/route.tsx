@@ -29,6 +29,7 @@ import {
   type StatisticsSearch,
 } from "./-search";
 
+import statisticsBoundaryCss from "./-components/statistics-boundary/index.css?url";
 import statisticsPageCss from "./-components/statistics-page/index.css?url";
 
 const iconMotion: Partial<Record<Tab, string>> = { shipping: "shipped", timelines: "timeline" };
@@ -36,7 +37,12 @@ const iconMotion: Partial<Record<Tab, string>> = { shipping: "shipped", timeline
 export const Route = createFileRoute("/statistics")({
   validateSearch: statisticsSearchSchema,
   search: { middlewares: [stripSearchParams(statisticsSearchDefaults)] },
-  head: () => ({ links: [{ rel: "stylesheet", href: statisticsPageCss }] }),
+  head: () => ({
+    links: [
+      { rel: "stylesheet", href: statisticsPageCss },
+      { rel: "stylesheet", href: statisticsBoundaryCss },
+    ],
+  }),
   staticData: {
     pane: true,
     contentWidth: "wide",

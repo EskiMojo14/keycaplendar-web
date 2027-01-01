@@ -14,6 +14,7 @@ import type { Database } from "#types/supabase";
 import { ShippingStatistics } from ".";
 
 import "./index.css";
+import "#/routes/statistics/-components/statistics-boundary/index.css";
 import "#/routes/statistics/-components/chart-tooltip/index.css";
 import "#/routes/statistics/shipping/-components/shipped-chart/index.css";
 import "#/shared/components/data-table/index.css";

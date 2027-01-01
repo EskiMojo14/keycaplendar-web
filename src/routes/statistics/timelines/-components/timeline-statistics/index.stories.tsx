@@ -16,6 +16,7 @@ import type { Database } from "#types/supabase";
 import { TimelineStatistics } from ".";
 
 import "./index.css";
+import "#/routes/statistics/-components/statistics-boundary/index.css";
 import "#/routes/statistics/-components/chart-tooltip/index.css";
 import "#/routes/statistics/timelines/-components/timeline-breakdown/index.css";
 import "#/routes/statistics/timelines/-components/timeline-heatmap/index.css";

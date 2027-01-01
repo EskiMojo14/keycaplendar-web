@@ -1,17 +1,13 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import {
-  QueryErrorResetBoundary,
-  useQueryErrorResetBoundary,
-  useSuspenseQueries,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
-import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useState, type ReactNode } from "react";
+import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
+import { useState } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
 import { DurationBoxPlot } from "#/routes/statistics/-components/duration-box-plot";
 import { DurationHistogram } from "#/routes/statistics/-components/duration-histogram";
+import { StatisticsBoundary } from "#/routes/statistics/-components/statistics-boundary";
 import {
   statisticsDateRange,
   statisticsYears,
@@ -33,7 +29,6 @@ import { Card } from "#/shared/components/card";
 import { DataTable } from "#/shared/components/data-table";
 import { createDataTableColumnHelper } from "#/shared/components/data-table/table";
 import { EmptyState } from "#/shared/components/empty-state";
-import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import { decimal, integer } from "#/shared/lib/intl/numbers";
 
@@ -41,7 +36,6 @@ import { histogramBins, summarise, type DurationSummary } from "./summary";
 
 const bem = BEMHelper("duration-statistics");
 const rootRouteApi = getRouteApi("__root__");
-const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
 
 const figure = (value: number) => decimal.format(value);
@@ -61,58 +55,15 @@ export interface DurationStatisticsProps {
 export function DurationStatistics(props: DurationStatisticsProps) {
   return (
     <div {...bem()}>
-      <QueryErrorResetBoundary>
-        {() => (
-          <CatchBoundary
-            getResetKey={() => JSON.stringify(props)}
-            errorComponent={durationErrors[props.measure]}
-            onCatch={(error) => console.error("Could not load duration statistics.", error)}
-          >
-            <Suspense
-              fallback={
-                <div {...bem({ element: "loading" })}>
-                  <LoadingIndicator label={copy.duration.loading(props.measure)} />
-                </div>
-              }
-            >
-              <DurationData {...props} />
-            </Suspense>
-          </CatchBoundary>
-        )}
-      </QueryErrorResetBoundary>
+      <StatisticsBoundary
+        resetKey={JSON.stringify(props)}
+        loading={copy.duration.loading(props.measure)}
+        error={copy.duration.error(props.measure)}
+        retry={copy.duration.retry}
+      >
+        <DurationData {...props} />
+      </StatisticsBoundary>
     </div>
-  );
-}
-
-/** Each measure's error state, defined once so boundaries don't remount it. */
-const durationErrors: Record<DurationMeasure, (props: ErrorComponentProps) => ReactNode> = {
-  gb: (props) => <DurationError {...props} measure="gb" />,
-  ic: (props) => <DurationError {...props} measure="ic" />,
-  ship: (props) => <DurationError {...props} measure="ship" />,
-  delay: (props) => <DurationError {...props} measure="delay" />,
-  vendors: (props) => <DurationError {...props} measure="vendors" />,
-};
-
-function DurationError({ reset, measure }: ErrorComponentProps & { measure: DurationMeasure }) {
-  const queryReset = useQueryErrorResetBoundary();
-  return (
-    <EmptyState
-      backdrop={errorBackdrop}
-      icon={<MdSymbol>error</MdSymbol>}
-      title={copy.duration.error(measure)}
-      headingLevel={2}
-      action={
-        <Button
-          color="outlined"
-          onClick={() => {
-            queryReset.reset();
-            reset();
-          }}
-        >
-          {copy.duration.retry}
-        </Button>
-      }
-    />
   );
 }
 

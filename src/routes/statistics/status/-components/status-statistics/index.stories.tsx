@@ -14,6 +14,7 @@ import type { Database } from "#types/supabase";
 import { StatusStatistics } from ".";
 
 import "./index.css";
+import "#/routes/statistics/-components/statistics-boundary/index.css";
 import "#/routes/statistics/status/-components/status-bar/index.css";
 import "#/shared/components/data-table/index.css";
 

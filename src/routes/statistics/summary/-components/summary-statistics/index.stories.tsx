@@ -14,6 +14,7 @@ import type { Database } from "#types/supabase";
 import { SummaryStatistics } from ".";
 
 import "./index.css";
+import "#/routes/statistics/-components/statistics-boundary/index.css";
 import "#/routes/statistics/-components/chart-tooltip/index.css";
 import "#/routes/statistics/-components/duration-histogram/index.css";
 import "#/routes/statistics/status/-components/status-bar/index.css";

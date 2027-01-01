@@ -1,15 +1,11 @@
 import { materialShape } from "@kyralabs/m3e-shapes";
-import {
-  QueryErrorResetBoundary,
-  useQueryErrorResetBoundary,
-  useSuspenseQueries,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
-import { CatchBoundary, getRouteApi, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useState, type ReactNode } from "react";
+import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
+import { useState, type ReactNode } from "react";
 import BEMHelper from "react-bem-helper";
 
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
+import { StatisticsBoundary } from "#/routes/statistics/-components/statistics-boundary";
 import { statisticsDateRange, statisticsYears } from "#/routes/statistics/-constants";
 import * as copy from "#/routes/statistics/-copy";
 import {
@@ -28,13 +24,11 @@ import { Card } from "#/shared/components/card";
 import { DataTable } from "#/shared/components/data-table";
 import { createDataTableColumnHelper } from "#/shared/components/data-table/table";
 import { EmptyState } from "#/shared/components/empty-state";
-import { LoadingIndicator } from "#/shared/components/loading-indicator";
 import { MdSymbol } from "#/shared/components/symbol";
 import { integer } from "#/shared/lib/intl/numbers";
 
 const bem = BEMHelper("vendor-statistics");
 const rootRouteApi = getRouteApi("__root__");
-const errorBackdrop = materialShape("Cookie4Sided");
 const emptyBackdrop = materialShape("Puffy");
 
 /** How many regions the chart shows before leaving the rest to the table. */
@@ -52,49 +46,15 @@ export interface VendorStatisticsProps {
 export function VendorStatistics(props: VendorStatisticsProps) {
   return (
     <div {...bem()}>
-      <QueryErrorResetBoundary>
-        {() => (
-          <CatchBoundary
-            getResetKey={() => JSON.stringify({ ...props, children: undefined })}
-            errorComponent={VendorError}
-            onCatch={(error) => console.error("Could not load vendor statistics.", error)}
-          >
-            <Suspense
-              fallback={
-                <div {...bem({ element: "loading" })}>
-                  <LoadingIndicator label={copy.vendors.loading} />
-                </div>
-              }
-            >
-              <VendorData {...props} />
-            </Suspense>
-          </CatchBoundary>
-        )}
-      </QueryErrorResetBoundary>
+      <StatisticsBoundary
+        resetKey={JSON.stringify({ ...props, children: undefined })}
+        loading={copy.vendors.loading}
+        error={copy.vendors.error}
+        retry={copy.vendors.retry}
+      >
+        <VendorData {...props} />
+      </StatisticsBoundary>
     </div>
-  );
-}
-
-function VendorError({ reset }: ErrorComponentProps) {
-  const queryReset = useQueryErrorResetBoundary();
-  return (
-    <EmptyState
-      backdrop={errorBackdrop}
-      icon={<MdSymbol>error</MdSymbol>}
-      title={copy.vendors.error}
-      headingLevel={2}
-      action={
-        <Button
-          color="outlined"
-          onClick={() => {
-            queryReset.reset();
-            reset();
-          }}
-        >
-          {copy.vendors.retry}
-        </Button>
-      }
-    />
   );
 }
 
