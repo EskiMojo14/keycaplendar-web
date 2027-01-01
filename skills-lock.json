@@ -30,6 +30,13 @@
       "source": "storybookjs/skills",
       "sourceType": "github"
     },
+    "database-deslop": {
+      "commit": "97727802b3ab373bb0c7e88a2466fd0b9beb330f",
+      "computedHash": "1af0c2350d92f67835617566a3630bcdf677dcab3862eba6d0d0458b3dbcb1b2",
+      "skillPath": "skills/database-deslop/SKILL.md",
+      "source": "reylosql/database-deslop",
+      "sourceType": "github"
+    },
     "docs-like-corbin": {
       "commit": "f8ee9542892407ed989cb4a9e7c8f4f401a05f04",
       "computedHash": "75e037149258f2ccfe93590996d1ed933d5bb930491db45cf23d600f3c3748b2",
