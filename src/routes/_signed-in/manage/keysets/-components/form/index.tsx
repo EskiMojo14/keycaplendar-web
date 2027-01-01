@@ -27,11 +27,8 @@ import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-compon
 import { RegionDialogs } from "#/routes/_signed-in/manage/data/regions/-components/form";
 import { VendorDialogs } from "#/routes/_signed-in/manage/data/vendors/-components/form";
 import { keysetFormId, keysetFormSchema } from "#/routes/_signed-in/manage/keysets/-constants";
-import {
-  createRetryConflict,
-  missingSaveError,
-  staleSaveError,
-} from "#/routes/_signed-in/manage/keysets/-copy";
+import { saveConflicts } from "#/routes/_signed-in/manage/keysets/-copy";
+import type { SaveConflict } from "#/routes/_signed-in/manage/keysets/-copy";
 import {
   exceedsTotalUploadLimit,
   exceedsUploadLimit,
@@ -89,10 +86,9 @@ const statusOptions = [
 
 export interface Props {
   keysetId?: string;
-  isStale?: boolean;
-  createConflict?: boolean;
+  /** Why saving this form again can't succeed. */
+  conflict?: SaveConflict;
   thumbnailError?: string;
-  missingConflict?: boolean;
   onThumbnailChange?: () => void;
   initialInput?: Omit<v.InferInput<typeof keysetFormSchema>, "sculpt"> & {
     sculpt?: string | null;
@@ -218,10 +214,8 @@ export function KeysetForm({
   initialInput,
   keysetId,
   onSubmit,
-  isStale = false,
-  createConflict = false,
+  conflict,
   thumbnailError,
-  missingConflict = false,
   onThumbnailChange,
 }: Props) {
   const { supabase } = routeApi.useRouteContext();
@@ -444,19 +438,9 @@ export function KeysetForm({
           }}
         >
           <RequiredFieldsKey />
-          {missingConflict && (
-            <p {...bem({ element: "conflict" })} role="alert">
-              {missingSaveError}
-            </p>
-          )}
-          {isStale && (
-            <p {...bem({ element: "conflict" })} role="alert">
-              {staleSaveError}
-            </p>
-          )}
-          {createConflict && (
-            <p {...bem({ element: "conflict" })} role="alert">
-              {createRetryConflict}
+          {conflict && (
+            <p key={conflict} {...bem({ element: "conflict" })} role="alert">
+              {saveConflicts[conflict]}
             </p>
           )}
           <Toolbar

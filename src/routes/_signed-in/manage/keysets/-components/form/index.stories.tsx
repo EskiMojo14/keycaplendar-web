@@ -370,7 +370,7 @@ export const EditOnPhone = Edit.extend({
 });
 
 export const EditConflict = Edit.extend({
-  args: { isStale: true },
+  args: { conflict: "stale" },
   play: async ({ canvas, userEvent }) => {
     const colourway = canvas.getByRole("textbox", { name: "Colourway" });
     await userEvent.clear(colourway);
@@ -383,7 +383,7 @@ export const EditConflict = Edit.extend({
 });
 
 export const MissingKeysetConflict = Edit.extend({
-  args: { missingConflict: true },
+  args: { conflict: "missing" },
   play: async ({ canvas, userEvent }) => {
     const colourway = canvas.getByRole("textbox", { name: "Colourway" });
     await userEvent.clear(colourway);
@@ -394,7 +394,7 @@ export const MissingKeysetConflict = Edit.extend({
 });
 
 export const CreateRetryConflict = Create.extend({
-  args: { createConflict: true },
+  args: { conflict: "createRetry" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("alert")).toHaveTextContent(
       "Copy your edits and check the catalogue before creating another.",

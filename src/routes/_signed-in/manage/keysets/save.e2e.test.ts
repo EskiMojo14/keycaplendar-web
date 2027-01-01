@@ -360,6 +360,7 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     .getByRole("alert")
     .filter({ hasText: "This keyset no longer exists" });
   await expect(missingConflict).toBeVisible();
+  await expect(conflict).toBeHidden();
   await page.clock.fastForward(6000);
   await expect(missingConflict).toBeVisible();
   await expect(colourwayInput).toHaveValue(`Unsaved ${suffix}`);

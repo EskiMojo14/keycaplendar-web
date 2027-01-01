@@ -139,3 +139,7 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
     },
   });
 }
+
+export type KeysetEditorData = Awaited<
+  ReturnType<NonNullable<ReturnType<typeof keysetEditorOptions>["queryFn"]>>
+>;
