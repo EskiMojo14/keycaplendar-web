@@ -143,7 +143,11 @@ function ImagePaletteDemo({ variant }: ImagePaletteDemoProps) {
         {...bem({ element: "card" })}
       >
         {previewHex && (
-          <link rel="stylesheet" href={`/palettes/v1/${previewHex}.css`} precedence="palette" />
+          <link
+            rel="stylesheet"
+            href={paletteLink({ primary: `#${previewHex}` }).href}
+            precedence="palette"
+          />
         )}
         <img
           src={isReady ? upload.src : "/peach.svg"}

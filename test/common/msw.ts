@@ -9,6 +9,7 @@ import { network } from "virtual:msw";
 
 import { hexToExtendedColorStylesheet } from "#/shared/lib/palette/extended-color-stylesheet";
 import { hexToHarmonizedColorStylesheet } from "#/shared/lib/palette/harmonized-color-stylesheet";
+import { palettesPath } from "#/shared/lib/palette/palette-link";
 import { paletteStylesheetResponse } from "#/shared/lib/palette/palette-response";
 import { isPaletteHex } from "#/shared/lib/palette/palette-stylesheet";
 import { code } from "#/utils";
@@ -16,17 +17,18 @@ import { code } from "#/utils";
 type UnhandledFrameCallback = NonNullable<DefineNetworkOptions<[]>["onUnhandledFrame"]>;
 
 const paletteStylesheetHandlers = [
-  http.get<{ hex: string }>("/palettes/v1/:hex.css", ({ params }) =>
+  http.get<{ hex: string }>(`${palettesPath}/:hex.css`, ({ params }) =>
     paletteStylesheetResponse({ hex: params.hex }),
   ),
-  http.get<{ hex: string }>("/palettes/v1/preserved/:hex.css", ({ params }) =>
+  http.get<{ hex: string }>(`${palettesPath}/preserved/:hex.css`, ({ params }) =>
     paletteStylesheetResponse({ hex: params.hex, preservePrimaryChroma: true }),
   ),
-  http.get<{ seed: string; tertiary: string }>("/palettes/v1/:seed/:tertiary.css", ({ params }) =>
-    paletteStylesheetResponse({ hex: params.seed, tertiaryHex: params.tertiary }),
+  http.get<{ seed: string; tertiary: string }>(
+    `${palettesPath}/:seed/:tertiary.css`,
+    ({ params }) => paletteStylesheetResponse({ hex: params.seed, tertiaryHex: params.tertiary }),
   ),
   http.get<{ seed: string; tertiary: string }>(
-    "/palettes/v1/preserved/:seed/:tertiary.css",
+    `${palettesPath}/preserved/:seed/:tertiary.css`,
     ({ params }) =>
       paletteStylesheetResponse({
         hex: params.seed,

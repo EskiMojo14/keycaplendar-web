@@ -12,6 +12,7 @@ import { EmptyState } from "#/shared/components/empty-state";
 import { List, ListItem } from "#/shared/components/list";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from "#/shared/components/tabs";
+import { paletteLink } from "#/shared/lib/palette/palette-link";
 import { sortByRainbow } from "#/shared/lib/palette/rainbow";
 
 interface ColourSystemsListProps {
@@ -125,7 +126,12 @@ function ColourGroupList({ colours, onEdit, onDelete }: ColourListProps) {
   return (
     <>
       {Array.from(paletteHexes, (hex) => (
-        <link key={hex} rel="stylesheet" href={`/palettes/v1/${hex}.css`} precedence="palette" />
+        <link
+          key={hex}
+          rel="stylesheet"
+          href={paletteLink({ primary: `#${hex}` }).href}
+          precedence="palette"
+        />
       ))}
       <List {...listBem()}>
         {colours.map((colour) => (
