@@ -294,6 +294,12 @@ function keyOf(colour: { system_name: string; code: string }) {
   return JSON.stringify([colour.system_name, colour.code]);
 }
 
+/** Where looking up the hex for a system and code has got to. */
+type HexLookup =
+  | { status: "idle" }
+  | { status: "looking-up"; key: string; promise: Promise<void> }
+  | { status: "settled"; key: string };
+
 /**
  * Fills the hex field from the stored lookup once a known system and a code
  * are entered. It replaces only an empty hex or one it filled itself, so a hex
@@ -305,13 +311,10 @@ function useHexSuggestion(form: ColourFormStore, systems: ReadonlyArray<ColourSy
   const filled = useRef<string | null>(null);
   /**
    * The latest lookup, keyed by its system and code, so a repeat reuses it.
-   * It starts as the colour's own, so a saved colour is looked up only once
-   * its system or code changes.
+   * It starts settled, so a saved colour is looked up only once its system or
+   * code changes.
    */
-  const latest = useRef<{ key: string; promise: Promise<void> } | null>({
-    key: keyOf(current()),
-    promise: Promise.resolve(),
-  });
+  const lookup = useRef<HexLookup>({ status: "settled", key: keyOf(current()) });
   const [suggestion, setSuggestion] = useState<{ hex: string; systemName: string } | null>(null);
 
   function current() {
@@ -335,37 +338,41 @@ function useHexSuggestion(form: ColourFormStore, systems: ReadonlyArray<ColourSy
   function lookUp(): Promise<void> {
     const colour = current();
     const key = keyOf(colour);
-    if (latest.current?.key === key) return latest.current.promise;
-    latest.current = null;
+    const previous = lookup.current;
+    if (previous.status === "looking-up" && previous.key === key) return previous.promise;
+    if (previous.status === "settled" && previous.key === key) return Promise.resolve();
+    lookup.current = { status: "idle" };
     if (!replaceable(colour.hex)) return Promise.resolve();
     if (colour.hex) fill(null, colour.system_name);
     if (!colour.code || !systems.some((system) => system.name === colour.system_name)) {
       return Promise.resolve();
     }
     const promise = request(colour, key);
-    latest.current = { key, promise };
+    lookup.current = { status: "looking-up", key, promise };
     return promise;
   }
 
   async function request(colour: { system_name: string; code: string }, key: string) {
+    const superseded = () => lookup.current.status !== "looking-up" || lookup.current.key !== key;
     let hex: string | null;
     try {
       hex = await queryClient.query(lookUpColourHex(colour));
     } catch (error) {
-      if (latest.current?.key !== key) return;
+      if (superseded()) return;
       // The lookup is only a convenience, so the editor can still enter the hex themselves.
       console.error("Could not look up a colour hex", error);
       // Let the next blur or submission try again.
-      latest.current = null;
+      lookup.current = { status: "idle" };
       return;
     }
     // Ignore a result for a system or code that has changed since, or a hex typed meanwhile.
-    if (latest.current?.key !== key) return;
+    if (superseded()) return;
     const now = current();
     if (keyOf(now) !== key) {
-      latest.current = null;
+      lookup.current = { status: "idle" };
       return;
     }
+    lookup.current = { status: "settled", key };
     if (replaceable(now.hex)) fill(hex, colour.system_name);
   }
 
