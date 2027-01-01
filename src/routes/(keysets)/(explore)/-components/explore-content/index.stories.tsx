@@ -363,9 +363,18 @@ const meta = preview.meta({
   },
 });
 
+/**
+ * Waits for a filter to load in the hidden sheet, before a story opens it. Storybook wraps clicks in
+ * a synchronous `act`, after which React may never show options that were still loading.
+ */
+async function filterPrepared(canvas: ReturnType<typeof within>, label: string) {
+  await canvas.findByLabelText(label, { selector: "[role=combobox]" });
+}
+
 export const ColourFiltering = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.findByRole("article", { name: "KAT Lich" })).resolves.toBeVisible();
+    await filterPrepared(canvas, "Colours");
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
     const field = await canvas.findByRole("combobox", { name: "Colours" });
     await userEvent.click(field);
@@ -423,6 +432,7 @@ export const ProfileExclusion = meta.story({
   name: "Profile exclusion",
   play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.findByRole("article", { name: "WS Mizu" })).resolves.toBeVisible();
+    await filterPrepared(canvas, "Profiles");
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
     await userEvent.click(await canvas.findByRole("button", { name: "Exclude Profiles" }));
     // Nothing is excluded yet, so every set stays.
@@ -461,6 +471,7 @@ export const ProfileExclusion = meta.story({
 export const MaterialFiltering = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     await expect(canvas.findByRole("heading", { name: "KAT Lich" })).resolves.toBeVisible();
+    await filterPrepared(canvas, "Materials");
     await userEvent.click(canvas.getByRole("button", { name: "Sort and filter" }));
     await waitFor(() => expect(canvas.getByRole("combobox", { name: "Materials" })).toBeVisible());
     await userEvent.click(canvas.getByRole("combobox", { name: "Materials" }));
