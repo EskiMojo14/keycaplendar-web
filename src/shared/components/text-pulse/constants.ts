@@ -2,7 +2,7 @@ import { unsafeKeys } from "#/utils";
 
 const scales = {
   brand: {
-    start: 300,
+    start: 100,
     end: 900,
   },
   plain: {
