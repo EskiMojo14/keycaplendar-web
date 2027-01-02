@@ -11,7 +11,6 @@ import { MdSymbol } from "#/shared/components/symbol";
 import { publicProfile } from "#/shared/lib/auth/account";
 import {
   collectionsOptions,
-  deleteCollection,
   setCollectionSharing,
   type Collection,
 } from "#/shared/lib/keysets/collections";
@@ -24,6 +23,7 @@ import { CreateCollectionFab } from "./-components/create-fab";
 import { CollectionDialog } from "./-components/form";
 import { CollectionList } from "./-components/list";
 import * as copy from "./-copy";
+import { useDeleteCollection } from "./-use-delete-collection";
 
 import creatorStyles from "#/routes/(keysets)/-components/collection-creator/index.css?url";
 import collectionFormStyles from "#/routes/(keysets)/-components/collection-form/index.css?url";
@@ -86,16 +86,7 @@ function CollectionsPage() {
     dispatch(showSnackbar({ message, showCloseButton: true, sound: "error" }));
   }
 
-  const deletionOptions = deleteCollection(owner);
-  const deletion = useMutation({
-    ...deletionOptions,
-    onSuccess: (...args) => {
-      const [, { id }] = args;
-      dismissShared(id);
-      return deletionOptions.onSuccess?.(...args);
-    },
-    onError: (error, { name }) => reportError(copy.deletion.error(name), error),
-  });
+  const remove = useDeleteCollection(owner, { onDeleted: dismissShared });
   const sharingOptions = setCollectionSharing(owner);
   const sharing = useMutation({
     ...sharingOptions,
@@ -145,18 +136,6 @@ function CollectionsPage() {
       destructive: true,
     });
     if (confirmed) sharing.mutate({ id, name, shared: false });
-  }
-
-  async function remove({ id, name, shareToken }: Collection) {
-    const confirmed = await confirm({
-      heroIcon: <MdSymbol>delete</MdSymbol>,
-      title: copy.deletion.title(name),
-      description:
-        shareToken === null ? copy.deletion.description : copy.deletion.sharedDescription,
-      confirmLabel: copy.actions.delete,
-      destructive: true,
-    });
-    if (confirmed) deletion.mutate({ id, name });
   }
 
   return (

@@ -23,6 +23,11 @@ export function retryTransactionRollback(failureCount: number, error: Error) {
   );
 }
 
+/** Whether a database function found no row to change, which trying again can't fix. */
+export function isMissingRowError(error: unknown) {
+  return error instanceof PostgrestError && error.code === "P0002";
+}
+
 export const createClient = createIsomorphicFn()
   .client(() =>
     createBrowserClient<Database>(

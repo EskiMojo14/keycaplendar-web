@@ -184,6 +184,101 @@ test("collections can be edited, emptied, deleted, and shared as they are create
   await expect(shared).toBeHidden();
 });
 
+test("deleting a shared collection can be undone, with its sets and link", async ({
+  page,
+  baseURL,
+  collectionsPage,
+  snackbar,
+  supabaseAdmin: admin,
+  testUser,
+  testStack,
+}) => {
+  const keyset = await seedOwnKeyset({ admin, testStack });
+  await admin
+    .from("user_metadata")
+    .update({ display_name: "Alex Morgan" })
+    .eq("user_id", testUser.id)
+    .throwOnError();
+  const name = "Wish list";
+  const shareToken = crypto.randomBytes(12).toString("base64url");
+  const { data: collection } = await admin
+    .from("collections")
+    .insert({ name, user_id: testUser.id, share_token: shareToken })
+    .select("id")
+    .single()
+    .throwOnError();
+  await admin
+    .from("collection_keysets")
+    .insert({ collection_id: collection.id, keyset_id: keyset.id })
+    .throwOnError();
+  const browser = page.context().browser();
+  if (!browser) throw new Error("A browser is required.");
+  await using visitor = await browser.newContext({ baseURL });
+  const sharedPage = new SharedCollectionPage(await visitor.newPage(), {
+    shareUrl: new URL(`/collections/${shareToken}`, baseURL).href,
+    name,
+  });
+
+  await collectionsPage.goto();
+  await page.waitForLoadState("networkidle");
+  await collectionsPage.delete(name);
+  await expect(snackbar.getMessage(copy.deletion.deleted(name))).toBeVisible();
+  await expect(collectionsPage.emptyTitle).toBeVisible();
+  const deleted = await sharedPage.goto({ expectTitle: false });
+  expect(deleted?.status()).toBe(404);
+
+  await snackbar.getAction(copy.deletion.undo).click();
+  await expect(snackbar.getMessage(copy.deletion.restored(name))).toBeVisible();
+  await expect(collectionsPage.getItem(name)).toContainText("1 set · Shared");
+  await sharedPage.goto();
+  await expect(sharedPage.getKeyset(keyset.name)).toBeVisible();
+});
+
+test("deleting and undoing recover when the collection has already changed", async ({
+  page,
+  collectionsPage,
+  snackbar,
+  supabaseAdmin: admin,
+  testUser,
+}) => {
+  const name = "Wish list";
+  const { data: collection } = await admin
+    .from("collections")
+    .insert({ name, user_id: testUser.id })
+    .select("id")
+    .single()
+    .throwOnError();
+  const setDeletedAt = (deletedAt: Date | null) =>
+    admin
+      .from("collections")
+      .update({ deleted_at: deletedAt?.toISOString() ?? null })
+      .eq("id", collection.id)
+      .throwOnError();
+  await collectionsPage.goto();
+  await page.waitForLoadState("networkidle");
+
+  await setDeletedAt(new Date());
+  await collectionsPage.delete(name);
+  await expect(snackbar.getMessage(copy.deletion.alreadyDeleted(name))).toBeVisible();
+  await expect(collectionsPage.emptyTitle).toBeVisible();
+
+  // Another tab restores it before this one does.
+  await setDeletedAt(null);
+  await snackbar.getAction(copy.deletion.undo).click();
+  await expect(snackbar.getMessage(copy.deletion.restored(name))).toBeVisible();
+  await expect(collectionsPage.getItem(name)).toBeVisible();
+
+  // Reloading clears the last message, which the next would otherwise wait behind.
+  await collectionsPage.goto();
+  await page.waitForLoadState("networkidle");
+  await collectionsPage.delete(name);
+  await expect(snackbar.getMessage(copy.deletion.deleted(name))).toBeVisible();
+  await setDeletedAt(new Date(Date.now() - 25 * 60 * 60 * 1000));
+  await snackbar.getAction(copy.deletion.undo).click();
+  await expect(snackbar.getMessage(copy.deletion.restoreExpired(name))).toBeVisible();
+  await expect(collectionsPage.emptyTitle).toBeVisible();
+});
+
 test("sharing from an outdated list keeps the link that is already shared", async ({
   page,
   collectionsPage,

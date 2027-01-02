@@ -1,4 +1,3 @@
-import { PostgrestError } from "@supabase/supabase-js";
 import { useMutation, type Query, type QueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 
@@ -9,7 +8,7 @@ import { useConfirm } from "#/shared/components/confirm/context";
 import { MdSymbol } from "#/shared/components/symbol";
 import { keysetQueryRoots } from "#/shared/lib/keysets/query-keys";
 import { showSnackbar } from "#/shared/lib/snackbar";
-import { retryTransactionRollback } from "#/shared/lib/supabase";
+import { isMissingRowError, retryTransactionRollback } from "#/shared/lib/supabase";
 import { useAppDispatch } from "#/shared/store/hooks";
 import type { AppSupabaseClient } from "#types/supabase";
 
@@ -56,11 +55,6 @@ async function removeKeyset(client: QueryClient, id: string) {
   await client.invalidateQueries({ predicate: isAffectedQuery, refetchType: "none" });
 }
 
-/** Whether a function found no keyset to change, which trying again can't fix. */
-function isMissingKeyset(error: unknown) {
-  return error instanceof PostgrestError && error.code === "P0002";
-}
-
 /** Deletes a keyset once confirmed, returns to the previous page, and offers Undo in a snackbar. */
 export function useDeleteKeyset(supabase: AppSupabaseClient, { id, name }: DeletedKeyset) {
   const dispatch = useAppDispatch();
@@ -75,7 +69,7 @@ export function useDeleteKeyset(supabase: AppSupabaseClient, { id, name }: Delet
         await supabase.rpc("restore_keyset", { p_id: request.id }).throwOnError();
         return true;
       } catch (error) {
-        if (!isMissingKeyset(error)) throw error;
+        if (!isMissingRowError(error)) throw error;
         // It's visible if someone else, or an attempt whose response was lost, restored it.
         const { data } = await supabase
           .from("keysets")
@@ -124,7 +118,7 @@ export function useDeleteKeyset(supabase: AppSupabaseClient, { id, name }: Delet
         return copy.deleted(request.name);
       } catch (error) {
         // Someone else, or an attempt whose response was lost, deleted it.
-        if (isMissingKeyset(error)) return copy.alreadyDeleted(request.name);
+        if (isMissingRowError(error)) return copy.alreadyDeleted(request.name);
         throw error;
       }
     },

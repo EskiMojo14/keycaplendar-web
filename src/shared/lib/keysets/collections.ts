@@ -3,7 +3,7 @@ import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react
 import { avatarStorageUrl, type PublicProfile } from "#/shared/lib/auth/account";
 import { keysetQueryRoots } from "#/shared/lib/keysets/query-keys";
 import { applicationOrigin } from "#/shared/lib/metadata";
-import { batchQuery } from "#/shared/lib/supabase";
+import { batchQuery, isMissingRowError, retryTransactionRollback } from "#/shared/lib/supabase";
 import { promiseAllKeyed } from "#/utils";
 import type { AppSupabaseClient, Enums } from "#types/supabase";
 
@@ -178,10 +178,44 @@ export function updateCollection({ supabase, accountId }: CollectionAccount, id:
   });
 }
 
+/** Deletes a collection, which can be undone for a day. Resolves with `false` if it was already deleted. */
 export function deleteCollection({ supabase, accountId }: CollectionAccount) {
   return mutationOptions({
+    retry: retryTransactionRollback,
     mutationFn: async ({ id }: Pick<Collection, "id" | "name">) => {
-      await supabase.from("collections").delete().eq("id", id).throwOnError();
+      try {
+        await supabase.rpc("delete_collection", { p_id: id }).throwOnError();
+        return true;
+      } catch (error) {
+        // Another tab, or an attempt whose response was lost, deleted it.
+        if (isMissingRowError(error)) return false;
+        throw error;
+      }
+    },
+    onSuccess: (_data, _collection, _result, { client }) =>
+      invalidateCollections(client, accountId),
+  });
+}
+
+/** Undoes deleting a collection. Resolves with `false` if it can no longer be restored. */
+export function restoreCollection({ supabase, accountId }: CollectionAccount) {
+  return mutationOptions({
+    retry: retryTransactionRollback,
+    mutationFn: async ({ id }: Pick<Collection, "id" | "name">) => {
+      try {
+        await supabase.rpc("restore_collection", { p_id: id }).throwOnError();
+        return true;
+      } catch (error) {
+        if (!isMissingRowError(error)) throw error;
+        // It's visible if another tab, or an attempt whose response was lost, restored it.
+        const { data } = await supabase
+          .from("collections")
+          .select("id")
+          .eq("id", id)
+          .maybeSingle()
+          .throwOnError();
+        return data !== null;
+      }
     },
     onSuccess: (_data, _collection, _result, { client }) =>
       invalidateCollections(client, accountId),
