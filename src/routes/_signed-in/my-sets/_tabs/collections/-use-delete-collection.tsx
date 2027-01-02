@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 
 import { useConfirm } from "#/shared/components/confirm/context";
 import { MdSymbol } from "#/shared/components/symbol";
@@ -7,7 +8,7 @@ import {
   restoreCollection,
   type Collection,
 } from "#/shared/lib/keysets/collections";
-import { showSnackbar } from "#/shared/lib/snackbar";
+import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 
 import * as copy from "./-copy";
@@ -16,6 +17,9 @@ interface DeleteCollectionOptions {
   onDeleted: (id: string) => void;
 }
 
+/** Shared by every visit to the page, as messages stay open when people navigate. */
+const outcomeIds = new Set<string>();
+
 /** Deletes a collection once confirmed, and offers Undo in a snackbar. */
 export function useDeleteCollection(
   owner: Parameters<typeof deleteCollection>[0],
@@ -23,34 +27,44 @@ export function useDeleteCollection(
 ) {
   const dispatch = useAppDispatch();
   const confirm = useConfirm();
+  const router = useRouter();
+
+  function showOutcome(options: Parameters<typeof showSnackbar>[0]) {
+    outcomeIds.add(dispatch(showSnackbar(options)));
+  }
+
+  /** Replaces earlier messages, so that Undo always applies to the latest deletion. */
+  function showDeletionOutcome(options: Parameters<typeof showSnackbar>[0]) {
+    for (const id of outcomeIds) dispatch(snackbarDismissed(id));
+    outcomeIds.clear();
+    showOutcome(options);
+  }
 
   const restoreOptions = restoreCollection(owner);
   const restore = useMutation({
     ...restoreOptions,
-    onSuccess: (...args) => {
+    onSuccess: async (...args) => {
       const [restored, { name }] = args;
-      dispatch(
-        showSnackbar(
-          restored
-            ? copy.deletion.restored(name)
-            : {
-                message: copy.deletion.restoreExpired(name),
-                showCloseButton: true,
-                sound: "error",
-              },
-        ),
+      showOutcome(
+        restored
+          ? copy.deletion.restored(name)
+          : {
+              message: copy.deletion.restoreExpired(name),
+              showCloseButton: true,
+              sound: "error",
+            },
       );
-      return restoreOptions.onSuccess?.(...args);
+      await restoreOptions.onSuccess?.(...args);
+      // The collection's own page decides whether it's found in its loader.
+      if (restored) void router.invalidate();
     },
     onError: (error, collection) => {
       console.error("Could not restore collection", error);
-      dispatch(
-        showSnackbar({
-          message: copy.deletion.restoreError(collection.name),
-          sound: "error",
-          action: { label: copy.deletion.retry, onClick: () => restore.mutate(collection) },
-        }),
-      );
+      showOutcome({
+        message: copy.deletion.restoreError(collection.name),
+        sound: "error",
+        action: { label: copy.deletion.retry, onClick: () => restore.mutate(collection) },
+      });
     },
   });
 
@@ -60,25 +74,21 @@ export function useDeleteCollection(
     onSuccess: (...args) => {
       const [deleted, collection] = args;
       onDeleted(collection.id);
-      dispatch(
-        showSnackbar({
-          message: deleted
-            ? copy.deletion.deleted(collection.name)
-            : copy.deletion.alreadyDeleted(collection.name),
-          action: { label: copy.deletion.undo, onClick: () => restore.mutate(collection) },
-        }),
-      );
+      showDeletionOutcome({
+        message: deleted
+          ? copy.deletion.deleted(collection.name)
+          : copy.deletion.alreadyDeleted(collection.name),
+        action: { label: copy.deletion.undo, onClick: () => restore.mutate(collection) },
+      });
       return deletionOptions.onSuccess?.(...args);
     },
     onError: (error, { name }) => {
       console.error("Could not delete collection", error);
-      dispatch(
-        showSnackbar({
-          message: copy.deletion.error(name),
-          showCloseButton: true,
-          sound: "error",
-        }),
-      );
+      showDeletionOutcome({
+        message: copy.deletion.error(name),
+        showCloseButton: true,
+        sound: "error",
+      });
     },
   });
 
