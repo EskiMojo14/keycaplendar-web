@@ -1,5 +1,6 @@
 import * as f from "@formisch/react";
 import { useState, type RefObject } from "react";
+import * as v from "valibot";
 
 import * as copy from "#/routes/_signed-in/manage/keysets/-components/form/copy";
 import { salesImageFileSchema } from "#/routes/_signed-in/manage/keysets/-constants";
@@ -35,6 +36,7 @@ export function SalesImages({ form, addRef, tooLarge, onEdit }: SalesImagesProps
           id,
           image: value.image,
           note: value.third_party ? copy.fields.thirdParty : undefined,
+          error: v.safeParse(salesImageFileSchema, value.image).issues?.[0].message,
         };
       })}
       disabled={form.isSubmitting}

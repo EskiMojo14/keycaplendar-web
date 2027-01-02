@@ -1820,6 +1820,46 @@ export const InvalidImageUrl = Edit.extend({
   },
 });
 
+export const InvalidStoredImages = Edit.extend({
+  args: {
+    initialInput: {
+      ...Edit.input.args.initialInput,
+      supplemental_images: ["example.com/kit.png"],
+      sales_images: [
+        { id: 1, image: "https://example.com/round-1.png", third_party: false },
+        { id: 2, image: "i.postimg.cc/round-2.png", third_party: true },
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const save = canvas.getByRole("button", { name: "Save keyset" });
+    await userEvent.click(save);
+    const editSupplemental = canvas.getByRole("button", { name: "Edit example.com/kit.png" });
+    await expect(editSupplemental).toHaveFocus();
+    await expect(editSupplemental).toHaveAccessibleDescription("Enter a valid URL");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "More actions for example.com/kit.png" }),
+    );
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Delete example.com/kit.png" }));
+
+    await userEvent.click(save);
+    const editSales = canvas.getByRole("button", { name: "Edit i.postimg.cc/round-2.png" });
+    await expect(editSales).toHaveFocus();
+    await expect(editSales).toHaveAccessibleDescription("Enter a valid URL");
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    await userEvent.click(editSales);
+    const dialog = within(canvas.getByRole("dialog", { name: "Edit sales image" }));
+    const url = dialog.getByRole("textbox", { name: "Image" });
+    await userEvent.clear(url);
+    await userEvent.type(url, "https://example.com/round-2.png");
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(save);
+    await waitFor(() => expect(args.onSubmit).toHaveBeenCalledOnce());
+  },
+});
+
 export const UnavailableImagePreview = Edit.extend({
   beforeEach({ msw }) {
     msw.use(

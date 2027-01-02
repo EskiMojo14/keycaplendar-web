@@ -1,5 +1,6 @@
 import * as f from "@formisch/react";
 import type { RefObject } from "react";
+import * as v from "valibot";
 
 import * as copy from "#/routes/_signed-in/manage/keysets/-components/form/copy";
 import { supplementalImageSchema } from "#/routes/_signed-in/manage/keysets/-constants";
@@ -30,7 +31,11 @@ export function SupplementalImages({ form, addRef, tooLarge, onEdit }: Supplemen
       items={fieldArray.items.map((id, index) => {
         const image = values[index];
         if (image === undefined) throw new Error("Supplemental image is missing.");
-        return { id, image };
+        return {
+          id,
+          image,
+          error: v.safeParse(supplementalImageSchema, image).issues?.[0].message,
+        };
       })}
       disabled={form.isSubmitting}
       tooLarge={tooLarge}

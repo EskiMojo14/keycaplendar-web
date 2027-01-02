@@ -29,6 +29,8 @@ export interface ImageListItem {
   image: string | File;
   /** A note shown under the image's name. */
   note?: string;
+  /** Why the image can't be saved. */
+  error?: string;
 }
 
 interface ImageListProps {
@@ -74,6 +76,7 @@ export function ImageList({
         >
           {(item, index) => {
             const name = imageName(item.image);
+            const itemErrorId = `${errorId}-${item.id}`;
             return (
               <>
                 <div {...bem("image-list-thumbnail")}>
@@ -82,10 +85,17 @@ export function ImageList({
                 <div {...bem("image-list-text")}>
                   <span {...bem("image-list-name")}>{name}</span>
                   {item.note && <span {...bem("image-list-note")}>{item.note}</span>}
+                  {item.error && (
+                    <span {...bem("images-error")} id={itemErrorId}>
+                      {item.error}
+                    </span>
+                  )}
                 </div>
                 <IconButton
                   color="standard"
                   tooltip={copy.fields.editNamedImage(name)}
+                  aria-describedby={item.error ? itemErrorId : undefined}
+                  data-invalid-image={item.error ? "" : undefined}
                   disabled={disabled}
                   icon={<MdSymbol>edit</MdSymbol>}
                   onClick={() => onEdit(index)}
