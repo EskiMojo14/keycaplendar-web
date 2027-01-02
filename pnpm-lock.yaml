@@ -277,8 +277,8 @@ importers:
         specifier: 9.3.8
         version: 9.3.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-virtual':
-        specifier: 3.15.6
-        version: 3.15.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 3.15.7
+        version: 3.15.7(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       async-history-stack:
         specifier: ^1.2.0
         version: 1.2.0
@@ -369,7 +369,7 @@ importers:
         version: 0.7.0(msw@3.0.13(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(supports-color@7.2.0))(supports-color@7.2.0)
       '@netlify/vite-plugin-tanstack-start':
         specifier: ^1.4.0
-        version: 1.4.0(@tanstack/react-start@1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)
+        version: 1.4.0(@tanstack/react-start@1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -393,10 +393,10 @@ importers:
         version: 0.8.8(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.3)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@tanstack/eslint-plugin-query':
         specifier: ^5.109.0
-        version: 5.109.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)
+        version: 5.109.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)
       '@tanstack/eslint-plugin-router':
         specifier: ^1.163.1
-        version: 1.163.1(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)
+        version: 1.163.1(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)
       '@tanstack/oracles':
         specifier: ^0.0.11
         version: 0.0.11(fast-check@5.0.1)(vitest@5.1.2)
@@ -509,8 +509,8 @@ importers:
         specifier: ^5.0.0
         version: 5.0.0(supports-color@7.2.0)
       seroval:
-        specifier: 1.9.12
-        version: 1.9.12
+        specifier: 1.9.13
+        version: 1.9.13
       storybook:
         specifier: 11.1.2
         version: 11.1.2(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
@@ -518,8 +518,8 @@ importers:
         specifier: 3.8.0
         version: 3.8.0
       tsrs:
-        specifier: 7.1.1
-        version: 7.1.1
+        specifier: 7.1.2
+        version: 7.1.2
       typescript:
         specifier: npm:@typescript/typescript6@^6.0.2
         version: '@typescript/typescript6@6.0.2'
@@ -3460,8 +3460,8 @@ packages:
     peerDependencies:
       react: '>=18'
 
-  '@tanstack/react-virtual@3.15.6':
-    resolution: {integrity: sha512-QyOj0H7GUP2pgn6YkJE0Vp9l3h0FI6pK7Tt+RyGpp4Ec9T/7V7deRXe64H6qQ7q78vhf8ErhprVQAjMP0TYeIQ==}
+  '@tanstack/react-virtual@3.15.7':
+    resolution: {integrity: sha512-d3+QdklZVIhdq4jWveW15ggk9BcV0KMH5zgUuMT2grOf8UuZv0Mt+F5jIISPCIQZGE6xHY7dTCOOo7DERiNZEA==}
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -3559,8 +3559,8 @@ packages:
   '@tanstack/virtual-core@3.22.0':
     resolution: {integrity: sha512-3Uej9W/UNzSpO931leTY82LeYfUNkRoZwwh57/ceAqvmq72Hk/LknLOapQEmEskKVX6+nTXMZSJwMtSVH32qSg==}
 
-  '@tanstack/virtual-core@3.22.4':
-    resolution: {integrity: sha512-U/6aRI1uLSthQrQW/ptzbTCPEWj7lb5/6N2afdxEJvCc8zwnoXOqJb66cHQSEzmJSGVoUSq9k7bQJi8vsI6EEw==}
+  '@tanstack/virtual-core@3.22.5':
+    resolution: {integrity: sha512-S29PH98XNywoUuA0nTIu17KFoxWEfz6LqerMTIoSW8UPzWlgZcIixgUd1EgaOpVXOrL3epcOSX75TplSlMal+w==}
 
   '@tanstack/virtual-file-routes@1.162.1':
     resolution: {integrity: sha512-Hg01RhU1g50m5mYV73M5lBOjrbo2qh5Pofg5BZv40q3ibIPjWeKDXO3rFqFkPLJ455PTS547K6w9q6ci967R9g==}
@@ -3605,8 +3605,8 @@ packages:
     cpu: [arm64]
     os: [darwin]
 
-  '@tsrs/darwin-arm64@7.1.1':
-    resolution: {integrity: sha512-MA5QdopyRsvOXRvTFrbfOqTFDRh25E4VNcLu1fJ2AZxUsKLdN6Mad7CDUJ/8OPPacfXkcY3+rz5lwh8Invlp3Q==}
+  '@tsrs/darwin-arm64@7.1.2':
+    resolution: {integrity: sha512-1njXPZcyRDs/7sLqUypT4WFFC3EhA46OwPE6eVM0ygdiCr3dK4meBfXplmAp9M28CHNF+6eBseSngX8cWLQZoQ==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [darwin]
@@ -3617,8 +3617,8 @@ packages:
     cpu: [x64]
     os: [darwin]
 
-  '@tsrs/darwin-x64@7.1.1':
-    resolution: {integrity: sha512-6e1KBPLyCSFm892CkN53g8x0VaWuPTfmO3qx4iTTK0GIuWk9oV61cUq+5hFQH0EulUpnI/xNpkJkUBF8Jj8Adg==}
+  '@tsrs/darwin-x64@7.1.2':
+    resolution: {integrity: sha512-x4/K/ZuiJuiPdnMvFjZTWULrbtmE8+n4O8T/G3OtwaocOKJf+ILkD1J6H/+pjUrccdD8Le9jyT4uBDNOVOsfkw==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [darwin]
@@ -3630,8 +3630,8 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@tsrs/linux-arm64-gnu@7.1.1':
-    resolution: {integrity: sha512-kaSiV1Aa+1WjVyjNer7hswW4osHJ7BFHel78HXvBWOQykFgBrASb/nHDWI9JSNDGR+aAUHku7CzYmEbjt9L0xw==}
+  '@tsrs/linux-arm64-gnu@7.1.2':
+    resolution: {integrity: sha512-iXZ6NwjHJP/tJsIqwuzJihdUrFpHbvL0k4ai0sEeJkRLMMAK0g19vqUlEiGDyd+ppqEGDyn4xH10Dc9Gq0fs7w==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [linux]
@@ -3644,8 +3644,8 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@tsrs/linux-arm64-musl@7.1.1':
-    resolution: {integrity: sha512-DMGTJpDMgKBPYpRTTe51BqgLgSemuQ4q3PP6JK3ew3dZFmw6HMcU06gGISroK0OK7sTTG9xvGTv+Y6yzUKGoHw==}
+  '@tsrs/linux-arm64-musl@7.1.2':
+    resolution: {integrity: sha512-mRgSntq7JuxZOp/EAIDKmf4HyUd8mkpYf7mzLWB8kMt8uPku4HXuTlUMikzEpessLdngyPk4/T1tTUkmciZjng==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [linux]
@@ -3658,8 +3658,8 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@tsrs/linux-x64-gnu@7.1.1':
-    resolution: {integrity: sha512-VVP1KP20WGSSlNQWaliSjBIR0NS+QsZyYWLiZ45HKeCL5TzF15WSJrBjtU2/rQqBxbU7r2rjS+Jy+u1lzPctDA==}
+  '@tsrs/linux-x64-gnu@7.1.2':
+    resolution: {integrity: sha512-J+k6dGGIWMjH1IjfhYzKYkU4o5A5daRT19K4+MZxm8dTDDOPOyIbU4klnDhQFAnVS9xEyTFKrdILhSQL2yfrmg==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
@@ -3672,8 +3672,8 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@tsrs/linux-x64-musl@7.1.1':
-    resolution: {integrity: sha512-0mp4YCECJx87O5S0902iN9J7lgBZaGSpOoQ6v0PAwupIxAoieukKM4lEmOAPo9bMLtNEdSdKEpZC3IRCSZSNjw==}
+  '@tsrs/linux-x64-musl@7.1.2':
+    resolution: {integrity: sha512-asoypyd3H5+IpS75ijOEzk8x34E59emN9mac+RE520vxCsYfIXB61TaLKEpfKOXM+WM4ZgIzif8qIzbo0yIv/A==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
@@ -3685,8 +3685,8 @@ packages:
     cpu: [arm64]
     os: [win32]
 
-  '@tsrs/win32-arm64@7.1.1':
-    resolution: {integrity: sha512-lb1FHiDzsYl/VSSVU1pc1W3VzaMdCpC7hTg/fPVjP+zCqXl996Y3lLpz5BppDzQbBwRLLDdP5Qn8F0ThW++zgA==}
+  '@tsrs/win32-arm64@7.1.2':
+    resolution: {integrity: sha512-ad7BgBeb6AwFoMopdypytJRqgZWZhQ5NwIPwXrBMR37utdC8kMyguVOKa7s7I5lRrfMBK/+Tv0pW/RK+UrnvzQ==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [win32]
@@ -3697,8 +3697,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@tsrs/win32-x64@7.1.1':
-    resolution: {integrity: sha512-E7Yn1uneD6meZr/1yXgzLNOuwIuMYmdElnxTm64+HpJj8ZpVxkjZKYoigtSFn0zTv7qveOx3j33VOgGrWPO0Tw==}
+  '@tsrs/win32-x64@7.1.2':
+    resolution: {integrity: sha512-A9Bttjj/wrXTaZoYsL4J9sCyHFRIjHXnVwtovB/xS9WzJ+RpeHYiJwy9ZiCADmc0UC03WsTeYS3bZqmqBvlJfw==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [win32]
@@ -7115,8 +7115,8 @@ packages:
     resolution: {integrity: sha512-CqbIVfk/7GL3ITwZI55lcPbpQbjHZ2DD5cUj4iH7E9YsCfHNJV1mx7yNp86Z84w5IpmkZZS/2s5vPOWmVWSdQg==}
     engines: {node: '>=10'}
 
-  seroval@1.9.12:
-    resolution: {integrity: sha512-sJu8ZdqN4hyo0IDIezc+1/Gi570hcNTfg1fD+sLKiAd2pX/Ap4jcYonlY0D0SBtBoS5lioor/cGyHZZXJtM+vA==}
+  seroval@1.9.13:
+    resolution: {integrity: sha512-ofc/9hivE0yv0cHSzapzvNUP+Ec/lzMzmeaUhagCtIAEbi2bLcOiEK4E7Zj3IBLVpuk3tLIZl5qc5BcB6yyjRw==}
     engines: {node: '>=20'}
 
   set-cookie-parser@3.2.3:
@@ -7485,8 +7485,8 @@ packages:
     engines: {node: '>=16.20.0'}
     hasBin: true
 
-  tsrs@7.1.1:
-    resolution: {integrity: sha512-bx1A5+8vwBFfs3ve6ZJ3pT5/A+yAipmPm0RddvA4Z7UMy20g+n6a7cW0cwYlEmR7OXBiI7qcysYBN5Bsc9XzbA==}
+  tsrs@7.1.2:
+    resolution: {integrity: sha512-RnZ/vZfYyLKB73T+XjI2NjOQB/rpAsuBPO3sJNrqPJ1rFtPSoyND/nBSqPhx4nBJx4SYNE4qO3KUeU6Xc3x+1g==}
     engines: {node: '>=16.20.0'}
     hasBin: true
 
@@ -9110,7 +9110,7 @@ snapshots:
       parse-gitignore: 2.0.0
       semver: 7.8.6
 
-  '@netlify/dev@5.2.9(@types/node@26.6.12)(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)':
+  '@netlify/dev@5.2.9(@types/node@26.6.12)(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)':
     dependencies:
       '@netlify/ai': 1.0.4
       '@netlify/blobs': 11.1.13(supports-color@7.2.0)
@@ -9118,7 +9118,7 @@ snapshots:
       '@netlify/database-dev': 1.0.2
       '@netlify/dev-utils': 6.1.2
       '@netlify/edge-functions-dev': 2.0.13
-      '@netlify/functions-dev': 2.0.23(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)
+      '@netlify/functions-dev': 2.0.23(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)
       '@netlify/headers': 3.0.8
       '@netlify/images': 2.0.9(@types/node@26.6.12)
       '@netlify/redirects': 4.1.6
@@ -9171,12 +9171,12 @@ snapshots:
     dependencies:
       '@netlify/types': 4.0.0
 
-  '@netlify/functions-dev@2.0.23(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)':
+  '@netlify/functions-dev@2.0.23(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)':
     dependencies:
       '@netlify/blobs': 11.1.13(supports-color@7.2.0)
       '@netlify/dev-utils': 6.1.2
       '@netlify/functions': 7.0.0
-      '@netlify/zip-it-and-ship-it': 16.8.0(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)
+      '@netlify/zip-it-and-ship-it': 16.8.0(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)
       cron-parser: 5.10.7
       decache: 4.6.2
       is-stream: 4.0.1
@@ -9277,9 +9277,9 @@ snapshots:
 
   '@netlify/types@4.0.0': {}
 
-  '@netlify/vite-plugin-tanstack-start@1.4.0(@tanstack/react-start@1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)':
+  '@netlify/vite-plugin-tanstack-start@1.4.0(@tanstack/react-start@1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)':
     dependencies:
-      '@netlify/vite-plugin': 3.2.0(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)
+      '@netlify/vite-plugin': 3.2.0(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)
       vite: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1)'
     optionalDependencies:
       '@tanstack/react-start': 1.170.3(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)
@@ -9296,9 +9296,9 @@ snapshots:
       - tsrs
       - unstorage
 
-  '@netlify/vite-plugin@3.2.0(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)':
+  '@netlify/vite-plugin@3.2.0(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)':
     dependencies:
-      '@netlify/dev': 5.2.9(@types/node@26.6.12)(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)
+      '@netlify/dev': 5.2.9(@types/node@26.6.12)(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)
       '@netlify/dev-utils': 6.1.2
       dedent: 1.7.2
       vite: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1)'
@@ -9315,7 +9315,7 @@ snapshots:
       - tsrs
       - unstorage
 
-  '@netlify/zip-it-and-ship-it@16.8.0(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)':
+  '@netlify/zip-it-and-ship-it@16.8.0(bare-buffer@3.7.4)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)':
     dependencies:
       '@babel/parser': 7.29.20
       '@babel/types': 7.29.20
@@ -9340,7 +9340,7 @@ snapshots:
       normalize-path: 3.0.0
       p-map: 7.1.2
       path-exists: 5.0.0
-      precinct: 12.3.2(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)
+      precinct: 12.3.2(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)
       require-package-name: 2.0.1
       resolve: 2.0.0-next.7
       semver: 7.8.6
@@ -10271,9 +10271,9 @@ snapshots:
       - csstype
       - utf-8-validate
 
-  '@tanstack/eslint-plugin-query@5.109.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)':
+  '@tanstack/eslint-plugin-query@5.109.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)':
     dependencies:
-      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)
+      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
@@ -10282,9 +10282,9 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@tanstack/eslint-plugin-router@1.163.1(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)':
+  '@tanstack/eslint-plugin-router@1.163.1(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)':
     dependencies:
-      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)
+      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
     transitivePeerDependencies:
       - '@typescript/native'
@@ -10492,9 +10492,9 @@ snapshots:
       - '@types/react'
       - react-dom
 
-  '@tanstack/react-virtual@3.15.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-virtual@3.15.7(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/virtual-core': 3.22.4
+      '@tanstack/virtual-core': 3.22.5
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -10503,8 +10503,8 @@ snapshots:
       '@tanstack/history': 1.162.6
       cookie-es: 3.1.1
       isbot: 5.2.6
-      seroval: 1.9.12
-      seroval-plugins: 1.9.1(seroval@1.9.12)
+      seroval: 1.9.13
+      seroval-plugins: 1.9.1(seroval@1.9.13)
 
   '@tanstack/router-devtools-core@1.168.7(@tanstack/router-core@1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501))(csstype@3.2.4)':
     dependencies:
@@ -10577,7 +10577,7 @@ snapshots:
       '@tanstack/router-core': 1.173.1(patch_hash=622ccfe873fd929bf6aa3f7ec7c35eef0c108609c8c4e9885d9b60bff8c1a501)
       '@tanstack/start-fn-stubs': 1.162.1
       '@tanstack/start-storage-context': 1.167.44
-      seroval: 1.9.12
+      seroval: 1.9.13
 
   '@tanstack/start-fn-stubs@1.162.1': {}
 
@@ -10596,7 +10596,7 @@ snapshots:
       lightningcss: 1.33.0
       pathe: 2.0.3
       picomatch: 4.0.7
-      seroval: 1.9.12
+      seroval: 1.9.13
       source-map: 0.7.6
       srvx: 1.0.10
       tinyglobby: 0.2.17
@@ -10627,7 +10627,7 @@ snapshots:
       '@tanstack/start-storage-context': 1.167.44
       cookie-es: 3.1.1
       fetchdts: 0.2.2
-      seroval: 1.9.12
+      seroval: 1.9.13
 
   '@tanstack/start-storage-context@1.167.44':
     dependencies:
@@ -10641,7 +10641,7 @@ snapshots:
 
   '@tanstack/virtual-core@3.22.0': {}
 
-  '@tanstack/virtual-core@3.22.4': {}
+  '@tanstack/virtual-core@3.22.5': {}
 
   '@tanstack/virtual-file-routes@1.162.1': {}
 
@@ -10683,49 +10683,49 @@ snapshots:
   '@tsrs/darwin-arm64@7.1.0':
     optional: true
 
-  '@tsrs/darwin-arm64@7.1.1':
+  '@tsrs/darwin-arm64@7.1.2':
     optional: true
 
   '@tsrs/darwin-x64@7.1.0':
     optional: true
 
-  '@tsrs/darwin-x64@7.1.1':
+  '@tsrs/darwin-x64@7.1.2':
     optional: true
 
   '@tsrs/linux-arm64-gnu@7.1.0':
     optional: true
 
-  '@tsrs/linux-arm64-gnu@7.1.1':
+  '@tsrs/linux-arm64-gnu@7.1.2':
     optional: true
 
   '@tsrs/linux-arm64-musl@7.1.0':
     optional: true
 
-  '@tsrs/linux-arm64-musl@7.1.1':
+  '@tsrs/linux-arm64-musl@7.1.2':
     optional: true
 
   '@tsrs/linux-x64-gnu@7.1.0':
     optional: true
 
-  '@tsrs/linux-x64-gnu@7.1.1':
+  '@tsrs/linux-x64-gnu@7.1.2':
     optional: true
 
   '@tsrs/linux-x64-musl@7.1.0':
     optional: true
 
-  '@tsrs/linux-x64-musl@7.1.1':
+  '@tsrs/linux-x64-musl@7.1.2':
     optional: true
 
   '@tsrs/win32-arm64@7.1.0':
     optional: true
 
-  '@tsrs/win32-arm64@7.1.1':
+  '@tsrs/win32-arm64@7.1.2':
     optional: true
 
   '@tsrs/win32-x64@7.1.0':
     optional: true
 
-  '@tsrs/win32-x64@7.1.1':
+  '@tsrs/win32-x64@7.1.2':
     optional: true
 
   '@tybys/wasm-util@0.10.5':
@@ -10893,7 +10893,7 @@ snapshots:
 
   '@typescript-eslint/types@8.76.0': {}
 
-  '@typescript-eslint/typescript-estree@8.76.0(@typescript/typescript6@6.0.2)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)':
+  '@typescript-eslint/typescript-estree@8.76.0(@typescript/typescript6@6.0.2)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)':
     dependencies:
       '@typescript-eslint/project-service': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@7.2.0)
       '@typescript-eslint/tsconfig-utils': 8.76.0(@typescript/typescript6@6.0.2)
@@ -10907,11 +10907,11 @@ snapshots:
       typescript: '@typescript/typescript6@6.0.2'
     optionalDependencies:
       '@typescript/native': typescript@7.1.0-dev.20261202.1
-      tsrs: 7.1.1
+      tsrs: 7.1.2
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/typescript-estree@8.76.0(supports-color@7.2.0)(tsrs@7.1.1)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1)':
+  '@typescript-eslint/typescript-estree@8.76.0(supports-color@7.2.0)(tsrs@7.1.2)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1)':
     dependencies:
       '@typescript-eslint/project-service': 8.76.0(supports-color@7.2.0)(typescript@5.9.3)
       '@typescript-eslint/tsconfig-utils': 8.76.0(typescript@5.9.3)
@@ -10925,16 +10925,16 @@ snapshots:
       typescript: 5.9.3
     optionalDependencies:
       '@typescript/native': typescript@7.1.0-dev.20261202.1
-      tsrs: 7.1.1
+      tsrs: 7.1.2
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)':
+  '@typescript-eslint/utils@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)':
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
       '@typescript-eslint/scope-manager': 8.76.0
       '@typescript-eslint/types': 8.76.0
-      '@typescript-eslint/typescript-estree': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1)
+      '@typescript-eslint/typescript-estree': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
       typescript: '@typescript/typescript6@6.0.2'
     transitivePeerDependencies:
@@ -11846,9 +11846,9 @@ snapshots:
 
   detective-stylus@5.0.1: {}
 
-  detective-typescript@14.1.2(supports-color@7.2.0)(tsrs@7.1.1)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1):
+  detective-typescript@14.1.2(supports-color@7.2.0)(tsrs@7.1.2)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1):
     dependencies:
-      '@typescript-eslint/typescript-estree': 8.76.0(supports-color@7.2.0)(tsrs@7.1.1)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1)
+      '@typescript-eslint/typescript-estree': 8.76.0(supports-color@7.2.0)(tsrs@7.1.2)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1)
       ast-module-types: 6.0.2
       node-source-walk: 7.0.2
       typescript: 5.9.3
@@ -11857,7 +11857,7 @@ snapshots:
       - supports-color
       - tsrs
 
-  detective-vue2@2.3.0(supports-color@7.2.0)(tsrs@7.1.1)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1):
+  detective-vue2@2.3.0(supports-color@7.2.0)(tsrs@7.1.2)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1):
     dependencies:
       '@dependents/detective-less': 5.0.3
       '@vue/compiler-sfc': 3.5.47
@@ -11865,7 +11865,7 @@ snapshots:
       detective-sass: 6.0.2
       detective-scss: 5.0.2
       detective-stylus: 5.0.1
-      detective-typescript: 14.1.2(supports-color@7.2.0)(tsrs@7.1.1)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1)
+      detective-typescript: 14.1.2(supports-color@7.2.0)(tsrs@7.1.2)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1)
       typescript: 5.9.3
     transitivePeerDependencies:
       - '@typescript/native'
@@ -14191,7 +14191,7 @@ snapshots:
     dependencies:
       xtend: 4.0.2
 
-  precinct@12.3.2(supports-color@7.2.0)(tsrs@7.1.1)(typescript@7.1.0-dev.20261202.1):
+  precinct@12.3.2(supports-color@7.2.0)(tsrs@7.1.2)(typescript@7.1.0-dev.20261202.1):
     dependencies:
       '@dependents/detective-less': 5.0.3
       commander: 12.1.0
@@ -14202,8 +14202,8 @@ snapshots:
       detective-sass: 6.0.2
       detective-scss: 5.0.2
       detective-stylus: 5.0.1
-      detective-typescript: 14.1.2(supports-color@7.2.0)(tsrs@7.1.1)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1)
-      detective-vue2: 2.3.0(supports-color@7.2.0)(tsrs@7.1.1)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1)
+      detective-typescript: 14.1.2(supports-color@7.2.0)(tsrs@7.1.2)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1)
+      detective-vue2: 2.3.0(supports-color@7.2.0)(tsrs@7.1.2)(typescript@5.9.3)(typescript@7.1.0-dev.20261202.1)
       module-definition: 6.0.2
       node-source-walk: 7.0.2
       postcss: 8.5.35
@@ -14629,13 +14629,13 @@ snapshots:
     dependencies:
       seroval: 1.6.12
 
-  seroval-plugins@1.9.1(seroval@1.9.12):
+  seroval-plugins@1.9.1(seroval@1.9.13):
     dependencies:
-      seroval: 1.9.12
+      seroval: 1.9.13
 
   seroval@1.6.12: {}
 
-  seroval@1.9.12: {}
+  seroval@1.9.13: {}
 
   set-cookie-parser@3.2.3: {}
 
@@ -15081,16 +15081,16 @@ snapshots:
       '@tsrs/win32-arm64': 7.1.0
       '@tsrs/win32-x64': 7.1.0
 
-  tsrs@7.1.1:
+  tsrs@7.1.2:
     optionalDependencies:
-      '@tsrs/darwin-arm64': 7.1.1
-      '@tsrs/darwin-x64': 7.1.1
-      '@tsrs/linux-arm64-gnu': 7.1.1
-      '@tsrs/linux-arm64-musl': 7.1.1
-      '@tsrs/linux-x64-gnu': 7.1.1
-      '@tsrs/linux-x64-musl': 7.1.1
-      '@tsrs/win32-arm64': 7.1.1
-      '@tsrs/win32-x64': 7.1.1
+      '@tsrs/darwin-arm64': 7.1.2
+      '@tsrs/darwin-x64': 7.1.2
+      '@tsrs/linux-arm64-gnu': 7.1.2
+      '@tsrs/linux-arm64-musl': 7.1.2
+      '@tsrs/linux-x64-gnu': 7.1.2
+      '@tsrs/linux-x64-musl': 7.1.2
+      '@tsrs/win32-arm64': 7.1.2
+      '@tsrs/win32-x64': 7.1.2
 
   type-check@0.4.0:
     dependencies:
