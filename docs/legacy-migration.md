@@ -227,7 +227,8 @@ keyset's ID cannot be changed. Each run:
   to the base vendor and no listing uses them.
 - Deletes imported keysets that no longer exist in the legacy data. A keyset
   whose legacy record still exists but is rejected, including one that fails
-  validation, is kept.
+  validation, is kept. A keyset deleted in the app returns on the next run while
+  its legacy record exists, so delete it on the legacy site too.
 - Raises and deletes [review issues](#rejected-records-and-review-issues) and
   replaces the [held legacy saved sets](data-authorization.md#legacy-saved-sets).
 

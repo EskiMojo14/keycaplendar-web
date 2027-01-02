@@ -360,8 +360,8 @@ request without waiting for a token refresh.
   eligible. Removing a linked designer record
   requires an admin to unlink its Auth account first.
 - **Designer:** is derived from a private link between one Auth user and one
-  designer record. Designers can update and delete keysets that list them as a
-  designer. They create keysets through an RPC that also creates their
+  designer record. Designers can update keysets that list them as a
+  designer, but only editors and admins can delete them. They create keysets through an RPC that also creates their
   designer-keyset relationship in the same transaction.
 - **Other signed-in users:** can read public catalog data but cannot mutate it.
 
@@ -792,6 +792,34 @@ the address, and only someone who can receive mail there can sign in to it.
   an account, which delivers them.
 - Rows are kept indefinitely. Renaming a keyset keeps its rows, and deleting
   one removes them.
+
+## Deleting keysets
+
+Editors and admins can delete a keyset from its details page, after a
+confirmation. The `delete_keyset` RPC also removes everything attached to it,
+including other people's saved sets and its place in their collections, and
+returns an ID that the snackbar's **Undo** passes to `restore_keyset`. Deleting is for entries that
+shouldn't exist; a cancelled set keeps its entry, with the cancelled status.
+
+Before deleting, the RPC copies the keyset's rows from every table to
+`private.deleted_keysets`, which has no grants because it holds other people's
+saved sets. Restoring inserts the same rows again, keeping their IDs and times.
+Only the editor who deleted a keyset can restore it, once, within a day. The
+app keeps the ID only in the snackbar, so dismissing it or reloading the page
+gives up the chance to undo there.
+
+- Saved sets and collection items are left out if their account or collection
+  has since been deleted.
+- Restoring fails, changing nothing, if something else the keyset needs, such as its
+  profile, a designer, or a vendor, has since been renamed or deleted.
+- Copies over a day old are removed by the next deletion.
+- Deleting with the `keysets` table directly, as the legacy import does, keeps
+  no copy.
+- Deleting a keyset leaves its images in storage.
+
+A new table that references `keysets` or `listings` must be added to both
+functions. `keyset_deletion_test.sql` fails for tables that reference `keysets`
+until it covers them.
 
 ## Custom collections
 
