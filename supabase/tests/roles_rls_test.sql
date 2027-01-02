@@ -171,11 +171,10 @@ SELECT is_empty(
 );
 
 SET LOCAL request.jwt.claim.sub = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
-SELECT results_eq(
+SELECT is_empty(
   $$DELETE FROM public.keysets
     WHERE id = 'designer-keyset' RETURNING id$$,
-  ARRAY['designer-keyset'],
-  'a designer can delete a keyset they designed'
+  'a designer cannot delete a keyset they designed'
 );
 
 SET LOCAL request.jwt.claim.sub = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
