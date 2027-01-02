@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(48);
+SELECT plan(49);
 
 INSERT INTO public.profiles (name) VALUES ('Statistics Test');
 INSERT INTO public.profiles (name, cherry) VALUES ('Statistics Cherry', true);
@@ -411,8 +411,9 @@ SELECT results_eq(
 
 -- Far enough ahead that a window from 2099 holds only this set.
 INSERT INTO public.materials (name) VALUES ('Statistics Material');
-INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, square_thumbnail, details, material)
-VALUES ('stats-cherry', 'Statistics Cherry', 'Future', '2099-01-01', '2099-02-01', 'day', '', '', '', 'Statistics Material');
+INSERT INTO public.manufacturers (name) VALUES ('Statistics Cherry Maker');
+INSERT INTO public.keysets (id, profile, colorway, ic_date, gb_launch, gb_launch_precision, thumbnail, square_thumbnail, details, material, manufacturer)
+VALUES ('stats-cherry', 'Statistics Cherry', 'Future', '2099-01-01', '2099-02-01', 'day', '', '', '', 'Statistics Material', 'Statistics Cherry Maker');
 INSERT INTO public.designs (keyset_id, designer_name) VALUES ('stats-cherry', 'stats-one');
 WITH listing AS (
   INSERT INTO public.listings (keyset_id, vendor_name)
@@ -453,36 +454,51 @@ SELECT results_eq(
   'excluding a material keeps sets without a known material'
 );
 
+-- 'stats-canceled' has no known manufacturer.
+SELECT results_eq(
+  $$SELECT id FROM public.statistics_keysets(
+      p_manufacturers => ARRAY['Statistics Cherry Maker'], p_exclude_manufacturers => true
+    ) WHERE id IN ('stats-cherry', 'stats-closed', 'stats-canceled') ORDER BY id$$,
+  ARRAY['stats-canceled', 'stats-closed'],
+  'excluding a manufacturer keeps other manufacturers and sets without a known one'
+);
+
 -- Each statistic passes every exclusion on, so none leaves a row.
 SELECT is_empty(
-  $$WITH selections(profiles, cherry, materials) AS (
-      VALUES (ARRAY['Statistics Cherry'], NULL::boolean, NULL::text[]), (NULL, false, NULL),
-        (NULL, NULL, ARRAY['Statistics Material'])
+  $$WITH selections(profiles, cherry, materials, manufacturers) AS (
+      VALUES (ARRAY['Statistics Cherry'], NULL::boolean, NULL::text[], NULL::text[]), (NULL, false, NULL, NULL),
+        (NULL, NULL, ARRAY['Statistics Material'], NULL), (NULL, NULL, NULL, ARRAY['Statistics Cherry Maker'])
     )
     SELECT 'status' FROM selections, public.statistics_status(
       p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
-      p_materials => materials, p_exclude_materials => true)
+      p_materials => materials, p_exclude_materials => true,
+      p_manufacturers => manufacturers, p_exclude_manufacturers => true)
     UNION ALL
     SELECT 'timeline' FROM selections, public.statistics_timeline(
       'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
-      p_materials => materials, p_exclude_materials => true)
+      p_materials => materials, p_exclude_materials => true,
+      p_manufacturers => manufacturers, p_exclude_manufacturers => true)
     UNION ALL
     SELECT 'durations' FROM selections, public.statistics_durations(
       'gb', p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
-      p_materials => materials, p_exclude_materials => true)
+      p_materials => materials, p_exclude_materials => true,
+      p_manufacturers => manufacturers, p_exclude_manufacturers => true)
     UNION ALL
     SELECT 'shipped' FROM selections, public.statistics_shipped(
       p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
-      p_materials => materials, p_exclude_materials => true)
+      p_materials => materials, p_exclude_materials => true,
+      p_manufacturers => manufacturers, p_exclude_manufacturers => true)
     UNION ALL
     SELECT 'regions' FROM selections, public.statistics_regions(
       p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
-      p_materials => materials, p_exclude_materials => true)
+      p_materials => materials, p_exclude_materials => true,
+      p_manufacturers => manufacturers, p_exclude_manufacturers => true)
     UNION ALL
     SELECT 'vendors' FROM selections, public.statistics_vendors(
       p_from => '2099-01-01', p_profiles => profiles, p_exclude_profiles => true, p_cherry => cherry,
-      p_materials => materials, p_exclude_materials => true)$$,
-  'every statistic applies the profile, Cherry and material exclusions'
+      p_materials => materials, p_exclude_materials => true,
+      p_manufacturers => manufacturers, p_exclude_manufacturers => true)$$,
+  'every statistic applies the profile, Cherry, material and manufacturer exclusions'
 );
 
 SELECT results_eq(
