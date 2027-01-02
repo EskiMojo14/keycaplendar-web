@@ -78,7 +78,8 @@ dialog is open. Dismiss an individual queued message with
 
 Copy controls use [`useCopyText`](../src/shared/hooks/use-copy-text.ts), which
 dismisses the previous copy's message before showing the next, so outdated
-confirmations don't queue up.
+confirmations don't queue up. Deleting a collection likewise replaces the messages
+about earlier deletions, so Undo always applies to the latest one.
 
 Each message plays a [sound](sounds.md) once, when it is first shown. `sound`
 defaults to `"notification"`; use `"error"` for failures or `"none"` when
@@ -123,6 +124,8 @@ snackbars. The sign-in button becomes available for retry; diagnostic details
 are logged rather than exposed in the message. Sign-out preserves the Supabase
 SDK's local-session behavior: this device is signed out even if the subsequent
 server-side revocation request fails.
+Signing out or switching accounts clears the queue, as messages can name the
+previous account's private data and their actions are for that account.
 Callback failures remain inline on the sign-in page, where the error and retry
 option need to stay visible after navigation. Keep field-specific validation
 errors inline rather than moving them into snackbars.

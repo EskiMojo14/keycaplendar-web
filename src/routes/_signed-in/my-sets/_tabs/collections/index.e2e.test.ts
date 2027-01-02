@@ -4,6 +4,7 @@ import * as formCopy from "#/routes/(keysets)/-components/collection-form/copy";
 import { KeysetDetailPages } from "#/routes/(keysets)/keysets/$id.{-$displayName}.e2e.model";
 import * as detailCopy from "#/routes/(keysets)/keysets/-components/detail-actions/copy";
 import { ProfileDialog } from "#/routes/-components/profile-dialog/index.e2e.model";
+import { NotFoundPage } from "#/routes/__root.e2e.model";
 import { SharedCollectionPage } from "#/routes/collections/$token.e2e.model";
 import * as shareCopy from "#/shared/components/buttons/share-button/copy";
 import { NavigationBar } from "#/shared/components/navigation-rail/index.e2e.model";
@@ -27,6 +28,7 @@ const test = createTest({
   appBar: AppBar,
   snackbar: Snackbar,
   profileDialog: ProfileDialog,
+  notFoundPage: NotFoundPage,
 })
   .extend(authenticationFixtures)
   .extend(supabaseFixtures);
@@ -268,15 +270,96 @@ test("deleting and undoing recover when the collection has already changed", asy
   await expect(snackbar.getMessage(copy.deletion.restored(name))).toBeVisible();
   await expect(collectionsPage.getItem(name)).toBeVisible();
 
-  // Reloading clears the last message, which the next would otherwise wait behind.
-  await collectionsPage.goto();
-  await page.waitForLoadState("networkidle");
   await collectionsPage.delete(name);
   await expect(snackbar.getMessage(copy.deletion.deleted(name))).toBeVisible();
   await setDeletedAt(new Date(Date.now() - 25 * 60 * 60 * 1000));
   await snackbar.getAction(copy.deletion.undo).click();
   await expect(snackbar.getMessage(copy.deletion.restoreExpired(name))).toBeVisible();
   await expect(collectionsPage.emptyTitle).toBeVisible();
+});
+
+test("undoing a deletion from the collection's own pages brings them back", async ({
+  page,
+  baseURL,
+  collectionsPage,
+  navigationBar,
+  appBar,
+  notFoundPage,
+  snackbar,
+  supabaseAdmin: admin,
+  testUser,
+}) => {
+  const name = "Wish list";
+  await admin
+    .from("user_metadata")
+    .update({ display_name: "Alex Morgan" })
+    .eq("user_id", testUser.id)
+    .throwOnError();
+  const shareToken = crypto.randomBytes(12).toString("base64url");
+  await admin
+    .from("collections")
+    .insert({ name, user_id: testUser.id, share_token: shareToken })
+    .throwOnError();
+  const sharedPage = new SharedCollectionPage(page, {
+    shareUrl: new URL(`/collections/${shareToken}`, baseURL).href,
+    name,
+  });
+
+  // Stay in the same document throughout, so that each page is cached before the deletion.
+  await sharedPage.goto();
+  await navigationBar.getLink("My Sets").click();
+  await collectionsPage.tab.click();
+  await collectionsPage.getLink(name).click();
+  await expect(appBar.title).toHaveText(name);
+  await page.goBack();
+  await collectionsPage.delete(name);
+  await expect(snackbar.getMessage(copy.deletion.deleted(name))).toBeVisible();
+
+  await page.goForward();
+  await expect(notFoundPage.heading).toBeVisible();
+  await snackbar.getAction(copy.deletion.undo).click();
+  await expect(appBar.title).toHaveText(name);
+
+  await page.goBack();
+  await collectionsPage.delete(name);
+  await expect(snackbar.getMessage(copy.deletion.deleted(name))).toBeVisible();
+  // Past the My Sets tab, to the shared page.
+  await page.evaluate(() => history.go(-2));
+  await expect(page).toHaveURL((url) => sharedPage.matchesUrl(url));
+  await expect(notFoundPage.heading).toBeVisible();
+  await snackbar.getAction(copy.deletion.undo).click();
+  await expect(appBar.title).toHaveText(name);
+});
+
+test("Undo applies to the latest deletion, and is gone after signing out", async ({
+  page,
+  collectionsPage,
+  appBar,
+  snackbar,
+  supabaseAdmin: admin,
+  testUser,
+}) => {
+  await admin
+    .from("collections")
+    .insert(["First", "Second"].map((name) => ({ name, user_id: testUser.id })))
+    .throwOnError();
+  await collectionsPage.goto();
+  await page.waitForLoadState("networkidle");
+
+  await collectionsPage.delete("First");
+  await expect(snackbar.getMessage(copy.deletion.deleted("First"))).toBeVisible();
+  await collectionsPage.delete("Second");
+  await expect(snackbar.getMessage(copy.deletion.deleted("Second"))).toBeVisible();
+  await snackbar.getAction(copy.deletion.undo).click();
+  await expect(collectionsPage.getItem("Second")).toBeVisible();
+  await expect(collectionsPage.getItem("First")).toBeHidden();
+
+  await collectionsPage.delete("Second");
+  await expect(snackbar.getMessage(copy.deletion.deleted("Second"))).toBeVisible();
+  await appBar.accountButton.click();
+  await appBar.signOut.click();
+  await expect(appBar.signIn).toBeAttached();
+  await expect(snackbar.surface).toBeHidden();
 });
 
 test("sharing from an outdated list keeps the link that is already shared", async ({

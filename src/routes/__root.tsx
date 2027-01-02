@@ -85,7 +85,7 @@ import { pageMetadata } from "#/shared/lib/metadata";
 import { isSeedPalette, paletteLink, type SeedPalette } from "#/shared/lib/palette/palette-link";
 import { getPreferences } from "#/shared/lib/preferences";
 import { queryWithBackgroundRefresh } from "#/shared/lib/query";
-import { showSnackbar } from "#/shared/lib/snackbar";
+import { showSnackbar, snackbarsCleared } from "#/shared/lib/snackbar";
 import { currentUtcDate, RenderUtcDateContext } from "#/shared/lib/utc-today";
 import type { AppStore } from "#/shared/store";
 import { useAppDispatch, useAppSelector } from "#/shared/store/hooks";
@@ -547,6 +547,7 @@ function resolveSessionAccount(
 export function RootLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { supabase, queryClient } = router.options.context;
+  const dispatch = useAppDispatch();
   const [session, setSession] = useState<BrowserSession>({ status: "unknown" });
   const { colorStyle } = useColorStyle();
   const { appBar, fab, routePalette, initialAccount, hideMobileNavigation, contentWidth, pane } =
@@ -616,6 +617,8 @@ export function RootLayout({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
       const user = nextSession?.user;
       const sessionChanged = user?.id !== currentUserId;
+      // Messages can name the previous account's private data, and their actions are for that account.
+      if (sessionChanged && currentUserId !== undefined) dispatch(snackbarsCleared());
       currentUserId = user?.id;
       setSession(
         user
@@ -660,7 +663,7 @@ export function RootLayout({ children }: { children: ReactNode }) {
       window.clearTimeout(refreshTimer);
       data.subscription.unsubscribe();
     };
-  }, [router, supabase, queryClient, initialAccount?.id]);
+  }, [router, supabase, queryClient, dispatch, initialAccount?.id]);
 
   return (
     <NavigationRailLayout

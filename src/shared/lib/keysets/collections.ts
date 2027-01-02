@@ -34,6 +34,8 @@ export function collectionKeysetsAccountKey(accountId: string | null) {
   return [keysetQueryRoots.collections, accountId] as const;
 }
 
+const sharedCollectionsKey = ["shared-collection"] as const;
+
 /** The public link to a shared collection. */
 export function collectionShareUrl(shareToken: string) {
   return new URL(`/collections/${shareToken}`, applicationOrigin).href;
@@ -121,6 +123,8 @@ function invalidateCollections(client: QueryClient, accountId: string) {
   return promiseAllKeyed({
     collections: client.invalidateQueries({ queryKey: collectionsAccountKey(accountId) }),
     keysets: client.invalidateQueries({ queryKey: collectionKeysetsAccountKey(accountId) }),
+    // Owners can open their own share links, which change with their collections.
+    shared: client.invalidateQueries({ queryKey: sharedCollectionsKey }),
   });
 }
 
@@ -315,7 +319,7 @@ export function setCollectionMembership(
 /** A collection's public details, or `null` if the link has never worked or no longer does. */
 export function sharedCollectionOptions(supabase: AppSupabaseClient, shareToken: string) {
   return queryOptions({
-    queryKey: ["shared-collection", shareToken] as const,
+    queryKey: [...sharedCollectionsKey, shareToken] as const,
     queryFn: async ({ signal }) => {
       const { data } = await supabase
         .rpc("shared_collection", { p_token: shareToken })
