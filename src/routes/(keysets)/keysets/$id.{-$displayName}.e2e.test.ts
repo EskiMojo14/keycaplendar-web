@@ -345,6 +345,17 @@ catalogueTest(
       })
       .eq("profile", profile)
       .throwOnError();
+    // Sales images have a carousel of their own before this one.
+    await admin
+      .from("sales_images")
+      .insert(
+        keysets.map(({ id }) => ({
+          keyset_id: id,
+          position: 0,
+          url: "https://example.test/sales.png",
+        })),
+      )
+      .throwOnError();
     const [first, second] = keysets.map((keyset) => keysetDetailPages.getKeyset(keyset));
     await page.goto(resultsUrl(profile));
     await searchPage.getResultLink(keysets[0]!).click();
