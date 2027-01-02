@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(54);
+SELECT plan(52);
 
 INSERT INTO auth.users (id, email)
 VALUES
@@ -116,7 +116,9 @@ SELECT results_eq(
   $$VALUES ('11111111-1111-1111-1111-111111111111'::uuid, 'keyboard', 'made-test-token1', 'collections-test-one')$$,
   'the new collection belongs to its creator and contains the keyset'
 );
+RESET ROLE;
 DELETE FROM public.collections WHERE name = 'Made with a set';
+SET LOCAL ROLE authenticated;
 SELECT throws_ok(
   $$SELECT public.create_collection('Unfinished', 'keyboard', NULL, 'collections-test-missing')$$,
   '23503', NULL, 'a collection cannot be created with an unknown keyset'
@@ -247,20 +249,6 @@ SELECT results_eq(
 );
 
 SET LOCAL request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
-INSERT INTO public.collections (id, name)
-VALUES ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'Temporary');
-INSERT INTO public.collection_keysets (collection_id, keyset_id)
-VALUES ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'collections-test-one');
-SELECT results_eq(
-  $$DELETE FROM public.collections WHERE id = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee' RETURNING name$$,
-  ARRAY['Temporary']::text[],
-  'an owner can delete a collection'
-);
-SELECT is_empty(
-  $$SELECT * FROM public.collection_keysets
-    WHERE collection_id = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee'$$,
-  'deleting a collection removes its items'
-);
 SELECT results_eq(
   $$SELECT id FROM public.keyset_results(p_collection => 'collections-test')$$,
   ARRAY['collections-test-one', 'collections-test-two']::text[],

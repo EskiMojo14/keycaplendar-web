@@ -824,8 +824,8 @@ Its runs are recorded in `cron.job_run_details`.
 - A profile, manufacturer, material, or region that a deleted keyset uses can't
   be deleted until the job removes the keyset, even though its count is zero. The
   same applies to a deleted keyset's only designer.
-- Deleting a vendor or a collection meanwhile removes its listings or items, so
-  they don't return when the keyset is restored.
+- Deleting a vendor meanwhile removes its listings, so they don't return when the
+  keyset is restored.
 - The secret key and `SECURITY DEFINER` functions bypass the policies, so they
   must leave out deleted keysets themselves, as `shared_collection` does.
 - Deleting a keyset leaves its images in storage.
@@ -840,8 +840,9 @@ until it covers them.
 `public.collections` stores named collections independently of the built-in
 saved-set categories. `public.collection_keysets` records their keysets; a
 collection can be empty, and a keyset can appear in multiple collections.
-Deleting an account or collection removes its collection items. Deleting a
-keyset removes its items, while renaming it preserves them.
+Deleting an account removes its collections and their items immediately, including
+[deleted collections](#deleting-collections). Removing a keyset for good removes its
+items, while renaming it preserves them.
 
 Authenticated users can manage only their own collections and items. A
 collection's nullable, unique `share_token` is unset by default, and neither
@@ -868,8 +869,8 @@ keyset from its detail page. There, **Save to collection** looks
 selected when any of them contains the keyset, and opens a list of the
 collections, saving each choice as it is made; **New collection** closes the list
 and opens the form in its place, and the new collection contains the keyset. A
-collection is private unless its owner chooses otherwise. Apart from creation, the
-browser reads and writes the tables directly under RLS, through [`collections.ts`](../src/shared/lib/keysets/collections.ts).
+collection is private unless its owner chooses otherwise. Apart from creation,
+deletion, and restoring, the browser reads and writes the tables directly under RLS, through [`collections.ts`](../src/shared/lib/keysets/collections.ts).
 
 A collection is shared at `/collections/<share token>`. Sharing stores a new
 random token of 16 URL-safe characters (96 bits) and **Stop sharing** clears it, so an old link never
@@ -893,6 +894,25 @@ account ID. Before sharing, both the **New collection** form and the
 confirmation for **Create share link** warn the owner and preview what visitors
 will see. Neither RPC exposes the owner's other collections or saved sets. Shared pages are not indexed or
 [cached by the CDN](server-responses.md#document-caching).
+
+### Deleting collections
+
+Owners can delete a collection after a confirmation, and undo it from a snackbar.
+This works like [deleting a keyset](#deleting-keysets): the `delete_collection` RPC
+sets `collections.deleted_at`, and `restore_collection` clears it within a day. Only
+the owner can call either for a collection, and no policy lets them remove the row
+or change `deleted_at` directly. Both raise `P0002` when there is no collection to
+change.
+
+Row-level security hides a deleted collection from its owner. The policies of
+`collection_keysets` look collections up as the caller, so its items are hidden and
+can't be changed either. Its share link stops working, and the same link works again
+once it is restored.
+
+The hourly `remove-deleted-collections` job removes collections deleted over a day
+ago, with their items. The secret key and `SECURITY DEFINER` functions bypass the
+policies, so they must leave out deleted collections themselves, as
+`shared_collection` and the import of [bought sets](#legacy-saved-sets) do.
 
 ## Initial admin
 
