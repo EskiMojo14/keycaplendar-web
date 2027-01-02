@@ -194,7 +194,11 @@ keyset's ID cannot be changed. Each run:
   site to legacy-owned columns are overwritten.
 - Writes the legacy sales graph to one row of `sales_images`, recorded in
   `private.legacy_keysets.sales_image_id`. Later runs update or remove only that
-  row, and leave sales images added by editors alone.
+  row, and leave sales images added by editors alone. Without a recorded row, the
+  import uses one that has the legacy URL or its stored copy, or a keyset's only
+  sales image the first time it is imported, as seeded keysets have no record.
+  Otherwise it adds a row, so an imported image that an editor deletes returns on
+  the next run that has it in the legacy data.
 - Copies each new or changed thumbnail, square thumbnail and sales graph to the
   `keyset-images` bucket's `thumbnails/`, `square-thumbnails/` and
   `sales-graphs/` folders, extracting thumbnails' seed colours as the keyset

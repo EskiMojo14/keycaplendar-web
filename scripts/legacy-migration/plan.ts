@@ -19,8 +19,16 @@ export type CurrentListing = ListingColumns & Pick<Tables<"listings">, "listing_
 
 export type CurrentPrice = Omit<KeysetPrice, "listing"> & Pick<Tables<"kit_prices">, "listing_id">;
 
-export interface CurrentKeyset extends KeysetColumns {
+export type CurrentSalesImage = Pick<Tables<"sales_images">, "id" | "url" | "third_party">;
+
+export interface CurrentKeyset extends Omit<
+  KeysetColumns,
+  "sales_graph" | "sales_graph_third_party"
+> {
   id: string;
+  sales_images: Array<CurrentSalesImage>;
+  /** The sales image recorded as the legacy one by an earlier run. */
+  sales_image_id: number | null;
   seed_color: string | null;
   material: string | null;
   designers: Array<string>;
@@ -102,10 +110,38 @@ export const imageColumns = {
 
 export type ImageColumn = keyof typeof imageColumns;
 
+/**
+ * Finds the sales image that holds a keyset's legacy one. Without a recorded image, such as when an
+ * editor has deleted it and added it again, one with the legacy URL or its stored copy is used. A
+ * keyset's first import also takes its only image, as catalogue seeds add theirs without a record.
+ */
+function findLegacySalesImage({
+  keyset,
+  source,
+  isImported,
+  isStoredCopy,
+}: {
+  keyset: Pick<CurrentKeyset, "sales_images" | "sales_image_id">;
+  /** The legacy sales graph's URL. */
+  source: string | null;
+  isImported: boolean;
+  isStoredCopy: (url: string, source: string, kind: KeysetImageKind) => boolean;
+}) {
+  const images = keyset.sales_images;
+  const recorded = images.find((image) => image.id === keyset.sales_image_id);
+  if (recorded || source === null) return recorded;
+  const match = images.find(
+    ({ url }) => url === source || isStoredCopy(url, source, imageColumns.sales_graph),
+  );
+  return match ?? (!isImported && images.length === 1 ? images[0] : undefined);
+}
+
 export interface KeysetWrite {
   keysetId: string;
   isNew: boolean;
   columns: KeysetColumns;
+  /** The stored sales image to replace with the legacy one, or `null` to add another. */
+  salesImage: CurrentSalesImage | null;
   /**
    * Legacy image URLs still to be copied to storage, by column. Until an image
    * is copied, its column holds the legacy URL, or its existing copy if that is
@@ -167,17 +203,31 @@ export function planKeysetWrites({
 
   for (const keyset of imported) {
     const keysetId = keyset.id;
-    const existing = current.get(keysetId);
+    const found = current.get(keysetId);
+    const salesImage =
+      (found &&
+        findLegacySalesImage({
+          keyset: found,
+          source: keyset.columns.sales_graph,
+          isImported: importedIds.has(keysetId),
+          isStoredCopy,
+        })) ??
+      null;
+    const existing = found && {
+      ...found,
+      sales_graph: salesImage?.url ?? null,
+      sales_graph_third_party: salesImage?.third_party ?? null,
+    };
     const issues = [...keyset.issues];
     const columns = { ...keyset.columns };
     const imageSources: KeysetWrite["imageSources"] = {};
     for (const column of unsafeKeys(imageColumns)) {
       const source = keyset.columns[column];
       if (source === null) continue;
-      const stored = existing?.[column];
-      if (stored != null && isStoredCopy(stored, source, imageColumns[column])) {
-        columns[column] = stored;
-        if (!isCurrentCopy(stored, source, imageColumns[column])) imageSources[column] = source;
+      const url = existing?.[column];
+      if (url != null && isStoredCopy(url, source, imageColumns[column])) {
+        columns[column] = url;
+        if (!isCurrentCopy(url, source, imageColumns[column])) imageSources[column] = source;
       } else imageSources[column] = source;
     }
     // An editor may have picked the seed colour, so another copy of the same thumbnail keeps it.
@@ -235,6 +285,7 @@ export function planKeysetWrites({
       existing &&
       importedIds.has(keysetId) &&
       imagesCopied &&
+      existing.sales_image_id === (salesImage?.id ?? null) &&
       !changedColumns.length &&
       !designersChanged &&
       !listingsChanged &&
@@ -249,6 +300,7 @@ export function planKeysetWrites({
       keysetId,
       isNew: !existing,
       columns,
+      salesImage,
       imageSources,
       seedColor: newThumbnail ? null : (existing?.seed_color ?? null),
       designers: keyset.designers,
