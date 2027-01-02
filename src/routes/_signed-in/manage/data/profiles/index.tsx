@@ -10,11 +10,7 @@ import { getAllManufacturers } from "#/routes/_signed-in/manage/data/manufacture
 import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-query";
 import { ProfileDialogs } from "#/routes/_signed-in/manage/data/profiles/-components/form";
 import { ProfileList } from "#/routes/_signed-in/manage/data/profiles/-components/list";
-import {
-  getAllProfiles,
-  profileSelectors,
-  deleteProfile,
-} from "#/routes/_signed-in/manage/data/profiles/-query";
+import { getAllProfiles, deleteProfile } from "#/routes/_signed-in/manage/data/profiles/-query";
 import { pageMetadata } from "#/shared/lib/metadata";
 import { preloadQuery } from "#/shared/lib/query";
 
@@ -55,10 +51,7 @@ export const Route = createFileRoute("/_signed-in/manage/data/profiles/")({
 // oxlint-disable-next-line react/only-export-components
 function RouteComponent() {
   const { supabase } = Route.useRouteContext();
-  const profiles = useSuspenseQuery({
-    ...getAllProfiles(supabase),
-    select: profileSelectors.selectAll,
-  });
+  const profiles = useSuspenseQuery(getAllProfiles(supabase));
   return (
     <>
       <DataPage

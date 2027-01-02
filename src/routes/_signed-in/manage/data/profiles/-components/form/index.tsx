@@ -18,7 +18,6 @@ import { getAllMaterials } from "#/routes/_signed-in/manage/data/materials/-quer
 import * as copy from "#/routes/_signed-in/manage/data/profiles/-copy";
 import {
   getAllProfiles,
-  profileSelectors,
   saveProfile,
   type Profile,
 } from "#/routes/_signed-in/manage/data/profiles/-query";
@@ -266,7 +265,7 @@ export function ProfileDialogs({ onClose = focusEmptyAction }: ProfileDialogsPro
     <DataDialogs
       modal="profile"
       query={getAllProfiles(supabase)}
-      find={profileSelectors.selectById}
+      find={(profiles, name) => profiles.find((profile) => profile.name === name)}
       copy={copy}
       onClose={onClose}
     >
