@@ -1,3 +1,4 @@
+import { PostgrestError } from "@supabase/supabase-js";
 import {
   useMutation,
   type UseMutationOptions,
@@ -56,7 +57,14 @@ export function DataPage<TItem, TResult>({
     onError: (error, name) => {
       console.error(`Could not delete ${modal}`, error);
       dispatch(
-        showSnackbar({ message: copy.deleteError(name), showCloseButton: true, sound: "error" }),
+        showSnackbar({
+          message:
+            error instanceof PostgrestError && error.code === "23503"
+              ? `${copy.deleteError(name)} ${dataCopy.stillInUse}`
+              : copy.deleteError(name),
+          showCloseButton: true,
+          sound: "error",
+        }),
       );
     },
   });

@@ -356,6 +356,7 @@ export type Database = {
         Row: {
           colorway: string;
           created_at: string;
+          deleted_at: string | null;
           details: string;
           editor_version: string;
           eta: string | null;
@@ -388,6 +389,7 @@ export type Database = {
         Insert: {
           colorway: string;
           created_at?: string;
+          deleted_at?: string | null;
           details: string;
           editor_version?: string;
           eta?: string | null;
@@ -419,6 +421,7 @@ export type Database = {
         Update: {
           colorway?: string;
           created_at?: string;
+          deleted_at?: string | null;
           details?: string;
           editor_version?: string;
           eta?: string | null;
@@ -1143,7 +1146,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Database["public"]["Enums"]["account_role"][];
       };
-      delete_keyset: { Args: { p_id: string }; Returns: string };
+      delete_keyset: { Args: { p_id: string }; Returns: undefined };
       designer_management_list: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1237,7 +1240,7 @@ export type Database = {
         Returns: undefined;
       };
       listing_vendors: { Args: Record<PropertyKey, never>; Returns: string[] };
-      restore_keyset: { Args: { p_deletion_id: string }; Returns: undefined };
+      restore_keyset: { Args: { p_id: string }; Returns: undefined };
       revoke_editor: { Args: { target_user_id: string }; Returns: undefined };
       save_keyset_form_checked: {
         Args: { p_expected_version?: string; p_form: Json; p_id?: string };

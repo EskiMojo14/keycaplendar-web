@@ -5,6 +5,8 @@ export const loadMore = "Load more results";
 export const allResultsLoaded = "All results loaded";
 export const edit = "Edit";
 export const deleteAction = "Delete";
+/** Follows a deletion error, since a deleted keyset isn't included in the counts. */
+export const stillInUse = "It’s still in use, which can include keysets deleted in the last day.";
 export const editLabel = (name: string) => `Edit ${name}`;
 export const deleteLabel = (name: string) => `Delete ${name}`;
 export const cancel = "Cancel";

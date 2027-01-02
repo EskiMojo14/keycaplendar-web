@@ -1,167 +1,203 @@
--- Designers can still edit their own keysets, but only editors can delete one.
-DROP POLICY "Editors and designers can delete keysets" ON public.keysets;
-CREATE POLICY "Editors and admins can delete keysets"
-  ON public.keysets FOR DELETE TO authenticated
+SET LOCAL lock_timeout = '5s';
+
+-- A keyset with a deletion time is hidden from everyone, and can be restored
+-- until the job at the end of this migration removes it.
+ALTER TABLE public.keysets ADD COLUMN deleted_at timestamptz;
+CREATE INDEX keysets_deleted_at_idx ON public.keysets USING btree (deleted_at)
+  WHERE deleted_at IS NOT NULL;
+
+ALTER POLICY "Public read access" ON public.keysets
+  USING (deleted_at IS NULL);
+
+-- Designers can edit their own keysets, but checking the deletion time here leaves
+-- delete_keyset and restore_keyset as the only ways to change it.
+ALTER POLICY "Editors and designers can update keysets" ON public.keysets
   USING (
-    (SELECT private.has_any_role(ARRAY['admin', 'editor']::private.app_role[]))
+    deleted_at IS NULL AND (
+      (SELECT private.has_any_role(ARRAY['admin', 'editor']::private.app_role[]))
+      OR (SELECT private.is_keyset_designer(id))
+    )
+  )
+  WITH CHECK (
+    deleted_at IS NULL AND (
+      (SELECT private.has_any_role(ARRAY['admin', 'editor']::private.app_role[]))
+      OR (SELECT private.is_keyset_designer(id))
+    )
   );
+DROP POLICY "Editors and designers can delete keysets" ON public.keysets;
 
--- Everything a deletion removed, kept for a day so that it can be undone. This
--- includes other people's saved sets, so only the functions below can read it.
-CREATE TABLE private.deleted_keysets (
-  id         uuid        NOT NULL DEFAULT pg_catalog.gen_random_uuid(),
-  deleted_by uuid        NOT NULL,
-  deleted_at timestamptz NOT NULL DEFAULT pg_catalog.now(),
-  snapshot   jsonb       NOT NULL,
-  CONSTRAINT deleted_keysets_pkey PRIMARY KEY (id),
-  CONSTRAINT deleted_keysets_deleted_by_fkey FOREIGN KEY (deleted_by) REFERENCES auth.users(id) ON DELETE CASCADE
-);
-
-CREATE INDEX deleted_keysets_deleted_by_idx ON private.deleted_keysets USING btree (deleted_by);
-CREATE INDEX deleted_keysets_deleted_at_idx ON private.deleted_keysets USING btree (deleted_at);
-
-ALTER TABLE private.deleted_keysets
-  ENABLE ROW LEVEL SECURITY;
-
-REVOKE ALL ON TABLE private.deleted_keysets FROM PUBLIC, anon, authenticated, service_role;
-
--- Deletes a keyset, returning an ID that restore_keyset accepts. Runs as its
--- owner to read other people's saved sets, so it checks the caller's role itself.
--- A new table that references keysets must be added here and to restore_keyset.
-CREATE FUNCTION public.delete_keyset(p_id text)
-  RETURNS uuid
-  LANGUAGE plpgsql
-  SECURITY DEFINER
+-- These run as their owner because policies hide the deleted keysets themselves.
+-- Policies call them in a subquery, so each runs once per query, not once per row.
+CREATE FUNCTION private.deleted_keyset_ids()
+  RETURNS text[]
+  LANGUAGE sql
+  STABLE SECURITY DEFINER
   SET search_path TO ''
   AS $function$
-DECLARE
-  deletion_id uuid;
+  SELECT ARRAY(SELECT id FROM public.keysets WHERE deleted_at IS NOT NULL);
+$function$;
+
+CREATE FUNCTION private.deleted_listing_ids()
+  RETURNS bigint[]
+  LANGUAGE sql
+  STABLE SECURITY DEFINER
+  SET search_path TO ''
+  AS $function$
+  SELECT ARRAY(
+    SELECT listing.listing_id
+    FROM public.listings AS listing
+    JOIN public.keysets AS keyset ON keyset.id = listing.keyset_id
+    WHERE keyset.deleted_at IS NOT NULL
+  );
+$function$;
+
+REVOKE ALL ON FUNCTION private.deleted_keyset_ids() FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION private.deleted_listing_ids() FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.deleted_keyset_ids() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.deleted_listing_ids() TO anon, authenticated;
+
+-- Hides everything attached to a deleted keyset, so that counts leave it out too.
+ALTER POLICY "Public read access" ON public.designs
+  USING (keyset_id <> ALL ((SELECT private.deleted_keyset_ids())::text[]));
+ALTER POLICY "Public read access" ON public.keyset_colors
+  USING (keyset_id <> ALL ((SELECT private.deleted_keyset_ids())::text[]));
+ALTER POLICY "Public read access" ON public.listings
+  USING (keyset_id <> ALL ((SELECT private.deleted_keyset_ids())::text[]));
+ALTER POLICY "Public read access" ON public.kit_prices
+  USING (keyset_id <> ALL ((SELECT private.deleted_keyset_ids())::text[]));
+ALTER POLICY "Public read access" ON public.sales_images
+  USING (keyset_id <> ALL ((SELECT private.deleted_keyset_ids())::text[]));
+ALTER POLICY "Public read access" ON public.listing_regions
+  USING (listing_id <> ALL ((SELECT private.deleted_listing_ids())::bigint[]));
+ALTER POLICY user_keysets_select_own ON public.user_keysets
+  USING (
+    user_id = (SELECT auth.uid())
+    AND keyset_id <> ALL ((SELECT private.deleted_keyset_ids())::text[])
+  );
+ALTER POLICY collection_keysets_select_own ON public.collection_keysets
+  USING (
+    collection_id IN (SELECT id FROM public.collections WHERE user_id = (SELECT auth.uid()))
+    AND keyset_id <> ALL ((SELECT private.deleted_keyset_ids())::text[])
+  );
+-- An issue can be about a vendor or designer instead, which leaves both IDs null.
+ALTER POLICY "Editors and admins can read catalog review issues" ON public.catalog_review_issues
+  USING (
+    (SELECT private.has_any_role(ARRAY['admin', 'editor']::private.app_role[]))
+    AND (keyset_id = ANY ((SELECT private.deleted_keyset_ids())::text[])) IS NOT TRUE
+    AND (listing_id = ANY ((SELECT private.deleted_listing_ids())::bigint[])) IS NOT TRUE
+  );
+
+-- The next two functions run as their owner, so policies don't filter their rows.
+CREATE OR REPLACE FUNCTION public.shared_collection(p_token text)
+ RETURNS TABLE(name text, icon collection_icon, keyset_ids text[], creator_name text, creator_avatar_url text, creator_avatar_path text, creator_avatar_color avatar_color)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT
+    collection.name,
+    collection.icon,
+    ARRAY(
+      SELECT item.keyset_id
+      FROM public.collection_keysets AS item
+      JOIN public.keysets AS keyset ON keyset.id = item.keyset_id
+      WHERE item.collection_id = collection.id AND keyset.deleted_at IS NULL
+      ORDER BY item.keyset_id
+    ),
+    metadata.display_name,
+    CASE WHEN metadata.display_name IS NOT NULL AND metadata.avatar_source = 'provider'
+      THEN nullif(btrim(owner.raw_user_meta_data->>'avatar_url'), '')
+    END,
+    CASE WHEN metadata.display_name IS NOT NULL THEN metadata.avatar_path END,
+    metadata.avatar_color
+  FROM public.collections AS collection
+  JOIN auth.users AS owner ON owner.id = collection.user_id
+  LEFT JOIN public.user_metadata AS metadata ON metadata.user_id = collection.user_id
+  WHERE collection.share_token = p_token;
+$function$;
+
+-- can_delete still counts deleted keysets, because restoring one needs its designer.
+CREATE OR REPLACE FUNCTION private.designer_management_list_private()
+ RETURNS TABLE(username text, created_at timestamp with time zone, keyset_count bigint, can_delete boolean)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
 BEGIN
-  IF NOT private.has_any_role(ARRAY['admin', 'editor']::private.app_role[]) THEN
-    RAISE EXCEPTION 'Only editors can delete keysets' USING ERRCODE = '42501';
+  IF (SELECT auth.uid()) IS NULL
+     OR NOT private.has_any_role(ARRAY['admin', 'editor']::private.app_role[]) THEN
+    RAISE EXCEPTION 'Only editors and admins can manage designers' USING ERRCODE = '42501';
   END IF;
 
-  -- Blocks new references to the keyset, so the snapshot can't miss one.
-  PERFORM 1 FROM public.keysets WHERE id = p_id FOR UPDATE;
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'The keyset does not exist' USING ERRCODE = 'P0002';
-  END IF;
-
-  DELETE FROM private.deleted_keysets
-  WHERE deleted_at <= pg_catalog.now() - interval '1 day';
-
-  -- Leaves out tables without rows, whose JSON null restore_keyset couldn't read.
-  INSERT INTO private.deleted_keysets (deleted_by, snapshot)
-  SELECT (SELECT auth.uid()), pg_catalog.jsonb_strip_nulls(pg_catalog.jsonb_build_object(
-    'keysets', (SELECT pg_catalog.jsonb_agg(t) FROM public.keysets AS t WHERE t.id = p_id),
-    'designs', (SELECT pg_catalog.jsonb_agg(t) FROM public.designs AS t WHERE t.keyset_id = p_id),
-    'keyset_colors', (SELECT pg_catalog.jsonb_agg(t) FROM public.keyset_colors AS t WHERE t.keyset_id = p_id),
-    'listings', (SELECT pg_catalog.jsonb_agg(t) FROM public.listings AS t WHERE t.keyset_id = p_id),
-    'listing_regions', (
-      SELECT pg_catalog.jsonb_agg(t) FROM public.listing_regions AS t
-      JOIN public.listings AS listing USING (listing_id)
-      WHERE listing.keyset_id = p_id
-    ),
-    'kit_prices', (SELECT pg_catalog.jsonb_agg(t) FROM public.kit_prices AS t WHERE t.keyset_id = p_id),
-    'sales_images', (SELECT pg_catalog.jsonb_agg(t) FROM public.sales_images AS t WHERE t.keyset_id = p_id),
-    'catalog_review_issues', (
-      SELECT pg_catalog.jsonb_agg(t) FROM public.catalog_review_issues AS t
-      WHERE t.keyset_id = p_id
-        OR t.listing_id IN (SELECT listing_id FROM public.listings WHERE keyset_id = p_id)
-    ),
-    'user_keysets', (SELECT pg_catalog.jsonb_agg(t) FROM public.user_keysets AS t WHERE t.keyset_id = p_id),
-    'collection_keysets', (SELECT pg_catalog.jsonb_agg(t) FROM public.collection_keysets AS t WHERE t.keyset_id = p_id),
-    'keyset_create_requests', (SELECT pg_catalog.jsonb_agg(t) FROM private.keyset_create_requests AS t WHERE t.keyset_id = p_id),
-    'legacy_keysets', (SELECT pg_catalog.jsonb_agg(t) FROM private.legacy_keysets AS t WHERE t.keyset_id = p_id),
-    'legacy_user_keysets', (SELECT pg_catalog.jsonb_agg(t) FROM private.legacy_user_keysets AS t WHERE t.keyset_id = p_id)
-  ))
-  RETURNING id INTO deletion_id;
-
-  DELETE FROM public.keysets WHERE id = p_id;
-  RETURN deletion_id;
+  RETURN QUERY
+  SELECT d.username, d.created_at, count(keyset.id),
+    NOT EXISTS (
+      SELECT 1 FROM private.designer_users AS link
+      WHERE link.designer_username = d.username
+    ) AND NOT EXISTS (
+      SELECT 1 FROM public.designs AS own
+      WHERE own.designer_name = d.username
+        AND NOT EXISTS (
+          SELECT 1 FROM public.designs AS other
+          WHERE other.keyset_id = own.keyset_id AND other.designer_name <> d.username
+        )
+    )
+  FROM public.designers AS d
+  LEFT JOIN public.designs AS assignment ON assignment.designer_name = d.username
+  LEFT JOIN public.keysets AS keyset
+    ON keyset.id = assignment.keyset_id AND keyset.deleted_at IS NULL
+  GROUP BY d.username, d.created_at;
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.delete_keyset(text) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.delete_keyset(text) TO authenticated;
-
--- Restoring a keyset puts back its update time, which this trigger would otherwise keep.
-CREATE OR REPLACE TRIGGER keysets_set_updated_at
-  BEFORE UPDATE ON public.keysets
-  FOR EACH ROW
-  WHEN (pg_catalog.current_setting('app.restoring_keyset', true) IS DISTINCT FROM 'on')
-  EXECUTE FUNCTION private.set_keyset_updated_at();
-
--- A claimed row was already delivered, so restoring one must not add back a saved
--- set that its owner has since removed.
-CREATE OR REPLACE TRIGGER route_legacy_user_keyset
-  BEFORE INSERT ON private.legacy_user_keysets
-  FOR EACH ROW
-  WHEN (NEW.claimed_at IS NULL)
-  EXECUTE FUNCTION private.route_legacy_user_keyset();
-
--- Undoes the caller's own deletion within a day, unless something the keyset
--- needs, such as its profile or a vendor, has been renamed or deleted since.
-CREATE FUNCTION public.restore_keyset(p_deletion_id uuid)
+CREATE FUNCTION public.delete_keyset(p_id text)
   RETURNS void
   LANGUAGE plpgsql
   SECURITY DEFINER
   SET search_path TO ''
   AS $function$
-DECLARE
-  saved jsonb;
-  restored public.keysets;
+BEGIN
+  IF NOT private.has_any_role(ARRAY['admin', 'editor']::private.app_role[]) THEN
+    RAISE EXCEPTION 'Only editors can delete keysets' USING ERRCODE = '42501';
+  END IF;
+
+  UPDATE public.keysets SET deleted_at = pg_catalog.now()
+  WHERE id = p_id AND deleted_at IS NULL;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The keyset does not exist' USING ERRCODE = 'P0002';
+  END IF;
+END;
+$function$;
+
+-- Refuses after a day even if the job hasn't removed the keyset yet.
+CREATE FUNCTION public.restore_keyset(p_id text)
+  RETURNS void
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path TO ''
+  AS $function$
 BEGIN
   IF NOT private.has_any_role(ARRAY['admin', 'editor']::private.app_role[]) THEN
     RAISE EXCEPTION 'Only editors can restore keysets' USING ERRCODE = '42501';
   END IF;
 
-  DELETE FROM private.deleted_keysets
-  WHERE id = p_deletion_id
-    AND deleted_by = (SELECT auth.uid())
-    AND deleted_at > pg_catalog.now() - interval '1 day'
-  RETURNING snapshot INTO saved;
+  UPDATE public.keysets SET deleted_at = NULL
+  WHERE id = p_id AND deleted_at > pg_catalog.now() - interval '1 day';
   IF NOT FOUND THEN
     RAISE EXCEPTION 'The deletion can no longer be undone' USING ERRCODE = 'P0002';
   END IF;
-
-  restored := pg_catalog.jsonb_populate_record(NULL::public.keysets, saved->'keysets'->0);
-  INSERT INTO public.keysets SELECT restored.*;
-  INSERT INTO public.designs
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::public.designs, saved->'designs');
-  INSERT INTO public.keyset_colors
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::public.keyset_colors, saved->'keyset_colors');
-  INSERT INTO public.listings OVERRIDING SYSTEM VALUE
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::public.listings, saved->'listings');
-  INSERT INTO public.listing_regions
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::public.listing_regions, saved->'listing_regions');
-  INSERT INTO public.kit_prices OVERRIDING SYSTEM VALUE
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::public.kit_prices, saved->'kit_prices');
-  INSERT INTO public.sales_images OVERRIDING SYSTEM VALUE
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::public.sales_images, saved->'sales_images');
-  INSERT INTO public.catalog_review_issues OVERRIDING SYSTEM VALUE
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::public.catalog_review_issues, saved->'catalog_review_issues');
-  -- People may have deleted their account or collection since.
-  INSERT INTO public.user_keysets
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::public.user_keysets, saved->'user_keysets') AS t
-  WHERE EXISTS (SELECT 1 FROM auth.users WHERE id = t.user_id);
-  INSERT INTO public.collection_keysets
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::public.collection_keysets, saved->'collection_keysets') AS t
-  WHERE EXISTS (SELECT 1 FROM public.collections WHERE id = t.collection_id);
-  INSERT INTO private.keyset_create_requests
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::private.keyset_create_requests, saved->'keyset_create_requests') AS t
-  WHERE EXISTS (SELECT 1 FROM auth.users WHERE id = t.user_id);
-  INSERT INTO private.legacy_keysets
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::private.legacy_keysets, saved->'legacy_keysets');
-  INSERT INTO private.legacy_user_keysets
-  SELECT * FROM pg_catalog.jsonb_populate_recordset(NULL::private.legacy_user_keysets, saved->'legacy_user_keysets');
-
-  -- The inserts above marked the keyset as just updated.
-  PERFORM pg_catalog.set_config('app.restoring_keyset', 'on', true);
-  UPDATE public.keysets SET updated_at = restored.updated_at WHERE id = restored.id;
-  PERFORM pg_catalog.set_config('app.restoring_keyset', 'off', true);
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.restore_keyset(uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.restore_keyset(uuid) TO authenticated;
+REVOKE ALL ON FUNCTION public.delete_keyset(text) FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.restore_keyset(text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.delete_keyset(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.restore_keyset(text) TO authenticated;
+
+-- Foreign keys remove everything attached to each keyset.
+CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
+SELECT cron.schedule(
+  'remove-deleted-keysets',
+  '17 * * * *',
+  $job$DELETE FROM public.keysets WHERE deleted_at <= pg_catalog.now() - interval '1 day'$job$
+);

@@ -24,10 +24,6 @@ interface DeletionRequest extends DeletedKeyset {
   pathname: string;
 }
 
-interface RestoreRequest extends DeletedKeyset {
-  deletionId: string;
-}
-
 const resultRoots = [
   keysetQueryRoots.explore,
   keysetQueryRoots.search,
@@ -35,7 +31,7 @@ const resultRoots = [
   keysetQueryRoots.collections,
 ];
 
-/** Other queries whose rows are deleted and restored with a keyset. */
+/** Other queries whose rows are hidden and restored with a keyset. */
 const attachedRoots = new Set<unknown>([
   "colours",
   "colour-systems",
@@ -60,8 +56,8 @@ export function useDeleteKeyset(supabase: AppSupabaseClient, { id, name }: Delet
 
   const restore = useMutation({
     retry: retryTransactionRollback,
-    mutationFn: async ({ deletionId }: RestoreRequest) => {
-      await supabase.rpc("restore_keyset", { p_deletion_id: deletionId }).throwOnError();
+    mutationFn: async (request: DeletedKeyset) => {
+      await supabase.rpc("restore_keyset", { p_id: request.id }).throwOnError();
     },
     onSuccess: (_data, request, _result, { client }) => {
       dispatch(showSnackbar(copy.restored(request.name)));
@@ -87,10 +83,9 @@ export function useDeleteKeyset(supabase: AppSupabaseClient, { id, name }: Delet
   } = useMutation({
     retry: retryTransactionRollback,
     mutationFn: async (request: DeletionRequest) => {
-      const { data } = await supabase.rpc("delete_keyset", { p_id: request.id }).throwOnError();
-      return data;
+      await supabase.rpc("delete_keyset", { p_id: request.id }).throwOnError();
     },
-    onSuccess: async (deletionId, request, _result, { client }) => {
+    onSuccess: async (_data, request, _result, { client }) => {
       for (const root of resultRoots) removeFromResults(client, [root], request.id);
       // Refetching now would replace the open details with a not-found page before leaving them.
       await invalidateKeyset(client, "none");
@@ -100,7 +95,7 @@ export function useDeleteKeyset(supabase: AppSupabaseClient, { id, name }: Delet
           message: copy.deleted(request.name),
           action: {
             label: copy.undo,
-            onClick: () => restore.mutate({ id: request.id, name: request.name, deletionId }),
+            onClick: () => restore.mutate({ id: request.id, name: request.name }),
           },
         }),
       );
