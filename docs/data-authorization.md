@@ -958,6 +958,9 @@ The public `search_keysets` RPC returns a chainable Supabase query. It matches
 case-insensitive literal substrings in IDs,
 profile, colourway, manufacturer, designer names and colour codes. A combined
 name can match portions of the profile followed by portions of the colourway.
+Search deliberately leaves out vendors and listing regions, and doesn't combine
+other fields, such as a profile with a designer. Explore's
+[filters](catalogue-results.md) cover those.
 Blank searches, and those over 100 characters, return no rows.
 
 Results rank exact names first, then name prefixes, name substrings, and other
