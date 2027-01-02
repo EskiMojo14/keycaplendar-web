@@ -39,8 +39,14 @@ export const sharing = {
 
 export const deletion = {
   title: (name: string) => `Delete ${name}?`,
-  description: "This can’t be undone. The sets in it will stay in the calendar.",
-  sharedDescription:
-    "This can’t be undone, and its share link will stop working. The sets in it will stay in the calendar.",
+  description: "The sets in it will stay in the calendar.",
+  sharedDescription: "Its share link will stop working. The sets in it will stay in the calendar.",
+  deleted: (name: string) => `${name} deleted.`,
+  alreadyDeleted: (name: string) => `${name} was already deleted.`,
   error: (name: string) => `Could not delete ${name}.`,
+  undo: "Undo",
+  restored: (name: string) => `${name} restored.`,
+  restoreExpired: (name: string) => `${name} can no longer be restored.`,
+  restoreError: (name: string) => `Could not restore ${name}.`,
+  retry: "Retry",
 } as const;
