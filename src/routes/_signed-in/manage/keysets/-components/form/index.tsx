@@ -62,6 +62,7 @@ import { Colours, ColourDialog } from "./colours";
 import * as copy from "./copy";
 import { dateDraftClass, reportInvalidDateDraft } from "./date-validation";
 import { useKeysetHistory } from "./history";
+import { focusInvalidImage } from "./images/focus-invalid";
 import { ImagePreview } from "./images/preview";
 import { SalesImages, SalesImageDialog } from "./images/sales";
 import { SupplementalImages, SupplementalImageDialog } from "./images/supplemental";
@@ -396,7 +397,11 @@ export function KeysetForm({
           id={keysetFormId}
           of={form}
           onSubmitCapture={(event) => {
-            if (form.isSubmitting || reportInvalidDateDraft(event.currentTarget)) {
+            if (
+              form.isSubmitting ||
+              reportInvalidDateDraft(event.currentTarget) ||
+              focusInvalidImage(event.currentTarget)
+            ) {
               event.preventDefault();
               event.stopPropagation();
             } else if (imagesTooLarge) {
