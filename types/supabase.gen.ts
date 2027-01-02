@@ -151,6 +151,7 @@ export type Database = {
       collections: {
         Row: {
           created_at: string;
+          deleted_at: string | null;
           icon: Database["public"]["Enums"]["collection_icon"];
           id: string;
           name: string;
@@ -161,6 +162,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          deleted_at?: string | null;
           icon?: Database["public"]["Enums"]["collection_icon"];
           id?: string;
           name: string;
@@ -170,6 +172,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          deleted_at?: string | null;
           icon?: Database["public"]["Enums"]["collection_icon"];
           id?: string;
           name?: string;
@@ -1146,6 +1149,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Database["public"]["Enums"]["account_role"][];
       };
+      delete_collection: { Args: { p_id: string }; Returns: undefined };
       delete_keyset: { Args: { p_id: string }; Returns: undefined };
       designer_management_list: {
         Args: Record<PropertyKey, never>;
@@ -1240,6 +1244,7 @@ export type Database = {
         Returns: undefined;
       };
       listing_vendors: { Args: Record<PropertyKey, never>; Returns: string[] };
+      restore_collection: { Args: { p_id: string }; Returns: undefined };
       restore_keyset: { Args: { p_id: string }; Returns: undefined };
       revoke_editor: { Args: { target_user_id: string }; Returns: undefined };
       save_keyset_form_checked: {
