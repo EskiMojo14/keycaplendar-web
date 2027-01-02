@@ -20,6 +20,7 @@ export interface StatisticsFilters {
   materials?: Array<string>;
   excludeMaterials?: true;
   manufacturers?: Array<string>;
+  excludeManufacturers?: true;
   regions?: Array<string>;
   excludeRegions?: true;
   vendors?: Array<string>;
@@ -50,6 +51,7 @@ function filterArgs({ from, to, ...filters }: StatisticsSelection) {
     p_materials: filters.materials,
     p_exclude_materials: filters.excludeMaterials,
     p_manufacturers: filters.manufacturers,
+    p_exclude_manufacturers: filters.excludeManufacturers,
     p_regions: filters.regions,
     p_exclude_regions: filters.excludeRegions ?? false,
     p_vendors: filters.vendors,

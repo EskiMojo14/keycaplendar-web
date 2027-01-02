@@ -42,6 +42,7 @@ const endpoint = "https://explore.storybook.test/rest/v1/rpc/keyset_results";
 const examples = [
   {
     ...katLich,
+    manufacturer: "Keyreative",
     material: "PBT",
     thumbnail: katLichThumbnail,
     square_thumbnail: katLichSquare,
@@ -65,6 +66,8 @@ interface ResultRequest {
   p_exclude_profiles?: boolean;
   p_materials?: Array<string>;
   p_exclude_materials?: boolean;
+  p_manufacturers?: Array<string>;
+  p_exclude_manufacturers?: boolean;
   p_regions?: Array<string>;
   p_exclude_regions?: boolean;
   p_vendors?: Array<string>;
@@ -107,6 +110,8 @@ function ExploreStory(args: ExploreStoryProps) {
     cherry: args.cherry,
     materials: args.materials,
     excludeMaterials: args.excludeMaterials,
+    manufacturers: args.manufacturers,
+    excludeManufacturers: args.excludeManufacturers,
     regions: args.regions,
     excludeRegions: args.excludeRegions,
     vendors: args.vendors,
@@ -135,6 +140,8 @@ function ExploreStory(args: ExploreStoryProps) {
               selection.cherry !== undefined ||
               selection.materials !== undefined ||
               Boolean(selection.excludeMaterials) ||
+              selection.manufacturers !== undefined ||
+              Boolean(selection.excludeManufacturers) ||
               selection.regions !== undefined ||
               Boolean(selection.excludeRegions) ||
               selection.vendors !== undefined ||
@@ -186,6 +193,14 @@ function ExploreStory(args: ExploreStoryProps) {
         onExcludeMaterialsChange={(excludeMaterials) => {
           setSelection((previous) => ({ ...previous, excludeMaterials }));
           args.onExcludeMaterialsChange(excludeMaterials);
+        }}
+        onManufacturersChange={(manufacturers) => {
+          setSelection((previous) => ({ ...previous, manufacturers }));
+          args.onManufacturersChange(manufacturers);
+        }}
+        onExcludeManufacturersChange={(excludeManufacturers) => {
+          setSelection((previous) => ({ ...previous, excludeManufacturers }));
+          args.onExcludeManufacturersChange(excludeManufacturers);
         }}
         onRegionsChange={(regions) => {
           setSelection((previous) => ({ ...previous, regions }));
@@ -243,6 +258,8 @@ const meta = preview.meta({
     onProfilesChange: fn(),
     onMaterialsChange: fn(),
     onExcludeMaterialsChange: fn(),
+    onManufacturersChange: fn(),
+    onExcludeManufacturersChange: fn(),
     onRegionsChange: fn(),
     onExcludeRegionsChange: fn(),
     onVendorsChange: fn(),
@@ -284,6 +301,8 @@ const meta = preview.meta({
           p_exclude_profiles: excludeProfiles,
           p_materials: materials,
           p_exclude_materials: excludeMaterials,
+          p_manufacturers: manufacturers,
+          p_exclude_manufacturers: excludeManufacturers,
           p_regions: regions,
           p_exclude_regions: excludeRegions,
           p_vendors: vendors,
@@ -312,6 +331,11 @@ const meta = preview.meta({
             (shipped === undefined || (item.shipped ?? false) === shipped) &&
             matchesSelection([item.profile], profiles, excludeProfiles) &&
             matchesSelection([item.material], materials, excludeMaterials) &&
+            matchesSelection(
+              item.manufacturer === null ? [] : [item.manufacturer],
+              manufacturers,
+              excludeManufacturers,
+            ) &&
             ((regions === undefined && vendors === undefined) ||
               listings.some(
                 (listing) =>
@@ -341,6 +365,9 @@ const meta = preview.meta({
       ),
       http.get("https://explore.storybook.test/rest/v1/materials", () =>
         HttpResponse.json([{ name: "ABS" }, { name: "Aluminium" }, { name: "PBT" }]),
+      ),
+      http.get("https://explore.storybook.test/rest/v1/manufacturers", () =>
+        HttpResponse.json([{ name: "GMK" }, { name: "Keyreative" }]),
       ),
       http.get("https://explore.storybook.test/rest/v1/colors", () =>
         HttpResponse.json([

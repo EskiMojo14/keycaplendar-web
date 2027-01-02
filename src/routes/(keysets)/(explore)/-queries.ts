@@ -103,6 +103,7 @@ interface ExploreKeysetsOptions {
   groupBy: KeysetGrouping;
   profiles?: ReadonlyArray<string>;
   materials?: ReadonlyArray<string>;
+  manufacturers?: ReadonlyArray<string>;
   regions?: ReadonlyArray<string>;
   vendors?: ReadonlyArray<string>;
   designers?: ReadonlyArray<string>;
@@ -110,6 +111,7 @@ interface ExploreKeysetsOptions {
   cherry?: boolean;
   excludeProfiles?: boolean;
   excludeMaterials?: boolean;
+  excludeManufacturers?: boolean;
   excludeDesigners?: boolean;
   excludeRegions?: boolean;
   excludeVendors?: boolean;

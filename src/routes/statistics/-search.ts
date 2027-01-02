@@ -56,6 +56,7 @@ export const statisticsSearchSchema = v.looseObject({
   materials: v.fallback(v.optional(filterSelectionSchema), undefined),
   excludeMaterials: v.fallback(v.optional(v.literal(true)), undefined),
   manufacturers: v.fallback(v.optional(filterSelectionSchema), undefined),
+  excludeManufacturers: v.fallback(v.optional(v.literal(true)), undefined),
   regions: v.fallback(v.optional(filterSelectionSchema), undefined),
   excludeRegions: v.fallback(v.optional(v.literal(true)), undefined),
   vendors: v.fallback(v.optional(filterSelectionSchema), undefined),
@@ -75,6 +76,7 @@ export function filtersFromSearch(search: StatisticsSearch): StatisticsFilters {
     materials: search.materials,
     excludeMaterials: search.excludeMaterials,
     manufacturers: search.manufacturers,
+    excludeManufacturers: search.excludeManufacturers,
     regions: search.regions,
     excludeRegions: search.excludeRegions,
     vendors: search.vendors,
@@ -113,19 +115,24 @@ export function isModified(search: StatisticsSearch, tab: Tab | undefined) {
 
 interface GroupFilterKeys {
   values: "profiles" | "designers" | "vendors" | "manufacturers" | "materials";
-  exclude?: "excludeProfiles" | "excludeDesigners" | "excludeVendors" | "excludeMaterials";
+  exclude:
+    | "excludeProfiles"
+    | "excludeDesigners"
+    | "excludeVendors"
+    | "excludeManufacturers"
+    | "excludeMaterials";
 }
 
 const groupFilterKeys: Record<StatisticsGroupBy, GroupFilterKeys> = {
   profile: { values: "profiles", exclude: "excludeProfiles" },
   designer: { values: "designers", exclude: "excludeDesigners" },
   vendor: { values: "vendors", exclude: "excludeVendors" },
-  manufacturer: { values: "manufacturers" },
+  manufacturer: { values: "manufacturers", exclude: "excludeManufacturers" },
   material: { values: "materials", exclude: "excludeMaterials" },
 };
 
 /** The groups the filters include for a grouping. Excluding groups includes none by name. */
 export function groupFilterValues(groupBy: StatisticsGroupBy, filters: StatisticsFilters) {
   const { values, exclude } = groupFilterKeys[groupBy];
-  return exclude && filters[exclude] ? [] : (filters[values] ?? []);
+  return filters[exclude] ? [] : (filters[values] ?? []);
 }

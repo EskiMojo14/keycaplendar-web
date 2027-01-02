@@ -239,6 +239,10 @@ export function StatisticsFilterSheet({
             onChange={(manufacturers) =>
               onFiltersChange({ manufacturers: manufacturers && [...manufacturers] })
             }
+            exclude={filters.excludeManufacturers}
+            onExcludeChange={(exclude) =>
+              onFiltersChange({ excludeManufacturers: exclude || undefined })
+            }
             icon={<MdSymbol>factory</MdSymbol>}
           />
           <hr aria-hidden="true" />

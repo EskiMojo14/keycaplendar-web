@@ -48,6 +48,10 @@ export interface ExploreFilterControlsProps extends SortSelection<KeysetSortBy> 
   onMaterialsChange: (materials: ReadonlyArray<string> | undefined) => void;
   excludeMaterials?: boolean;
   onExcludeMaterialsChange: (exclude: boolean) => void;
+  manufacturers?: ReadonlyArray<string>;
+  onManufacturersChange: (manufacturers: ReadonlyArray<string> | undefined) => void;
+  excludeManufacturers?: boolean;
+  onExcludeManufacturersChange: (exclude: boolean) => void;
   regions?: ReadonlyArray<string>;
   onRegionsChange: (regions: ReadonlyArray<string> | undefined) => void;
   excludeRegions?: boolean;
@@ -86,6 +90,10 @@ export function ExploreFilterControls({
   onMaterialsChange,
   excludeMaterials,
   onExcludeMaterialsChange,
+  manufacturers,
+  onManufacturersChange,
+  excludeManufacturers,
+  onExcludeManufacturersChange,
   regions,
   onRegionsChange,
   excludeRegions,
@@ -157,6 +165,15 @@ export function ExploreFilterControls({
             exclude={excludeMaterials}
             onExcludeChange={onExcludeMaterialsChange}
             icon={<MdSymbol>texture</MdSymbol>}
+          />
+          <hr aria-hidden="true" />
+          <CatalogueFilter
+            kind="manufacturers"
+            value={manufacturers}
+            onChange={onManufacturersChange}
+            exclude={excludeManufacturers}
+            onExcludeChange={onExcludeManufacturersChange}
+            icon={<MdSymbol>factory</MdSymbol>}
           />
           <hr aria-hidden="true" />
           <ColourFilter
