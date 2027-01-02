@@ -262,7 +262,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         },
         {
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Courgette&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Signika:wght,GRAD@300..700,-30..0&display=swap",
+          href: "https://fonts.googleapis.com/css2?family=Courgette&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,100,1;1,9..144,100..900,100,1&family=Signika:wght,GRAD@300..700,-30..0&display=swap",
         },
         {
           rel: "stylesheet",
