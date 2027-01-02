@@ -105,7 +105,11 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
         // The listing dialog compares a listing's regions with these to find the missing one.
         void client.invalidateQueries({ queryKey: ["regions"] });
       }
-      const message = [copy.imageSaveError, copy.missingRegionSaveError].includes(error.message)
+      const message = [
+        copy.imageSaveError,
+        copy.imageTimeoutError,
+        copy.missingRegionSaveError,
+      ].includes(error.message)
         ? error.message
         : copy.saveError;
       saveError.current = dispatch(

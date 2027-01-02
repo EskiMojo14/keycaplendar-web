@@ -90,6 +90,9 @@ Netlify limits a request to 6 MB, or about 4.5 MB of files once encoded: 2 MB
 for a thumbnail or sales image, 4 MB for a supplemental image, and 4 MB for all
 new files in one save. The form and the server share these limits, from
 `src/routes/_signed-in/manage/keysets/-image-limits.ts`. New images are decoded with a pixel limit before upload.
+A save stops working on new images after 30 seconds, removes those it stored,
+and asks the editor to add fewer at once, because Netlify stops a function
+after 60 seconds.
 New thumbnails are cropped to 480 × 270 and stored as WebP, keeping any
 animation. A new thumbnail also gets a [square crop](image-palettes.md#square-thumbnails)
 of the same image, stored in `square_thumbnail`. Every keyset has one.
