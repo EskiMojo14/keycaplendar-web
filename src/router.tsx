@@ -55,8 +55,10 @@ export function getRouter({
         keysetDetailPath.test(window.location.pathname)
           ? document.querySelector(".navigation-rail-layout__content")
           : null,
-      // The router otherwise carries a carousel's position over to the next keyset's.
-      ".keyset-detail .carousel__viewport",
+      // The router otherwise carries a carousel's position over to the next keyset's. Each selector
+      // only finds one element, so the sales images and the other images have their own.
+      ".keyset-detail__images--sales .carousel__viewport",
+      ".keyset-detail__images:not(.keyset-detail__images--sales) .carousel__viewport",
       paneSelector,
     ],
     defaultViewTransition: true,
