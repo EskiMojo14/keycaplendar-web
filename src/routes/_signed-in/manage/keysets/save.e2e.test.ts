@@ -87,6 +87,7 @@ test(
 test("creates a keyset with an uploaded image and retains that image on edit", async ({
   page,
   explorePage,
+  editKeysetPage,
   localDatabase,
   testUser,
   testStack,
@@ -112,13 +113,13 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
       .from("keysets")
       .delete()
       .in("colorway", [colourway, editedColourway])
-      .select("thumbnail, square_thumbnail, sales_graph, supplemental_images")
+      .select("thumbnail, square_thumbnail, sales_images(url), supplemental_images")
       .throwOnError();
     const paths = keysets
-      .flatMap(({ thumbnail, square_thumbnail, sales_graph, supplemental_images }) => [
+      .flatMap(({ thumbnail, square_thumbnail, sales_images, supplemental_images }) => [
         thumbnail,
         square_thumbnail,
-        ...(sales_graph ? [sales_graph] : []),
+        ...sales_images.map((image) => image.url),
         ...(supplemental_images ?? []),
       ])
       .map(storedPath)
@@ -174,12 +175,28 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     .resize(960, 960)
     .png()
     .toBuffer();
+  const thirdPartyImage = await sharp("test/common/fixtures/kat-lich.png")
+    .resize(640, 360)
+    .png()
+    .toBuffer();
   const largeUpload = { name: "large.png", mimeType: "image/png", buffer: largeImage };
   await imageInput.setInputFiles(largeUpload);
   await expect(imageInput).not.toHaveAccessibleDescription(
     /Use an image at least 480 × 270 pixels\./,
   );
-  await page.getByRole("button", { name: "Sales image", exact: true }).setInputFiles(largeUpload);
+  await editKeysetPage.addSalesImage.click();
+  await editKeysetPage.addSalesImageDialog.file.setInputFiles(largeUpload);
+  await editKeysetPage.addSalesImageDialog.submit.click();
+  await expect(editKeysetPage.addSalesImageDialog.root).toBeHidden();
+  await editKeysetPage.addSalesImage.click();
+  await editKeysetPage.addSalesImageDialog.file.setInputFiles({
+    name: "third-party.png",
+    mimeType: "image/png",
+    buffer: thirdPartyImage,
+  });
+  await editKeysetPage.addSalesImageDialog.thirdParty.check();
+  await editKeysetPage.addSalesImageDialog.submit.click();
+  await expect(editKeysetPage.addSalesImageDialog.root).toBeHidden();
   const thumbnailSource = `${suffix}.png`;
   testStack.defer(async () => {
     const { error } = await bucket.remove([thumbnailSource]);
@@ -234,8 +251,11 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
 
   const { data: created } = await supabaseAdmin
     .from("keysets")
-    .select("id, thumbnail, square_thumbnail, seed_color, sales_graph, supplemental_images, sculpt")
+    .select(
+      "id, thumbnail, square_thumbnail, seed_color, sales_images(id, url, third_party), supplemental_images, sculpt",
+    )
     .eq("colorway", colourway)
+    .order("position", { referencedTable: "sales_images" })
     .single()
     .throwOnError();
   const { count } = await supabaseAdmin
@@ -246,7 +266,13 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
   expect(count).toBe(1);
   expect(created.sculpt).toBe("R-1 / R2--R3");
   expect(storedPath(created.thumbnail)).toMatch(/^thumbnails\/[^/]+\.webp$/);
-  expect(storedPath(created.sales_graph ?? "")).toMatch(/^sales-graphs\/[^/]+\.webp$/);
+  expect(created.sales_images).toEqual([
+    expect.objectContaining({ third_party: false }),
+    expect.objectContaining({ third_party: true }),
+  ]);
+  for (const { url } of created.sales_images) {
+    expect(storedPath(url)).toMatch(/^sales-graphs\/[^/]+\.webp$/);
+  }
   expect(created.supplemental_images.map(storedPath)).toEqual([
     expect.stringMatching(/^supplemental-images\//),
   ]);
@@ -267,8 +293,9 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     const supplementalImage = await request.get(url);
     expect(await supplementalImage.body()).toEqual(largeImage);
   }
-  if (created.sales_graph === null) throw new Error("Missing sales image");
-  const salesImage = await request.get(created.sales_graph);
+  const [firstSales, secondSales] = created.sales_images;
+  if (!firstSales || !secondSales) throw new Error("Missing sales images");
+  const salesImage = await request.get(firstSales.url);
   expect(salesImage.headers()["content-type"]).toBe("image/webp");
   const salesImageBytes = await salesImage.body();
   expect(salesImageBytes.length).toBeLessThan(largeImage.length);
@@ -304,22 +331,25 @@ test("creates a keyset with an uploaded image and retains that image on edit", a
     if (error) throw error;
   });
   await page.getByRole("link", { name: "Edit keyset" }).click();
-  await page.getByRole("textbox", { name: "Keyset image" }).fill(created.sales_graph);
+  await page.getByRole("textbox", { name: "Keyset image" }).fill(firstSales.url);
+  // Reordering sales images keeps their stored files.
+  await editKeysetPage.moveImageDown(firstSales.url);
   await save.click();
   await expect(editedHeading).toBeVisible();
   const { data: replaced } = await supabaseAdmin
     .from("keysets")
-    .select("thumbnail, square_thumbnail, sales_graph")
+    .select("thumbnail, square_thumbnail, sales_images(id, url, third_party)")
     .eq("id", created.id)
+    .order("position", { referencedTable: "sales_images" })
     .single()
     .throwOnError();
-  expect(replaced.thumbnail).not.toBe(created.sales_graph);
+  expect(replaced.thumbnail).not.toBe(firstSales.url);
   expect(replaced.square_thumbnail).not.toBe(created.square_thumbnail);
-  expect(replaced.sales_graph).toBe(created.sales_graph);
+  expect(replaced.sales_images).toEqual([secondSales, firstSales]);
   const replacement = await request.get(replaced.thumbnail);
   const replacementMetadata = await sharp(await replacement.body()).metadata();
   expect([replacementMetadata.width, replacementMetadata.height]).toEqual([480, 270]);
-  const unchangedSales = await request.get(created.sales_graph);
+  const unchangedSales = await request.get(firstSales.url);
   expect(await unchangedSales.body()).toEqual(salesImageBytes);
 
   await page.getByRole("link", { name: "Edit keyset" }).click();
@@ -486,14 +516,14 @@ test("keeps root images on edit and returns to the detail page that opened the e
       .from("keysets")
       .delete()
       .eq("id", keysetId)
-      .select("thumbnail, square_thumbnail, sales_graph, supplemental_images")
+      .select("thumbnail, square_thumbnail, sales_images(url), supplemental_images")
       .throwOnError();
     // Remove any copies a failed run made, beside the root images.
     const copies = keysets
       .flatMap((keyset) => [
         keyset.thumbnail,
         keyset.square_thumbnail,
-        ...(keyset.sales_graph ? [keyset.sales_graph] : []),
+        ...keyset.sales_images.map(({ url }) => url),
         ...keyset.supplemental_images,
       ])
       .map(storedPath)
@@ -517,8 +547,12 @@ test("keeps root images on edit and returns to the detail page that opened the e
   ]);
   await supabaseAdmin
     .from("keysets")
-    .update({ supplemental_images: [supplementalImage], sales_graph: salesGraph })
+    .update({ supplemental_images: [supplementalImage] })
     .eq("id", keysetId)
+    .throwOnError();
+  await supabaseAdmin
+    .from("sales_images")
+    .insert({ keyset_id: keysetId, position: 0, url: salesGraph })
     .throwOnError();
   await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
   testStack.defer(async () => {
@@ -546,7 +580,9 @@ test("keeps root images on edit and returns to the detail page that opened the e
     .poll(async () => {
       const { data } = await supabaseAdmin
         .from("keysets")
-        .select("colorway, thumbnail, square_thumbnail, supplemental_images, sales_graph")
+        .select(
+          "colorway, thumbnail, square_thumbnail, supplemental_images, sales_images(url, third_party)",
+        )
         .eq("id", keysetId)
         .single()
         .throwOnError();
@@ -557,7 +593,7 @@ test("keeps root images on edit and returns to the detail page that opened the e
       thumbnail,
       square_thumbnail: expect.stringMatching(/\/square-thumbnails\/[^/]+\.webp$/),
       supplemental_images: [supplementalImage],
-      sales_graph: salesGraph,
+      sales_images: [{ url: salesGraph, third_party: false }],
     });
 
   // So is a stored square that has gone from the bucket.

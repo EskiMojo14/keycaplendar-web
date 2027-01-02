@@ -110,6 +110,7 @@ BEGIN
         'designers', jsonb_build_array('region-designer'),
         'keyset_colors', '[]'::jsonb,
         'kit_prices', '[]'::jsonb,
+        'sales_images', '[]'::jsonb,
         'listings', jsonb_build_array(jsonb_build_object(
           'ref', 'saved:' || target, 'listing_id', target,
           'vendor_name', 'Region Test Vendor', 'regions', p_regions

@@ -192,6 +192,9 @@ keyset's ID cannot be changed. Each run:
   colourway is set; otherwise the material is left as it is, as are the
   manufacturer and supplemental images. Changes made on this
   site to legacy-owned columns are overwritten.
+- Writes the legacy sales graph to one row of `sales_images`, recorded in
+  `private.legacy_keysets.sales_image_id`. Later runs update or remove only that
+  row, and leave sales images added by editors alone.
 - Copies each new or changed thumbnail, square thumbnail and sales graph to the
   `keyset-images` bucket's `thumbnails/`, `square-thumbnails/` and
   `sales-graphs/` folders, extracting thumbnails' seed colours as the keyset

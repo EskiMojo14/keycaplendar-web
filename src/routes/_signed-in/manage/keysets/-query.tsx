@@ -97,8 +97,6 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
           thumbnail,
           seed_color,
           supplemental_images,
-          sales_graph,
-          sales_graph_third_party,
           status_override,
           gb_launch,
           gb_launch_precision,
@@ -124,10 +122,12 @@ export function keysetEditorOptions(supabase: AppSupabaseClient, id: string) {
             ship_date,
             ship_date_precision
           ),
-          kit_prices!kit_prices_keyset_id_fkey(id, name, amount, currency, listing_id)`,
+          kit_prices!kit_prices_keyset_id_fkey(id, name, amount, currency, listing_id),
+          sales_images(id, url, third_party)`,
         )
         .eq("id", id)
         .order("region_name", { referencedTable: "listings.listing_regions" })
+        .order("position", { referencedTable: "sales_images" })
         .abortSignal(signal)
         .maybeSingle();
       if (error) {

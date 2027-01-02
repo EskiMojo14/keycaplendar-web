@@ -68,25 +68,22 @@ export const thumbnailSchema = v.union(
   copy.required.thumbnail,
 );
 
-export const supplementalImageSchema = v.union(
-  [
-    v.pipe(requiredString(copy.required.supplementalImage), v.url(copy.invalid.supplementalImage)),
-    imageFile("supplementalImage"),
-  ],
-  copy.required.supplementalImage,
-);
+const listedImage = (kind: UploadedImageKind) =>
+  v.union(
+    [v.pipe(requiredString(copy.required.image), v.url(copy.invalid.image)), imageFile(kind)],
+    copy.required.image,
+  );
 
-export const salesImageSchema = v.nullable(
-  v.union([
-    v.pipe(
-      v.string(),
-      v.trim(),
-      v.transform((value) => value || null),
-      v.nullable(v.pipe(v.string(), v.url(copy.invalid.salesImage))),
-    ),
-    imageFile("salesGraph"),
-  ]),
-);
+export const supplementalImageSchema = listedImage("supplementalImage");
+
+export const salesImageFileSchema = listedImage("salesGraph");
+
+const salesImageSchema = v.object({
+  /** The saved image, or `undefined` for one added since. */
+  id: v.optional(v.number()),
+  image: salesImageFileSchema,
+  third_party: v.boolean(),
+});
 
 export const listingSchema = v.pipe(
   v.object({
@@ -173,8 +170,7 @@ const keysetFormFields = v.object({
   ),
   listings: v.optional(v.array(listingSchema), []),
   kit_prices: v.optional(v.array(kitPriceSchema), []),
-  sales_graph: v.optional(salesImageSchema, null),
-  sales_graph_third_party: v.optional(v.nullable(v.boolean()), null),
+  sales_images: v.optional(v.array(salesImageSchema), []),
   status_override: v.optional(v.nullable(v.picklist(Constants.public.Enums.keyset_status)), null),
   gb_launch: v.nullable(v.pipe(v.string(), v.isoDate(copy.invalid.gbStart))),
   gb_launch_precision: v.picklist(["day", "month", "quarter", "year"]),
@@ -213,7 +209,9 @@ export const keysetFormSchema = v.pipe(
 
 export const keysetSaveFields = v.pipe(
   v.object({
-    ...v.omit(keysetFormFields, ["thumbnail", "supplemental_images", "sales_graph"]).entries,
+    ...v.omit(keysetFormFields, ["thumbnail", "supplemental_images"]).entries,
+    // The image files are sent separately, in the same order.
+    sales_images: v.array(v.omit(salesImageSchema, ["image"])),
     sculpt: v.nullable(v.pipe(v.string(), v.trim(), v.nonEmpty())),
     eta_precision: v.nullable(keysetFormFields.entries.eta_precision),
     original_eta_precision: v.nullable(keysetFormFields.entries.original_eta_precision),

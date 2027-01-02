@@ -362,14 +362,17 @@
     letter-spacing: var(--md-sys-typescale-body-small-letter-spacing);
   }
 
-  &__sales-image-content {
+  &__image-dialog {
     display: grid;
     gap: 0.5rem;
     justify-items: start;
-    min-inline-size: 0;
+
+    > .file-or-url-input {
+      justify-self: stretch;
+    }
   }
 
-  &__supplemental-images {
+  &__image-list {
     @container keyset-form (inline-size < 25rem) {
       padding-inline: 16px;
 
@@ -383,7 +386,7 @@
     }
   }
 
-  &__supplemental-thumbnail {
+  &__image-list-thumbnail {
     display: grid;
     flex: none;
     place-items: center;
@@ -404,12 +407,22 @@
     letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
   }
 
-  &__supplemental-name {
+  &__image-list-text {
+    display: grid;
     flex: 1;
     min-inline-size: 0;
+  }
+
+  &__image-list-name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  &__image-list-note {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-medium);
+    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
   }
 
   &__profile-group,

@@ -25,7 +25,7 @@ import { KeysetDetail } from ".";
 
 import "./index.css";
 
-const katLich = { ...katLichFixture, sales_graph: null };
+const katLich = { ...katLichFixture, sales_images: [] };
 const shareUrl = `https://keycaplendar.eskimojo.dev/keysets/${katLich.id}/KAT%20Lich`;
 
 test("groups non-generic colours and keeps codes without a hex", async () => {
@@ -83,7 +83,7 @@ test("opens the sales image below vendors and restores focus on close", async ()
       keyset={{
         ...katLich,
         thumbnail: "",
-        sales_graph: wsMizuThumbnail,
+        sales_images: [{ id: 1, url: wsMizuThumbnail, third_party: false }],
         listings: [
           {
             listing_id: 1,
@@ -124,51 +124,49 @@ test("opens the sales image below vendors and restores focus on close", async ()
   await expect.element(trigger).toHaveFocus();
 });
 
-test("attributes non-third-party sales images", async () => {
-  const { rerender } = await page.renderWithProviders(
-    <KeysetDetail
-      keyset={{ ...katLich, thumbnail: "", sales_graph: null, sales_graph_third_party: null }}
-    />,
-  );
-  await expect
-    .element(page.getByText("Created by dvorcol", { exact: true }))
-    .not.toBeInTheDocument();
-
-  await rerender(
+test("shows several sales images in order, each with its own attribution", async () => {
+  await page.renderWithProviders(
     <KeysetDetail
       keyset={{
         ...katLich,
         thumbnail: "",
-        sales_graph: wsMizuThumbnail,
-        sales_graph_third_party: false,
+        sales_images: [
+          { id: 2, url: wsMizuThumbnail, third_party: true },
+          { id: 1, url: katLichThumbnail, third_party: false },
+        ],
       }}
     />,
   );
-  await expect.element(page.getByText("Created by dvorcol", { exact: true })).toBeVisible();
+  const first = page.getByRole("button", { name: "Open KAT Lich sales 1" });
+  const second = page.getByRole("button", { name: "Open KAT Lich sales 2" });
+  await expect.element(first).toBeVisible();
+  const slides = page.getByRole("region", { name: "Sales" }).getByRole("group");
+  await expect.element(slides.nth(0).getByText("Created by dvorcol")).not.toBeInTheDocument();
+  await expect.element(slides.nth(1).getByText("Created by dvorcol")).toBeVisible();
 
-  await rerender(
-    <KeysetDetail
-      keyset={{
-        ...katLich,
-        thumbnail: "",
-        sales_graph: wsMizuThumbnail,
-        sales_graph_third_party: true,
-      }}
-    />,
-  );
+  await second.click();
+  const lightbox = page.getByRole("dialog", { name: "KAT Lich sales 2" });
   await expect
-    .element(page.getByText("Created by dvorcol", { exact: true }))
-    .not.toBeInTheDocument();
+    .element(lightbox.getByRole("img", { name: "KAT Lich sales 2" }))
+    .toHaveAttribute("src", katLichThumbnail);
+  await lightbox.getByRole("button", { name: "Previous image" }).click();
+  await expect
+    .element(page.getByRole("dialog").getByRole("img", { name: "KAT Lich sales 1" }))
+    .toHaveAttribute("src", wsMizuThumbnail);
 });
 
 test("keeps the sales image accessible when the preview fails", async () => {
   await page.renderWithProviders(
     <KeysetDetail
-      keyset={{ ...katLich, thumbnail: "", sales_graph: "/missing-sales-image.png" }}
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        sales_images: [{ id: 1, url: "/missing-sales-image.png", third_party: false }],
+      }}
     />,
   );
   await expect.element(page.getByText("Image unavailable")).toBeVisible();
-  await page.getByRole("button", { name: "Open KAT Lich sales: Image unavailable" }).click();
+  await page.getByRole("button", { name: "Open KAT Lich sales" }).click();
   await expect.element(page.getByRole("dialog", { name: "KAT Lich sales" })).toBeVisible();
   await expect
     .element(page.getByRole("link", { name: "Open original" }))
@@ -189,7 +187,13 @@ test("shows feedback while the sales image loads", async () => {
   );
 
   await page.renderWithProviders(
-    <KeysetDetail keyset={{ ...katLich, thumbnail: "", sales_graph: "/delayed-sales.jpg" }} />,
+    <KeysetDetail
+      keyset={{
+        ...katLich,
+        thumbnail: "",
+        sales_images: [{ id: 1, url: "/delayed-sales.jpg", third_party: false }],
+      }}
+    />,
   );
   await expect.element(page.getByText("Loading image")).toBeVisible();
   releaseImage.resolve();

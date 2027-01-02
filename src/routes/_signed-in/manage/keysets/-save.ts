@@ -7,7 +7,7 @@ import { createAdminClient } from "#/shared/lib/supabase";
 import {
   keysetSaveFields,
   listingReference,
-  salesImageSchema,
+  salesImageFileSchema,
   supplementalImageSchema,
   thumbnailSchema,
 } from "./-constants";
@@ -40,9 +40,13 @@ const requestSchema = v.pipe(
     fields: keysetSaveFields,
     thumbnail: thumbnailSchema,
     supplementalImages: v.array(supplementalImageSchema),
-    salesGraph: salesImageSchema,
+    salesImages: v.array(salesImageFileSchema),
   }),
   v.check((images) => !exceedsTotalUploadLimit(images), copy.imageSaveError),
+  v.check(
+    ({ fields, salesImages }) => fields.sales_images.length === salesImages.length,
+    copy.saveError,
+  ),
 );
 
 export const saveKeysetFn = createServerFn({ method: "POST" })
@@ -58,7 +62,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       fields,
       thumbnail: body.get("thumbnail"),
       supplementalImages: body.getAll("supplemental_images"),
-      salesGraph: body.get("sales_graph"),
+      salesImages: body.getAll("sales_images"),
     });
   })
   .handler(async ({ data, context }) => {
@@ -80,12 +84,15 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
         for (const image of data.supplementalImages) {
           supplementalFingerprints.push(await fingerprintImage(image));
         }
-        const salesFingerprint = await fingerprintImage(data.salesGraph);
+        const salesFingerprints = [];
+        for (const image of data.salesImages) {
+          salesFingerprints.push(await fingerprintImage(image));
+        }
         fingerprint = fingerprintCreateRequest({
           fields: data.fields,
           thumbnail: thumbnailFingerprint,
           supplementalImages: supplementalFingerprints,
-          salesGraph: salesFingerprint,
+          salesImages: salesFingerprints,
         });
       } catch (error) {
         console.error("Could not fingerprint keyset images.", error);
@@ -115,7 +122,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     if (data.id) {
       const { data: existing, error } = await supabase
         .from("keysets")
-        .select("thumbnail, square_thumbnail, supplemental_images, sales_graph")
+        .select("thumbnail, square_thumbnail, supplemental_images, sales_images(url)")
         .eq("id", data.id)
         .maybeSingle();
       if (error) throw error;
@@ -124,7 +131,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
         thumbnail: new Set([existing.thumbnail]),
         squareThumbnail: new Set([existing.square_thumbnail]),
         supplementalImage: new Set(existing.supplemental_images),
-        salesGraph: new Set(existing.sales_graph === null ? [] : [existing.sales_graph]),
+        salesGraph: new Set(existing.sales_images.map((image) => image.url)),
       };
       if (data.thumbnail === existing.thumbnail) squareThumbnailSource = existing.square_thumbnail;
     }
@@ -221,8 +228,8 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
 
     let thumbnail: string;
     let squareThumbnail: string;
-    let salesGraph: string | null;
     const supplementalImages: Array<string> = [];
+    const salesImageUrls: Array<string> = [];
     try {
       thumbnail = await storeImage(data.thumbnail, "thumbnail");
       if (typeof squareThumbnailSource === "string" && squareThumbnailSource !== data.thumbnail) {
@@ -248,8 +255,9 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       for (const image of data.supplementalImages) {
         supplementalImages.push(await storeImage(image, "supplementalImage"));
       }
-      salesGraph =
-        data.salesGraph === null ? null : await storeImage(data.salesGraph, "salesGraph");
+      for (const image of data.salesImages) {
+        salesImageUrls.push(await storeImage(image, "salesGraph"));
+      }
     } catch (error) {
       console.error("Could not store keyset images.", error);
       await removeUploads();
@@ -266,8 +274,10 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       square_thumbnail: squareThumbnail,
       seed_color: seedColor,
       supplemental_images: supplementalImages,
-      sales_graph: salesGraph,
-      sales_graph_third_party: salesGraph === null ? null : data.fields.sales_graph_third_party,
+      sales_images: data.fields.sales_images.map((image, index) => ({
+        ...image,
+        url: salesImageUrls[index]!,
+      })),
     };
     const save = () =>
       data.createRequestId && fingerprint

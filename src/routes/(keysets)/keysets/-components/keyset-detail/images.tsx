@@ -5,7 +5,7 @@ import { Carousel } from "#/shared/components/carousel";
 import { Lightbox } from "#/shared/components/lightbox";
 import type { LightboxProps } from "#/shared/components/lightbox";
 import { MdSymbol } from "#/shared/components/symbol";
-import type { Keyset } from "#/shared/lib/keysets";
+import type { Keyset, KeysetDetailData } from "#/shared/lib/keysets";
 
 import * as copy from "./copy";
 
@@ -13,60 +13,20 @@ const bem = BEMHelper("keyset-detail");
 
 interface KeysetImagesProps {
   name: string;
-  salesImage: Keyset["sales_graph"];
-  salesImageThirdParty: Keyset["sales_graph_third_party"];
+  salesImages: KeysetDetailData["sales_images"];
   supplementalImages: Keyset["supplemental_images"];
 }
 
-interface SupplementalImageProps {
+interface CarouselImageProps {
   src: string;
+  /** Shown in place of the image until it loads. */
+  loadingText?: string;
   onDimensions: (src: string, image: HTMLImageElement) => void;
 }
 
 type OpenImages = Pick<LightboxProps, "images" | "index">;
 
-interface SalesImageProps {
-  src: string;
-  name: string;
-  onOpen: () => void;
-}
-
-function SalesImage({ src, name, onOpen }: SalesImageProps) {
-  const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
-  const statusText = {
-    loading: copy.imageLoading,
-    loaded: undefined,
-    failed: copy.imageUnavailable,
-  }[status];
-
-  return (
-    <button
-      {...bem("sales-image")}
-      type="button"
-      aria-label={copy.openSalesImage(name, statusText)}
-      onClick={onOpen}
-    >
-      {statusText && <span {...bem("sales-image-status")}>{statusText}</span>}
-      {status !== "failed" && (
-        <img
-          src={src}
-          alt=""
-          hidden={status !== "loaded"}
-          decoding="async"
-          ref={(image) => {
-            if (image?.complete && image.currentSrc) {
-              setStatus(image.naturalWidth === 0 ? "failed" : "loaded");
-            }
-          }}
-          onLoad={() => setStatus("loaded")}
-          onError={() => setStatus("failed")}
-        />
-      )}
-    </button>
-  );
-}
-
-function SupplementalImage({ src, onDimensions }: SupplementalImageProps) {
+function CarouselImage({ src, loadingText, onDimensions }: CarouselImageProps) {
   const [failed, setFailed] = useState(false);
   const imageRef = useCallback(
     (image: HTMLImageElement | null) => {
@@ -90,24 +50,22 @@ function SupplementalImage({ src, onDimensions }: SupplementalImageProps) {
   }
 
   return (
-    <img
-      src={src}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      ref={imageRef}
-      onLoad={(event) => onDimensions(src, event.currentTarget)}
-      onError={() => setFailed(true)}
-    />
+    <>
+      {loadingText && <span {...bem("loading-image")}>{loadingText}</span>}
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        ref={imageRef}
+        onLoad={(event) => onDimensions(src, event.currentTarget)}
+        onError={() => setFailed(true)}
+      />
+    </>
   );
 }
 
-export function KeysetImages({
-  name,
-  salesImage,
-  salesImageThirdParty,
-  supplementalImages,
-}: KeysetImagesProps) {
+export function KeysetImages({ name, salesImages, supplementalImages }: KeysetImagesProps) {
   const [imageRatios, setImageRatios] = useState<ReadonlyMap<string, number>>(() => new Map());
   const [openImages, setOpenImages] = useState<OpenImages | null>(null);
   const handleImageDimensions = useCallback((src: string, image: HTMLImageElement) => {
@@ -122,23 +80,48 @@ export function KeysetImages({
     });
   }, []);
 
+  const salesTitles = salesImages.map((_, index) =>
+    copy.salesImage(name, salesImages.length > 1 ? index + 1 : undefined),
+  );
+
+  const salesRatios = salesImages.map(({ url }) => imageRatios.get(url) ?? 16 / 9);
+  const widestSalesRatio = Math.max(...salesRatios);
+
   return (
     <>
-      {salesImage && (
-        <section>
+      {salesImages.length > 0 && (
+        <section {...bem("images", "sales")}>
           <h2 {...bem("sales-heading")}>{copy.sales}</h2>
-          <SalesImage
-            key={salesImage}
-            src={salesImage}
-            name={name}
-            onOpen={() => {
-              const title = copy.salesImage(name);
-              setOpenImages({ images: [{ src: salesImage, title, alt: title }], index: 0 });
-            }}
+          <Carousel
+            label={copy.sales}
+            variant="uncontained-multi-aspect"
+            // As tall as lets the widest graph fit the page's width, with the next one in view.
+            itemHeight={`min(${95 / widestSalesRatio}cqi, 360px)`}
+            items={salesImages.map(({ id, url, third_party }, index) => ({
+              id: `${id}:${url}`,
+              label: copy.openSalesImage(salesTitles[index]!),
+              onClick: () =>
+                setOpenImages({
+                  images: salesImages.map((image, imageIndex) => ({
+                    src: image.url,
+                    title: salesTitles[imageIndex]!,
+                    alt: salesTitles[imageIndex]!,
+                  })),
+                  index,
+                }),
+              aspectRatio: salesRatios[index],
+              content: (
+                <>
+                  <CarouselImage
+                    src={url}
+                    loadingText={imageRatios.has(url) ? undefined : copy.imageLoading}
+                    onDimensions={handleImageDimensions}
+                  />
+                  {!third_party && <span {...bem("sales-credit")}>{copy.createdByDvorcol}</span>}
+                </>
+              ),
+            }))}
           />
-          {salesImageThirdParty !== true && (
-            <p {...bem("sales-attribution")}>{copy.createdByDvorcol}</p>
-          )}
         </section>
       )}
       {supplementalImages.length > 0 && (
@@ -160,7 +143,7 @@ export function KeysetImages({
                   index,
                 }),
               aspectRatio: imageRatios.get(url),
-              content: <SupplementalImage src={url} onDimensions={handleImageDimensions} />,
+              content: <CarouselImage src={url} onDimensions={handleImageDimensions} />,
             }))}
           />
         </div>

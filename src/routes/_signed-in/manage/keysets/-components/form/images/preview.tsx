@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import BEMHelper from "react-bem-helper";
 
+import * as copy from "#/routes/_signed-in/manage/keysets/-components/form/copy";
 import type { FileOrUrlValue } from "#/shared/components/file-or-url-input";
-
-import * as copy from "./copy";
 
 const bem = BEMHelper("keyset-form");
 

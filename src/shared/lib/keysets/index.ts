@@ -23,10 +23,13 @@ const keysetDetailColumns = `${keysetBaseColumns}, keyset_colors(system_name, co
   ship_date,
   ship_date_precision,
   kit_prices!kit_prices_listing_keyset_fkey(id, name, amount, currency)
-), kit_prices!kit_prices_keyset_id_fkey(id, listing_id, name, amount, currency)`;
+), kit_prices!kit_prices_keyset_id_fkey(id, listing_id, name, amount, currency), sales_images(id, url, third_party)`;
 
 export function keysetDetailQuery(supabase: AppSupabaseClient) {
-  return supabase.from("keysets_with_status").select(keysetDetailColumns);
+  return supabase
+    .from("keysets_with_status")
+    .select(keysetDetailColumns)
+    .order("position", { referencedTable: "sales_images" });
 }
 
 export type KeysetDetailData = QueryData<ReturnType<typeof keysetDetailQuery>>[number];
@@ -47,8 +50,7 @@ export function searchKeysetsQuery(
 
 type KeysetQueryData = QueryData<ReturnType<typeof keysetsQuery>>[number];
 
-export type Keyset = Omit<KeysetQueryData, "sales_graph_third_party"> & {
-  sales_graph_third_party?: KeysetQueryData["sales_graph_third_party"];
+export type Keyset = KeysetQueryData & {
   /** Included by catalogue result queries, which support vendor grouping. */
   vendors?: Array<string> | null;
 };

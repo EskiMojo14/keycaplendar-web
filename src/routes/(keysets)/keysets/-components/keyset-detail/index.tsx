@@ -45,8 +45,6 @@ interface KeysetDetailProps {
     | "designers"
     | "thumbnail"
     | "supplemental_images"
-    | "sales_graph"
-    | "sales_graph_third_party"
     | "ic_date"
     | "gb_launch"
     | "gb_launch_precision"
@@ -66,6 +64,7 @@ interface KeysetDetailProps {
     profile_info: KeysetDetailData["profile_info"];
     listings?: KeysetDetailData["listings"];
     kit_prices?: KeysetDetailData["kit_prices"];
+    sales_images: KeysetDetailData["sales_images"];
   };
   actions?: ReactNode;
   /** Links to other keysets, shown after the details. */
@@ -238,8 +237,7 @@ export function KeysetDetail({
           />
           <KeysetImages
             name={name}
-            salesImage={keyset.sales_graph}
-            salesImageThirdParty={keyset.sales_graph_third_party}
+            salesImages={keyset.sales_images}
             supplementalImages={keyset.supplemental_images}
           />
         </div>

@@ -65,7 +65,7 @@ overrides, and replace arrays rather than mutating the fixture's arrays:
 ```ts
 import { katLich } from "#test/common/fixtures/keysets";
 
-const withoutSalesGraph = { ...katLich, sales_graph: null };
+const withoutSalesImages = { ...katLich, sales_images: [] };
 ```
 
 ## Spies and cleanup

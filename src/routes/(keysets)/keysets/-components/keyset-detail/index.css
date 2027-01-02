@@ -291,48 +291,38 @@
     --md-comp-chip-label-text-color: var(--md-sys-color-on-surface-variant);
   }
 
-  &__sales-image {
-    display: block;
-    max-inline-size: 100%;
-    padding: 0;
-    border: 0;
-    border-radius: var(--md-sys-shape-corner-medium);
-    background: none;
-    cursor: zoom-in;
-
-    &:focus-visible {
-      outline: 3px solid var(--md-sys-color-secondary);
-      outline-offset: 3px;
-    }
-
-    > img:not([hidden]) {
-      display: block;
-      max-inline-size: min(100%, 40rem);
-      max-block-size: 24rem;
-      border-radius: inherit;
-    }
-  }
-
-  &__sales-image-status {
+  &__loading-image {
+    position: absolute;
+    inset: 0;
     display: grid;
     place-items: center;
-    min-inline-size: min(12rem, 100%);
-    min-block-size: 6rem;
-    border-radius: inherit;
-    background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface-variant);
     font: var(--md-sys-typescale-body-medium);
     letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
   }
 
-  &__sales-attribution {
-    margin: 8px 0 0;
-    color: var(--md-sys-color-on-surface-variant);
-    font: var(--md-sys-typescale-body-medium);
-    letter-spacing: var(--md-sys-typescale-body-medium-letter-spacing);
+  &__sales-credit {
+    position: absolute;
+    inset-block-end: 12px;
+    inset-inline-end: 12px;
+    padding: 4px 8px;
+    border-radius: var(--md-sys-shape-small);
+    background: color-mix(in srgb, var(--md-sys-color-scrim) 60%, transparent);
+    color: #fff;
+    font: var(--md-sys-typescale-label-medium);
+    letter-spacing: var(--md-sys-typescale-label-medium-letter-spacing);
   }
 
   &__images {
+    &--sales {
+      container-type: inline-size;
+    }
+
+    /* Graphs are shown whole, as cropping would hide their labels. */
+    &--sales img {
+      object-fit: contain;
+    }
+
     & > .carousel {
       --m3e-comp-carousel-content-padding-start: 0px;
       --m3e-comp-carousel-content-padding-end: 0px;

@@ -79,7 +79,7 @@ Conflicting saves retain the form's input and ask the editor to copy their edits
 before reloading. The unchecked save implementation is private rather than an
 exposed RPC.
 
-The thumbnail, its square crop, supplemental images, and sales graph are stored in
+The thumbnail, its square crop, supplemental images, and sales images are stored in
 the public `keyset-images` bucket, in its `thumbnails/`, `square-thumbnails/`,
 `supplemental-images/` and `sales-graphs/` folders. A stored image is reused from its own kind's folder,
 or from the bucket root, where images stored before the folders existed are,
@@ -87,7 +87,7 @@ when the keyset already uses it as that kind. Any other stored image is copied
 into the right folder. The save endpoint accepts PNG, JPEG, WebP, GIF, and AVIF
 up to 8 MB per image added by URL. Uploaded files have lower limits, because
 Netlify limits a request to 6 MB, or about 4.5 MB of files once encoded: 2 MB
-for a thumbnail or sales graph, 4 MB for a supplemental image, and 4 MB for all
+for a thumbnail or sales image, 4 MB for a supplemental image, and 4 MB for all
 new files in one save. The form and the server share these limits, from
 `src/routes/_signed-in/manage/keysets/-image-limits.ts`. New images are decoded with a pixel limit before upload.
 New thumbnails are cropped to 480 × 270 and stored as WebP, keeping any
@@ -623,6 +623,13 @@ without null entries. Both fields are publicly readable through `keysets` and
 keyset; linked designers can update their own keysets. Creating a keyset
 through `create_keyset` starts with an empty supplemental list, which can be
 updated afterwards. These fields store URLs; they do not upload image files.
+
+`public.sales_images` holds a keyset's sales images in `position` order, each
+with its URL and a `third_party` setting, which is false when dvorcol made the
+image. The table is publicly readable, with the same write access as the keyset
+it belongs to. `save_keyset_form` replaces the whole list, keeping the rows whose
+IDs it's given, and rejects IDs that belong to another keyset. Changing a sales
+image updates its keyset's `updated_at`.
 
 ## User settings
 

@@ -50,15 +50,21 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
         saveError.current = undefined;
       }
       setThumbnailError(undefined);
-      const { thumbnail, supplemental_images, sales_graph, ...fields } = output;
+      const { thumbnail, supplemental_images, sales_images, ...fields } = output;
       const data = new FormData();
       if (id !== undefined) data.set("id", id);
       else data.set("create_request_id", createRequestId);
       if (expectedVersion !== undefined) data.set("expected_version", expectedVersion);
-      data.set("fields", JSON.stringify(fields));
+      data.set(
+        "fields",
+        JSON.stringify({
+          ...fields,
+          sales_images: sales_images.map(({ image: _image, ...salesImage }) => salesImage),
+        }),
+      );
       data.set("thumbnail", thumbnail);
       for (const image of supplemental_images) data.append("supplemental_images", image);
-      if (sales_graph !== null) data.set("sales_graph", sales_graph);
+      for (const { image } of sales_images) data.append("sales_images", image);
       return save({ data });
     },
     onSuccess: async (savedId, _output, _result, { client }) => {

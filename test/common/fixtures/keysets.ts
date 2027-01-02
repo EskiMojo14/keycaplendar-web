@@ -19,8 +19,13 @@ export const katLich: KeysetDetailData = {
   square_thumbnail:
     "https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/image-list%2FkatLichT20211015185322.png?alt=media&token=05e76042-7948-42cb-8b75-fa6d307dfc12",
   details: "https://geekhack.org/index.php?topic=104129.0",
-  sales_graph: "https://i.postimg.cc/19prhb0q/KATlich-Status200131fin-Next-H.png",
-  sales_graph_third_party: null,
+  sales_images: [
+    {
+      id: 1,
+      url: "https://i.postimg.cc/19prhb0q/KATlich-Status200131fin-Next-H.png",
+      third_party: false,
+    },
+  ],
   notes: "Designed by the creator of this site! :) Shipped April 2021",
   shipped: true,
   manufacturer: null,
@@ -80,8 +85,7 @@ export const wsMizu: KeysetDetailData = {
   square_thumbnail:
     "https://firebasestorage.googleapis.com/v0/b/keycaplendar.appspot.com/o/image-list%2FwsMizuT20240716212545.png?alt=media&token=25668832-196f-47f2-96b1-e59fcf4c5084",
   details: "https://geekhack.org/index.php?topic=123291.0",
-  sales_graph: null,
-  sales_graph_third_party: null,
+  sales_images: [],
   notes: "Shipped January 2025",
   shipped: true,
   manufacturer: null,

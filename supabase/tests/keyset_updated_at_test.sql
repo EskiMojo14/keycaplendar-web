@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(20);
+SELECT plan(21);
 
 INSERT INTO auth.users (id, email) VALUES
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'updated-editor@example.com'),
@@ -49,11 +49,11 @@ SELECT cmp_ok(
 );
 UPDATE saved_updates SET updated_at = (SELECT updated_at FROM public.keysets WHERE id = 'updated-owned')
 WHERE id = 'updated-owned';
-UPDATE public.keysets SET sales_graph_third_party = true WHERE id = 'updated-owned';
+INSERT INTO public.sales_images (keyset_id, position, url) VALUES ('updated-owned', 0, 'graph');
 SELECT cmp_ok(
   (SELECT updated_at FROM public.keysets WHERE id = 'updated-owned'), '>',
   (SELECT updated_at FROM saved_updates WHERE id = 'updated-owned'),
-  'changing only the sales graph attribution advances the timestamp'
+  'a designer adding a sales image advances their set'
 );
 UPDATE saved_updates SET updated_at = (SELECT updated_at FROM public.keysets WHERE id = 'updated-owned')
 WHERE id = 'updated-owned';
@@ -97,6 +97,11 @@ SELECT throws_ok(
   $$INSERT INTO public.keyset_colors (keyset_id, system_name, color_code)
     VALUES ('updated-other', 'Generic', 'Red')$$,
   '42501', NULL, 'designers cannot touch another set through colour assignments'
+);
+SELECT throws_ok(
+  $$INSERT INTO public.sales_images (keyset_id, position, url)
+    VALUES ('updated-other', 0, 'graph')$$,
+  '42501', NULL, 'designers cannot touch another set through sales images'
 );
 
 SET LOCAL request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';

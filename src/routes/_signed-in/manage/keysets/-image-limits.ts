@@ -33,18 +33,18 @@ export function exceedsUploadLimit(image: ImageValue, kind: UploadedImageKind) {
 
 interface KeysetImages {
   thumbnail: ImageValue;
-  salesGraph: ImageValue;
+  salesImages: ReadonlyArray<ImageValue>;
   supplementalImages: ReadonlyArray<ImageValue>;
 }
 
 /**
  * Whether the new files are too large to save together. Files over their own limit are left out, as
- * they have their own error. The thumbnail and sales image fit together, so this is only true when
- * there are new supplemental images.
+ * they have their own error. One thumbnail always fits, so this is only true when there are new
+ * sales or supplemental images.
  */
 export function exceedsTotalUploadLimit({
   thumbnail,
-  salesGraph,
+  salesImages,
   supplementalImages,
 }: KeysetImages) {
   let total = 0;
@@ -52,7 +52,7 @@ export function exceedsTotalUploadLimit({
     if (image instanceof File && !exceedsUploadLimit(image, kind)) total += image.size;
   };
   add(thumbnail, "thumbnail");
-  add(salesGraph, "salesGraph");
+  for (const image of salesImages) add(image, "salesGraph");
   for (const image of supplementalImages) add(image, "supplementalImage");
   return total > totalUploadLimit;
 }

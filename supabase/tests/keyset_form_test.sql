@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(39);
+SELECT plan(45);
 
 INSERT INTO public.profiles (name) VALUES ('Form profile');
 INSERT INTO public.designers (username) VALUES ('form-first'), ('form-second');
@@ -28,6 +28,7 @@ SELECT set_config('test.keyset_form', '{
   "square_thumbnail": "https://example.com/square.png",
   "seed_color": "#4285f4",
   "supplemental_images": [],
+  "sales_images": [],
   "gb_launch_precision": "day",
   "designers": ["form-first"],
   "keyset_colors": [],
@@ -306,6 +307,75 @@ SELECT results_eq(
     WHERE keyset_id = current_setting('test.saved_keyset') ORDER BY color_code$$,
   $$VALUES ('A'::text, true, false), ('C'::text, false, true)$$,
   'the removed colour is gone and the remaining roles are saved'
+);
+
+SELECT private.save_keyset_form(current_setting('test.colour_form')::jsonb || '{
+  "sales_images": [
+    {"url":"first","third_party":false},
+    {"url":"second","third_party":true},
+    {"url":"third","third_party":false}
+  ]
+}', current_setting('test.saved_keyset'));
+SELECT results_eq(
+  $$SELECT url, third_party FROM public.sales_images
+    WHERE keyset_id = current_setting('test.saved_keyset') ORDER BY position$$,
+  $$VALUES ('first'::text, false), ('second'::text, true), ('third'::text, false)$$,
+  'sales images are saved in order, each with its own attribution'
+);
+SELECT set_config('test.sales_image_ids', jsonb_object_agg(url, id)::text, true)
+FROM public.sales_images WHERE keyset_id = current_setting('test.saved_keyset');
+SELECT lives_ok(
+  $$SELECT private.save_keyset_form(current_setting('test.colour_form')::jsonb || jsonb_build_object(
+    'sales_images', jsonb_build_array(
+      jsonb_build_object('url', 'added', 'third_party', false),
+      jsonb_build_object('id', current_setting('test.sales_image_ids')::jsonb->'third', 'url', 'third', 'third_party', true),
+      jsonb_build_object('id', current_setting('test.sales_image_ids')::jsonb->'first', 'url', 'replaced', 'third_party', false)
+    )
+  ), current_setting('test.saved_keyset'))$$,
+  'an editor can add, edit, reorder and remove sales images together'
+);
+SELECT results_eq(
+  $$SELECT url, third_party, current_setting('test.sales_image_ids')::jsonb->'third' = to_jsonb(id)
+      OR current_setting('test.sales_image_ids')::jsonb->'first' = to_jsonb(id)
+    FROM public.sales_images
+    WHERE keyset_id = current_setting('test.saved_keyset') ORDER BY position$$,
+  $$VALUES ('added'::text, false, false), ('third'::text, true, true), ('replaced'::text, false, true)$$,
+  'kept sales images keep their identity in the new order'
+);
+SELECT throws_ok(
+  $$SELECT private.save_keyset_form(
+    current_setting('test.keyset_form')::jsonb || jsonb_build_object(
+      'colorway', 'Borrowed image',
+      'sales_images', jsonb_build_array(jsonb_build_object(
+        'id', current_setting('test.sales_image_ids')::jsonb->'third', 'url', 'taken', 'third_party', false
+      ))
+    )
+  )$$,
+  '22023', 'Unknown or duplicate sales image',
+  'a save cannot take another keyset''s sales image'
+);
+SELECT throws_ok(
+  $$SELECT private.save_keyset_form(
+    current_setting('test.colour_form')::jsonb || jsonb_build_object(
+      'sales_images', jsonb_build_array(
+        jsonb_build_object('id', current_setting('test.sales_image_ids')::jsonb->'third', 'url', 'one', 'third_party', false),
+        jsonb_build_object('id', current_setting('test.sales_image_ids')::jsonb->'third', 'url', 'two', 'third_party', false)
+      )
+    ), current_setting('test.saved_keyset')
+  )$$,
+  '22023', 'Unknown or duplicate sales image',
+  'a save cannot list the same sales image twice'
+);
+
+SELECT set_config('test.version', editor_version::text, true)
+FROM public.keysets WHERE id = current_setting('test.saved_keyset');
+UPDATE public.sales_images SET third_party = NOT third_party
+WHERE keyset_id = current_setting('test.saved_keyset') AND position = 0;
+SELECT throws_ok(
+  $$SELECT public.save_keyset_form_checked(current_setting('test.colour_form')::jsonb,
+    current_setting('test.saved_keyset'), current_setting('test.version')::uuid)$$,
+  'P0001', 'Keyset has changed since it was loaded',
+  'a stale form cannot overwrite another editor’s sales image changes'
 );
 
 SELECT set_config('test.version', editor_version::text, true)

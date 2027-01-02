@@ -42,7 +42,6 @@ import {
 } from "#/routes/_signed-in/manage/keysets/-query";
 import { Button } from "#/shared/components/buttons/button";
 import { IconButton } from "#/shared/components/buttons/icon-button";
-import { Checkbox } from "#/shared/components/checkbox";
 import { ResponsiveDatePicker } from "#/shared/components/date-time-pickers/date-picker";
 import { PrecisionDatePicker } from "#/shared/components/date-time-pickers/precision-date-picker";
 import { FieldRequirements, RequiredFieldsKey } from "#/shared/components/field-requirements";
@@ -55,7 +54,6 @@ import { AutocompleteField, TextField } from "#/shared/components/text-field";
 import { Toolbar } from "#/shared/components/toolbar";
 import { useKeyboardInset } from "#/shared/hooks/use-keyboard-inset";
 import { useQueryRetry } from "#/shared/hooks/use-query-retry";
-import { mergeRefs } from "#/shared/lib/merge-refs";
 import { useAppDispatch } from "#/shared/store/hooks";
 import { modalOpened } from "#/shared/store/ui";
 import { Constants } from "#types/supabase";
@@ -64,12 +62,13 @@ import { Colours, ColourDialog } from "./colours";
 import * as copy from "./copy";
 import { dateDraftClass, reportInvalidDateDraft } from "./date-validation";
 import { useKeysetHistory } from "./history";
-import { ImagePreview } from "./image-preview";
+import { ImagePreview } from "./images/preview";
+import { SalesImages, SalesImageDialog } from "./images/sales";
+import { SupplementalImages, SupplementalImageDialog } from "./images/supplemental";
 import { KitPrices, KitPriceDialog } from "./kit-prices";
 import { Listings, ListingDialog } from "./listings";
 import { keysetFormQueries } from "./queries";
 import { KeysetSaveFab } from "./save-fab";
-import { SupplementalImages, SupplementalImageDialog } from "./supplemental-images";
 
 const routeApi = getRouteApi("/_signed-in/manage/keysets");
 const bem = BEMHelper("keyset-form");
@@ -215,7 +214,7 @@ type SeedFailure = { reason: "unavailable" } | { reason: "invalid-image"; messag
 
 /** The form's own dialogs. Those that add catalogue records open from the store instead. */
 type KeysetFormDialog =
-  | { name: "image" | "listing" | "kit-price"; index: "new" | number }
+  | { name: "image" | "sales-image" | "listing" | "kit-price"; index: "new" | number }
   | { name: "add-colour" | "create-colour" | "create-colour-system" };
 
 export function KeysetForm({
@@ -248,7 +247,7 @@ export function KeysetForm({
   const createColourRef = useRef<HTMLButtonElement>(null);
   const addColourSystemRef = useRef<HTMLButtonElement>(null);
   const addImageRef = useRef<HTMLButtonElement>(null);
-  const salesThirdPartyRef = useRef<HTMLInputElement>(null);
+  const addSalesImageRef = useRef<HTMLButtonElement>(null);
   const [dialog, setDialog] = useState<KeysetFormDialog | null>(null);
   const closeDialog = () => setDialog(null);
   const [profiles, manufacturers, materials, designers, vendors, colours, colourSystems, regions] =
@@ -314,8 +313,7 @@ export function KeysetForm({
       keyset_colors: initialInput?.keyset_colors ?? [],
       listings: initialInput?.listings ?? [],
       kit_prices: initialInput?.kit_prices ?? [],
-      sales_graph: initialInput?.sales_graph ?? null,
-      sales_graph_third_party: initialInput?.sales_graph_third_party ?? null,
+      sales_images: initialInput?.sales_images ?? [],
       status_override: initialInput?.status_override ?? null,
       gb_launch: initialInput?.gb_launch ?? null,
       gb_launch_precision: initialInput?.gb_launch_precision ?? "day",
@@ -331,14 +329,18 @@ export function KeysetForm({
     },
   });
   const thumbnail = f.useField(form, { path: ["thumbnail"] });
-  const salesGraph = f.useField(form, { path: ["sales_graph"] });
+  const salesImages = f.useField(form, { path: ["sales_images"] });
   const supplementalImages = f.useField(form, { path: ["supplemental_images"] });
   const thumbnailTooLarge = exceedsUploadLimit(thumbnail.input, "thumbnail");
   const imagesTooLarge = exceedsTotalUploadLimit({
     thumbnail: thumbnail.input,
-    salesGraph: salesGraph.input,
+    salesImages: (salesImages.input ?? []).map((value) => value?.image),
     supplementalImages: supplementalImages.input ?? [],
   });
+  // The list with new images shows that they are too large, supplemental images first.
+  const hasNewSupplementalImage = (supplementalImages.input ?? []).some(
+    (image) => image instanceof File,
+  );
   const seed = f.useField(form, { path: ["seed_color"] });
   const seedValue = seed.input ?? null;
   const [debouncedThumbnail] = useDebouncedValue(thumbnail.input, { wait: 600 });
@@ -400,7 +402,7 @@ export function KeysetForm({
             } else if (imagesTooLarge) {
               event.preventDefault();
               event.stopPropagation();
-              addImageRef.current?.focus();
+              (hasNewSupplementalImage ? addImageRef : addSalesImageRef).current?.focus();
             }
           }}
           onSubmit={async (output) => {
@@ -954,59 +956,22 @@ export function KeysetForm({
           <SupplementalImages
             form={form}
             addRef={addImageRef}
-            tooLarge={imagesTooLarge}
+            tooLarge={imagesTooLarge && hasNewSupplementalImage}
             onEdit={(index) => setDialog({ name: "image", index })}
           />
-          <f.Field of={form} path={["sales_graph"]}>
-            {(field) => (
-              <FileOrUrlInput
-                ref={field.props.ref}
-                label={copy.fields.salesImage}
-                accept="image/*"
-                value={field.input ?? null}
-                onValueChange={(value) => field.onChange(value)}
-                disabled={form.isSubmitting && !form.isValidating}
-                error={
-                  exceedsUploadLimit(field.input, "salesGraph")
-                    ? copy.imageTooLarge(formatMegabytes(imageUploadLimits.salesGraph))
-                    : (f.getDeepError(form, { path: ["sales_graph"] }) ?? undefined)
-                }
-              >
-                <div {...bem({ element: "sales-image-content" })}>
-                  <ImagePreview value={field.input ?? null} label={copy.salesImagePreview} />
-                  {field.input && (
-                    <Button
-                      color="text"
-                      size="extra-small"
-                      disabled={form.isSubmitting}
-                      onClick={() => {
-                        field.onChange(null);
-                        salesThirdPartyRef.current?.focus();
-                      }}
-                    >
-                      {copy.fields.removeSalesImage}
-                    </Button>
-                  )}
-                  <f.Field of={form} path={["sales_graph_third_party"]}>
-                    {(thirdParty) => (
-                      <Checkbox
-                        {...thirdParty.props}
-                        ref={mergeRefs(thirdParty.props.ref, salesThirdPartyRef)}
-                        checked={thirdParty.input === true}
-                        disabled={form.isSubmitting}
-                      >
-                        {copy.fields.salesImageThirdParty}
-                      </Checkbox>
-                    )}
-                  </f.Field>
-                </div>
-              </FileOrUrlInput>
-            )}
-          </f.Field>
+          <SalesImages
+            form={form}
+            addRef={addSalesImageRef}
+            tooLarge={imagesTooLarge && !hasNewSupplementalImage}
+            onEdit={(index) => setDialog({ name: "sales-image", index })}
+          />
         </f.Form>
       </FieldRequirements>
       {dialog?.name === "image" && (
         <SupplementalImageDialog form={form} index={dialog.index} onClose={closeDialog} />
+      )}
+      {dialog?.name === "sales-image" && (
+        <SalesImageDialog form={form} index={dialog.index} onClose={closeDialog} />
       )}
       {dialog?.name === "listing" && (
         <ListingDialog
