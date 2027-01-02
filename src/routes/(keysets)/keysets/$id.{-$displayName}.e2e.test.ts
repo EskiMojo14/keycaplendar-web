@@ -3,10 +3,12 @@ import * as crypto from "node:crypto";
 import type { Page } from "@playwright/test";
 
 import { SearchPage } from "#/routes/(keysets)/search/index.e2e.model";
+import { Snackbar } from "#/shared/components/snackbar/index.e2e.model";
 import { AppBar } from "#/shared/components/top-app-bar/index.e2e.model";
 import {
   authenticationFixtures,
   createTest,
+  databaseFixtures,
   expect,
   seedKeysets,
   supabaseFixtures,
@@ -19,11 +21,13 @@ import { KeysetDetailPages, type KeysetDetailPage } from "./$id.{-$displayName}.
 
 const test = createTest({
   appBar: AppBar,
+  snackbar: Snackbar,
   searchPage: SearchPage,
   keysetDetailPages: KeysetDetailPages,
 });
 const catalogueTest = test.extend(supabaseFixtures);
 const authenticatedTest = test.extend(authenticationFixtures).extend(supabaseFixtures);
+const editorTest = authenticatedTest.extend(databaseFixtures);
 
 interface SeedResultsOptions {
   admin: AppSupabaseClient;
@@ -441,5 +445,53 @@ authenticatedTest(
     await expect(appBar.signIn).toBeAttached();
     await expect(first.heading).toBeVisible();
     await expect(first.getResultLink("next", keysets[1]!)).toHaveCount(0);
+  },
+);
+
+editorTest(
+  "an editor can delete a keyset from its details, and undo it",
+  async ({
+    keysetDetailPages,
+    localDatabase,
+    page,
+    searchPage,
+    snackbar,
+    supabaseAdmin: admin,
+    testStack,
+    testUser,
+  }) => {
+    await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
+    const { profile, keysets } = await seedResults({
+      admin,
+      testStack,
+      designers: sameDesigners(2),
+    });
+    const [deleted, kept] = keysets;
+    await admin
+      .from("user_keysets")
+      .insert({ user_id: testUser.id, keyset_id: deleted!.id, category: "favorites" })
+      .throwOnError();
+    const detail = keysetDetailPages.getKeyset(deleted!);
+    await page.goto(resultsUrl(profile));
+    await searchPage.getResultLink(deleted!).click();
+    await expectOpen(page, detail);
+
+    await detail.delete();
+    await expect(snackbar.getMessage(detail.deletedMessage)).toBeVisible();
+    await expect(page).toHaveURL((url) => searchPage.matchesUrl(url));
+    await expect(searchPage.getResultLink(kept!)).toBeVisible();
+    await expect(searchPage.getResultLink(deleted!)).toHaveCount(0);
+    const { data: remaining } = await admin
+      .from("keysets")
+      .select("id")
+      .eq("profile", profile)
+      .throwOnError();
+    expect(remaining).toEqual([{ id: kept!.id }]);
+
+    await snackbar.getAction(detail.undoDeletion).click();
+    await expect(snackbar.getMessage(detail.restoredMessage)).toBeVisible();
+    await searchPage.getResultLink(deleted!).click();
+    await expectOpen(page, detail);
+    await expect(detail.favouriteToggle).toHaveAttribute("aria-pressed", "true");
   },
 );

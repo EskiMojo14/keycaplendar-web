@@ -548,6 +548,8 @@ interface InteractiveSavedSetsProps {
   canEdit?: boolean;
 }
 
+const deleteKeyset = fn();
+
 function InteractiveSavedSets({ canEdit, collectionCount }: InteractiveSavedSetsProps) {
   const [selected, setSelected] = useState<Array<UserKeysetCategory>>(["hidden"]);
   return (
@@ -557,6 +559,7 @@ function InteractiveSavedSets({ canEdit, collectionCount }: InteractiveSavedSets
       selected={selected}
       seedColor={katLich.seed_color}
       canEdit={canEdit}
+      onDelete={canEdit ? deleteKeyset : undefined}
       renderCollectionsButton={({ vertical }) => (
         <CollectionsButton count={collectionCount} vertical={vertical} onClick={fn()} />
       )}
@@ -620,11 +623,39 @@ export const EditorActions = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "Favourite" }));
     await userEvent.keyboard("{End}");
     await expect(edit).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Delete keyset" }));
+    await expect(deleteKeyset).toHaveBeenCalledOnce();
   },
 });
 
 export const EditorActionsOnPhone = EditorActions.extend({
   globals: { viewport: { value: "mobile2", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const more = canvas.getByRole("button", { name: "More actions" });
+    await userEvent.click(more);
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Delete keyset" }));
+    await expect(deleteKeyset).toHaveBeenCalledOnce();
+    await expect(more).toHaveFocus();
+    await userEvent.click(more);
+    await waitFor(() =>
+      expect(canvas.getByRole("menuitem", { name: "Delete keyset" })).toBeVisible(),
+    );
+  },
+});
+
+export const DeletingKeyset = meta.story({
+  args: {
+    actions: (
+      <SavedSetsStatus
+        keysetId={katLich.id}
+        shareUrl={shareUrl}
+        seedColor={katLich.seed_color}
+        canEdit
+        onDelete={fn()}
+        deleting
+      />
+    ),
+  },
 });
 
 export const EditorActionsLoading = meta.story({
@@ -635,6 +666,7 @@ export const EditorActionsLoading = meta.story({
         shareUrl={shareUrl}
         seedColor={katLich.seed_color}
         canEdit
+        onDelete={fn()}
       >
         <LoadingIndicator label={copy.savedSets.loading} />
       </SavedSetsStatus>

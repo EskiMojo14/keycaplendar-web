@@ -27,6 +27,13 @@ export class KeysetDetailPage extends PageObjectModel {
   readonly heading;
   readonly editKeyset = this.page.getByRole("link", { name: actionsCopy.editKeyset });
 
+  readonly deleteButton = this.page.getByRole("button", { name: actionsCopy.deleteKeyset });
+  readonly deleteDialog;
+  readonly favouriteToggle = this.page.getByRole("button", {
+    name: actionsCopy.savedSets.favourites,
+    exact: true,
+  });
+
   readonly collectionsButton = this.page.getByRole("button", {
     name: actionsCopy.collections,
     exact: true,
@@ -38,6 +45,9 @@ export class KeysetDetailPage extends PageObjectModel {
   });
   /** A code block in the notes, which can take focus when it's too wide to show in full. */
   readonly notesCode = this.page.locator("pre");
+  readonly deletedMessage: string;
+  readonly restoredMessage: string;
+  readonly undoDeletion = actionsCopy.deletion.undo;
   private readonly name: string;
 
   constructor(page: Page, detailKeyset: DetailKeyset) {
@@ -51,6 +61,18 @@ export class KeysetDetailPage extends PageObjectModel {
       name: this.name,
       exact: true,
     });
+    const dialog = page.getByRole("alertdialog", { name: actionsCopy.deletion.title(this.name) });
+    this.deleteDialog = {
+      root: dialog,
+      confirm: dialog.getByRole("button", { name: actionsCopy.deletion.confirm, exact: true }),
+    };
+    this.deletedMessage = actionsCopy.deletion.deleted(this.name);
+    this.restoredMessage = actionsCopy.deletion.restored(this.name);
+  }
+
+  async delete() {
+    await this.deleteButton.click();
+    await this.deleteDialog.confirm.click();
   }
 
   async openCollections() {

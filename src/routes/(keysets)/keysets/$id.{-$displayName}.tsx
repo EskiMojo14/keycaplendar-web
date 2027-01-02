@@ -16,6 +16,7 @@ import { preloadQuery } from "#/shared/lib/query";
 import { promiseAllKeyed } from "#/utils";
 
 import { DetailActions, PublicDetailActions } from "./-components/detail-actions";
+import { useDeleteKeyset } from "./-components/detail-actions/use-delete-keyset";
 import { DetailBack } from "./-components/detail-back";
 import { useEscapeBack } from "./-components/detail-back/use-escape-back";
 import { KeysetDetail } from "./-components/keyset-detail";
@@ -140,6 +141,8 @@ function RouteComponent() {
   const { supabase, account } = Route.useRouteContext();
   const displayName = keysetNameCopy.name(keyset);
   const shareUrl = keysetShareUrl(keyset.id, displayName);
+  const { onDelete, deleting } = useDeleteKeyset(supabase, { id: keyset.id, name: displayName });
+  const canEdit = canEditKeysets(account);
   const actions = account ? (
     <DetailActions
       keysetId={keyset.id}
@@ -150,7 +153,9 @@ function RouteComponent() {
       accentColor={palette?.accent}
       preservePrimaryChroma={palette?.preservePrimaryChroma}
       supabase={supabase}
-      canEdit={canEditKeysets(account)}
+      canEdit={canEdit}
+      onDelete={canEdit ? onDelete : undefined}
+      deleting={deleting}
     />
   ) : (
     <PublicDetailActions

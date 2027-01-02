@@ -81,6 +81,10 @@ preference. Its SoftBurst shape matches the preset-colour control in
 Preferences; it is an action, not a selection toggle. It remains available
 while saved-set status loads or fails. When
 the keyset has no seed, the action is unavailable with an accessible explanation.
+Editors also have a Delete action, last in the toolbar, and an Edit FAB. On
+phones and small tablets, where those don't all fit, a More actions menu at the end of their
+toolbar holds Share and Delete instead.
+See [Deleting keysets](data-authorization.md#deleting-keysets).
 On route transitions the toolbar slides in from and out towards the nearest
 viewport edge: the bottom on smaller screens and the end edge on larger screens.
 The mobile navigation bar also extends its background below the viewport during motion.
