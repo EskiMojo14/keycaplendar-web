@@ -33,6 +33,7 @@ test("concurrent retries create only one keyset", async ({ localDatabase, testSt
     thumbnail: "https://example.com/image.png",
     square_thumbnail: "https://example.com/square-image.png",
     supplemental_images: [],
+    sales_images: [],
     gb_launch_precision: "day",
     designers: [designer],
     keyset_colors: [],
