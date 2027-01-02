@@ -485,6 +485,8 @@ editorTest(
       .from("keysets")
       .select("id")
       .eq("profile", profile)
+      // The secret key also reads deleted keysets.
+      .is("deleted_at", null)
       .throwOnError();
     expect(remaining).toEqual([{ id: kept!.id }]);
 

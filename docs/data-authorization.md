@@ -796,29 +796,38 @@ the address, and only someone who can receive mail there can sign in to it.
 ## Deleting keysets
 
 Editors and admins can delete a keyset from its details page, after a
-confirmation. The `delete_keyset` RPC also removes everything attached to it,
-including other people's saved sets and its place in their collections, and
-returns an ID that the snackbar's **Undo** passes to `restore_keyset`. Deleting is for entries that
-shouldn't exist; a cancelled set keeps its entry, with the cancelled status.
+confirmation. Deleting is for entries that shouldn't exist; a cancelled set
+keeps its entry, with the cancelled status.
 
-Before deleting, the RPC copies the keyset's rows from every table to
-`private.deleted_keysets`, which has no grants because it holds other people's
-saved sets. Restoring inserts the same rows again, keeping their IDs and times.
-Only the editor who deleted a keyset can restore it, once, within a day. The
-app keeps the ID only in the snackbar, so dismissing it or reloading the page
-gives up the chance to undo there.
+The `delete_keyset` RPC sets `keysets.deleted_at`, and `restore_keyset`, which
+the snackbar's **Undo** calls, clears it. Any editor can restore a keyset for a
+day, but the app only offers this in the snackbar, so dismissing it or reloading
+the page gives up the chance to undo there. The RPCs are the only way for
+signed-in users to delete a keyset: no policy allows deleting the row, and the
+update policy rejects changes to `deleted_at`.
 
-- Saved sets and collection items are left out if their account or collection
-  has since been deleted.
-- Restoring fails, changing nothing, if something else the keyset needs, such as its
-  profile, a designer, or a vendor, has since been renamed or deleted.
-- Copies over a day old are removed by the next deletion.
-- Deleting with the `keysets` table directly, as the legacy import does, keeps
-  no copy.
+Row-level security hides a deleted keyset from everyone, including editors. The
+read policies of tables that refer to keysets or listings hide its rows too, so
+counts, saved sets, and collections leave it out without filtering it
+themselves. Nothing attached to it changes, so restoring brings everything back,
+including other people's saved sets.
+
+The `remove-deleted-keysets` job, run hourly by `pg_cron`, removes keysets that
+were deleted over a day ago. Foreign keys remove everything attached to them.
+Its runs are recorded in `cron.job_run_details`.
+
+- A profile, manufacturer, material, or region that a deleted keyset uses can't
+  be deleted until the job removes the keyset, even though its count is zero. The
+  same applies to a deleted keyset's only designer.
+- Deleting a vendor or a collection meanwhile removes its listings or items, so
+  they don't return when the keyset is restored.
+- The secret key and `SECURITY DEFINER` functions bypass the policies, so they
+  must leave out deleted keysets themselves, as `shared_collection` does.
 - Deleting a keyset leaves its images in storage.
 
-A new table that references `keysets` or `listings` must be added to both
-functions. `keyset_deletion_test.sql` fails for tables that reference `keysets`
+The read policy of a new table that refers to `keysets` or `listings` must use
+`private.deleted_keyset_ids()` or `private.deleted_listing_ids()`.
+`keyset_deletion_test.sql` fails for public tables that reference `keysets`
 until it covers them.
 
 ## Custom collections
