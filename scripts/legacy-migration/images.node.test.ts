@@ -72,7 +72,7 @@ describe("copyImages", () => {
       kind: "salesGraph",
       // Downloading this would fail, as its host is not public.
       sources: new Map([["keyset", privateSource]]),
-      findStoredSalesGraph: storedSalesGraphs([null, `${publicRoot}${storedPath}`], publicRoot),
+      findStoredSalesGraph: storedSalesGraphs([`${publicRoot}${storedPath}`], publicRoot),
       download: async (path) => {
         downloaded.push(path);
         return new Blob([new Uint8Array(graph)]);

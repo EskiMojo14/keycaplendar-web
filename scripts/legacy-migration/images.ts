@@ -86,11 +86,11 @@ export function isCurrentCopy({
  * root from before the folders existed. The legacy image may since have gone from its host, or been
  * replaced with a placeholder, so a stored copy is preferred to downloading it again.
  */
-export function storedSalesGraphs(urls: Iterable<string | null>, publicRoot: string) {
+export function storedSalesGraphs(urls: Iterable<string>, publicRoot: string) {
   const stored = new Map<string, { url: string; path: string }>();
   for (const url of urls) {
-    const image = url === null ? undefined : parseStoredImageUrl(url, publicRoot);
-    if (url === null || !image) continue;
+    const image = parseStoredImageUrl(url, publicRoot);
+    if (!image) continue;
     if (image.folder !== undefined && image.folder !== keysetImageFolders.salesGraph) continue;
     stored.set(image.id, { url, path: image.path });
   }

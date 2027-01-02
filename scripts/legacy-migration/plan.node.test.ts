@@ -69,14 +69,22 @@ const isStoredCopy = (url: string, source: string, kind: KeysetImageKind) =>
   url === storedCopy(source, kind);
 
 function current(keyset: ImportedKeyset, overrides: Partial<CurrentKeyset> = {}): CurrentKeyset {
+  const { sales_graph, sales_graph_third_party, ...columns } = keyset.columns;
   return {
-    ...keyset.columns,
+    ...columns,
     thumbnail: storedCopy(keyset.columns.thumbnail),
     square_thumbnail: storedCopy(keyset.columns.square_thumbnail, "squareThumbnail"),
-    sales_graph:
-      keyset.columns.sales_graph === null
-        ? null
-        : storedCopy(keyset.columns.sales_graph, "salesGraph"),
+    sales_images:
+      sales_graph === null
+        ? []
+        : [
+            {
+              id: 1,
+              url: storedCopy(sales_graph, "salesGraph"),
+              third_party: sales_graph_third_party ?? false,
+            },
+          ],
+    sales_image_id: sales_graph === null ? null : 1,
     id: keyset.id,
     seed_color: "#123456",
     material: keyset.material,
@@ -316,6 +324,7 @@ describe("planKeysetWrites", () => {
     const sales = "https://i.postimg.cc/sales.png";
     const keyset = imported();
     keyset.columns.sales_graph = sales;
+    keyset.columns.sales_graph_third_party = false;
     const stored = current(keyset);
     const unchanged = planKeysetWrites({
       imported: [keyset],
@@ -327,13 +336,55 @@ describe("planKeysetWrites", () => {
 
     const added = planKeysetWrites({
       imported: [keyset],
-      current: new Map([["legacy-one", { ...stored, sales_graph: null }]]),
+      current: new Map([["legacy-one", { ...stored, sales_images: [], sales_image_id: null }]]),
       importedIds: new Set(["legacy-one"]),
       isStoredCopy,
     });
     expect(added.writes).toEqual([
-      expect.objectContaining({ imageSources: { sales_graph: sales }, seedColor: "#123456" }),
+      expect.objectContaining({
+        imageSources: { sales_graph: sales },
+        salesImage: null,
+        seedColor: "#123456",
+      }),
     ]);
+  });
+
+  describe("without a recorded sales image", () => {
+    const sales = "https://i.postimg.cc/sales.png";
+    const editors = { id: 7, url: "https://example.com/round-1.png", third_party: true };
+    function planSales(images: CurrentKeyset["sales_images"], { isImported = true } = {}) {
+      const keyset = imported();
+      keyset.columns.sales_graph = sales;
+      keyset.columns.sales_graph_third_party = false;
+      const stored = current(keyset, { sales_images: images, sales_image_id: null });
+      const plan = planKeysetWrites({
+        imported: [keyset],
+        current: new Map([["legacy-one", stored]]),
+        importedIds: new Set(isImported ? ["legacy-one"] : []),
+        isStoredCopy,
+      });
+      return plan.writes;
+    }
+
+    it.each([
+      ["legacy URL", sales, { sales_graph: sales }],
+      ["stored copy", storedCopy(sales, "salesGraph"), {}],
+    ])("records an image with the %s instead of adding another", (_, url, imageSources) => {
+      const image = { id: 8, url, third_party: false };
+      expect(planSales([editors, image])).toEqual([
+        expect.objectContaining({ salesImage: image, imageSources }),
+      ]);
+    });
+
+    it("replaces a keyset's only image on its first import", () => {
+      expect(planSales([editors], { isImported: false })).toEqual([
+        expect.objectContaining({ salesImage: editors }),
+      ]);
+    });
+
+    it("keeps an editor's image on later imports", () => {
+      expect(planSales([editors])).toEqual([expect.objectContaining({ salesImage: null })]);
+    });
   });
 
   it("adds or updates changed prices, keeping matching and other prices", () => {
@@ -453,16 +504,21 @@ describe("planKeysetWrites", () => {
 
   it("clears a sales graph the legacy keyset no longer has", () => {
     const keyset = imported();
+    const salesImage = { id: 1, url: storedCopy("https://a.example/s.png"), third_party: false };
     const plan = planKeysetWrites({
       imported: [keyset],
       current: new Map([
-        ["legacy-one", current(keyset, { sales_graph: storedCopy("https://a.example/s.png") })],
+        ["legacy-one", current(keyset, { sales_images: [salesImage], sales_image_id: 1 })],
       ]),
       importedIds: new Set(["legacy-one"]),
       isStoredCopy,
     });
     expect(plan.writes).toEqual([
-      expect.objectContaining({ changedColumns: ["sales_graph"], imageSources: {} }),
+      expect.objectContaining({
+        changedColumns: ["sales_graph", "sales_graph_third_party"],
+        salesImage,
+        imageSources: {},
+      }),
     ]);
   });
 

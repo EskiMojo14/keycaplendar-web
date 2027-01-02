@@ -289,7 +289,7 @@ const imageLabels = {
 } satisfies Record<ImageColumn, { singular: string; plural: string; unavailable: string }>;
 
 const findStoredSalesGraph = storedSalesGraphs(
-  Array.from(current.keysets.values(), (keyset) => keyset.sales_graph),
+  current.keysets.values().flatMap((keyset) => keyset.sales_images.map((image) => image.url)),
   publicRoot,
 );
 const copies = new Map<ImageColumn, Map<string, ImageCopy>>();
@@ -327,6 +327,11 @@ function noteReplacedImage(url: string | null | undefined) {
 console.log(`Writing ${plan.writes.length} keysets…`);
 for (const [index, write] of plan.writes.entries()) {
   const existing = current.keysets.get(write.keysetId);
+  const existingImages: Record<ImageColumn, string | undefined> = {
+    thumbnail: existing?.thumbnail,
+    square_thumbnail: existing?.square_thumbnail,
+    sales_graph: write.salesImage?.url,
+  };
   for (const [column, columnCopies] of copies) {
     const copy = columnCopies.get(write.keysetId);
     if (copy?.success) {
@@ -354,7 +359,8 @@ for (const [index, write] of plan.writes.entries()) {
   try {
     await writeKeyset(db, write);
     for (const column of unsafeKeys(imageColumns)) {
-      if (existing?.[column] !== write.columns[column]) noteReplacedImage(existing?.[column]);
+      if (existingImages[column] !== write.columns[column])
+        noteReplacedImage(existingImages[column]);
     }
   } catch (error) {
     report.keysets.failed.push({
@@ -363,7 +369,8 @@ for (const [index, write] of plan.writes.entries()) {
     });
     if (write.isNew) plan.issues.delete(write.keysetId);
     for (const column of unsafeKeys(imageColumns)) {
-      if (existing?.[column] !== write.columns[column]) noteReplacedImage(write.columns[column]);
+      if (existingImages[column] !== write.columns[column])
+        noteReplacedImage(write.columns[column]);
     }
   }
   if ((index + 1) % 250 === 0) console.log(`  ${index + 1} / ${plan.writes.length}`);
@@ -372,7 +379,10 @@ for (const [index, write] of plan.writes.entries()) {
 const failedIds = new Set(report.keysets.failed.map((failure) => failure.legacyId));
 for (const keysetId of deletions) {
   const keyset = current.keysets.get(keysetId);
-  for (const column of unsafeKeys(imageColumns)) noteReplacedImage(keyset?.[column]);
+  if (!keyset) continue;
+  noteReplacedImage(keyset.thumbnail);
+  noteReplacedImage(keyset.square_thumbnail);
+  for (const image of keyset.sales_images) noteReplacedImage(image.url);
 }
 await deleteKeysets(supabase, deletions);
 // A failed write leaves its keyset on its old profile, which is then kept.

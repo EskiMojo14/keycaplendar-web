@@ -89,27 +89,27 @@ export async function readCurrentState(
       signal,
     ),
     importedIds: readImportedIds(db),
-    importedSalesImages: db.sql<{ sales_image_id: string }>`
-      SELECT sales_image_id::text FROM private.legacy_keysets WHERE sales_image_id IS NOT NULL
+    importedSalesImages: db.sql<{ keyset_id: string; sales_image_id: string }>`
+      SELECT keyset_id, sales_image_id::text
+      FROM private.legacy_keysets
+      WHERE sales_image_id IS NOT NULL
     `,
     accounts: db.sql<{ email: string }>`
       SELECT DISTINCT lower(email) AS email FROM auth.users WHERE email IS NOT NULL
     `,
   });
 
-  const importedSalesImageIds = new Set(
-    importedSalesImages.rows.map((row) => Number(row.sales_image_id)),
+  const importedSalesImageIds = new Map(
+    importedSalesImages.rows.map((row) => [row.keyset_id, Number(row.sales_image_id)]),
   );
   return {
     keysets: new Map(
-      keysets.map(({ designs, keyset_colors, kit_prices, listings, sales_images, ...keyset }) => {
-        const salesImage = sales_images.find((image) => importedSalesImageIds.has(image.id));
+      keysets.map(({ designs, keyset_colors, kit_prices, listings, ...keyset }) => {
         return [
           keyset.id,
           {
             ...keyset,
-            sales_graph: salesImage?.url ?? null,
-            sales_graph_third_party: salesImage?.third_party ?? null,
+            sales_image_id: importedSalesImageIds.get(keyset.id) ?? null,
             // Matches the format of legacy timestamps, so unchanged ones compare equal.
             created_at: new Date(keyset.created_at).toISOString(),
             updated_at: new Date(keyset.updated_at).toISOString(),
@@ -258,45 +258,52 @@ async function writeListingRegions(
 }
 
 /**
- * Makes the sales image imported for a keyset match its legacy one, leaving those added by editors
- * alone. An image that replaces it keeps its place, and a new one goes after the others.
+ * Makes the sales image that holds a keyset's legacy one match it, and records which it is. Other
+ * sales images are left alone. An image that is replaced keeps its place, and a new one goes after
+ * the others.
  */
-export async function writeSalesGraph(
+async function writeSalesGraph(
   db: DatabaseClient,
   {
     keysetId,
+    salesImageId,
     url,
     thirdParty,
-  }: { keysetId: string; url: string | null; thirdParty: boolean | null },
+  }: {
+    keysetId: string;
+    /** The stored image to replace, or `null` to add one. */
+    salesImageId: number | null;
+    url: string | null;
+    thirdParty: boolean;
+  },
 ) {
   if (url === null) {
     await db.sql`
-      DELETE FROM public.sales_images AS image
-      USING private.legacy_keysets AS legacy
-      WHERE legacy.keyset_id = ${keysetId} AND image.id = legacy.sales_image_id
+      DELETE FROM public.sales_images
+      WHERE id = ${salesImageId}::bigint AND keyset_id = ${keysetId}
     `;
     return;
   }
-  const { rows } = await db.sql`
-    UPDATE public.sales_images AS image
-    SET url = ${url}, third_party = ${thirdParty ?? false}
-    FROM private.legacy_keysets AS legacy
-    WHERE legacy.keyset_id = ${keysetId} AND image.id = legacy.sales_image_id
-    RETURNING image.id
+  const updated = await db.sql<{ id: string }>`
+    UPDATE public.sales_images
+    SET url = ${url}, third_party = ${thirdParty}
+    WHERE id = ${salesImageId}::bigint AND keyset_id = ${keysetId}
+    RETURNING id
   `;
-  if (rows.length) return;
+  // An editor may have deleted the image since it was read.
+  const { rows } = updated.rows.length
+    ? updated
+    : await db.sql<{ id: string }>`
+        INSERT INTO public.sales_images (keyset_id, position, url, third_party)
+        SELECT ${keysetId}::text, coalesce(max(position) + 1, 0), ${url}::text, ${thirdParty}::boolean
+        FROM public.sales_images
+        WHERE keyset_id = ${keysetId}
+        RETURNING id
+      `;
   await db.sql`
-    WITH added AS (
-      INSERT INTO public.sales_images (keyset_id, position, url, third_party)
-      SELECT ${keysetId}::text, coalesce(max(position) + 1, 0), ${url}::text, ${thirdParty ?? false}::boolean
-      FROM public.sales_images
-      WHERE keyset_id = ${keysetId}
-      RETURNING id, keyset_id
-    )
-    UPDATE private.legacy_keysets AS legacy
-    SET sales_image_id = added.id
-    FROM added
-    WHERE legacy.keyset_id = added.keyset_id
+    UPDATE private.legacy_keysets
+    SET sales_image_id = ${rows[0]!.id}::bigint
+    WHERE keyset_id = ${keysetId}
   `;
 }
 
@@ -423,8 +430,9 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
     `;
     await writeSalesGraph(db, {
       keysetId: id,
+      salesImageId: write.salesImage?.id ?? null,
       url: c.sales_graph,
-      thirdParty: c.sales_graph_third_party,
+      thirdParty: c.sales_graph_third_party ?? false,
     });
 
     // The writes above set the update time to now, and a trigger ignores direct
