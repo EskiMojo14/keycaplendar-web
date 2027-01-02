@@ -16,6 +16,8 @@ export const missingRegionSaveError =
   "A listing uses a region that no longer exists. Edit the listing to remove it, then save again.";
 export const imageSaveError =
   "Could not save the images. Use PNG, JPEG, WebP, GIF, or AVIF files, or publicly accessible image links up to 8 MB each.";
+export const imageTimeoutError =
+  "The images took too long to process. Save with fewer new images, then add the rest in a later save.";
 export const thumbnailSizeError = "Use an image at least 480 × 270 pixels.";
 export const thumbnailInvalidError =
   "The image could not be read. Use a valid PNG, JPEG, WebP, GIF, or AVIF image, up to 2 MB for a file or 8 MB for a link.";

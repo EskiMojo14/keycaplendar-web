@@ -32,6 +32,13 @@ import {
   ThumbnailTooSmallError,
 } from "./-images.server";
 
+/**
+ * How long, in milliseconds, a save can spend on its images before it gives up. Netlify stops a
+ * function after 60 seconds, which would leave stored images behind and give no reason. Work on an
+ * image can't be stopped once it has downloaded, so this leaves time to finish one and clean up.
+ */
+const imageTimeLimit = 30_000;
+
 const requestSchema = v.pipe(
   v.object({
     id: v.optional(v.pipe(v.string(), v.nonEmpty())),
@@ -146,6 +153,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
     const importedUrls = new Map<string, string>();
     const seedColor = data.fields.seed_color;
 
+    const imageDeadline = AbortSignal.timeout(imageTimeLimit);
     const images = new Map<File | string, ReturnType<typeof readKeysetImage>>();
 
     /** Reads an image once, however many kinds are stored from it. */
@@ -153,7 +161,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       let image = images.get(source);
       if (!image) {
         image = downloadStoredImage(source).then((input) =>
-          readKeysetImage(input, AbortSignal.timeout(15_000)),
+          readKeysetImage(input, AbortSignal.any([imageDeadline, AbortSignal.timeout(15_000)])),
         );
         images.set(source, image);
       }
@@ -192,6 +200,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
         }
       }
 
+      imageDeadline.throwIfAborted();
       const image = await readImage(source);
       let stored = image;
       if (kind === "thumbnail") {
@@ -264,6 +273,7 @@ export const saveKeysetFn = createServerFn({ method: "POST" })
       if (error instanceof ThumbnailTooSmallError) {
         throw new Error(copy.thumbnailSizeError, { cause: error });
       }
+      if (imageDeadline.aborted) throw new Error(copy.imageTimeoutError, { cause: error });
       throw new Error(copy.imageSaveError, { cause: error });
     }
 
