@@ -6,26 +6,23 @@ import {
   useMutationState,
   useQueryClient,
   useSuspenseQuery,
-  type InfiniteData,
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, useCallback, useState, type ReactNode } from "react";
 
-import {
-  exploreKeysetsAccountKey,
-  type ExploreKeysetPage,
-} from "#/routes/(keysets)/(explore)/-queries";
+import { exploreKeysetsAccountKey } from "#/routes/(keysets)/(explore)/-queries";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
-import {
-  keysetSearchAccountKey,
-  type RecentKeysetSections,
-} from "#/routes/(keysets)/search/-queries";
+import { removeFromResults } from "#/routes/(keysets)/-remove-from-results";
+import { keysetSearchAccountKey } from "#/routes/(keysets)/search/-queries";
 import { InternalLinkFab } from "#/shared/components/buttons/fab";
 import { IconButton } from "#/shared/components/buttons/icon-button";
 import { ShareButton } from "#/shared/components/buttons/share-button";
+import * as shareCopy from "#/shared/components/buttons/share-button/copy";
+import { useShare } from "#/shared/components/buttons/share-button/use-share";
 import { lazyDialog } from "#/shared/components/lazy-dialog";
 import { LoadingIndicator } from "#/shared/components/loading-indicator";
+import { Menu, MenuDivider, MenuItem } from "#/shared/components/menu";
 import { useSeedColorTransition } from "#/shared/components/prefs/use-seed-color-transition";
 import { MdSymbol } from "#/shared/components/symbol";
 import { Toolbar } from "#/shared/components/toolbar";
@@ -67,7 +64,13 @@ interface PublicDetailActionsProps {
   preservePrimaryChroma?: boolean;
 }
 
-interface DetailActionsProps extends PublicDetailActionsProps {
+interface DeletionProps {
+  /** Asks to delete the keyset. Omit it for people who can't, including the set's designers. */
+  onDelete?: () => void;
+  deleting?: boolean;
+}
+
+interface DetailActionsProps extends PublicDetailActionsProps, DeletionProps {
   accountId: string;
   creator: PublicProfile;
   keysetId: string;
@@ -75,7 +78,7 @@ interface DetailActionsProps extends PublicDetailActionsProps {
   canEdit?: boolean;
 }
 
-interface SavedSetButtonsProps extends PublicDetailActionsProps {
+interface SavedSetButtonsProps extends PublicDetailActionsProps, DeletionProps {
   keysetId: string;
   selected: Array<UserKeysetCategory>;
   onToggle: (request: SavedSetToggle) => void;
@@ -83,20 +86,27 @@ interface SavedSetButtonsProps extends PublicDetailActionsProps {
   canEdit?: boolean;
 }
 
-interface SavedSetsStatusProps extends PublicDetailActionsProps {
+interface SavedSetsStatusProps extends PublicDetailActionsProps, DeletionProps {
   keysetId: string;
   children?: ReactNode;
   canEdit?: boolean;
 }
 
-interface PublicToolbarButtonsProps extends PublicDetailActionsProps {
+interface PublicToolbarButtonsProps extends PublicDetailActionsProps, DeletionProps {
   vertical?: boolean;
 }
 
 type SavedSetsErrorProps = Pick<ErrorComponentProps, "reset"> &
   Pick<
     DetailActionsProps,
-    "keysetId" | "shareUrl" | "seedColor" | "accentColor" | "preservePrimaryChroma" | "canEdit"
+    | "keysetId"
+    | "shareUrl"
+    | "seedColor"
+    | "accentColor"
+    | "preservePrimaryChroma"
+    | "canEdit"
+    | "onDelete"
+    | "deleting"
   >;
 
 interface EditKeysetFabProps {
@@ -149,27 +159,77 @@ function SeedColorButton({
   );
 }
 
+interface MoreActionsMenuProps extends Required<Pick<DeletionProps, "onDelete">> {
+  shareUrl: string;
+  deleting?: boolean;
+}
+
+/** Holds the actions that don't fit in an editor's toolbar on a phone. */
+function MoreActionsMenu({ shareUrl, onDelete, deleting }: MoreActionsMenuProps) {
+  const { nativeShare, sharing, share } = useShare(shareUrl);
+  return (
+    <Menu
+      // oxlint-disable-next-line react/no-unstable-nested-components
+      trigger={(props) => (
+        <IconButton
+          {...props}
+          tooltip={copy.moreActions}
+          color="standard"
+          shape="round"
+          loading={sharing || deleting}
+          icon={<MdSymbol>more_vert</MdSymbol>}
+        />
+      )}
+    >
+      <MenuItem
+        icon={<MdSymbol>{nativeShare ? "share" : "content_copy"}</MdSymbol>}
+        onClick={() => void share()}
+      >
+        {nativeShare ? shareCopy.share : shareCopy.copyLink}
+      </MenuItem>
+      <MenuDivider />
+      <MenuItem icon={<MdSymbol>delete</MdSymbol>} onClick={onDelete}>
+        {copy.deleteKeyset}
+      </MenuItem>
+    </Menu>
+  );
+}
+
 function PublicToolbarButtons({
   shareUrl,
   seedColor,
   accentColor,
   preservePrimaryChroma,
-  vertical,
+  onDelete,
+  deleting,
+  vertical = false,
 }: PublicToolbarButtonsProps) {
+  const tooltipOpts = vertical ? ({ placement: "start" } as const) : undefined;
+  const hasMenu = onDelete && !vertical;
   return (
     <>
-      <ShareButton
-        url={shareUrl}
-        tooltipOpts={vertical ? { placement: "start" } : undefined}
-        color="standard"
-        shape="round"
-      />
+      {!hasMenu && (
+        <ShareButton url={shareUrl} tooltipOpts={tooltipOpts} color="standard" shape="round" />
+      )}
       <SeedColorButton
         seedColor={seedColor}
         accentColor={accentColor}
         preservePrimaryChroma={preservePrimaryChroma}
         vertical={vertical}
       />
+      {hasMenu && <MoreActionsMenu shareUrl={shareUrl} onDelete={onDelete} deleting={deleting} />}
+      {onDelete && vertical && (
+        <IconButton
+          tooltip={copy.deleteKeyset}
+          tooltipOpts={tooltipOpts}
+          color="standard"
+          shape="round"
+          aria-haspopup="dialog"
+          loading={deleting}
+          icon={<MdSymbol>delete</MdSymbol>}
+          onClick={onDelete}
+        />
+      )}
     </>
   );
 }
@@ -344,6 +404,8 @@ export function SavedSetButtons({
   onToggle,
   renderCollectionsButton,
   canEdit,
+  onDelete,
+  deleting,
 }: SavedSetButtonsProps) {
   const categories = [
     {
@@ -384,6 +446,8 @@ export function SavedSetButtons({
           seedColor={seedColor}
           accentColor={accentColor}
           preservePrimaryChroma={preservePrimaryChroma}
+          onDelete={onDelete}
+          deleting={deleting}
         />
       </Toolbar>
       <Toolbar
@@ -412,6 +476,8 @@ export function SavedSetButtons({
           seedColor={seedColor}
           accentColor={accentColor}
           preservePrimaryChroma={preservePrimaryChroma}
+          onDelete={onDelete}
+          deleting={deleting}
           vertical
         />
       </Toolbar>
@@ -427,6 +493,8 @@ export function SavedSetsStatus({
   accentColor,
   preservePrimaryChroma,
   canEdit,
+  onDelete,
+  deleting,
 }: SavedSetsStatusProps) {
   return (
     <>
@@ -443,6 +511,8 @@ export function SavedSetsStatus({
           seedColor={seedColor}
           accentColor={accentColor}
           preservePrimaryChroma={preservePrimaryChroma}
+          onDelete={onDelete}
+          deleting={deleting}
           vertical
         />
       </Toolbar>
@@ -458,6 +528,8 @@ export function SavedSetsStatus({
           seedColor={seedColor}
           accentColor={accentColor}
           preservePrimaryChroma={preservePrimaryChroma}
+          onDelete={onDelete}
+          deleting={deleting}
         />
       </Toolbar>
     </>
@@ -475,6 +547,8 @@ export function DetailActions(props: DetailActionsProps) {
         accentColor={props.accentColor}
         preservePrimaryChroma={props.preservePrimaryChroma}
         canEdit={props.canEdit}
+        onDelete={props.onDelete}
+        deleting={props.deleting}
       />
     ),
     [
@@ -484,6 +558,8 @@ export function DetailActions(props: DetailActionsProps) {
       props.accentColor,
       props.preservePrimaryChroma,
       props.canEdit,
+      props.onDelete,
+      props.deleting,
     ],
   );
   return (
@@ -503,6 +579,8 @@ export function DetailActions(props: DetailActionsProps) {
                 accentColor={props.accentColor}
                 preservePrimaryChroma={props.preservePrimaryChroma}
                 canEdit={props.canEdit}
+                onDelete={props.onDelete}
+                deleting={props.deleting}
               >
                 <LoadingIndicator label={copy.savedSets.loading} />
               </SavedSetsStatus>
@@ -524,6 +602,8 @@ export function SavedSetsError({
   accentColor,
   preservePrimaryChroma,
   canEdit,
+  onDelete,
+  deleting,
 }: SavedSetsErrorProps) {
   const retry = useQueryRetry(reset);
   useFetchErrorSnackbar({
@@ -541,21 +621,10 @@ export function SavedSetsError({
       accentColor={accentColor}
       preservePrimaryChroma={preservePrimaryChroma}
       canEdit={canEdit}
+      onDelete={onDelete}
+      deleting={deleting}
     />
   );
-}
-
-function withoutKeyset(
-  results: InfiniteData<ExploreKeysetPage, number>,
-  keysetId: string,
-): InfiniteData<ExploreKeysetPage, number> {
-  return {
-    ...results,
-    pages: results.pages.map((page) => ({
-      ...page,
-      entries: page.entries.filter(({ keyset }) => keyset.id !== keysetId),
-    })),
-  };
 }
 
 /** Only a toggle that is still the latest, and that changes something, sends a request. */
@@ -571,6 +640,8 @@ function SavedSetsData({
   accentColor,
   preservePrimaryChroma,
   canEdit,
+  onDelete,
+  deleting,
 }: DetailActionsProps) {
   const queryClient = useQueryClient();
   const dispatch = useAppDispatch();
@@ -638,22 +709,8 @@ function SavedSetsData({
         return previous.includes(category) ? previous : [...previous, category];
       });
       if (category === "hidden" && !selected) {
-        // Search caches its recent keysets beside its results, in a different shape.
-        queryClient.setQueriesData<InfiniteData<ExploreKeysetPage, number> | RecentKeysetSections>(
-          { queryKey: keysetSearchAccountKey(accountId) },
-          (previous) => {
-            if (!previous) return previous;
-            if ("pages" in previous) return withoutKeyset(previous, keysetId);
-            return {
-              added: previous.added.filter(({ id }) => id !== keysetId),
-              updated: previous.updated.filter(({ id }) => id !== keysetId),
-            };
-          },
-        );
-        queryClient.setQueriesData<InfiniteData<ExploreKeysetPage, number>>(
-          { queryKey: exploreKeysetsAccountKey(accountId) },
-          (previous) => previous && withoutKeyset(previous, keysetId),
-        );
+        removeFromResults(queryClient, keysetSearchAccountKey(accountId), keysetId);
+        removeFromResults(queryClient, exploreKeysetsAccountKey(accountId), keysetId);
       }
     },
     onSettled: async () => {
@@ -714,6 +771,8 @@ function SavedSetsData({
         accentColor={accentColor}
         preservePrimaryChroma={preservePrimaryChroma}
         canEdit={canEdit}
+        onDelete={onDelete}
+        deleting={deleting}
         onToggle={(request) => debouncers[request.category].maybeExecute(request)}
         renderCollectionsButton={({ vertical }) => (
           <SavedCollectionsButton

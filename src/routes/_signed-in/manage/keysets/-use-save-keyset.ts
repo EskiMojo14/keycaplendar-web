@@ -3,8 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 
-import { catalogueFilterOptionsKey } from "#/routes/(keysets)/(explore)/-queries";
-import { isKeysetFamilyQuery } from "#/shared/lib/keysets/query-keys";
+import { isKeysetDependentQuery } from "#/routes/(keysets)/-dependent-queries";
 import { showSnackbar, snackbarDismissed } from "#/shared/lib/snackbar";
 import { useAppDispatch } from "#/shared/store/hooks";
 
@@ -69,13 +68,7 @@ export function useSaveKeyset(id?: string, expectedVersion?: string) {
     },
     onSuccess: async (savedId, _output, _result, { client }) => {
       await client.invalidateQueries({
-        predicate: (query) =>
-          query.queryKey[0] === "keyset-editor" ||
-          query.queryKey[0] === catalogueFilterOptionsKey ||
-          ["profiles", "designers", "vendors", "regions", "manufacturers", "materials"].includes(
-            String(query.queryKey[0]),
-          ) ||
-          isKeysetFamilyQuery(query),
+        predicate: isKeysetDependentQuery,
         refetchType: "none",
       });
       if (!active.current) return;
