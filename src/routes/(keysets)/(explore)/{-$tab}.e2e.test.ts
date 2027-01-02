@@ -288,6 +288,75 @@ catalogueTest(
 );
 
 catalogueTest(
+  "manufacturers can be filtered or excluded, keeping sets with no known manufacturer",
+  async ({ page, supabaseAdmin, testStack }) => {
+    const suffix = crypto.randomUUID();
+    const profile = `Manufacturer filter ${suffix}`;
+    const maker = `Maker ${suffix}`;
+    const otherMaker = `Other maker ${suffix}`;
+    const keysets = [
+      { id: `matching-${suffix}`, colorway: "Matching", manufacturer: maker },
+      { id: `different-${suffix}`, colorway: "Different", manufacturer: otherMaker },
+      { id: `unknown-${suffix}`, colorway: "Unknown", manufacturer: null },
+    ];
+    testStack.defer(async () => {
+      await supabaseAdmin.from("profiles").delete().eq("name", profile).throwOnError();
+      await supabaseAdmin
+        .from("manufacturers")
+        .delete()
+        .in("name", [maker, otherMaker])
+        .throwOnError();
+    });
+    testStack.defer(async () => {
+      await supabaseAdmin
+        .from("keysets")
+        .delete()
+        .in(
+          "id",
+          keysets.map(({ id }) => id),
+        )
+        .throwOnError();
+    });
+    await seedKeysets(
+      keysets.map((keyset) => ({
+        ...keyset,
+        profile,
+        ic_date: "2020-01-01",
+        thumbnail: "",
+        details: "",
+        designers: testDesigners,
+      })),
+    );
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const search = new URLSearchParams({ profiles: JSON.stringify([profile]) });
+    await page.goto(`/archive?${search}`);
+    const main = page.getByRole("main");
+    const matching = main.getByRole("heading", { name: `${profile} Matching` });
+    const different = main.getByRole("heading", { name: `${profile} Different` });
+    const unknown = main.getByRole("heading", { name: `${profile} Unknown` });
+    await expect(unknown).toBeVisible();
+
+    await page.getByRole("button", { name: "Sort and filter" }).click();
+    await new AutocompleteField(page.getByRole("combobox", { name: "Manufacturers" })).choose(
+      maker,
+    );
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(
+      (url) => url.searchParams.get("manufacturers") === JSON.stringify([maker]),
+    );
+    await expect(matching).toBeVisible();
+    await expect(different).toBeHidden();
+    await expect(unknown).toBeHidden();
+
+    await page.getByRole("button", { name: "Exclude Manufacturers" }).click();
+    await expect(page).toHaveURL((url) => url.searchParams.get("excludeManufacturers") === "true");
+    await expect(different).toBeVisible();
+    await expect(unknown).toBeVisible();
+    await expect(matching).toBeHidden();
+  },
+);
+
+catalogueTest(
   "colours can be excluded, keeping sets with no recorded colours",
   async ({ explorePage, page, supabaseAdmin, testStack }) => {
     const suffix = crypto.randomUUID();
@@ -905,7 +974,7 @@ test("stale and malformed filter selections remain editable", async ({ page }) =
   );
 });
 
-test("profile, material, designer, region, and vendor exclusion modes persist across tabs and reloads", async ({
+test("profile, material, manufacturer, designer, region, and vendor exclusion modes persist across tabs and reloads", async ({
   explorePage,
   page,
 }) => {
@@ -923,6 +992,10 @@ test("profile, material, designer, region, and vendor exclusion modes persist ac
     .getByRole("button", { name: "Exclude" })
     .click();
   await sheet
+    .getByRole("group", { name: "Manufacturers selection mode" })
+    .getByRole("button", { name: "Exclude" })
+    .click();
+  await sheet
     .getByRole("group", { name: "Designers selection mode" })
     .getByRole("button", { name: "Exclude" })
     .click();
@@ -939,6 +1012,7 @@ test("profile, material, designer, region, and vendor exclusion modes persist ac
     [
       "excludeProfiles",
       "excludeMaterials",
+      "excludeManufacturers",
       "excludeDesigners",
       "excludeRegions",
       "excludeVendors",
@@ -950,7 +1024,14 @@ test("profile, material, designer, region, and vendor exclusion modes persist ac
   await page.getByRole("button", { name: "Sort and filter" }).click();
 
   const reloadedSheet = page.getByRole("dialog", { name: "Sort and filter" });
-  for (const label of ["Profiles", "Materials", "Designers", "Regions", "Vendors"]) {
+  for (const label of [
+    "Profiles",
+    "Materials",
+    "Manufacturers",
+    "Designers",
+    "Regions",
+    "Vendors",
+  ]) {
     await expect(
       reloadedSheet
         .getByRole("group", { name: `${label} selection mode` })
@@ -967,6 +1048,10 @@ test("profile, material, designer, region, and vendor exclusion modes persist ac
     .getByRole("button", { name: "Include" })
     .click();
   await reloadedSheet
+    .getByRole("group", { name: "Manufacturers selection mode" })
+    .getByRole("button", { name: "Include" })
+    .click();
+  await reloadedSheet
     .getByRole("group", { name: "Designers selection mode" })
     .getByRole("button", { name: "Include" })
     .click();
@@ -982,6 +1067,7 @@ test("profile, material, designer, region, and vendor exclusion modes persist ac
     [
       "excludeProfiles",
       "excludeMaterials",
+      "excludeManufacturers",
       "excludeDesigners",
       "excludeRegions",
       "excludeVendors",

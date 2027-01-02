@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(13);
+SELECT plan(15);
 
 INSERT INTO public.manufacturers (name) VALUES ('Defaults Maker'), ('Override Maker');
 INSERT INTO public.materials (name) VALUES ('Defaults Material'), ('Override Material');
@@ -76,6 +76,22 @@ SELECT is(
   (SELECT material FROM public.keyset_results(p_profiles => ARRAY['Defaults Profile'])
     WHERE id = 'defaults-inherited'),
   'Override Material', 'anonymous catalogue results see inherited values'
+);
+SELECT results_eq(
+  $$SELECT id, group_count FROM public.keyset_results(
+      p_profiles => ARRAY['Defaults Profile', 'Empty Defaults Profile'],
+      p_manufacturers => ARRAY['Defaults Maker']
+    ) ORDER BY id$$,
+  $$VALUES ('defaults-inherited'::text, 2::bigint), ('defaults-mixed', 2)$$,
+  'the manufacturer filter matches inherited manufacturers and counts only its matches'
+);
+SELECT results_eq(
+  $$SELECT id, group_count FROM public.keyset_results(
+      p_profiles => ARRAY['Defaults Profile', 'Empty Defaults Profile'],
+      p_manufacturers => ARRAY['Defaults Maker'], p_exclude_manufacturers => true
+    ) ORDER BY id$$,
+  $$VALUES ('defaults-empty'::text, 2::bigint), ('defaults-override', 2)$$,
+  'excluding a manufacturer leaves out inheriting sets and keeps sets without a known one'
 );
 
 SELECT * FROM finish();

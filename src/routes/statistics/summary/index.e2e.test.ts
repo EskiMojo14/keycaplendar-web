@@ -76,7 +76,7 @@ test("the summary totals the filtered sets and links to each view with the filte
   expect(new URL(page.url()).searchParams.get("profiles")).toBe(JSON.stringify([profile]));
 });
 
-test("the summary can leave out Cherry profiles, a named one, or a material", async ({
+test("the summary can leave out Cherry profiles, a named one, a material, or a manufacturer", async ({
   page,
   supabaseAdmin,
   testStack,
@@ -114,6 +114,7 @@ test("the summary can leave out Cherry profiles, a named one, or a material", as
       details: "",
       designers: [designer],
       material: profile === cherry ? "PBT" : "ABS",
+      manufacturer: profile === cherry ? "GMK" : null,
     })),
   );
 
@@ -139,6 +140,16 @@ test("the summary can leave out Cherry profiles, a named one, or a material", as
   await summaryPage.filterSheet.excludeMaterials.click();
   await expect(page).toHaveURL(
     ({ searchParams }) => searchParams.get("excludeMaterials") === "true",
+  );
+  await expect(summaryPage.getFigureValues("sets")).toHaveText(["2"]);
+
+  // The other sets have no known manufacturer, so excluding one keeps them.
+  await summaryPage.gotoFiltered({ designers: [designer], manufacturers: ["GMK"] });
+  await expect(summaryPage.getFigureValues("sets")).toHaveText(["1"]);
+  await summaryPage.openFilters();
+  await summaryPage.filterSheet.excludeManufacturers.click();
+  await expect(page).toHaveURL(
+    ({ searchParams }) => searchParams.get("excludeManufacturers") === "true",
   );
   await expect(summaryPage.getFigureValues("sets")).toHaveText(["2"]);
 });

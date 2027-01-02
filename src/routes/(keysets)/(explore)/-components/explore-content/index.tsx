@@ -46,6 +46,8 @@ export function ExploreContent({ tab, ...filters }: ExploreFilterDrawerProps) {
                 cherry={filters.cherry}
                 materials={filters.materials}
                 excludeMaterials={filters.excludeMaterials}
+                manufacturers={filters.manufacturers}
+                excludeManufacturers={filters.excludeManufacturers}
                 regions={filters.regions}
                 excludeRegions={filters.excludeRegions}
                 vendors={filters.vendors}

@@ -28,6 +28,7 @@ export class StatisticsFilterSheet {
   readonly anyCherry;
   readonly excludeMaterials;
   readonly manufacturers;
+  readonly excludeManufacturers;
 
   constructor(page: Page) {
     this.root = page.getByRole("dialog", { name: copy.filters.label });
@@ -47,6 +48,9 @@ export class StatisticsFilterSheet {
     this.manufacturers = new AutocompleteField(
       this.root.getByRole("combobox", { name: filterCopy.kind.manufacturers }),
     );
+    this.excludeManufacturers = this.root.getByRole("button", {
+      name: filterCopy.excludeMode(filterCopy.kind.manufacturers),
+    });
   }
 
   /** The Timelines choice of counting group buys or interest checks. */

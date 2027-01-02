@@ -5,8 +5,8 @@ ordered group occurrences from the invoker-security `keyset_result_entries`
 view. Filtering, grouping and sorting happen before the Data API applies the
 requested page range.
 
-Explore's designer, profile, material, listing region and vendor filters are
-applied inside the RPC before group totals and pagination. All five have Include
+Explore's designer, profile, material, manufacturer, listing region and vendor
+filters are applied inside the RPC before group totals and pagination. All six have Include
 and Exclude modes, stored in the URL and retained across Explore tabs. Each
 starts with nothing chosen, which applies no filter in either mode, so values
 added later are included. An empty list in a URL also counts as no filter; the
@@ -23,10 +23,10 @@ unrestricted. Group totals reflect the remaining occurrences.
 Duplicate and blank URL selections are removed; selected values no longer in
 the catalogue remain visible and removable until the user clears them.
 Profile, designer, vendor, region and colour options include only entries linked
-to at least one set. Material options list every
-catalogue material, since sets also take their profile's default. The material
-filter matches a set's own material or, failing that, its profile's default;
-sets with neither match no selection, so excluding a material keeps them. These choices cover the whole
+to at least one set. Material and manufacturer options list every catalogue
+entry, since sets also take their profile's default. These filters match a set's
+own value or, failing that, its profile's default; sets with neither match no
+selection, so excluding a material or manufacturer keeps them. These choices cover the whole
 catalogue, regardless of the current tab or other filters. Paginated queries
 avoid Data API row limits.
 When grouping by designer, the designer filter retains only the selected
