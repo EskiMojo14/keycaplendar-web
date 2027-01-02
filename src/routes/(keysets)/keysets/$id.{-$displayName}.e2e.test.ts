@@ -497,3 +497,57 @@ editorTest(
     await expect(detail.favouriteToggle).toHaveAttribute("aria-pressed", "true");
   },
 );
+
+editorTest(
+  "deleting and undoing recover when the keyset has already changed",
+  async ({
+    keysetDetailPages,
+    localDatabase,
+    page,
+    searchPage,
+    snackbar,
+    supabaseAdmin: admin,
+    testStack,
+    testUser,
+  }) => {
+    await localDatabase.sql`INSERT INTO private.user_roles (user_id, role) VALUES (${testUser.id}, 'editor')`;
+    const { profile, keysets } = await seedResults({
+      admin,
+      testStack,
+      designers: sameDesigners(1),
+    });
+    const keyset = keysets[0]!;
+    const detail = keysetDetailPages.getKeyset(keyset);
+    const setDeletedAt = (deletedAt: Date | null) =>
+      admin
+        .from("keysets")
+        .update({ deleted_at: deletedAt?.toISOString() ?? null })
+        .eq("id", keyset.id)
+        .throwOnError();
+    const open = async () => {
+      await searchPage.getResultLink(keyset).click();
+      await expectOpen(page, detail);
+    };
+    await page.goto(resultsUrl(profile));
+
+    await open();
+    await setDeletedAt(new Date());
+    await detail.delete();
+    await expect(snackbar.getMessage(detail.alreadyDeletedMessage)).toBeVisible();
+    await expect(page).toHaveURL((url) => searchPage.matchesUrl(url));
+    await expect(searchPage.getResultLink(keyset)).toHaveCount(0);
+
+    // Someone else restores it before this editor does.
+    await setDeletedAt(null);
+    await snackbar.getAction(detail.undoDeletion).click();
+    await expect(snackbar.getMessage(detail.restoredMessage)).toBeVisible();
+
+    await open();
+    await detail.delete();
+    await expect(snackbar.getMessage(detail.deletedMessage)).toBeVisible();
+    await setDeletedAt(new Date(Date.now() - 25 * 60 * 60 * 1000));
+    await snackbar.getAction(detail.undoDeletion).click();
+    await expect(snackbar.getMessage(detail.restoreExpiredMessage)).toBeVisible();
+    await expect(searchPage.getResultLink(keyset)).toHaveCount(0);
+  },
+);

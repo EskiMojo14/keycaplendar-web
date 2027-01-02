@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-query";
 import { CatchBoundary, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Suspense, useCallback, useState, type ReactNode } from "react";
+import { createContext, Suspense, use, useCallback, useState, type ReactNode } from "react";
 
 import { exploreKeysetsAccountKey } from "#/routes/(keysets)/(explore)/-queries";
 import { useFetchErrorSnackbar } from "#/routes/(keysets)/-components/use-fetch-error-snackbar";
@@ -536,61 +536,62 @@ export function SavedSetsStatus({
   );
 }
 
-export function DetailActions(props: DetailActionsProps) {
-  const errorComponent = useCallback(
-    (error: ErrorComponentProps) => (
-      <SavedSetsError
-        {...error}
-        keysetId={props.keysetId}
-        shareUrl={props.shareUrl}
-        seedColor={props.seedColor}
-        accentColor={props.accentColor}
-        preservePrimaryChroma={props.preservePrimaryChroma}
-        canEdit={props.canEdit}
-        onDelete={props.onDelete}
-        deleting={props.deleting}
-      />
-    ),
-    [
-      props.keysetId,
-      props.shareUrl,
-      props.seedColor,
-      props.accentColor,
-      props.preservePrimaryChroma,
-      props.canEdit,
-      props.onDelete,
-      props.deleting,
-    ],
-  );
+const DetailActionsContext = createContext<DetailActionsProps | null>(null);
+
+/**
+ * Reads its props from context because `CatchBoundary` renders its `errorComponent` as a component,
+ * so a new function for changed props would remount the toolbar and report the error again.
+ */
+function SavedSetsErrorFallback({ reset }: ErrorComponentProps) {
+  const props = use(DetailActionsContext);
+  if (!props) throw new Error("SavedSetsErrorFallback must be used within DetailActions.");
   return (
-    <QueryErrorResetBoundary>
-      {() => (
-        <CatchBoundary
-          getResetKey={() => JSON.stringify([props.accountId, props.keysetId])}
-          errorComponent={errorComponent}
-          onCatch={(error) => console.error("Could not load saved-set status.", error)}
-        >
-          <Suspense
-            fallback={
-              <SavedSetsStatus
-                keysetId={props.keysetId}
-                shareUrl={props.shareUrl}
-                seedColor={props.seedColor}
-                accentColor={props.accentColor}
-                preservePrimaryChroma={props.preservePrimaryChroma}
-                canEdit={props.canEdit}
-                onDelete={props.onDelete}
-                deleting={props.deleting}
-              >
-                <LoadingIndicator label={copy.savedSets.loading} />
-              </SavedSetsStatus>
-            }
+    <SavedSetsError
+      reset={reset}
+      keysetId={props.keysetId}
+      shareUrl={props.shareUrl}
+      seedColor={props.seedColor}
+      accentColor={props.accentColor}
+      preservePrimaryChroma={props.preservePrimaryChroma}
+      canEdit={props.canEdit}
+      onDelete={props.onDelete}
+      deleting={props.deleting}
+    />
+  );
+}
+
+export function DetailActions(props: DetailActionsProps) {
+  return (
+    <DetailActionsContext value={props}>
+      <QueryErrorResetBoundary>
+        {() => (
+          <CatchBoundary
+            getResetKey={() => JSON.stringify([props.accountId, props.keysetId])}
+            errorComponent={SavedSetsErrorFallback}
+            onCatch={(error) => console.error("Could not load saved-set status.", error)}
           >
-            <SavedSetsData key={JSON.stringify([props.accountId, props.keysetId])} {...props} />
-          </Suspense>
-        </CatchBoundary>
-      )}
-    </QueryErrorResetBoundary>
+            <Suspense
+              fallback={
+                <SavedSetsStatus
+                  keysetId={props.keysetId}
+                  shareUrl={props.shareUrl}
+                  seedColor={props.seedColor}
+                  accentColor={props.accentColor}
+                  preservePrimaryChroma={props.preservePrimaryChroma}
+                  canEdit={props.canEdit}
+                  onDelete={props.onDelete}
+                  deleting={props.deleting}
+                >
+                  <LoadingIndicator label={copy.savedSets.loading} />
+                </SavedSetsStatus>
+              }
+            >
+              <SavedSetsData key={JSON.stringify([props.accountId, props.keysetId])} {...props} />
+            </Suspense>
+          </CatchBoundary>
+        )}
+      </QueryErrorResetBoundary>
+    </DetailActionsContext>
   );
 }
 

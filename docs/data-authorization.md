@@ -806,6 +806,11 @@ the page gives up the chance to undo there. The RPCs are the only way for
 signed-in users to delete a keyset: no policy allows deleting the row, and the
 update policy rejects changes to `deleted_at`.
 
+Both RPCs raise `P0002` when there is no keyset to change, which trying again
+can't fix. If the keyset was already deleted, the app leaves the page and still
+offers **Undo**. If it can't be restored, the app checks whether it is already
+back before saying that it can no longer be restored.
+
 Row-level security hides a deleted keyset from everyone, including editors. The
 read policies of tables that refer to keysets or listings hide its rows too, so
 counts, saved sets, and collections leave it out without filtering it

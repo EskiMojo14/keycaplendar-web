@@ -1,4 +1,5 @@
-import { useMutation, type QueryClient } from "@tanstack/react-query";
+import { PostgrestError } from "@supabase/supabase-js";
+import { useMutation, type Query, type QueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 
 import { isKeysetDependentQuery } from "#/routes/(keysets)/-dependent-queries";
@@ -40,11 +41,24 @@ const attachedRoots = new Set<unknown>([
   "catalog-review-issues",
 ]);
 
-function invalidateKeyset(client: QueryClient, refetchType?: "none") {
-  return client.invalidateQueries({
-    predicate: (query) => isKeysetDependentQuery(query) || attachedRoots.has(query.queryKey[0]),
-    refetchType,
+function isAffectedQuery(query: Query) {
+  return isKeysetDependentQuery(query) || attachedRoots.has(query.queryKey[0]);
+}
+
+/** Takes a deleted keyset out of the cache, leaving affected queries stale but not refetching. */
+async function removeKeyset(client: QueryClient, id: string) {
+  // A response read before the deletion would bring the keyset back and mark its query fresh.
+  await client.cancelQueries({
+    // Cancelling a first load would fail the page waiting for it.
+    predicate: (query) => query.state.data !== undefined && isAffectedQuery(query),
   });
+  for (const root of resultRoots) removeFromResults(client, [root], id);
+  await client.invalidateQueries({ predicate: isAffectedQuery, refetchType: "none" });
+}
+
+/** Whether a function found no keyset to change, which trying again can't fix. */
+function isMissingKeyset(error: unknown) {
+  return error instanceof PostgrestError && error.code === "P0002";
 }
 
 /** Deletes a keyset once confirmed, returns to the previous page, and offers Undo in a snackbar. */
@@ -57,11 +71,34 @@ export function useDeleteKeyset(supabase: AppSupabaseClient, { id, name }: Delet
   const restore = useMutation({
     retry: retryTransactionRollback,
     mutationFn: async (request: DeletedKeyset) => {
-      await supabase.rpc("restore_keyset", { p_id: request.id }).throwOnError();
+      try {
+        await supabase.rpc("restore_keyset", { p_id: request.id }).throwOnError();
+        return true;
+      } catch (error) {
+        if (!isMissingKeyset(error)) throw error;
+        // It's visible if someone else, or an attempt whose response was lost, restored it.
+        const { data } = await supabase
+          .from("keysets")
+          .select("id")
+          .eq("id", request.id)
+          .maybeSingle()
+          .throwOnError();
+        return data !== null;
+      }
     },
-    onSuccess: (_data, request, _result, { client }) => {
-      dispatch(showSnackbar(copy.restored(request.name)));
-      return invalidateKeyset(client);
+    onSuccess: (restored, request, _result, { client }) => {
+      dispatch(
+        showSnackbar(
+          restored
+            ? copy.restored(request.name)
+            : {
+                message: copy.restoreExpired(request.name),
+                showCloseButton: true,
+                sound: "error",
+              },
+        ),
+      );
+      return client.invalidateQueries({ predicate: isAffectedQuery });
     },
     onError: (error, request) => {
       console.error("Could not restore keyset", error);
@@ -75,7 +112,6 @@ export function useDeleteKeyset(supabase: AppSupabaseClient, { id, name }: Delet
     },
   });
 
-  // The function is stable, unlike the mutation, so `onDelete` doesn't change while deleting.
   const {
     mutate: remove,
     isPending,
@@ -83,16 +119,32 @@ export function useDeleteKeyset(supabase: AppSupabaseClient, { id, name }: Delet
   } = useMutation({
     retry: retryTransactionRollback,
     mutationFn: async (request: DeletionRequest) => {
-      await supabase.rpc("delete_keyset", { p_id: request.id }).throwOnError();
+      try {
+        await supabase.rpc("delete_keyset", { p_id: request.id }).throwOnError();
+        return copy.deleted(request.name);
+      } catch (error) {
+        // Someone else, or an attempt whose response was lost, deleted it.
+        if (isMissingKeyset(error)) return copy.alreadyDeleted(request.name);
+        throw error;
+      }
     },
-    onSuccess: async (_data, request, _result, { client }) => {
-      for (const root of resultRoots) removeFromResults(client, [root], request.id);
-      // Refetching now would replace the open details with a not-found page before leaving them.
-      await invalidateKeyset(client, "none");
-      if (router.latestLocation.pathname === request.pathname) goBack();
+    onSuccess: async (message, request, _result, { client }) => {
+      await removeKeyset(client, request.id);
+      if (router.latestLocation.pathname === request.pathname) {
+        // The previous page refetches its stale queries when it mounts.
+        goBack();
+      } else {
+        void client.refetchQueries({
+          type: "active",
+          // The details can still be open while the next page loads, and would become a not-found page.
+          predicate: (query) =>
+            isAffectedQuery(query) &&
+            !(query.queryKey[0] === keysetQueryRoots.detail && query.queryKey[1] === request.id),
+        });
+      }
       dispatch(
         showSnackbar({
-          message: copy.deleted(request.name),
+          message,
           action: {
             label: copy.undo,
             onClick: () => restore.mutate({ id: request.id, name: request.name }),
