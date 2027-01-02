@@ -1,4 +1,3 @@
-import { createEntityAdapter } from "@reduxjs/toolkit";
 import { queryOptions, mutationOptions, type QueryClient } from "@tanstack/react-query";
 
 import { catalogueFilterOptions } from "#/routes/(keysets)/(explore)/-queries";
@@ -12,12 +11,6 @@ type ProfileInput = Pick<
   "name" | "cherry" | "default_manufacturer" | "default_material" | "default_sculpt"
 >;
 
-const profileAdapter = createEntityAdapter({
-  selectId: (profile: Profile) => profile.name,
-});
-
-export const profileSelectors = profileAdapter.getSelectors();
-
 export const getAllProfiles = (supabase: AppSupabaseClient) =>
   queryOptions({
     queryKey: ["profiles", "__all__"],
@@ -26,12 +19,11 @@ export const getAllProfiles = (supabase: AppSupabaseClient) =>
         supabase.from("profiles").select("*, keysets(count)").order("name"),
         signal,
       );
-      const profiles = profileRows.map(({ keysets, ...profile }) => {
-        const count = keysets?.[0]?.count ?? 0;
+      return profileRows.map(({ keysets, ...profile }) => {
+        const count = keysets[0]?.count;
         if (count === undefined) throw new Error("Missing profile keyset count");
         return { ...profile, keyset_count: count };
       });
-      return profileAdapter.getInitialState(undefined, profiles);
     },
   });
 

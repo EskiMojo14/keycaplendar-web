@@ -85,12 +85,10 @@ function ProfileStory({
   const [store] = useState(makeStore);
   const [queryClient] = useState(() => {
     const client = makeQueryClient();
-    client.setQueryData(getAllProfiles(supabase).queryKey, {
-      ids: missingProfile ? ["Example"] : ["Cherry", "Example"],
-      entities: missingProfile
-        ? { Example: exampleProfile }
-        : { Cherry: cherryProfile, Example: exampleProfile },
-    });
+    client.setQueryData(
+      getAllProfiles(supabase).queryKey,
+      missingProfile ? [exampleProfile] : [cherryProfile, exampleProfile],
+    );
     if (loadOptions) {
       client.setQueryDefaults(["manufacturers"], { retry: false });
       client.setQueryDefaults(["materials"], { retry: false });
