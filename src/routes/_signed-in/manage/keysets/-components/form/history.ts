@@ -42,10 +42,14 @@ function snapshotField<T>(field: FieldValue<T>, reset?: () => void): HistoryFiel
  * Restores the images so that each row ID stays with its image, as rows slide to follow their IDs.
  * Setting the whole array instead would put the images into whichever IDs are already there.
  */
-function snapshotSupplementalImages(form: KeysetFormStore, reset: () => void): HistoryField {
-  const path = ["supplemental_images"] as const;
+function snapshotImages(
+  form: KeysetFormStore,
+  path: ["supplemental_images"] | ["sales_images"],
+  reset: () => void,
+): HistoryField {
   const array = f.useFieldArray(form, { path });
-  const value = f.useField(form, { path }).input;
+  const field = f.useField(form, { path });
+  const value = field.input;
   const ids = array.items;
   return {
     value,
@@ -62,10 +66,9 @@ function snapshotSupplementalImages(form: KeysetFormStore, reset: () => void): H
         // Images added since the form opened get a new ID, as Formisch can't restore theirs.
         if (from === -1) f.insert(form, { path, at: index, initialInput: input });
         else f.move(form, { path, from, to: index });
-        if (input !== undefined && f.getInput(form, { path: [...path, index] }) !== input) {
-          f.setInput(form, { path: [...path, index], input });
-        }
       }
+      // The rows are now in order, so each value reaches its own.
+      if (!equalInput(field.input, value)) field.onChange(value);
     },
   };
 }
@@ -97,7 +100,14 @@ function equalInput(a: unknown, b: unknown): boolean {
 
 function useSnapshot(form: KeysetFormStore): Snapshot {
   const resetArray = (
-    path: ["designers" | "supplemental_images" | "keyset_colors" | "listings" | "kit_prices"],
+    path: [
+      | "designers"
+      | "supplemental_images"
+      | "sales_images"
+      | "keyset_colors"
+      | "listings"
+      | "kit_prices",
+    ],
   ) => f.reset(form, { path, keepTouched: true, keepEdited: true, keepErrors: true });
 
   return {
@@ -114,7 +124,7 @@ function useSnapshot(form: KeysetFormStore): Snapshot {
     details: snapshotField(f.useField(form, { path: ["details"] })),
     thumbnail: snapshotField(f.useField(form, { path: ["thumbnail"] })),
     seed_color: snapshotField(f.useField(form, { path: ["seed_color"] })),
-    supplemental_images: snapshotSupplementalImages(form, () =>
+    supplemental_images: snapshotImages(form, ["supplemental_images"], () =>
       resetArray(["supplemental_images"]),
     ),
     keyset_colors: snapshotField(f.useField(form, { path: ["keyset_colors"] }), () =>
@@ -126,8 +136,7 @@ function useSnapshot(form: KeysetFormStore): Snapshot {
     kit_prices: snapshotField(f.useField(form, { path: ["kit_prices"] }), () =>
       resetArray(["kit_prices"]),
     ),
-    sales_graph: snapshotField(f.useField(form, { path: ["sales_graph"] })),
-    sales_graph_third_party: snapshotField(f.useField(form, { path: ["sales_graph_third_party"] })),
+    sales_images: snapshotImages(form, ["sales_images"], () => resetArray(["sales_images"])),
     status_override: snapshotField(f.useField(form, { path: ["status_override"] })),
     gb_launch: snapshotField(f.useField(form, { path: ["gb_launch"] })),
     gb_launch_precision: snapshotField(f.useField(form, { path: ["gb_launch_precision"] })),

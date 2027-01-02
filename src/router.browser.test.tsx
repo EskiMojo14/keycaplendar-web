@@ -781,7 +781,10 @@ test("keyset editor routes submit new and existing form values", async () => {
     ],
     kit_prices: [{ id: 7, name: "Base", amount: 99, currency: "GBP", listing_id: 42 }],
     status_override: "canceled",
-    sales_graph_third_party: true,
+    sales_images: [
+      { id: 11, url: "https://example.com/round-1.png", third_party: true },
+      { id: 12, url: "https://example.com/round-2.png", third_party: false },
+    ],
     gb_launch: "2020-01-01",
     gb_launch_precision: "month",
     eta: "2022-07-01",
@@ -870,7 +873,7 @@ test("keyset editor routes submit new and existing form values", async () => {
   if (!created) throw new Error("Missing create submission");
   expect(created.get("thumbnail")).toBe("https://example.com/keyset.png");
   expect(created.getAll("supplemental_images")).toEqual([]);
-  expect(created.get("sales_graph")).toBeNull();
+  expect(created.getAll("sales_images")).toEqual([]);
   const createdFields = created.get("fields");
   if (typeof createdFields !== "string") throw new Error("Missing create fields");
   expect(JSON.parse(createdFields)).toMatchObject({
@@ -884,7 +887,7 @@ test("keyset editor routes submit new and existing form values", async () => {
     keyset_colors: [],
     listings: [],
     kit_prices: [],
-    sales_graph_third_party: null,
+    sales_images: [],
     status_override: null,
     gb_launch: null,
     gb_launch_precision: "day",
@@ -932,12 +935,10 @@ test("keyset editor routes submit new and existing form values", async () => {
   await expect
     .element(page.getByRole("textbox", { name: "Keyset image" }))
     .toHaveValue(katLich.thumbnail);
-  await expect
-    .element(page.getByRole("textbox", { name: "Sales image" }))
-    .toHaveValue(katLich.sales_graph);
-  await expect
-    .element(page.getByRole("checkbox", { name: "Third-party sales image" }))
-    .toBeChecked();
+  const salesImages = page.getByRole("list", { name: "Sales images" }).getByRole("listitem");
+  await expect.element(salesImages.nth(0).getByText("round-1.png", { exact: true })).toBeVisible();
+  await expect.element(salesImages.nth(0).getByText("Third party")).toBeVisible();
+  await expect.element(salesImages.nth(1).getByText("round-2.png", { exact: true })).toBeVisible();
   const gbStart = page.getByRole("group", { name: "Start" });
   await expect.element(gbStart.getByRole("combobox", { name: "Month" })).toHaveValue("January");
   await expect.element(gbStart.getByRole("textbox", { name: "Year" })).toHaveValue("2020");
@@ -959,7 +960,9 @@ test("keyset editor routes submit new and existing form values", async () => {
   expect(edited.get("id")).toBe(katLich.id);
   expect(edited.get("thumbnail")).toBe(katLich.thumbnail);
   expect(edited.getAll("supplemental_images")).toEqual(katLich.supplemental_images);
-  expect(edited.get("sales_graph")).toBe(katLich.sales_graph);
+  expect(edited.getAll("sales_images")).toEqual(
+    editorKeyset.sales_images.map((image) => image.url),
+  );
   const editedFields = edited.get("fields");
   if (typeof editedFields !== "string") throw new Error("Missing edit fields");
   expect(JSON.parse(editedFields)).toMatchObject({
@@ -973,7 +976,10 @@ test("keyset editor routes submit new and existing form values", async () => {
     keyset_colors: editorKeyset.keyset_colors,
     listings: editorKeyset.listings,
     kit_prices: [{ id: 7, name: "Base", amount: 99, currency: "GBP", listing_ref: "saved:42" }],
-    sales_graph_third_party: true,
+    sales_images: [
+      { id: 11, third_party: true },
+      { id: 12, third_party: false },
+    ],
     status_override: "canceled",
     gb_launch: editorKeyset.gb_launch,
     gb_launch_precision: editorKeyset.gb_launch_precision,

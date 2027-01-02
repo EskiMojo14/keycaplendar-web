@@ -208,7 +208,7 @@ const meta = preview.meta({
         HttpResponse.json(colourSystems),
       ),
       http.get(
-        "https://example.com/keyset.png",
+        /^https:\/\/example\.com\/(?:keyset|round-[12])\.png$/,
         () => new HttpResponse(imageContents, { headers: { "Content-Type": "image/svg+xml" } }),
       ),
       http.post(designerListEndpoint, () => HttpResponse.json(designerRows)),
@@ -255,12 +255,18 @@ export const Create = meta.story({
     if (!(imagePreview instanceof HTMLImageElement)) throw new Error("Expected an image");
     await imagePreview.decode();
     const salesImage = new File([imageContents], "sales.svg", { type: "image/svg+xml" });
+    await userEvent.click(canvas.getByRole("button", { name: "Add sales image" }));
+    const salesDialog = within(canvas.getByRole("dialog", { name: "Add sales image" }));
     await userEvent.upload(
-      canvas.getByLabelText(/^Sales image/, { selector: 'input[type="file"]' }),
+      salesDialog.getByLabelText(/^Image/, { selector: 'input[type="file"]' }),
       salesImage,
     );
-    await expect(await canvas.findByRole("img", { name: "Sales image preview" })).toBeVisible();
-    await userEvent.click(canvas.getByRole("checkbox", { name: "Third-party sales image" }));
+    await expect(
+      await salesDialog.findByRole("img", { name: "Sales image preview" }),
+    ).toBeVisible();
+    await userEvent.click(salesDialog.getByRole("checkbox", { name: "Third party" }));
+    await userEvent.click(salesDialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.type(canvas.getByRole("textbox", { name: "Notes" }), "  **Ready**  ");
     await userEvent.click(canvas.getByRole("tab", { name: "Preview" }));
     await expect(canvas.getByText("Ready")).toBeVisible();
@@ -283,8 +289,7 @@ export const Create = meta.story({
         keyset_colors: [],
         listings: [],
         kit_prices: [],
-        sales_graph: salesImage,
-        sales_graph_third_party: true,
+        sales_images: [{ id: undefined, image: salesImage, third_party: true }],
         status_override: null,
         gb_launch: null,
         gb_launch_precision: "day",
@@ -309,8 +314,10 @@ export const Edit = meta.story({
       ic_date: "2019-10-31",
       details: "https://example.com",
       thumbnail: "https://example.com/keyset.png",
-      sales_graph: "https://example.com/keyset.png",
-      sales_graph_third_party: true,
+      sales_images: [
+        { id: 1, image: "https://example.com/round-1.png", third_party: true },
+        { id: 2, image: "https://example.com/round-2.png", third_party: false },
+      ],
       gb_launch: "2020-04-01",
       gb_launch_precision: "quarter",
       gb_end: "2020-07-31",
@@ -354,10 +361,11 @@ export const Edit = meta.story({
     await expect(canvas.getByRole("textbox", { name: "Keyset image" })).toHaveValue(
       "https://example.com/keyset.png",
     );
-    await expect(canvas.getByRole("textbox", { name: "Sales image" })).toHaveValue(
-      "https://example.com/keyset.png",
-    );
-    await expect(canvas.getByRole("checkbox", { name: "Third-party sales image" })).toBeChecked();
+    const salesImages = within(canvas.getByRole("list", { name: "Sales images" }));
+    const [firstSales, secondSales] = salesImages.getAllByRole("listitem");
+    await expect(firstSales).toHaveTextContent(/round-1\.png.*Third party/);
+    await expect(secondSales).toHaveTextContent("round-2.png");
+    await expect(secondSales).not.toHaveTextContent("Third party");
     await expect(canvas.getByRole("textbox", { name: "Notes" })).toHaveValue(
       "**Designed** with care.",
     );
@@ -658,10 +666,10 @@ export const EditInMobileLayout = Edit.extend({
       <KeysetFormStory {...args} />
     </NavigationRailLayout>
   ),
-  play: async ({ canvas, userEvent }) => {
-    const salesImage = canvas.getByRole("textbox", { name: "Sales image" });
-    await userEvent.click(salesImage);
-    await expect(salesImage).toHaveFocus();
+  play: async ({ canvas }) => {
+    const addSalesImage = canvas.getByRole("button", { name: "Add sales image" });
+    addSalesImage.focus();
+    await expect(addSalesImage).toHaveFocus();
     await expect(canvas.getByRole("button", { name: "Save keyset" })).toBeVisible();
   },
 });
@@ -1577,7 +1585,7 @@ export const ThumbnailCandidateInvalid = Edit.extend({
   },
 });
 
-export const ImagesOverLimit = Edit.extend({
+export const ThumbnailOverLimit = Edit.extend({
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(
       within(canvas.getByRole("group", { name: "Keyset image source" })).getByRole("button", {
@@ -1589,15 +1597,6 @@ export const ImagesOverLimit = Edit.extend({
     await waitFor(() =>
       expect(thumbnail).toHaveAccessibleDescription(/Choose an image up to 2 MB\./),
     );
-    await userEvent.click(
-      within(canvas.getByRole("group", { name: "Sales image source" })).getByRole("button", {
-        name: "File",
-      }),
-    );
-    const sales = canvas.getByLabelText(/^Sales image/, { selector: 'input[type="file"]' });
-    chooseFile(sales, imageOfSize("sales.svg", 2, 1));
-    await waitFor(() => expect(sales).toHaveAccessibleDescription(/Choose an image up to 2 MB\./));
-
     // Saving returns to the oversized file, even from the other source.
     await userEvent.click(
       within(canvas.getByRole("group", { name: "Keyset image source" })).getByRole("button", {
@@ -1612,12 +1611,9 @@ export const ImagesOverLimit = Edit.extend({
     const allowed = imageOfSize("allowed.svg", 2);
     chooseFile(thumbnail, allowed);
     await waitFor(() => expect(thumbnail).not.toHaveAccessibleDescription(/Choose an image/));
-    chooseFile(sales, allowed);
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await waitFor(() =>
-      expect(args.onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ thumbnail: allowed, sales_graph: allowed }),
-      ),
+      expect(args.onSubmit).toHaveBeenCalledWith(expect.objectContaining({ thumbnail: allowed })),
     );
   },
 });
@@ -1635,34 +1631,57 @@ export const SupplementalImageOverLimit = Edit.extend({
   },
 });
 
+export const SalesImageOverLimit = Edit.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Add sales image" }));
+    const dialog = within(canvas.getByRole("dialog", { name: "Add sales image" }));
+    const image = dialog.getByLabelText(/^Image/, { selector: 'input[type="file"]' });
+    await userEvent.upload(image, imageOfSize("large.svg", 2, 1));
+    await expect(image).toHaveAccessibleDescription(/Choose an image up to 2 MB\./);
+    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+    await expect(canvas.getByRole("dialog", { name: "Add sales image" })).toBeVisible();
+    await expect(canvas.queryByText("large.svg")).not.toBeInTheDocument();
+  },
+});
+
 export const NewImagesOverTotalLimit = Edit.extend({
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(
-      within(canvas.getByRole("group", { name: "Sales image source" })).getByRole("button", {
-        name: "File",
-      }),
-    );
-    const sales = canvas.getByLabelText(/^Sales image/, { selector: 'input[type="file"]' });
-    await userEvent.upload(sales, imageOfSize("sales.svg", 1));
-    const addImage = canvas.getByRole("button", { name: "Add image" });
-    await userEvent.click(addImage);
-    const dialog = within(canvas.getByRole("dialog", { name: "Add image" }));
-    await userEvent.upload(
-      dialog.getByLabelText(/^Image/, { selector: 'input[type="file"]' }),
-      imageOfSize("supplemental.svg", 3, 1),
-    );
-    await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
-    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    async function addImage(button: HTMLElement, file: File) {
+      await userEvent.click(button);
+      const dialog = within(canvas.getByRole("dialog"));
+      await userEvent.upload(
+        dialog.getByLabelText(/^Image/, { selector: 'input[type="file"]' }),
+        file,
+      );
+      await userEvent.click(dialog.getByRole("button", { name: "Save image" }));
+      await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+    }
+    async function deleteImage(name: string) {
+      await userEvent.click(canvas.getByRole("button", { name: `More actions for ${name}` }));
+      await userEvent.click(canvas.getByRole("menuitem", { name: `Delete ${name}` }));
+    }
+    const addSalesImage = canvas.getByRole("button", { name: "Add sales image" });
+    const addSupplementalImage = canvas.getByRole("button", { name: "Add image" });
+    await addImage(addSalesImage, imageOfSize("sales-1.svg", 2));
+    await addImage(addSalesImage, imageOfSize("sales-2.svg", 2));
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+    await addImage(addSalesImage, imageOfSize("sales-3.svg", 1));
     await expect(canvas.getByRole("alert")).toHaveTextContent(
       "New images can total up to 4 MB per save.",
     );
-
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(addImage).toHaveFocus();
-    await expect(addImage).toHaveAccessibleDescription(/New images can total up to 4 MB/);
+    await expect(addSalesImage).toHaveFocus();
+    await expect(addSalesImage).toHaveAccessibleDescription(/New images can total up to 4 MB/);
+
+    await addImage(addSupplementalImage, imageOfSize("supplemental.svg", 1));
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await expect(addSupplementalImage).toHaveFocus();
+    await expect(addSupplementalImage).toHaveAccessibleDescription(
+      /New images can total up to 4 MB/,
+    );
     await expect(args.onSubmit).not.toHaveBeenCalled();
 
-    await userEvent.click(canvas.getByRole("button", { name: "Remove sales image" }));
+    await deleteImage("sales-1.svg");
     await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
     await waitFor(() => expect(args.onSubmit).toHaveBeenCalledOnce());
@@ -1726,67 +1745,67 @@ export const RetainedImage = Edit.extend({
   },
 });
 
-export const RemoveSalesImage = Edit.extend({
+export const SalesImages = Edit.extend({
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Remove sales image" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add sales image" }));
+    const addDialog = within(canvas.getByRole("dialog", { name: "Add sales image" }));
+    await userEvent.click(addDialog.getByRole("button", { name: "Save image" }));
     await expect(
-      canvas.queryByRole("img", { name: "Sales image preview" }),
-    ).not.toBeInTheDocument();
-    await expect(canvas.getByRole("checkbox", { name: "Third-party sales image" })).toHaveFocus();
-    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await waitFor(async () => {
-      await expect(args.onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ sales_graph: null, sales_graph_third_party: true }),
-      );
-    });
-  },
-});
+      addDialog.getByLabelText(/^Image/, { selector: 'input[type="file"]' }),
+    ).toHaveAccessibleDescription(/Image is required/);
+    await userEvent.click(addDialog.getByRole("button", { name: "URL" }));
+    const addedUrl = `${window.location.origin}/logo512.png`;
+    await userEvent.type(addDialog.getByRole("textbox", { name: "Image" }), addedUrl);
+    await userEvent.click(addDialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
 
-export const SalesImageUrl = Edit.extend({
-  play: async ({ canvas, userEvent, args }) => {
-    const image = canvas.getByRole("textbox", { name: "Sales image" });
-    const imageUrl = `${window.location.origin}/logo512.png`;
-    await userEvent.clear(image);
-    await userEvent.type(image, imageUrl);
-    await userEvent.click(canvas.getByRole("checkbox", { name: "Third-party sales image" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await waitFor(async () => {
-      await expect(args.onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ sales_graph: imageUrl, sales_graph_third_party: false }),
-      );
-    });
-  },
-});
-
-export const ClearSalesImageUrl = Edit.extend({
-  play: async ({ canvas, userEvent, args }) => {
-    const image = canvas.getByRole("textbox", { name: "Sales image" });
-    await userEvent.clear(image);
-    await userEvent.type(image, "   ");
-    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await waitFor(async () => {
-      await expect(args.onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ sales_graph: null }),
-      );
-    });
-  },
-});
-
-export const InvalidSalesImageUrl = Edit.extend({
-  play: async ({ canvas, userEvent, args }) => {
-    const image = canvas.getByRole("textbox", { name: "Sales image" });
-    await userEvent.clear(image);
-    await userEvent.type(image, "not a URL");
-    await userEvent.click(
-      within(canvas.getByRole("group", { name: "Sales image source" })).getByRole("button", {
-        name: "File",
-      }),
+    await userEvent.click(canvas.getByRole("button", { name: "Edit round-1.png" }));
+    const editDialog = within(canvas.getByRole("dialog", { name: "Edit sales image" }));
+    await expect(editDialog.getByRole("textbox", { name: "Image" })).toHaveValue(
+      "https://example.com/round-1.png",
     );
+    const thirdParty = editDialog.getByRole("checkbox", { name: "Third party" });
+    await expect(thirdParty).toBeChecked();
+    await userEvent.click(thirdParty);
+    await userEvent.click(editDialog.getByRole("button", { name: "Save image" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await userEvent.click(canvas.getByRole("button", { name: "More actions for logo512.png" }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Move up" }));
+    await userEvent.click(canvas.getByRole("button", { name: "More actions for round-2.png" }));
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Delete round-2.png" }));
+    await expect(canvas.getByRole("button", { name: "Add sales image" })).toHaveFocus();
+
     await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
-    await expect(args.onSubmit).not.toHaveBeenCalled();
-    await expect(image).toHaveAccessibleDescription("Enter a valid URL");
-    await expect(image).toBeVisible();
-    await expect(image).toHaveFocus();
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          sales_images: [
+            { id: 1, image: "https://example.com/round-1.png", third_party: false },
+            { id: undefined, image: addedUrl, third_party: false },
+          ],
+        }),
+      ),
+    );
+
+    const undo = canvas.getByRole("button", { name: "Undo" });
+    // Deleting, moving, editing and adding.
+    for (let edits = 0; edits < 4; edits++) {
+      await waitFor(() => expect(undo).toHaveAttribute("aria-disabled", "false"));
+      await userEvent.click(undo);
+    }
+    await waitFor(() => expect(undo).toHaveAttribute("aria-disabled", "true"));
+    await userEvent.click(canvas.getByRole("button", { name: "Save keyset" }));
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          sales_images: [
+            { id: 1, image: "https://example.com/round-1.png", third_party: true },
+            { id: 2, image: "https://example.com/round-2.png", third_party: false },
+          ],
+        }),
+      ),
+    );
   },
 });
 
@@ -1955,8 +1974,7 @@ export const SelectedDesignerMissingFromOptions = meta.story({
       ic_date: "2019-10-31",
       details: "https://example.com",
       thumbnail: "https://example.com/keyset.png",
-      sales_graph: null,
-      sales_graph_third_party: null,
+      sales_images: [],
       gb_launch: null,
       gb_launch_precision: "day",
       gb_end: null,
@@ -1990,8 +2008,7 @@ export const SelectedDesignerMissingFromOptions = meta.story({
         keyset_colors: [],
         listings: [],
         kit_prices: [],
-        sales_graph: null,
-        sales_graph_third_party: null,
+        sales_images: [],
         status_override: null,
         gb_launch: null,
         gb_launch_precision: "day",

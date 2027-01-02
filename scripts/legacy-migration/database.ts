@@ -50,6 +50,7 @@ export async function readCurrentState(
     colourSystems,
     colours,
     importedIds,
+    importedSalesImages,
     accounts,
   } = await promiseAllKeyed({
     keysets: batchQuery(
@@ -58,14 +59,15 @@ export async function readCurrentState(
         .select(
           `id, created_at, updated_at, short_id, profile, colorway, revision, status_override,
           ic_date, gb_launch,
-          gb_launch_precision, gb_end, thumbnail, square_thumbnail, seed_color, details, sales_graph,
-          sales_graph_third_party, notes, shipped, ship_date, ship_date_precision, eta,
+          gb_launch_precision, gb_end, thumbnail, square_thumbnail, seed_color, details,
+          notes, shipped, ship_date, ship_date_precision, eta,
           eta_precision, sculpt, material,
           designs(designer_name),
           keyset_colors(system_name, color_code),
           kit_prices(listing_id, name, amount, currency),
           listings(listing_id, vendor_name, url, gb_end, ship_date, ship_date_precision, eta,
-            eta_precision, ...listing_regions(regions:region_name))`,
+            eta_precision, ...listing_regions(regions:region_name)),
+          sales_images(id, url, third_party)`,
         )
         .order("id"),
       signal,
@@ -87,29 +89,43 @@ export async function readCurrentState(
       signal,
     ),
     importedIds: readImportedIds(db),
+    importedSalesImages: db.sql<{ sales_image_id: string }>`
+      SELECT sales_image_id::text FROM private.legacy_keysets WHERE sales_image_id IS NOT NULL
+    `,
     accounts: db.sql<{ email: string }>`
       SELECT DISTINCT lower(email) AS email FROM auth.users WHERE email IS NOT NULL
     `,
   });
 
+  const importedSalesImageIds = new Set(
+    importedSalesImages.rows.map((row) => Number(row.sales_image_id)),
+  );
   return {
     keysets: new Map(
-      keysets.map(({ designs, keyset_colors, kit_prices, listings, ...keyset }) => [
-        keyset.id,
-        {
-          ...keyset,
-          // Matches the format of legacy timestamps, so unchanged ones compare equal.
-          created_at: new Date(keyset.created_at).toISOString(),
-          updated_at: new Date(keyset.updated_at).toISOString(),
-          designers: designs.map((design) => design.designer_name),
-          listings: listings.map((listing) => ({
-            ...listing,
-            regions: listing.regions.toSorted(),
-          })),
-          colours: keyset_colors,
-          prices: kit_prices.map(({ amount, ...price }) => ({ ...price, amount: String(amount) })),
-        },
-      ]),
+      keysets.map(({ designs, keyset_colors, kit_prices, listings, sales_images, ...keyset }) => {
+        const salesImage = sales_images.find((image) => importedSalesImageIds.has(image.id));
+        return [
+          keyset.id,
+          {
+            ...keyset,
+            sales_graph: salesImage?.url ?? null,
+            sales_graph_third_party: salesImage?.third_party ?? null,
+            // Matches the format of legacy timestamps, so unchanged ones compare equal.
+            created_at: new Date(keyset.created_at).toISOString(),
+            updated_at: new Date(keyset.updated_at).toISOString(),
+            designers: designs.map((design) => design.designer_name),
+            listings: listings.map((listing) => ({
+              ...listing,
+              regions: listing.regions.toSorted(),
+            })),
+            colours: keyset_colors,
+            prices: kit_prices.map(({ amount, ...price }) => ({
+              ...price,
+              amount: String(amount),
+            })),
+          },
+        ];
+      }),
     ),
     profiles: new Set(profiles.map((profile) => profile.name)),
     profileDefaults: new Map(
@@ -242,6 +258,49 @@ async function writeListingRegions(
 }
 
 /**
+ * Makes the sales image imported for a keyset match its legacy one, leaving those added by editors
+ * alone. An image that replaces it keeps its place, and a new one goes after the others.
+ */
+export async function writeSalesGraph(
+  db: DatabaseClient,
+  {
+    keysetId,
+    url,
+    thirdParty,
+  }: { keysetId: string; url: string | null; thirdParty: boolean | null },
+) {
+  if (url === null) {
+    await db.sql`
+      DELETE FROM public.sales_images AS image
+      USING private.legacy_keysets AS legacy
+      WHERE legacy.keyset_id = ${keysetId} AND image.id = legacy.sales_image_id
+    `;
+    return;
+  }
+  const { rows } = await db.sql`
+    UPDATE public.sales_images AS image
+    SET url = ${url}, third_party = ${thirdParty ?? false}
+    FROM private.legacy_keysets AS legacy
+    WHERE legacy.keyset_id = ${keysetId} AND image.id = legacy.sales_image_id
+    RETURNING image.id
+  `;
+  if (rows.length) return;
+  await db.sql`
+    WITH added AS (
+      INSERT INTO public.sales_images (keyset_id, position, url, third_party)
+      SELECT ${keysetId}::text, coalesce(max(position) + 1, 0), ${url}::text, ${thirdParty ?? false}::boolean
+      FROM public.sales_images
+      WHERE keyset_id = ${keysetId}
+      RETURNING id, keyset_id
+    )
+    UPDATE private.legacy_keysets AS legacy
+    SET sales_image_id = added.id
+    FROM added
+    WHERE legacy.keyset_id = added.keyset_id
+  `;
+}
+
+/**
  * Writes a keyset with its designers, listings and new colours in one
  * transaction, since a keyset must have a designer when each transaction
  * commits.
@@ -252,15 +311,15 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
     await db.sql`
       INSERT INTO public.keysets (
         id, created_at, profile, colorway, revision, status_override, ic_date, gb_launch,
-        gb_launch_precision, gb_end, thumbnail, square_thumbnail, seed_color, details, sales_graph,
-        sales_graph_third_party, notes, shipped, short_id, ship_date, ship_date_precision,
+        gb_launch_precision, gb_end, thumbnail, square_thumbnail, seed_color, details,
+        notes, shipped, short_id, ship_date, ship_date_precision,
         eta, eta_precision, sculpt, material
       )
       VALUES (
         ${id}, ${c.created_at}::timestamptz, ${c.profile}, ${c.colorway}, ${c.revision},
         ${c.status_override}::public.keyset_status, ${c.ic_date}::date, ${c.gb_launch}::date,
         ${c.gb_launch_precision}::public.date_precision, ${c.gb_end}::date, ${c.thumbnail},
-        ${c.square_thumbnail}, ${write.seedColor}, ${c.details}, ${c.sales_graph}, ${c.sales_graph_third_party},
+        ${c.square_thumbnail}, ${write.seedColor}, ${c.details},
         ${c.notes}, ${c.shipped}, ${c.short_id}, ${c.ship_date}::date,
         ${c.ship_date_precision}::public.date_precision, ${c.eta}::date,
         ${c.eta_precision}::public.date_precision, ${c.sculpt}, ${write.material}
@@ -279,8 +338,6 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
         square_thumbnail = EXCLUDED.square_thumbnail,
         seed_color = EXCLUDED.seed_color,
         details = EXCLUDED.details,
-        sales_graph = EXCLUDED.sales_graph,
-        sales_graph_third_party = EXCLUDED.sales_graph_third_party,
         notes = EXCLUDED.notes,
         shipped = EXCLUDED.shipped,
         short_id = EXCLUDED.short_id,
@@ -364,6 +421,11 @@ export async function writeKeyset(db: DatabaseClient, write: KeysetWrite) {
       VALUES (${id})
       ON CONFLICT (keyset_id) DO NOTHING
     `;
+    await writeSalesGraph(db, {
+      keysetId: id,
+      url: c.sales_graph,
+      thirdParty: c.sales_graph_third_party,
+    });
 
     // The writes above set the update time to now, and a trigger ignores direct
     // changes to it, so the legacy time is written last with triggers off.
@@ -591,13 +653,13 @@ export async function removeUnusedImages({
   paths: ReadonlyMap<string, string>;
 }) {
   const { rows } = await db.sql<{ url: string }>`
-    SELECT url
-    FROM unnest(${[...paths.keys()]}::text[]) AS url
+    SELECT image.url
+    FROM unnest(${[...paths.keys()]}::text[]) AS image(url)
     WHERE EXISTS (
       SELECT 1
       FROM public.keysets
-      WHERE url IN (thumbnail, square_thumbnail, sales_graph) OR url = ANY (supplemental_images)
-    )
+      WHERE image.url IN (thumbnail, square_thumbnail) OR image.url = ANY (supplemental_images)
+    ) OR EXISTS (SELECT 1 FROM public.sales_images WHERE sales_images.url = image.url)
   `;
   const used = new Set(rows.map((row) => row.url));
   const unused = [...paths].filter(([url]) => !used.has(url)).map(([, path]) => path);

@@ -47,14 +47,13 @@ export function additionalImage(name: string, index: number) {
   return `${name} image ${integer.format(index + 1)}`;
 }
 
-export function salesImage(name: string) {
-  return `${name} sales`;
+/** `position` is the image's place among several, counted from 1. */
+export function salesImage(name: string, position?: number) {
+  return position === undefined ? `${name} sales` : `${name} sales ${integer.format(position)}`;
 }
 
-/** `status` is the text shown in place of the image, if any. */
-export function openSalesImage(name: string, status?: string) {
-  const label = `Open ${salesImage(name)}`;
-  return status ? `${label}: ${status}` : label;
+export function openSalesImage(title: string) {
+  return `Open ${title}`;
 }
 
 export function openVendorListing(vendorName: string) {

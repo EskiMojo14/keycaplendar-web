@@ -372,8 +372,6 @@ export type Database = {
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
-          sales_graph: string | null;
-          sales_graph_third_party: boolean | null;
           sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
@@ -406,8 +404,6 @@ export type Database = {
           original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision?: string | null;
-          sales_graph?: string | null;
-          sales_graph_third_party?: boolean | null;
           sculpt?: string | null;
           seed_color?: string | null;
           ship_date?: string | null;
@@ -439,8 +435,6 @@ export type Database = {
           original_eta_precision?: Database["public"]["Enums"]["date_precision"] | null;
           profile?: string;
           revision?: string | null;
-          sales_graph?: string | null;
-          sales_graph_third_party?: boolean | null;
           sculpt?: string | null;
           seed_color?: string | null;
           ship_date?: string | null;
@@ -731,6 +725,56 @@ export type Database = {
         };
         Relationships: [];
       };
+      sales_images: {
+        Row: {
+          created_at: string;
+          id: number;
+          keyset_id: string;
+          position: number;
+          third_party: boolean;
+          url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          keyset_id: string;
+          position: number;
+          third_party?: boolean;
+          url: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          keyset_id?: string;
+          position?: number;
+          third_party?: boolean;
+          url?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sales_images_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keyset_result_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sales_images_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sales_images_keyset_id_fkey";
+            columns: ["keyset_id"];
+            isOneToOne: false;
+            referencedRelation: "keysets_with_status";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_keysets: {
         Row: {
           category: Database["public"]["Enums"]["user_keyset_category"];
@@ -891,7 +935,6 @@ export type Database = {
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
-          sales_graph: string | null;
           sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
@@ -939,8 +982,6 @@ export type Database = {
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
-          sales_graph: string | null;
-          sales_graph_third_party: boolean | null;
           sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
@@ -1037,7 +1078,6 @@ export type Database = {
           p_original_eta_precision?: Database["public"]["Enums"]["date_precision"];
           p_profile: string;
           p_revision?: string;
-          p_sales_graph?: string;
           p_sculpt?: string;
           p_seed_color?: string;
           p_ship_date?: string;
@@ -1066,8 +1106,6 @@ export type Database = {
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
-          sales_graph: string | null;
-          sales_graph_third_party: boolean | null;
           sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
@@ -1170,7 +1208,6 @@ export type Database = {
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
-          sales_graph: string | null;
           sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
@@ -1225,8 +1262,6 @@ export type Database = {
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
-          sales_graph: string | null;
-          sales_graph_third_party: boolean | null;
           sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;
@@ -1355,8 +1390,6 @@ export type Database = {
           original_eta_precision: Database["public"]["Enums"]["date_precision"] | null;
           profile: string;
           revision: string | null;
-          sales_graph: string | null;
-          sales_graph_third_party: boolean | null;
           sculpt: string | null;
           seed_color: string | null;
           ship_date: string | null;

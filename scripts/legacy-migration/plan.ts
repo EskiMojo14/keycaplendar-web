@@ -93,7 +93,7 @@ export function reconcileListings({
   return changes;
 }
 
-/** The keyset image columns the legacy site owns, with their storage kinds. */
+/** The keyset images the legacy site owns, with their storage kinds. */
 export const imageColumns = {
   thumbnail: "thumbnail",
   square_thumbnail: "squareThumbnail",

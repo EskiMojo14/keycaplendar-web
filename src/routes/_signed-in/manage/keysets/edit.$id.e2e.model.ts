@@ -26,6 +26,20 @@ class ListingDialog {
   }
 }
 
+class SalesImageDialog {
+  readonly root: Locator;
+  file: Locator;
+  thirdParty: Locator;
+  submit: Locator;
+
+  constructor(root: Locator) {
+    this.root = root;
+    this.file = root.getByRole("button", { name: formCopy.fields.image, exact: true });
+    this.thirdParty = root.getByRole("checkbox", { name: formCopy.fields.thirdParty });
+    this.submit = root.getByRole("button", { name: formCopy.fields.saveImage });
+  }
+}
+
 export class EditKeysetPage extends PageObjectModel {
   keysetId = "";
   title = pageTitle(copy.edit.title);
@@ -49,6 +63,10 @@ export class EditKeysetPage extends PageObjectModel {
   editListingDialog = new ListingDialog(
     this.page.getByRole("dialog", { name: formCopy.fields.editListing }),
   );
+  addSalesImage = this.page.getByRole("button", { name: formCopy.fields.addSalesImage });
+  addSalesImageDialog = new SalesImageDialog(
+    this.page.getByRole("dialog", { name: formCopy.fields.addSalesImage }),
+  );
   /** The image theme colours found in the thumbnail, named by hex; excludes a saved colour the image lacks. */
   seedColours = this.page
     .getByRole("group", { name: formCopy.fields.seedColour })
@@ -66,6 +84,13 @@ export class EditKeysetPage extends PageObjectModel {
 
   getEditListing(vendor: string) {
     return this.page.getByRole("button", { name: formCopy.fields.editNamedListing(vendor) });
+  }
+
+  /** Moves a saved supplemental or sales image one place later in its list. */
+  async moveImageDown(url: string) {
+    const name = new URL(url).pathname.split("/").at(-1)!;
+    await this.page.getByRole("button", { name: formCopy.fields.moreImageActions(name) }).click();
+    await this.page.getByRole("menuitem", { name: formCopy.fields.moveImageDown }).click();
   }
 
   async gotoKeyset(keysetId: string) {

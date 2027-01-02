@@ -26,8 +26,6 @@ export type KeysetColumns = Pick<
   | "thumbnail"
   | "square_thumbnail"
   | "details"
-  | "sales_graph"
-  | "sales_graph_third_party"
   | "notes"
   | "shipped"
   | "short_id"
@@ -36,7 +34,11 @@ export type KeysetColumns = Pick<
   | "eta"
   | "eta_precision"
   | "sculpt"
->;
+> & {
+  /** The image the legacy site owns among the keyset's sales images, which may have others. */
+  sales_graph: string | null;
+  sales_graph_third_party: boolean | null;
+};
 
 export type ListingColumns = Pick<
   Tables<"listings">,

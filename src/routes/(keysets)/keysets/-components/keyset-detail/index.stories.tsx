@@ -347,7 +347,17 @@ export const ThirdPartySalesImage = SalesImage.extend({
     keyset: {
       ...katLich,
       thumbnail: katLichThumbnail,
-      sales_graph_third_party: true,
+      sales_images: katLich.sales_images.map((image) => ({ ...image, third_party: true })),
+    },
+  },
+});
+
+export const SeveralSalesImages = SalesImage.extend({
+  args: {
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      sales_images: [...katLich.sales_images, { id: 2, url: katLichThumbnail, third_party: true }],
     },
   },
 });
@@ -358,7 +368,11 @@ export const SalesImageOnPhone = SalesImage.extend({
 
 export const SalesImageUnavailable = meta.story({
   args: {
-    keyset: { ...katLich, thumbnail: katLichThumbnail, sales_graph: "/missing-sales-image.png" },
+    keyset: {
+      ...katLich,
+      thumbnail: katLichThumbnail,
+      sales_images: [{ id: 1, url: "/missing-sales-image.png", third_party: false }],
+    },
   },
 });
 
