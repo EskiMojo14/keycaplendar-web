@@ -46,7 +46,9 @@ export class KeysetDetailPage extends PageObjectModel {
   /** A code block in the notes, which can take focus when it's too wide to show in full. */
   readonly notesCode = this.page.locator("pre");
   readonly deletedMessage: string;
+  readonly alreadyDeletedMessage: string;
   readonly restoredMessage: string;
+  readonly restoreExpiredMessage: string;
   readonly undoDeletion = actionsCopy.deletion.undo;
   private readonly name: string;
 
@@ -67,7 +69,9 @@ export class KeysetDetailPage extends PageObjectModel {
       confirm: dialog.getByRole("button", { name: actionsCopy.deletion.confirm, exact: true }),
     };
     this.deletedMessage = actionsCopy.deletion.deleted(this.name);
+    this.alreadyDeletedMessage = actionsCopy.deletion.alreadyDeleted(this.name);
     this.restoredMessage = actionsCopy.deletion.restored(this.name);
+    this.restoreExpiredMessage = actionsCopy.deletion.restoreExpired(this.name);
   }
 
   async delete() {
