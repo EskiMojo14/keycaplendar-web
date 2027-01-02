@@ -61,7 +61,6 @@ export function KeysetListItem({
 }: KeysetListItemProps) {
   const { account } = routeApi.useRouteContext();
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
-  const displayName = keysetNameCopy.heading(keyset);
   const name = keysetNameCopy.name(keyset);
   const palette = useKeysetPalette(keyset);
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
@@ -198,13 +197,7 @@ export function KeysetListItem({
             "--keyset-detail-transition": transitionEnabled ? `${transitionName}-name` : "none",
           }}
         >
-          {displayName}
-          {keyset.revision !== null && (
-            <>
-              {" "}
-              <span {...bem("revision")}>{keyset.revision}</span>
-            </>
-          )}
+          {name}
         </span>
       </InternalLinkListItemAction>
     </ListItem>

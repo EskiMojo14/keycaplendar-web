@@ -90,7 +90,6 @@ export function KeysetCard({
   const clipId = `${titleId}-thumbnail`;
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const [failedSquare, setFailedSquare] = useState<string | null>(null);
-  const displayName = keysetNameCopy.heading(keyset);
   const name = keysetNameCopy.name(keyset);
   const Heading = `h${headingLevel}` as const;
   const imageUnavailable = !keyset.thumbnail || failedThumbnail === keyset.thumbnail;
@@ -182,13 +181,7 @@ export function KeysetCard({
               : undefined
           }
         >
-          {displayName}
-          {keyset.revision !== null && (
-            <>
-              {" "}
-              <span {...bem("revision")}>{keyset.revision}</span>
-            </>
-          )}
+          {name}
         </InternalLinkCardAction>
       </Heading>
       {period && (
