@@ -17,6 +17,10 @@ change.
   ([#281](https://github.com/EskiMojo14/keycaplendar-web/issues/281)).
 - **Searching by vendor or region, or across fields:** use Explore's filters. See
   [Keyset search](data-authorization.md#keyset-search).
+- **Filtering by kit, or by whether a set comes as blanks:** kits often change
+  between an interest check and its group buy, so keeping this up to date would be
+  too much work for editors. Searching for "blank" still finds sets with it in
+  their name.
 
 ## Saved sets
 
