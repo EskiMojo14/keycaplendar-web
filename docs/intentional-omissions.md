@@ -6,8 +6,9 @@ change.
 
 ## Browsing and search
 
-- **More catalogue views:** results have card and list views only. There is no
-  image grid or compact view.
+- **More catalogue views:** results have card and list views only. An image grid
+  would be very similar to cards, and a compact view to the list, so neither is
+  worth the extra maintenance.
 - **Saved filter presets:** filters are kept in the URL, so a filtered view can
   be bookmarked or shared
   ([#198](https://github.com/EskiMojo14/keycaplendar-web/issues/198)).
@@ -25,8 +26,9 @@ change.
 
 ## Preferences
 
-- **Scheduled dark theme:** the theme is light, dark, or the system setting. It
-  can't be set to change at chosen times.
+- **Scheduled dark theme:** the theme is light, dark, or the system setting.
+  Following the system is now standard, so switching at chosen times isn't worth
+  the extra complexity.
 
 ## Content and history
 
